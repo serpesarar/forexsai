@@ -332,6 +332,43 @@
 - **Mevcut kurallara ekleme (CT-13…15, §2.143)** — ORB×VIX TP3 / KSG / çekiç kapıları, VIX altı ORB ve Y1a hizasız günlerine ek giriş, indikatör çıkışları: 0/50. İndikatör çıkışları "daha az SL" verir ama kârı keser (kazananı erken kapatır). Kullanılabilir tek parça: **çekiç alımında fiyat günün VWAP'ının üstünde olsun** (C, iki kaynakta aynı yön) — çekiç kuralının gölge filtresi adayı.
 - **NDX derin turlar (CT-07…12, 2026-11-28)** — 82 ek deneme (rejim, Y1a/korku gecesi içinde kapı, zaman dilimi, EMA200/boşluk/önceki gün/eğim): yalnız **Renko kutu %0,20 + büyük EvsR dönüşü → yeni yön, 60 dk** çıtayı geçti (TEST +8,0 bp n 421; kart 6/6; Duka +4,1); EvsR filtresi dönüşleri gerçekten ayırıyor ama aynı gün sonraki rastgele giriş de +4,3 bp → bilgi "günün kalanının yönü"; gün sonuna tutmak ikinci kaynakta tutmadı. Kullanım: Renko %0,20 EvsR dönüşü bir **gün yönü göstergesi** adayı — giriş tetiği değil; B kenarlarında (Y1a) yön teyidi olarak ön kayıtlı sınanabilir.
 
+## K-33 QuantifiedStrategies "Üçlü RSI" (Instagram reel, SPY günlük) — 1990 sonrası endeks korkusunu stopsuz al, RSI5 toparlanınca sat     hüküm: B (kural) · sisteme ek X (C3b alt kümesi) · defter §2.145
+
+- **Kaynak:** yayımlanmış kural (video slaytı), işlem geçmişi yok; iddia 1993→ 78 işlem %91 +%1,4 — birebir yeniden üretildi (77 / %92,2 / +%1,51).
+- **Sınıf:** günlük kısa vadeli geri dönüş (mean reversion), yalnız uzun, trend süzgeçli.
+- **GİRİŞ:** RSI5 < 30 ∧ RSI5 üç gün üst üste düştü ∧ RSI5 üç gün önce < 60 ∧ kapanış > SMA200, kapanışta.
+- **YÖNETİM:** stop yok; RSI5 > 50 kapanışında çık (ort 4,7 gün); tek pozisyon.
+- **NE SINANDI:** maliyet ×5, açılış icrası, plasebo, yarılar, 81 hücre plato (81/81 artı), 6 kör set; 1960–92 ^GSPC eksi, 2023→ SPY plaseboyu ayırt etmiyor; girişlerin %96'sı C3b içinde, Sharpe C3b'nin altında.
+- **İLERİDE KULLANIM:** yüksek isabetli "RSI dönüş" reel/makalelerinin hazır cevabı: isabet stopsuz bekleme çıkışından gelir; bilgi C3b'de (korku döner, §3.2). Yeni bir RSI/Connors varyantı gelirse önce C3b'yle örtüşme oranına bak. Parça: RSI5>50 çıkışı NDX günlükte C3b Sharpe'ını 0,56 → 0,65 yapıyor (C−, broker M30'da sınanmadı).
+- **YENİDEN AÇMA KOŞULU:** broker M30 NAS100'de C3b + RSI5>50 çıkışı ön kayıtlı sınama ya da C3b'nin ölçmediği bir piyasada (ör. tek hisse) kullanım.
+- **TÜREVLER (2026-11-28, TR3-05…12):** çıkış, doz, SMA200 süzgeci, gece/gün, ABD→DAX, ayna kısa: 0/9 geçti. İzler: ayıda korku alımı (T3b, C) ve **ABD dışında Üçlü RSI biçimi** (7 görülmemiş endeks havuzu +29,5 bp P 0,944, 6/7; C+). Avrupa'da C3b'nin hızlı çıkışı yetmiyor, RSI5 toparlanmasını beklemek gerekiyor. Ancak canlı NAS100 C3b ile aynı korku günlerine bağlı (0,93); portföye eklemek Sharpe'ı düşürüyor.
+
+---
+
+## K-34 QuantifiedStrategies reel "NQ ilk saati" — günün tepe ya da dibi ilk saatte, "yön verir giriş vermez"     hüküm: A (istatistik) · X (yön/kural) · defter §2.147
+
+- **Kaynak:** Instagram reel metni (Üçlü RSI K-33 ile aynı gönderi akışı), işlem geçmişi yok; iddia "NQ günlerinin %77'sinde tepe ya da dip ilk saatte", "%72 günde seansın ucu 09:30–10:25 mumlarında".
+- **Sınıf:** gün içi seans yapısı istatistiği (açılış aralığı / initial balance).
+- **GİRİŞ:** tanımsız (reel giriş vermediğini söylüyor; "DX ile konum, order flow ile teyit"). Ön kayıtlı vekil: ilk saat aralığının 10:30 sonrası kırılımı, stop karşı uç.
+- **YÖNETİM:** vekilde 16:00 çıkışı; ikincil stop orta / 2R.
+- **NE SINANDI:** 3 besleme (MT5 1m, Duka 1m, NQ 5m), rastgele yürüyüş ve mum karıştırma tabanı, KEŞİF/TEST, eşleşmiş plasebo, spread ×1,5. İstatistik %77–78 birebir (taban %51–52); kırılım kuralı plaseboyu geçmiyor, 2025–26 sıfır.
+- **İLERİDE KULLANIM:** "günün ucu ilk X dakikada" türü reel istatistiklerinin hazır cevabı: doğru ama saat/oynaklık yapısı, yön değil (E169). Parça: ilk saatin karşı ucu kırılım yönündeki işlemde %78 kalan stop referansı; AL kolu ORB uzun ailesinin izi (C−).
+- **YENİDEN AÇMA KOŞULU:** gerçek order flow verisiyle (footprint/delta) teyit ya da ORB×VIX'te ilk saat karşı ucu stop kıyası.
+
+---
+
+## K-35 bpt.nq reel "GEX'i yarım veriyle okuyorsun" — GEX duvarı + gamma flip + net drift     hüküm: X (rejim × vekil duvar) · açık (gerçek duvar + drift, canlı gölge) · defter §2.148
+
+- **Kaynak:** Instagram reel (5 kare + seslendirme), işlem geçmişi yok.
+- **Sınıf:** opsiyon konumlanması (dealer gamma) + opsiyon prim akışı teyidi, gün içi endeks (NQ/QQQ).
+- **GİRİŞ:** fiyat put wall'da ∧ call drift tırmanıyor → AL ("A"); put wall'da put drift patlıyor → alma (kırılır); drift düz → bekle. Call wall'da simetrik. Gamma flip üstü "duvar tutar", altı "kırılır".
+- **YÖNETİM:** tanımsız; vekilde ±%0,25 yarış / 120 dk.
+- **NE SINANDI:** GX-01 geçmiş vekil (QQQ $10 strike + günlük S&P GEX rejimi, NDX 1m 2018–26): rejim tutmayı değiştirmiyor, işlem eksi. GX-02 tam sistem canlı gölgede (Yahoo zinciri, 5 dk).
+- **İLERİDE KULLANIM:** `/api/gex-drift/latest` günlük call/put wall + flip'i verir (bilgi; yön değil). Flip altı günlerde geniş hedefte strike kırılımı biraz daha sık (ikincil iz). Opsiyon akışı gerektiren her reel fikri için hazır toplayıcı.
+- **YENİDEN AÇMA KOŞULU:** GX-02 ≥150 olay (A_HOLD − BREAK tutma farkı, 6 ölçüt) veya ücretli strike-OI/OPRA geçmişi.
+
+---
+
 ## Önceki hesaplar — kısa kayıt (ayrıntı defterde; zamanla K-biçimine genişletilir)
 
 | K | hesap | tarz (giriş → yönetim) | hüküm | ileride kullanım | defter |
