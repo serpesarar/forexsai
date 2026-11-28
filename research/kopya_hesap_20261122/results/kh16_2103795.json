@@ -1,0 +1,80 @@
+{
+ "hesap": "2103795",
+ "isim": "Bitcoin Scalp Pro",
+ "hukum": "ELENDİ",
+ "neden": [
+  "eşit lot P<0,95",
+  "tutuş < 15 dk",
+  "uyarı: en iyi %5 işlem net kârın %871'i"
+ ],
+ "mekanizma": {
+  "sinyal": 974,
+  "izgara_payi": 0.003,
+  "maks_derinlik_sinyal": 3,
+  "isabet": 0.408,
+  "kazanc_kayip": 1.491,
+  "tutus_medyan_dk": 14.3,
+  "sinif": "YONLU"
+ },
+ "islem_kaniti": {
+  "isim": "Bitcoin Scalp Pro",
+  "sayfa": {
+   "growth_pct": 83,
+   "weeks": 162,
+   "trades": 1317,
+   "win_pct": 40,
+   "pf": 1.02,
+   "drawdown_pct": 71
+  },
+  "islem": {
+   "n": 1317,
+   "donem": [
+    "2023-10-20",
+    "2026-11-20"
+   ],
+   "net_usd": 834.6,
+   "isabet": 0.408,
+   "PF_usd": 1.027,
+   "en_iyi_%5_islemin_net_payi": 8.71,
+   "en_kotu_islem_usd": -158.4
+  },
+  "lot_etkisi": {
+   "lot_min_maks": [
+    0.03,
+    0.33
+   ],
+   "lot_zaman_korelasyonu": -0.142,
+   "en_buyuk_%10_lotun_net_payi": -1.69,
+   "esit_lot_ort_bp": 1.296,
+   "esit_lot_P(bp>0)": 0.808,
+   "esit_lot_yarilar_bp": [
+    2.294,
+    0.3
+   ]
+  },
+  "yillik": {
+   "2023": {
+    "n": 63,
+    "net_usd": -105.1,
+    "ort_bp": -3.48
+   },
+   "2024": {
+    "n": 394,
+    "net_usd": 997.1,
+    "ort_bp": 4.78
+   },
+   "2025": {
+    "n": 543,
+    "net_usd": -1098.8,
+    "ort_bp": -1.68
+   },
+   "2026": {
+    "n": 317,
+    "net_usd": 1041.4,
+    "ort_bp": 3.01
+   }
+  }
+ },
+ "hizalama": [],
+ "kopya": null
+}

@@ -1,0 +1,1844 @@
+{
+ "BreakZone Scalper": {
+  "XAU": {
+   "n_poz": 452,
+   "saat_modeli": "eet",
+   "hizalama": 1.0,
+   "giris": {
+    "olay": 449,
+    "aday_negatif": 300000,
+    "TEST_AUC": 0.93,
+    "hukum": "çözüldü",
+    "onem": {
+     "konum60": 0.79,
+     "trend1440": 0.152,
+     "saat": 0.037,
+     "atr_oran": 0.013,
+     "getiri5": 0.008,
+     "kirilim5": 0.0
+    },
+    "kaldirac": {
+     "kirilim5": {
+      "olaylarda": 0.508,
+      "adaylarda": 0.127,
+      "kaldirac": 4.0
+     },
+     "kirilim15": {
+      "olaylarda": 0.432,
+      "adaylarda": 0.072,
+      "kaldirac": 6.0
+     },
+     "kirilim30": {
+      "olaylarda": 0.372,
+      "adaylarda": 0.049,
+      "kaldirac": 7.5
+     },
+     "kirilim60": {
+      "olaylarda": 0.336,
+      "adaylarda": 0.034,
+      "kaldirac": 9.9
+     },
+     "kirilim240": {
+      "olaylarda": 0.245,
+      "adaylarda": 0.015,
+      "kaldirac": 16.0
+     },
+     "trend60": {
+      "olaylarda": 0.993,
+      "adaylarda": 0.5,
+      "kaldirac": 2.0
+     },
+     "trend240": {
+      "olaylarda": 0.996,
+      "adaylarda": 0.5,
+      "kaldirac": 2.0
+     },
+     "trend1440": {
+      "olaylarda": 1.0,
+      "adaylarda": 0.499,
+      "kaldirac": 2.0
+     }
+    },
+    "saat_dagilimi_utc": {
+     "0": 0.151,
+     "1": 0.129,
+     "2": 0.078,
+     "3": 0.036,
+     "4": 0.029,
+     "5": 0.036,
+     "6": 0.049,
+     "7": 0.049,
+     "8": 0.058,
+     "9": 0.033,
+     "10": 0.036,
+     "11": 0.053,
+     "12": 0.067,
+     "13": 0.058,
+     "14": 0.042,
+     "15": 0.016,
+     "16": 0.007,
+     "17": 0.002,
+     "19": 0.002,
+     "23": 0.069
+    },
+    "agac": "|--- konum60 <= 0.77\n|   |--- konum60 <= 0.73\n|   |   |--- getiri5 <= 1.19\n|   |   |   |--- konum60 <= 0.61\n|   |   |   |   |--- class: 0\n|   |   |   |--- konum60 >  0.61\n|   |   |   |   |--- class: 0\n|   |   |--- getiri5 >  1.19\n|   |   |   |--- getiri5 <= 1.20\n|   |   |   |   |--- class: 1\n|   |   |   |--- getiri5 >  1.20\n|   |   |   |   |--- class: 0\n|   |--- konum60 >  0.73\n|   |   |--- atr_oran <= 1.17\n|   |   |   |--- class: 0\n|   |   |--- atr_oran >  1.17\n|   |   |   |--- saat <= 12.50\n|   |   |   |   |--- class: 1\n|   |   |   |--- saat >  12.50\n|   |   |   |   |--- class: 0\n|--- konum60 >  0.77\n|   |--- trend1440 <= 0.50\n|   |   |--- class: 0\n|   |--- trend1440 >  0.50\n|   |   |--- konum60 <= 0.91\n|   |   |   |--- saat <= 13.50\n|   |   |   |   |--- class: 1\n|   |   |   |--- saat >  13.50\n|   |   |   |   |--- class: 0\n|   |   |--- konum60 >  0.91\n|   |   |   |--- saat <= 15.50\n|   |   |   |   |--- class: 1\n|   |   |   |--- saat >  15.50\n|   |   |   |   |--- class: 1\n"
+   },
+   "cikis": {
+    "zarar_SL_$": {
+     "n": 117,
+     "medyan": 4.01,
+     "p25": 4.0,
+     "p75": 4.15,
+     "CV": 0.6
+    },
+    "zarar_SL_ATR": {
+     "n": 117,
+     "medyan": 1.953,
+     "p25": 1.28,
+     "p75": 3.017,
+     "CV": 1.06
+    },
+    "TP_$": {
+     "n": 17,
+     "medyan": 8.12,
+     "p25": 5.93,
+     "p75": 8.72,
+     "CV": 0.3
+    },
+    "TP_ATR": {
+     "n": 17,
+     "medyan": 2.567,
+     "p25": 1.742,
+     "p75": 3.967,
+     "CV": 0.64
+    },
+    "karda_SL_payi": 0.73,
+    "cikis_tipi": {
+     "SL": 0.95,
+     "TP": 0.04,
+     "bot/elle": 0.01
+    },
+    "tutus_dk": {
+     "n": 452,
+     "medyan": 1.892,
+     "p25": 0.383,
+     "p75": 7.229,
+     "CV": 3.34
+    },
+    "kazanan_tutus_dk": {
+     "n": 334,
+     "medyan": 1.625,
+     "p25": 0.317,
+     "p75": 6.25,
+     "CV": 3.65
+    },
+    "kaybeden_tutus_dk": {
+     "n": 118,
+     "medyan": 3.133,
+     "p25": 0.767,
+     "p75": 9.567,
+     "CV": 2.47
+    },
+    "sinyal_basina_poz": {
+     "n": 449,
+     "medyan": 1.0,
+     "p25": 1.0,
+     "p75": 1.0,
+     "CV": 0.08
+    },
+    "sinyal_basina_lot": {
+     "n": 449,
+     "medyan": 0.02,
+     "p25": 0.02,
+     "p75": 0.02,
+     "CV": 0.29
+    },
+    "lot_zamanla_korelasyon": 0.59
+   }
+  }
+ },
+ "AI Wall Street": {
+  "NDX": {
+   "n_poz": 352,
+   "saat_modeli": "ny7",
+   "hizalama": 0.943,
+   "giris": {
+    "olay": 257,
+    "aday_negatif": 300000,
+    "TEST_AUC": 0.829,
+    "hukum": "kısmen",
+    "onem": {
+     "konum60": 0.711,
+     "saat": 0.153,
+     "trend240": 0.042,
+     "getiri5": 0.034,
+     "trend1440": 0.029,
+     "getiri15": 0.016
+    },
+    "kaldirac": {
+     "kirilim5": {
+      "olaylarda": 0.529,
+      "adaylarda": 0.129,
+      "kaldirac": 4.1
+     },
+     "kirilim15": {
+      "olaylarda": 0.463,
+      "adaylarda": 0.075,
+      "kaldirac": 6.1
+     },
+     "kirilim30": {
+      "olaylarda": 0.428,
+      "adaylarda": 0.052,
+      "kaldirac": 8.1
+     },
+     "kirilim60": {
+      "olaylarda": 0.385,
+      "adaylarda": 0.036,
+      "kaldirac": 10.5
+     },
+     "kirilim240": {
+      "olaylarda": 0.296,
+      "adaylarda": 0.018,
+      "kaldirac": 16.3
+     },
+     "trend60": {
+      "olaylarda": 0.981,
+      "adaylarda": 0.499,
+      "kaldirac": 2.0
+     },
+     "trend240": {
+      "olaylarda": 0.988,
+      "adaylarda": 0.5,
+      "kaldirac": 2.0
+     },
+     "trend1440": {
+      "olaylarda": 0.953,
+      "adaylarda": 0.501,
+      "kaldirac": 1.9
+     }
+    },
+    "saat_dagilimi_utc": {
+     "0": 0.012,
+     "1": 0.012,
+     "2": 0.008,
+     "3": 0.035,
+     "4": 0.023,
+     "5": 0.047,
+     "6": 0.062,
+     "7": 0.078,
+     "8": 0.054,
+     "9": 0.043,
+     "10": 0.035,
+     "11": 0.058,
+     "12": 0.058,
+     "13": 0.191,
+     "14": 0.117,
+     "15": 0.089,
+     "16": 0.047,
+     "17": 0.008,
+     "18": 0.016,
+     "19": 0.004,
+     "20": 0.004
+    },
+    "agac": "|--- konum60 <= 0.83\n|   |--- trend240 <= 0.50\n|   |   |--- getiri15 <= 1.25\n|   |   |   |--- class: 0\n|   |   |--- getiri15 >  1.25\n|   |   |   |--- getiri15 <= 1.28\n|   |   |   |   |--- class: 1\n|   |   |   |--- getiri15 >  1.28\n|   |   |   |   |--- class: 0\n|   |--- trend240 >  0.50\n|   |   |--- getiri5 <= -0.35\n|   |   |   |--- getiri60 <= -8.07\n|   |   |   |   |--- class: 1\n|   |   |   |--- getiri60 >  -8.07\n|   |   |   |   |--- class: 0\n|   |   |--- getiri5 >  -0.35\n|   |   |   |--- konum60 <= 0.45\n|   |   |   |   |--- class: 0\n|   |   |   |--- konum60 >  0.45\n|   |   |   |   |--- class: 0\n|--- konum60 >  0.83\n|   |--- saat <= 16.50\n|   |   |--- saat <= 2.50\n|   |   |   |--- class: 0\n|   |   |--- saat >  2.50\n|   |   |   |--- trend1440 <= 0.50\n|   |   |   |   |--- class: 1\n|   |   |   |--- trend1440 >  0.50\n|   |   |   |   |--- class: 1\n|   |--- saat >  16.50\n|   |   |--- konum60 <= 0.83\n|   |   |   |--- class: 0\n|   |   |--- konum60 >  0.83\n|   |   |   |--- class: 0\n"
+   },
+   "cikis": {
+    "zarar_SL_$": {
+     "n": 104,
+     "medyan": 5.6,
+     "p25": 2.3,
+     "p75": 69.925,
+     "CV": 1.32
+    },
+    "zarar_SL_ATR": {
+     "n": 104,
+     "medyan": 0.669,
+     "p25": 0.24,
+     "p75": 3.462,
+     "CV": 1.72
+    },
+    "TP_$": {
+     "n": 2
+    },
+    "TP_ATR": {
+     "n": 2
+    },
+    "karda_SL_payi": 0.69,
+    "cikis_tipi": {
+     "SL": 0.97,
+     "bot/elle": 0.03,
+     "TP": 0.01
+    },
+    "tutus_dk": {
+     "n": 352,
+     "medyan": 5.708,
+     "p25": 1.738,
+     "p75": 20.667,
+     "CV": 2.0
+    },
+    "kazanan_tutus_dk": {
+     "n": 241,
+     "medyan": 6.183,
+     "p25": 1.883,
+     "p75": 17.983,
+     "CV": 2.11
+    },
+    "kaybeden_tutus_dk": {
+     "n": 111,
+     "medyan": 5.217,
+     "p25": 1.233,
+     "p75": 23.733,
+     "CV": 1.76
+    },
+    "sinyal_basina_poz": {
+     "n": 269,
+     "medyan": 1.0,
+     "p25": 1.0,
+     "p75": 1.0,
+     "CV": 0.47
+    },
+    "sinyal_basina_lot": {
+     "n": 269,
+     "medyan": 0.2,
+     "p25": 0.1,
+     "p75": 0.2,
+     "CV": 0.41
+    },
+    "lot_zamanla_korelasyon": -0.04
+   }
+  }
+ },
+ "Soma PureGold": {
+  "BTC": {
+   "n_poz": 1119,
+   "saat_modeli": "ny7",
+   "hizalama": 0.728
+  },
+  "DAX": {
+   "n_poz": 322,
+   "saat_modeli": "ny7",
+   "hizalama": 0.944,
+   "giris": {
+    "olay": 235,
+    "aday_negatif": 300000,
+    "TEST_AUC": 0.891,
+    "hukum": "çözüldü",
+    "onem": {
+     "konum60": 0.644,
+     "saat": 0.231,
+     "atr_oran": 0.071,
+     "getiri5": 0.054,
+     "getiri60": 0.001,
+     "kirilim5": 0.0
+    },
+    "kaldirac": {
+     "kirilim5": {
+      "olaylarda": 0.464,
+      "adaylarda": 0.137,
+      "kaldirac": 3.4
+     },
+     "kirilim15": {
+      "olaylarda": 0.391,
+      "adaylarda": 0.078,
+      "kaldirac": 5.0
+     },
+     "kirilim30": {
+      "olaylarda": 0.323,
+      "adaylarda": 0.054,
+      "kaldirac": 6.0
+     },
+     "kirilim60": {
+      "olaylarda": 0.238,
+      "adaylarda": 0.036,
+      "kaldirac": 6.6
+     },
+     "kirilim240": {
+      "olaylarda": 0.106,
+      "adaylarda": 0.017,
+      "kaldirac": 6.3
+     },
+     "trend60": {
+      "olaylarda": 0.966,
+      "adaylarda": 0.5,
+      "kaldirac": 1.9
+     },
+     "trend240": {
+      "olaylarda": 0.915,
+      "adaylarda": 0.5,
+      "kaldirac": 1.8
+     },
+     "trend1440": {
+      "olaylarda": 0.664,
+      "adaylarda": 0.499,
+      "kaldirac": 1.3
+     }
+    },
+    "saat_dagilimi_utc": {
+     "0": 0.004,
+     "1": 0.004,
+     "2": 0.004,
+     "6": 0.23,
+     "7": 0.417,
+     "8": 0.251,
+     "9": 0.009,
+     "10": 0.004,
+     "11": 0.013,
+     "12": 0.017,
+     "13": 0.004,
+     "14": 0.013,
+     "15": 0.013,
+     "16": 0.009,
+     "17": 0.004,
+     "20": 0.004
+    },
+    "agac": "|--- konum60 <= 0.82\n|   |--- getiri5 <= 2.21\n|   |   |--- saat <= 8.50\n|   |   |   |--- saat <= 7.50\n|   |   |   |   |--- class: 0\n|   |   |   |--- saat >  7.50\n|   |   |   |   |--- class: 1\n|   |   |--- saat >  8.50\n|   |   |   |--- getiri60 <= 2.00\n|   |   |   |   |--- class: 0\n|   |   |   |--- getiri60 >  2.00\n|   |   |   |   |--- class: 0\n|   |--- getiri5 >  2.21\n|   |   |--- konum60 <= 0.65\n|   |   |   |--- class: 0\n|   |   |--- konum60 >  0.65\n|   |   |   |--- saat <= 8.50\n|   |   |   |   |--- class: 1\n|   |   |   |--- saat >  8.50\n|   |   |   |   |--- class: 0\n|--- konum60 >  0.82\n|   |--- atr_oran <= 0.93\n|   |   |--- saat <= 5.50\n|   |   |   |--- class: 0\n|   |   |--- saat >  5.50\n|   |   |   |--- saat <= 7.50\n|   |   |   |   |--- class: 1\n|   |   |   |--- saat >  7.50\n|   |   |   |   |--- class: 0\n|   |--- atr_oran >  0.93\n|   |   |--- saat <= 8.50\n|   |   |   |--- saat <= 5.50\n|   |   |   |   |--- class: 1\n|   |   |   |--- saat >  5.50\n|   |   |   |   |--- class: 1\n|   |   |--- saat >  8.50\n|   |   |   |--- konum60 <= 0.92\n|   |   |   |   |--- class: 0\n|   |   |   |--- konum60 >  0.92\n|   |   |   |   |--- class: 1\n"
+   },
+   "cikis": {
+    "zarar_SL_$": {
+     "n": 181,
+     "medyan": 41.59,
+     "p25": 27.45,
+     "p75": 44.34,
+     "CV": 0.86
+    },
+    "zarar_SL_ATR": {
+     "n": 181,
+     "medyan": 3.527,
+     "p25": 2.214,
+     "p75": 5.108,
+     "CV": 0.87
+    },
+    "TP_$": {
+     "n": 62,
+     "medyan": 53.83,
+     "p25": 42.295,
+     "p75": 63.82,
+     "CV": 0.86
+    },
+    "TP_ATR": {
+     "n": 62,
+     "medyan": 5.529,
+     "p25": 3.315,
+     "p75": 7.889,
+     "CV": 1.01
+    },
+    "karda_SL_payi": 0.28,
+    "cikis_tipi": {
+     "SL": 0.79,
+     "TP": 0.19,
+     "bot/elle": 0.02
+    },
+    "tutus_dk": {
+     "n": 322,
+     "medyan": 30.758,
+     "p25": 14.138,
+     "p75": 62.104,
+     "CV": 3.58
+    },
+    "kazanan_tutus_dk": {
+     "n": 128,
+     "medyan": 45.55,
+     "p25": 27.146,
+     "p75": 101.733,
+     "CV": 2.93
+    },
+    "kaybeden_tutus_dk": {
+     "n": 194,
+     "medyan": 21.042,
+     "p25": 7.417,
+     "p75": 45.604,
+     "CV": 4.12
+    },
+    "sinyal_basina_poz": {
+     "n": 235,
+     "medyan": 1.0,
+     "p25": 1.0,
+     "p75": 1.0,
+     "CV": 0.52
+    },
+    "sinyal_basina_lot": {
+     "n": 235,
+     "medyan": 0.9,
+     "p25": 0.6,
+     "p75": 1.1,
+     "CV": 0.66
+    },
+    "lot_zamanla_korelasyon": 0.44
+   }
+  },
+  "NDX": {
+   "n_poz": 2400,
+   "saat_modeli": "ny7",
+   "hizalama": 0.826
+  },
+  "OIL": {
+   "n_poz": 152,
+   "saat_modeli": null,
+   "hizalama": null
+  },
+  "XAU": {
+   "n_poz": 2121,
+   "saat_modeli": "ny7",
+   "hizalama": 0.962,
+   "giris": {
+    "olay": 750,
+    "aday_negatif": 300000,
+    "TEST_AUC": 0.95,
+    "hukum": "çözüldü",
+    "onem": {
+     "konum60": 0.814,
+     "trend1440": 0.139,
+     "atr_oran": 0.037,
+     "getiri15": 0.009,
+     "gun": 0.001,
+     "kirilim5": 0.0
+    },
+    "kaldirac": {
+     "kirilim5": {
+      "olaylarda": 0.451,
+      "adaylarda": 0.127,
+      "kaldirac": 3.5
+     },
+     "kirilim15": {
+      "olaylarda": 0.399,
+      "adaylarda": 0.072,
+      "kaldirac": 5.5
+     },
+     "kirilim30": {
+      "olaylarda": 0.365,
+      "adaylarda": 0.049,
+      "kaldirac": 7.3
+     },
+     "kirilim60": {
+      "olaylarda": 0.347,
+      "adaylarda": 0.033,
+      "kaldirac": 10.2
+     },
+     "kirilim240": {
+      "olaylarda": 0.327,
+      "adaylarda": 0.015,
+      "kaldirac": 21.0
+     },
+     "trend60": {
+      "olaylarda": 0.993,
+      "adaylarda": 0.498,
+      "kaldirac": 2.0
+     },
+     "trend240": {
+      "olaylarda": 0.999,
+      "adaylarda": 0.499,
+      "kaldirac": 2.0
+     },
+     "trend1440": {
+      "olaylarda": 1.0,
+      "adaylarda": 0.5,
+      "kaldirac": 2.0
+     }
+    },
+    "saat_dagilimi_utc": {
+     "0": 0.063,
+     "1": 0.071,
+     "2": 0.04,
+     "3": 0.025,
+     "4": 0.015,
+     "5": 0.033,
+     "6": 0.036,
+     "7": 0.011,
+     "8": 0.016,
+     "9": 0.031,
+     "10": 0.035,
+     "11": 0.036,
+     "12": 0.051,
+     "13": 0.097,
+     "14": 0.12,
+     "15": 0.089,
+     "16": 0.056,
+     "17": 0.02,
+     "18": 0.027,
+     "19": 0.041,
+     "20": 0.016,
+     "21": 0.009,
+     "22": 0.024,
+     "23": 0.039
+    },
+    "agac": "|--- konum60 <= 0.84\n|   |--- konum60 <= 0.67\n|   |   |--- getiri15 <= 4.96\n|   |   |   |--- gun <= 2.50\n|   |   |   |   |--- class: 0\n|   |   |   |--- gun >  2.50\n|   |   |   |   |--- class: 0\n|   |   |--- getiri15 >  4.96\n|   |   |   |--- class: 1\n|   |--- konum60 >  0.67\n|   |   |--- trend1440 <= 0.50\n|   |   |   |--- class: 0\n|   |   |--- trend1440 >  0.50\n|   |   |   |--- atr_oran <= 1.43\n|   |   |   |   |--- class: 0\n|   |   |   |--- atr_oran >  1.43\n|   |   |   |   |--- class: 1\n|--- konum60 >  0.84\n|   |--- trend1440 <= 0.50\n|   |   |--- class: 0\n|   |--- trend1440 >  0.50\n|   |   |--- atr_oran <= 1.01\n|   |   |   |--- konum60 <= 0.96\n|   |   |   |   |--- class: 1\n|   |   |   |--- konum60 >  0.96\n|   |   |   |   |--- class: 1\n|   |   |--- atr_oran >  1.01\n|   |   |   |--- konum60 <= 0.92\n|   |   |   |   |--- class: 1\n|   |   |   |--- konum60 >  0.92\n|   |   |   |   |--- class: 1\n"
+   },
+   "cikis": {
+    "zarar_SL_$": {
+     "n": 578,
+     "medyan": 9.27,
+     "p25": 1.003,
+     "p75": 20.558,
+     "CV": 1.25
+    },
+    "zarar_SL_ATR": {
+     "n": 578,
+     "medyan": 2.935,
+     "p25": 0.29,
+     "p75": 7.49,
+     "CV": 1.4
+    },
+    "TP_$": {
+     "n": 540,
+     "medyan": 17.48,
+     "p25": 10.533,
+     "p75": 31.413,
+     "CV": 1.32
+    },
+    "TP_ATR": {
+     "n": 540,
+     "medyan": 8.186,
+     "p25": 3.743,
+     "p75": 14.606,
+     "CV": 1.5
+    },
+    "karda_SL_payi": 0.56,
+    "cikis_tipi": {
+     "SL": 0.62,
+     "TP": 0.25,
+     "bot/elle": 0.12
+    },
+    "tutus_dk": {
+     "n": 2121,
+     "medyan": 50.517,
+     "p25": 12.367,
+     "p75": 261.8,
+     "CV": 2.4
+    },
+    "kazanan_tutus_dk": {
+     "n": 1216,
+     "medyan": 77.867,
+     "p25": 21.179,
+     "p75": 331.525,
+     "CV": 2.15
+    },
+    "kaybeden_tutus_dk": {
+     "n": 905,
+     "medyan": 26.367,
+     "p25": 5.0,
+     "p75": 187.367,
+     "CV": 2.84
+    },
+    "sinyal_basina_poz": {
+     "n": 750,
+     "medyan": 2.0,
+     "p25": 1.0,
+     "p75": 3.0,
+     "CV": 1.3
+    },
+    "sinyal_basina_lot": {
+     "n": 750,
+     "medyan": 0.04,
+     "p25": 0.02,
+     "p75": 0.11,
+     "CV": 2.52
+    },
+    "lot_zamanla_korelasyon": 0.33
+   }
+  }
+ },
+ "CWDT BAXP": {
+  "AUDUSD": {
+   "n_poz": 102,
+   "saat_modeli": "ny7",
+   "hizalama": 0.922,
+   "giris": {
+    "olay": 42,
+    "aday_negatif": 300000,
+    "TEST_AUC": 0.922,
+    "hukum": "çözüldü",
+    "onem": {
+     "saat": 0.805,
+     "konum60": 0.157,
+     "getiri15": 0.038,
+     "kirilim5": 0.0,
+     "kirilim15": 0.0,
+     "kirilim30": 0.0
+    },
+    "kaldirac": {
+     "kirilim5": {
+      "olaylarda": 0.0,
+      "adaylarda": 0.126,
+      "kaldirac": 0.0
+     },
+     "kirilim15": {
+      "olaylarda": 0.0,
+      "adaylarda": 0.073,
+      "kaldirac": 0.0
+     },
+     "kirilim30": {
+      "olaylarda": 0.0,
+      "adaylarda": 0.05,
+      "kaldirac": 0.0
+     },
+     "kirilim60": {
+      "olaylarda": 0.0,
+      "adaylarda": 0.034,
+      "kaldirac": 0.0
+     },
+     "kirilim240": {
+      "olaylarda": 0.0,
+      "adaylarda": 0.016,
+      "kaldirac": 0.0
+     },
+     "trend60": {
+      "olaylarda": 0.071,
+      "adaylarda": 0.5,
+      "kaldirac": 0.1
+     },
+     "trend240": {
+      "olaylarda": 0.214,
+      "adaylarda": 0.5,
+      "kaldirac": 0.4
+     },
+     "trend1440": {
+      "olaylarda": 0.595,
+      "adaylarda": 0.502,
+      "kaldirac": 1.2
+     }
+    },
+    "saat_dagilimi_utc": {
+     "20": 0.31,
+     "21": 0.476,
+     "22": 0.214
+    },
+    "agac": "|--- saat <= 19.50\n|   |--- class: 0\n|--- saat >  19.50\n|   |--- konum60 <= 0.44\n|   |   |--- getiri15 <= -0.20\n|   |   |   |--- saat <= 22.50\n|   |   |   |   |--- class: 1\n|   |   |   |--- saat >  22.50\n|   |   |   |   |--- class: 0\n|   |   |--- getiri15 >  -0.20\n|   |   |   |--- class: 0\n|   |--- konum60 >  0.44\n|   |   |--- getiri5 <= -3.05\n|   |   |   |--- class: 0\n|   |   |--- getiri5 >  -3.05\n|   |   |   |--- class: 0\n"
+   },
+   "cikis": {
+    "zarar_SL_$": {
+     "n": 3
+    },
+    "zarar_SL_ATR": {
+     "n": 3
+    },
+    "TP_$": {
+     "n": 88,
+     "medyan": 0.001,
+     "p25": 0.001,
+     "p75": 0.001,
+     "CV": 0.21
+    },
+    "TP_ATR": {
+     "n": 88,
+     "medyan": 7.677,
+     "p25": 5.556,
+     "p75": 9.333,
+     "CV": 0.36
+    },
+    "karda_SL_payi": 0.0,
+    "cikis_tipi": {
+     "TP": 0.86,
+     "bot/elle": 0.11,
+     "SL": 0.03
+    },
+    "tutus_dk": {
+     "n": 102,
+     "medyan": 137.567,
+     "p25": 43.717,
+     "p75": 247.45,
+     "CV": 2.66
+    },
+    "kazanan_tutus_dk": {
+     "n": 99,
+     "medyan": 120.717,
+     "p25": 43.717,
+     "p75": 246.483,
+     "CV": 2.68
+    },
+    "kaybeden_tutus_dk": {
+     "n": 3
+    },
+    "sinyal_basina_poz": {
+     "n": 42,
+     "medyan": 2.5,
+     "p25": 2.0,
+     "p75": 3.0,
+     "CV": 0.26
+    },
+    "sinyal_basina_lot": {
+     "n": 42,
+     "medyan": 2.5,
+     "p25": 2.0,
+     "p75": 2.5,
+     "CV": 0.95
+    },
+    "lot_zamanla_korelasyon": -0.16
+   }
+  },
+  "DAX": {
+   "n_poz": 439,
+   "saat_modeli": "ny7",
+   "hizalama": 0.686
+  },
+  "EURUSD": {
+   "n_poz": 130,
+   "saat_modeli": "ny7",
+   "hizalama": 0.985,
+   "giris": {
+    "olay": 130,
+    "aday_negatif": 300000,
+    "TEST_AUC": 0.703,
+    "hukum": "kısmen",
+    "onem": {
+     "saat": 0.418,
+     "konum60": 0.229,
+     "getiri15": 0.136,
+     "trend240": 0.134,
+     "atr_oran": 0.078,
+     "trend1440": 0.006
+    },
+    "kaldirac": {
+     "kirilim5": {
+      "olaylarda": 0.085,
+      "adaylarda": 0.126,
+      "kaldirac": 0.7
+     },
+     "kirilim15": {
+      "olaylarda": 0.062,
+      "adaylarda": 0.072,
+      "kaldirac": 0.9
+     },
+     "kirilim30": {
+      "olaylarda": 0.054,
+      "adaylarda": 0.05,
+      "kaldirac": 1.1
+     },
+     "kirilim60": {
+      "olaylarda": 0.0,
+      "adaylarda": 0.034,
+      "kaldirac": 0.0
+     },
+     "kirilim240": {
+      "olaylarda": 0.0,
+      "adaylarda": 0.016,
+      "kaldirac": 0.0
+     },
+     "trend60": {
+      "olaylarda": 0.269,
+      "adaylarda": 0.501,
+      "kaldirac": 0.5
+     },
+     "trend240": {
+      "olaylarda": 0.085,
+      "adaylarda": 0.5,
+      "kaldirac": 0.2
+     },
+     "trend1440": {
+      "olaylarda": 0.485,
+      "adaylarda": 0.5,
+      "kaldirac": 1.0
+     }
+    },
+    "saat_dagilimi_utc": {
+     "0": 0.146,
+     "1": 0.169,
+     "2": 0.138,
+     "3": 0.085,
+     "4": 0.085,
+     "5": 0.038,
+     "6": 0.015,
+     "7": 0.023,
+     "8": 0.046,
+     "9": 0.023,
+     "10": 0.023,
+     "11": 0.015,
+     "12": 0.008,
+     "13": 0.023,
+     "14": 0.023,
+     "15": 0.038,
+     "16": 0.008,
+     "17": 0.008,
+     "23": 0.085
+    },
+    "agac": "|--- saat <= 4.50\n|   |--- trend240 <= 0.50\n|   |   |--- trend1440 <= 0.50\n|   |   |   |--- getiri15 <= 3.47\n|   |   |   |   |--- class: 1\n|   |   |   |--- getiri15 >  3.47\n|   |   |   |   |--- class: 0\n|   |   |--- trend1440 >  0.50\n|   |   |   |--- getiri15 <= -4.18\n|   |   |   |   |--- class: 0\n|   |   |   |--- getiri15 >  -4.18\n|   |   |   |   |--- class: 1\n|   |--- trend240 >  0.50\n|   |   |--- getiri15 <= 3.23\n|   |   |   |--- class: 0\n|   |   |--- getiri15 >  3.23\n|   |   |   |--- atr_oran <= 0.98\n|   |   |   |   |--- class: 0\n|   |   |   |--- atr_oran >  0.98\n|   |   |   |   |--- class: 1\n|--- saat >  4.50\n|   |--- konum60 <= 0.08\n|   |   |--- atr_oran <= 0.95\n|   |   |   |--- class: 0\n|   |   |--- atr_oran >  0.95\n|   |   |   |--- getiri15 <= -2.08\n|   |   |   |   |--- class: 1\n|   |   |   |--- getiri15 >  -2.08\n|   |   |   |   |--- class: 0\n|   |--- konum60 >  0.08\n|   |   |--- getiri15 <= -4.88\n|   |   |   |--- getiri15 <= -5.11\n|   |   |   |   |--- class: 0\n|   |   |   |--- getiri15 >  -5.11\n|   |   |   |   |--- class: 1\n|   |   |--- getiri15 >  -4.88\n|   |   |   |--- saat <= 22.50\n|   |   |   |   |--- class: 0\n|   |   |   |--- saat >  22.50\n|   |   |   |   |--- class: 0\n"
+   },
+   "cikis": {
+    "zarar_SL_$": {
+     "n": 0
+    },
+    "zarar_SL_ATR": {
+     "n": 0
+    },
+    "TP_$": {
+     "n": 0
+    },
+    "TP_ATR": {
+     "n": 0
+    },
+    "karda_SL_payi": 0.0,
+    "cikis_tipi": {
+     "bot/elle": 1.0
+    },
+    "tutus_dk": {
+     "n": 130,
+     "medyan": 480.508,
+     "p25": 256.762,
+     "p75": 1465.154,
+     "CV": 3.55
+    },
+    "kazanan_tutus_dk": {
+     "n": 118,
+     "medyan": 443.775,
+     "p25": 250.471,
+     "p75": 810.812,
+     "CV": 2.81
+    },
+    "kaybeden_tutus_dk": {
+     "n": 12,
+     "medyan": 10535.725,
+     "p25": 7438.496,
+     "p75": 114603.554,
+     "CV": 1.46
+    },
+    "sinyal_basina_poz": {
+     "n": 130,
+     "medyan": 1.0,
+     "p25": 1.0,
+     "p75": 1.0,
+     "CV": 0.0
+    },
+    "sinyal_basina_lot": {
+     "n": 130,
+     "medyan": 0.05,
+     "p25": 0.05,
+     "p75": 0.092,
+     "CV": 1.49
+    },
+    "lot_zamanla_korelasyon": -0.4
+   }
+  },
+  "GBPUSD": {
+   "n_poz": 95,
+   "saat_modeli": "ny7",
+   "hizalama": 0.958,
+   "giris": {
+    "olay": 59,
+    "aday_negatif": 170745,
+    "TEST_AUC": 0.834,
+    "hukum": "kısmen",
+    "onem": {
+     "konum60": 0.487,
+     "saat": 0.344,
+     "getiri60": 0.077,
+     "getiri15": 0.059,
+     "trend1440": 0.034,
+     "kirilim5": 0.0
+    },
+    "kaldirac": {
+     "kirilim5": {
+      "olaylarda": 0.254,
+      "adaylarda": 0.128,
+      "kaldirac": 2.0
+     },
+     "kirilim15": {
+      "olaylarda": 0.22,
+      "adaylarda": 0.074,
+      "kaldirac": 3.0
+     },
+     "kirilim30": {
+      "olaylarda": 0.203,
+      "adaylarda": 0.051,
+      "kaldirac": 4.0
+     },
+     "kirilim60": {
+      "olaylarda": 0.203,
+      "adaylarda": 0.034,
+      "kaldirac": 5.9
+     },
+     "kirilim240": {
+      "olaylarda": 0.203,
+      "adaylarda": 0.015,
+      "kaldirac": 13.7
+     },
+     "trend60": {
+      "olaylarda": 0.508,
+      "adaylarda": 0.5,
+      "kaldirac": 1.0
+     },
+     "trend240": {
+      "olaylarda": 0.576,
+      "adaylarda": 0.5,
+      "kaldirac": 1.2
+     },
+     "trend1440": {
+      "olaylarda": 0.78,
+      "adaylarda": 0.5,
+      "kaldirac": 1.6
+     }
+    },
+    "saat_dagilimi_utc": {
+     "2": 0.051,
+     "3": 0.017,
+     "4": 0.017,
+     "6": 0.068,
+     "7": 0.068,
+     "8": 0.102,
+     "10": 0.017,
+     "11": 0.034,
+     "12": 0.034,
+     "13": 0.034,
+     "14": 0.034,
+     "17": 0.017,
+     "20": 0.356,
+     "21": 0.136,
+     "22": 0.017
+    },
+    "agac": "|--- saat <= 19.50\n|   |--- konum60 <= 0.91\n|   |   |--- class: 0\n|   |--- konum60 >  0.91\n|   |   |--- getiri60 <= 4.87\n|   |   |   |--- class: 0\n|   |   |--- getiri60 >  4.87\n|   |   |   |--- trend1440 <= 0.50\n|   |   |   |   |--- class: 0\n|   |   |   |--- trend1440 >  0.50\n|   |   |   |   |--- class: 1\n|--- saat >  19.50\n|   |--- saat <= 21.50\n|   |   |--- getiri15 <= 0.73\n|   |   |   |--- getiri60 <= 2.21\n|   |   |   |   |--- class: 1\n|   |   |   |--- getiri60 >  2.21\n|   |   |   |   |--- class: 0\n|   |   |--- getiri15 >  0.73\n|   |   |   |--- class: 0\n|   |--- saat >  21.50\n|   |   |--- class: 0\n"
+   },
+   "cikis": {
+    "zarar_SL_$": {
+     "n": 10,
+     "medyan": 0.004,
+     "p25": 0.004,
+     "p75": 0.004,
+     "CV": 0.56
+    },
+    "zarar_SL_ATR": {
+     "n": 10,
+     "medyan": 25.5,
+     "p25": 23.891,
+     "p75": 78.72,
+     "CV": 0.92
+    },
+    "TP_$": {
+     "n": 57,
+     "medyan": 0.0,
+     "p25": 0.0,
+     "p75": 0.0,
+     "CV": 4.74
+    },
+    "TP_ATR": {
+     "n": 57,
+     "medyan": 3.329,
+     "p25": 2.138,
+     "p75": 4.421,
+     "CV": 3.97
+    },
+    "karda_SL_payi": 0.71,
+    "cikis_tipi": {
+     "TP": 0.6,
+     "SL": 0.36,
+     "bot/elle": 0.04
+    },
+    "tutus_dk": {
+     "n": 95,
+     "medyan": 65.483,
+     "p25": 20.275,
+     "p75": 179.6,
+     "CV": 1.43
+    },
+    "kazanan_tutus_dk": {
+     "n": 78,
+     "medyan": 63.133,
+     "p25": 13.529,
+     "p75": 126.729,
+     "CV": 1.62
+    },
+    "kaybeden_tutus_dk": {
+     "n": 17,
+     "medyan": 617.917,
+     "p25": 23.9,
+     "p75": 659.5,
+     "CV": 0.68
+    },
+    "sinyal_basina_poz": {
+     "n": 59,
+     "medyan": 1.0,
+     "p25": 1.0,
+     "p75": 3.0,
+     "CV": 0.58
+    },
+    "sinyal_basina_lot": {
+     "n": 59,
+     "medyan": 2.5,
+     "p25": 0.5,
+     "p75": 5.0,
+     "CV": 0.82
+    },
+    "lot_zamanla_korelasyon": -0.18
+   }
+  },
+  "NDX": {
+   "n_poz": 570,
+   "saat_modeli": "ny7",
+   "hizalama": 0.635
+  },
+  "XAU": {
+   "n_poz": 2626,
+   "saat_modeli": "ny7",
+   "hizalama": 0.903,
+   "giris": {
+    "olay": 421,
+    "aday_negatif": 300000,
+    "TEST_AUC": 0.921,
+    "hukum": "çözüldü",
+    "onem": {
+     "konum60": 0.73,
+     "trend1440": 0.122,
+     "atr_oran": 0.058,
+     "getiri60": 0.045,
+     "gun": 0.017,
+     "saat": 0.016
+    },
+    "kaldirac": {
+     "kirilim5": {
+      "olaylarda": 0.473,
+      "adaylarda": 0.127,
+      "kaldirac": 3.7
+     },
+     "kirilim15": {
+      "olaylarda": 0.411,
+      "adaylarda": 0.072,
+      "kaldirac": 5.7
+     },
+     "kirilim30": {
+      "olaylarda": 0.39,
+      "adaylarda": 0.049,
+      "kaldirac": 7.9
+     },
+     "kirilim60": {
+      "olaylarda": 0.38,
+      "adaylarda": 0.033,
+      "kaldirac": 11.4
+     },
+     "kirilim240": {
+      "olaylarda": 0.354,
+      "adaylarda": 0.015,
+      "kaldirac": 23.6
+     },
+     "trend60": {
+      "olaylarda": 0.993,
+      "adaylarda": 0.499,
+      "kaldirac": 2.0
+     },
+     "trend240": {
+      "olaylarda": 0.998,
+      "adaylarda": 0.499,
+      "kaldirac": 2.0
+     },
+     "trend1440": {
+      "olaylarda": 1.0,
+      "adaylarda": 0.5,
+      "kaldirac": 2.0
+     }
+    },
+    "saat_dagilimi_utc": {
+     "0": 0.067,
+     "1": 0.048,
+     "2": 0.031,
+     "3": 0.007,
+     "4": 0.029,
+     "5": 0.04,
+     "6": 0.045,
+     "7": 0.012,
+     "8": 0.019,
+     "9": 0.04,
+     "10": 0.014,
+     "11": 0.029,
+     "12": 0.048,
+     "13": 0.133,
+     "14": 0.059,
+     "15": 0.083,
+     "16": 0.071,
+     "17": 0.029,
+     "18": 0.033,
+     "19": 0.043,
+     "20": 0.031,
+     "21": 0.002,
+     "22": 0.038,
+     "23": 0.05
+    },
+    "agac": "|--- konum60 <= 0.81\n|   |--- getiri60 <= 3.65\n|   |   |--- gun <= 5.00\n|   |   |   |--- konum60 <= 0.77\n|   |   |   |   |--- class: 0\n|   |   |   |--- konum60 >  0.77\n|   |   |   |   |--- class: 0\n|   |   |--- gun >  5.00\n|   |   |   |--- getiri5 <= 1.22\n|   |   |   |   |--- class: 0\n|   |   |   |--- getiri5 >  1.22\n|   |   |   |   |--- class: 1\n|   |--- getiri60 >  3.65\n|   |   |--- atr_oran <= 1.81\n|   |   |   |--- saat <= 22.50\n|   |   |   |   |--- class: 0\n|   |   |   |--- saat >  22.50\n|   |   |   |   |--- class: 1\n|   |   |--- atr_oran >  1.81\n|   |   |   |--- saat <= 12.50\n|   |   |   |   |--- class: 0\n|   |   |   |--- saat >  12.50\n|   |   |   |   |--- class: 1\n|--- konum60 >  0.81\n|   |--- trend1440 <= 0.50\n|   |   |--- class: 0\n|   |--- trend1440 >  0.50\n|   |   |--- atr_oran <= 1.26\n|   |   |   |--- konum60 <= 0.91\n|   |   |   |   |--- class: 1\n|   |   |   |--- konum60 >  0.91\n|   |   |   |   |--- class: 1\n|   |   |--- atr_oran >  1.26\n|   |   |   |--- getiri60 <= 1.10\n|   |   |   |   |--- class: 0\n|   |   |   |--- getiri60 >  1.10\n|   |   |   |   |--- class: 1\n"
+   },
+   "cikis": {
+    "zarar_SL_$": {
+     "n": 506,
+     "medyan": 13.23,
+     "p25": 0.07,
+     "p75": 28.008,
+     "CV": 1.23
+    },
+    "zarar_SL_ATR": {
+     "n": 506,
+     "medyan": 2.883,
+     "p25": 0.019,
+     "p75": 7.889,
+     "CV": 1.56
+    },
+    "TP_$": {
+     "n": 697,
+     "medyan": 13.74,
+     "p25": 6.08,
+     "p75": 19.85,
+     "CV": 2.0
+    },
+    "TP_ATR": {
+     "n": 697,
+     "medyan": 3.195,
+     "p25": 0.985,
+     "p75": 8.518,
+     "CV": 2.2
+    },
+    "karda_SL_payi": 0.64,
+    "cikis_tipi": {
+     "SL": 0.53,
+     "TP": 0.27,
+     "bot/elle": 0.2
+    },
+    "tutus_dk": {
+     "n": 2626,
+     "medyan": 19.642,
+     "p25": 4.217,
+     "p75": 79.263,
+     "CV": 2.9
+    },
+    "kazanan_tutus_dk": {
+     "n": 1678,
+     "medyan": 19.033,
+     "p25": 4.158,
+     "p75": 74.812,
+     "CV": 3.06
+    },
+    "kaybeden_tutus_dk": {
+     "n": 947,
+     "medyan": 21.6,
+     "p25": 4.575,
+     "p75": 91.883,
+     "CV": 2.64
+    },
+    "sinyal_basina_poz": {
+     "n": 421,
+     "medyan": 3.0,
+     "p25": 1.0,
+     "p75": 7.0,
+     "CV": 1.3
+    },
+    "sinyal_basina_lot": {
+     "n": 421,
+     "medyan": 0.43,
+     "p25": 0.15,
+     "p75": 1.35,
+     "CV": 1.51
+    },
+    "lot_zamanla_korelasyon": 0.27
+   }
+  }
+ },
+ "TirolRisk": {
+  "AUDUSD": {
+   "n_poz": 86,
+   "saat_modeli": "eet",
+   "hizalama": 0.988,
+   "giris": {
+    "olay": 86,
+    "aday_negatif": 300000,
+    "TEST_AUC": 0.897,
+    "hukum": "çözüldü",
+    "onem": {
+     "konum60": 0.689,
+     "trend1440": 0.111,
+     "atr_oran": 0.074,
+     "getiri60": 0.048,
+     "saat": 0.045,
+     "getiri5": 0.034
+    },
+    "kaldirac": {
+     "kirilim5": {
+      "olaylarda": 0.395,
+      "adaylarda": 0.127,
+      "kaldirac": 3.1
+     },
+     "kirilim15": {
+      "olaylarda": 0.337,
+      "adaylarda": 0.073,
+      "kaldirac": 4.6
+     },
+     "kirilim30": {
+      "olaylarda": 0.326,
+      "adaylarda": 0.05,
+      "kaldirac": 6.5
+     },
+     "kirilim60": {
+      "olaylarda": 0.326,
+      "adaylarda": 0.034,
+      "kaldirac": 9.5
+     },
+     "kirilim240": {
+      "olaylarda": 0.326,
+      "adaylarda": 0.016,
+      "kaldirac": 20.8
+     },
+     "trend60": {
+      "olaylarda": 0.965,
+      "adaylarda": 0.5,
+      "kaldirac": 1.9
+     },
+     "trend240": {
+      "olaylarda": 0.953,
+      "adaylarda": 0.5,
+      "kaldirac": 1.9
+     },
+     "trend1440": {
+      "olaylarda": 0.988,
+      "adaylarda": 0.5,
+      "kaldirac": 2.0
+     }
+    },
+    "saat_dagilimi_utc": {
+     "0": 0.035,
+     "1": 0.023,
+     "2": 0.035,
+     "3": 0.035,
+     "4": 0.023,
+     "5": 0.023,
+     "6": 0.035,
+     "7": 0.058,
+     "8": 0.07,
+     "9": 0.012,
+     "10": 0.012,
+     "11": 0.058,
+     "12": 0.116,
+     "13": 0.081,
+     "14": 0.128,
+     "15": 0.035,
+     "16": 0.047,
+     "17": 0.058,
+     "18": 0.058,
+     "20": 0.023,
+     "21": 0.012,
+     "22": 0.012,
+     "23": 0.012
+    },
+    "agac": "|--- konum60 <= 0.86\n|   |--- atr_oran <= 1.14\n|   |   |--- atr_oran <= 0.18\n|   |   |   |--- class: 0\n|   |   |--- atr_oran >  0.18\n|   |   |   |--- class: 0\n|   |--- atr_oran >  1.14\n|   |   |--- saat <= 11.50\n|   |   |   |--- class: 0\n|   |   |--- saat >  11.50\n|   |   |   |--- getiri60 <= -2.77\n|   |   |   |   |--- class: 0\n|   |   |   |--- getiri60 >  -2.77\n|   |   |   |   |--- class: 1\n|--- konum60 >  0.86\n|   |--- trend1440 <= 0.50\n|   |   |--- class: 0\n|   |--- trend1440 >  0.50\n|   |   |--- atr_oran <= 1.12\n|   |   |   |--- getiri5 <= 1.84\n|   |   |   |   |--- class: 1\n|   |   |   |--- getiri5 >  1.84\n|   |   |   |   |--- class: 0\n|   |   |--- atr_oran >  1.12\n|   |   |   |--- getiri60 <= 4.89\n|   |   |   |   |--- class: 1\n|   |   |   |--- getiri60 >  4.89\n|   |   |   |   |--- class: 1\n"
+   },
+   "cikis": {
+    "zarar_SL_$": {
+     "n": 3
+    },
+    "zarar_SL_ATR": {
+     "n": 3
+    },
+    "TP_$": {
+     "n": 6
+    },
+    "TP_ATR": {
+     "n": 6
+    },
+    "karda_SL_payi": 0.96,
+    "cikis_tipi": {
+     "SL": 0.91,
+     "TP": 0.07,
+     "bot/elle": 0.02
+    },
+    "tutus_dk": {
+     "n": 86,
+     "medyan": 494.733,
+     "p25": 125.362,
+     "p75": 2816.067,
+     "CV": 2.13
+    },
+    "kazanan_tutus_dk": {
+     "n": 78,
+     "medyan": 350.05,
+     "p25": 111.025,
+     "p75": 2201.604,
+     "CV": 2.51
+    },
+    "kaybeden_tutus_dk": {
+     "n": 8
+    },
+    "sinyal_basina_poz": {
+     "n": 86,
+     "medyan": 1.0,
+     "p25": 1.0,
+     "p75": 1.0,
+     "CV": 0.0
+    },
+    "sinyal_basina_lot": {
+     "n": 86,
+     "medyan": 0.01,
+     "p25": 0.01,
+     "p75": 0.01,
+     "CV": 0.0
+    },
+    "lot_zamanla_korelasyon": NaN
+   }
+  },
+  "EURUSD": {
+   "n_poz": 142,
+   "saat_modeli": "eet",
+   "hizalama": 0.993,
+   "giris": {
+    "olay": 142,
+    "aday_negatif": 300000,
+    "TEST_AUC": 0.871,
+    "hukum": "çözüldü",
+    "onem": {
+     "trend1440": 0.532,
+     "konum60": 0.287,
+     "atr_oran": 0.097,
+     "trend60": 0.059,
+     "getiri5": 0.016,
+     "getiri60": 0.009
+    },
+    "kaldirac": {
+     "kirilim5": {
+      "olaylarda": 0.479,
+      "adaylarda": 0.128,
+      "kaldirac": 3.7
+     },
+     "kirilim15": {
+      "olaylarda": 0.415,
+      "adaylarda": 0.073,
+      "kaldirac": 5.7
+     },
+     "kirilim30": {
+      "olaylarda": 0.373,
+      "adaylarda": 0.051,
+      "kaldirac": 7.3
+     },
+     "kirilim60": {
+      "olaylarda": 0.345,
+      "adaylarda": 0.034,
+      "kaldirac": 10.0
+     },
+     "kirilim240": {
+      "olaylarda": 0.211,
+      "adaylarda": 0.016,
+      "kaldirac": 13.2
+     },
+     "trend60": {
+      "olaylarda": 0.93,
+      "adaylarda": 0.5,
+      "kaldirac": 1.9
+     },
+     "trend240": {
+      "olaylarda": 0.944,
+      "adaylarda": 0.501,
+      "kaldirac": 1.9
+     },
+     "trend1440": {
+      "olaylarda": 0.993,
+      "adaylarda": 0.502,
+      "kaldirac": 2.0
+     }
+    },
+    "saat_dagilimi_utc": {
+     "0": 0.014,
+     "1": 0.035,
+     "2": 0.049,
+     "3": 0.014,
+     "4": 0.035,
+     "5": 0.021,
+     "6": 0.042,
+     "7": 0.042,
+     "8": 0.042,
+     "9": 0.07,
+     "10": 0.042,
+     "11": 0.056,
+     "12": 0.085,
+     "13": 0.07,
+     "14": 0.092,
+     "15": 0.063,
+     "16": 0.042,
+     "17": 0.035,
+     "18": 0.014,
+     "19": 0.035,
+     "20": 0.042,
+     "21": 0.014,
+     "22": 0.021,
+     "23": 0.021
+    },
+    "agac": "|--- trend1440 <= 0.50\n|   |--- atr_oran <= 1.95\n|   |   |--- class: 0\n|   |--- atr_oran >  1.95\n|   |   |--- atr_oran <= 1.97\n|   |   |   |--- class: 1\n|   |   |--- atr_oran >  1.97\n|   |   |   |--- class: 0\n|--- trend1440 >  0.50\n|   |--- konum60 <= 0.90\n|   |   |--- atr_oran <= 0.84\n|   |   |   |--- konum60 <= 0.00\n|   |   |   |   |--- class: 1\n|   |   |   |--- konum60 >  0.00\n|   |   |   |   |--- class: 0\n|   |   |--- atr_oran >  0.84\n|   |   |   |--- trend60 <= 0.50\n|   |   |   |   |--- class: 0\n|   |   |   |--- trend60 >  0.50\n|   |   |   |   |--- class: 1\n|   |--- konum60 >  0.90\n|   |   |--- getiri5 <= -0.01\n|   |   |   |--- class: 0\n|   |   |--- getiri5 >  -0.01\n|   |   |   |--- getiri60 <= 1.13\n|   |   |   |   |--- class: 0\n|   |   |   |--- getiri60 >  1.13\n|   |   |   |   |--- class: 1\n"
+   },
+   "cikis": {
+    "zarar_SL_$": {
+     "n": 47,
+     "medyan": 0.001,
+     "p25": -0.001,
+     "p75": 0.001,
+     "CV": 3.56
+    },
+    "zarar_SL_ATR": {
+     "n": 47,
+     "medyan": 4.162,
+     "p25": -1.84,
+     "p75": 6.624,
+     "CV": 3.82
+    },
+    "TP_$": {
+     "n": 13,
+     "medyan": 0.01,
+     "p25": 0.01,
+     "p75": 0.01,
+     "CV": 0.0
+    },
+    "TP_ATR": {
+     "n": 13,
+     "medyan": 50.909,
+     "p25": 40.809,
+     "p75": 76.923,
+     "CV": 0.44
+    },
+    "karda_SL_payi": 0.57,
+    "cikis_tipi": {
+     "SL": 0.77,
+     "bot/elle": 0.14,
+     "TP": 0.09
+    },
+    "tutus_dk": {
+     "n": 142,
+     "medyan": 1610.883,
+     "p25": 610.496,
+     "p75": 8374.517,
+     "CV": 1.62
+    },
+    "kazanan_tutus_dk": {
+     "n": 95,
+     "medyan": 1704.35,
+     "p25": 460.592,
+     "p75": 7972.025,
+     "CV": 1.22
+    },
+    "kaybeden_tutus_dk": {
+     "n": 47,
+     "medyan": 1495.417,
+     "p25": 719.617,
+     "p75": 9853.575,
+     "CV": 1.73
+    },
+    "sinyal_basina_poz": {
+     "n": 142,
+     "medyan": 1.0,
+     "p25": 1.0,
+     "p75": 1.0,
+     "CV": 0.0
+    },
+    "sinyal_basina_lot": {
+     "n": 142,
+     "medyan": 0.01,
+     "p25": 0.01,
+     "p75": 0.01,
+     "CV": 0.0
+    },
+    "lot_zamanla_korelasyon": NaN
+   }
+  },
+  "GBPUSD": {
+   "n_poz": 98,
+   "saat_modeli": "eet",
+   "hizalama": 0.98,
+   "giris": {
+    "olay": 98,
+    "aday_negatif": 300000,
+    "TEST_AUC": 0.818,
+    "hukum": "kısmen",
+    "onem": {
+     "trend1440": 0.574,
+     "konum60": 0.213,
+     "getiri5": 0.101,
+     "saat": 0.057,
+     "getiri60": 0.032,
+     "trend60": 0.023
+    },
+    "kaldirac": {
+     "kirilim5": {
+      "olaylarda": 0.449,
+      "adaylarda": 0.126,
+      "kaldirac": 3.6
+     },
+     "kirilim15": {
+      "olaylarda": 0.367,
+      "adaylarda": 0.072,
+      "kaldirac": 5.1
+     },
+     "kirilim30": {
+      "olaylarda": 0.337,
+      "adaylarda": 0.05,
+      "kaldirac": 6.7
+     },
+     "kirilim60": {
+      "olaylarda": 0.286,
+      "adaylarda": 0.034,
+      "kaldirac": 8.3
+     },
+     "kirilim240": {
+      "olaylarda": 0.214,
+      "adaylarda": 0.016,
+      "kaldirac": 13.5
+     },
+     "trend60": {
+      "olaylarda": 0.929,
+      "adaylarda": 0.5,
+      "kaldirac": 1.9
+     },
+     "trend240": {
+      "olaylarda": 0.929,
+      "adaylarda": 0.498,
+      "kaldirac": 1.9
+     },
+     "trend1440": {
+      "olaylarda": 1.0,
+      "adaylarda": 0.499,
+      "kaldirac": 2.0
+     }
+    },
+    "saat_dagilimi_utc": {
+     "0": 0.02,
+     "1": 0.01,
+     "2": 0.02,
+     "3": 0.02,
+     "4": 0.02,
+     "5": 0.02,
+     "6": 0.01,
+     "7": 0.01,
+     "8": 0.082,
+     "9": 0.112,
+     "10": 0.041,
+     "11": 0.051,
+     "12": 0.051,
+     "13": 0.041,
+     "14": 0.112,
+     "15": 0.082,
+     "16": 0.071,
+     "17": 0.031,
+     "18": 0.082,
+     "19": 0.041,
+     "20": 0.031,
+     "21": 0.01,
+     "23": 0.031
+    },
+    "agac": "|--- trend1440 <= 0.50\n|   |--- class: 0\n|--- trend1440 >  0.50\n|   |--- konum60 <= 0.67\n|   |   |--- getiri5 <= 1.49\n|   |   |   |--- saat <= 18.50\n|   |   |   |   |--- class: 0\n|   |   |   |--- saat >  18.50\n|   |   |   |   |--- class: 0\n|   |   |--- getiri5 >  1.49\n|   |   |   |--- trend60 <= 0.50\n|   |   |   |   |--- class: 0\n|   |   |   |--- trend60 >  0.50\n|   |   |   |   |--- class: 1\n|   |--- konum60 >  0.67\n|   |   |--- getiri5 <= -0.01\n|   |   |   |--- getiri60 <= 5.30\n|   |   |   |   |--- class: 1\n|   |   |   |--- getiri60 >  5.30\n|   |   |   |   |--- class: 0\n|   |   |--- getiri5 >  -0.01\n|   |   |   |--- saat <= 1.50\n|   |   |   |   |--- class: 0\n|   |   |   |--- saat >  1.50\n|   |   |   |   |--- class: 1\n"
+   },
+   "cikis": {
+    "zarar_SL_$": {
+     "n": 61,
+     "medyan": 0.0,
+     "p25": 0.0,
+     "p75": 0.0,
+     "CV": 2.03
+    },
+    "zarar_SL_ATR": {
+     "n": 61,
+     "medyan": 0.0,
+     "p25": 0.0,
+     "p75": 0.083,
+     "CV": 2.13
+    },
+    "TP_$": {
+     "n": 4
+    },
+    "TP_ATR": {
+     "n": 4
+    },
+    "karda_SL_payi": 0.23,
+    "cikis_tipi": {
+     "SL": 0.81,
+     "bot/elle": 0.15,
+     "TP": 0.04
+    },
+    "tutus_dk": {
+     "n": 98,
+     "medyan": 7838.225,
+     "p25": 1608.6,
+     "p75": 19577.521,
+     "CV": 0.96
+    },
+    "kazanan_tutus_dk": {
+     "n": 34,
+     "medyan": 3580.65,
+     "p25": 1456.746,
+     "p75": 8355.258,
+     "CV": 1.35
+    },
+    "kaybeden_tutus_dk": {
+     "n": 64,
+     "medyan": 11340.442,
+     "p25": 2292.625,
+     "p75": 20195.1,
+     "CV": 0.81
+    },
+    "sinyal_basina_poz": {
+     "n": 98,
+     "medyan": 1.0,
+     "p25": 1.0,
+     "p75": 1.0,
+     "CV": 0.0
+    },
+    "sinyal_basina_lot": {
+     "n": 98,
+     "medyan": 0.01,
+     "p25": 0.01,
+     "p75": 0.01,
+     "CV": 0.0
+    },
+    "lot_zamanla_korelasyon": 0.0
+   }
+  },
+  "XAU": {
+   "n_poz": 120,
+   "saat_modeli": "eet",
+   "hizalama": 0.975,
+   "giris": {
+    "olay": 120,
+    "aday_negatif": 300000,
+    "TEST_AUC": 0.956,
+    "hukum": "çözüldü",
+    "onem": {
+     "konum60": 0.723,
+     "trend1440": 0.135,
+     "atr_oran": 0.065,
+     "getiri5": 0.038,
+     "saat": 0.021,
+     "getiri15": 0.012
+    },
+    "kaldirac": {
+     "kirilim5": {
+      "olaylarda": 0.55,
+      "adaylarda": 0.13,
+      "kaldirac": 4.2
+     },
+     "kirilim15": {
+      "olaylarda": 0.492,
+      "adaylarda": 0.074,
+      "kaldirac": 6.6
+     },
+     "kirilim30": {
+      "olaylarda": 0.442,
+      "adaylarda": 0.05,
+      "kaldirac": 8.7
+     },
+     "kirilim60": {
+      "olaylarda": 0.425,
+      "adaylarda": 0.034,
+      "kaldirac": 12.4
+     },
+     "kirilim240": {
+      "olaylarda": 0.367,
+      "adaylarda": 0.015,
+      "kaldirac": 24.2
+     },
+     "trend60": {
+      "olaylarda": 0.967,
+      "adaylarda": 0.5,
+      "kaldirac": 1.9
+     },
+     "trend240": {
+      "olaylarda": 0.975,
+      "adaylarda": 0.5,
+      "kaldirac": 1.9
+     },
+     "trend1440": {
+      "olaylarda": 1.0,
+      "adaylarda": 0.501,
+      "kaldirac": 2.0
+     }
+    },
+    "saat_dagilimi_utc": {
+     "0": 0.067,
+     "1": 0.075,
+     "2": 0.058,
+     "3": 0.008,
+     "5": 0.033,
+     "6": 0.033,
+     "7": 0.025,
+     "8": 0.025,
+     "9": 0.025,
+     "10": 0.008,
+     "11": 0.008,
+     "12": 0.092,
+     "13": 0.1,
+     "14": 0.1,
+     "15": 0.083,
+     "16": 0.075,
+     "17": 0.025,
+     "18": 0.05,
+     "19": 0.017,
+     "20": 0.017,
+     "22": 0.017,
+     "23": 0.058
+    },
+    "agac": "|--- konum60 <= 0.87\n|   |--- atr_oran <= 1.84\n|   |   |--- getiri5 <= 0.24\n|   |   |   |--- getiri60 <= -15.56\n|   |   |   |   |--- class: 0\n|   |   |   |--- getiri60 >  -15.56\n|   |   |   |   |--- class: 0\n|   |   |--- getiri5 >  0.24\n|   |   |   |--- getiri5 <= 0.24\n|   |   |   |   |--- class: 1\n|   |   |   |--- getiri5 >  0.24\n|   |   |   |   |--- class: 0\n|   |--- atr_oran >  1.84\n|   |   |--- trend1440 <= 0.50\n|   |   |   |--- saat <= 1.50\n|   |   |   |   |--- class: 0\n|   |   |   |--- saat >  1.50\n|   |   |   |   |--- class: 0\n|   |   |--- trend1440 >  0.50\n|   |   |   |--- saat <= 12.50\n|   |   |   |   |--- class: 1\n|   |   |   |--- saat >  12.50\n|   |   |   |   |--- class: 0\n|--- konum60 >  0.87\n|   |--- trend1440 <= 0.50\n|   |   |--- class: 0\n|   |--- trend1440 >  0.50\n|   |   |--- atr_oran <= 1.00\n|   |   |   |--- getiri15 <= 2.92\n|   |   |   |   |--- class: 1\n|   |   |   |--- getiri15 >  2.92\n|   |   |   |   |--- class: 0\n|   |   |--- atr_oran >  1.00\n|   |   |   |--- getiri60 <= 1.13\n|   |   |   |   |--- class: 0\n|   |   |   |--- getiri60 >  1.13\n|   |   |   |   |--- class: 1\n"
+   },
+   "cikis": {
+    "zarar_SL_$": {
+     "n": 47,
+     "medyan": 3.83,
+     "p25": 2.165,
+     "p75": 13.155,
+     "CV": 0.8
+    },
+    "zarar_SL_ATR": {
+     "n": 47,
+     "medyan": 3.487,
+     "p25": 1.401,
+     "p75": 11.758,
+     "CV": 1.2
+    },
+    "TP_$": {
+     "n": 37,
+     "medyan": 16.96,
+     "p25": 16.78,
+     "p75": 17.04,
+     "CV": 0.14
+    },
+    "TP_ATR": {
+     "n": 37,
+     "medyan": 12.666,
+     "p25": 6.943,
+     "p75": 18.863,
+     "CV": 0.71
+    },
+    "karda_SL_payi": 0.42,
+    "cikis_tipi": {
+     "SL": 0.68,
+     "TP": 0.31,
+     "bot/elle": 0.02
+    },
+    "tutus_dk": {
+     "n": 120,
+     "medyan": 79.125,
+     "p25": 19.654,
+     "p75": 275.792,
+     "CV": 2.2
+    },
+    "kazanan_tutus_dk": {
+     "n": 72,
+     "medyan": 69.55,
+     "p25": 24.15,
+     "p75": 343.596,
+     "CV": 2.17
+    },
+    "kaybeden_tutus_dk": {
+     "n": 48,
+     "medyan": 86.125,
+     "p25": 16.083,
+     "p75": 259.704,
+     "CV": 2.24
+    },
+    "sinyal_basina_poz": {
+     "n": 120,
+     "medyan": 1.0,
+     "p25": 1.0,
+     "p75": 1.0,
+     "CV": 0.0
+    },
+    "sinyal_basina_lot": {
+     "n": 120,
+     "medyan": 0.01,
+     "p25": 0.01,
+     "p75": 0.01,
+     "CV": 0.0
+    },
+    "lot_zamanla_korelasyon": NaN
+   }
+  }
+ },
+ "Bitcoin Scalp Pro": {
+  "BTC": {
+   "n_poz": 1287,
+   "saat_modeli": "ny7",
+   "hizalama": 0.573
+  }
+ }
+}

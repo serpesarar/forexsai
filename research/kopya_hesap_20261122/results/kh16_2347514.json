@@ -1,0 +1,338 @@
+{
+ "hesap": "2347514",
+ "isim": "CWDT BAXP",
+ "hukum": "ELENDİ",
+ "neden": [
+  "eşit lot P<0,95",
+  "uyarı: en iyi %5 işlem net kârın %304'i"
+ ],
+ "mekanizma": {
+  "sinyal": 2295,
+  "izgara_payi": 0.079,
+  "maks_derinlik_sinyal": 8,
+  "isabet": 0.653,
+  "kazanc_kayip": 0.635,
+  "tutus_medyan_dk": 40.3,
+  "sinif": "YONLU"
+ },
+ "islem_kaniti": {
+  "isim": "CWDT BAXP",
+  "sayfa": {
+   "growth_pct": 86,
+   "weeks": 64,
+   "trades": 6149,
+   "win_pct": 65,
+   "pf": 1.19,
+   "drawdown_pct": 28
+  },
+  "islem": {
+   "n": 6149,
+   "donem": [
+    "2025-09-04",
+    "2026-11-20"
+   ],
+   "net_usd": 85797.5,
+   "isabet": 0.653,
+   "PF_usd": 1.196,
+   "en_iyi_%5_islemin_net_payi": 3.04,
+   "en_kotu_islem_usd": -5659.8
+  },
+  "lot_etkisi": {
+   "lot_min_maks": [
+    0.01,
+    66.32
+   ],
+   "lot_zaman_korelasyonu": -0.113,
+   "en_buyuk_%10_lotun_net_payi": -0.09,
+   "esit_lot_ort_bp": 2.377,
+   "esit_lot_P(bp>0)": 0.901,
+   "esit_lot_yarilar_bp": [
+    1.694,
+    3.06
+   ]
+  },
+  "yillik": {
+   "2025": {
+    "n": 1133,
+    "net_usd": 30947.0,
+    "ort_bp": 4.27
+   },
+   "2026": {
+    "n": 5016,
+    "net_usd": 54850.6,
+    "ort_bp": 1.95
+   }
+  }
+ },
+ "hizalama": [
+  {
+   "ens": "AUDUSD",
+   "n": 102,
+   "model": "ny7",
+   "hizalama_giris_cikis": 0.922,
+   "kirilim": {
+    "5dk": {
+     "hesap": 0.0,
+     "rastgele": 0.123
+    },
+    "15dk": {
+     "hesap": 0.0,
+     "rastgele": 0.071
+    },
+    "60dk": {
+     "hesap": 0.0,
+     "rastgele": 0.032
+    },
+    "240dk": {
+     "hesap": 0.0,
+     "rastgele": 0.016
+    }
+   }
+  },
+  {
+   "ens": "DAX",
+   "n": 439,
+   "model": "ny7",
+   "hizalama_giris_cikis": 0.686
+  },
+  {
+   "ens": "EURAUD",
+   "n": 304,
+   "model": "ny7",
+   "hizalama_giris_cikis": 0.947,
+   "kirilim": {
+    "5dk": {
+     "hesap": 0.023,
+     "rastgele": 0.121
+    },
+    "15dk": {
+     "hesap": 0.016,
+     "rastgele": 0.067
+    },
+    "60dk": {
+     "hesap": 0.016,
+     "rastgele": 0.032
+    },
+    "240dk": {
+     "hesap": 0.007,
+     "rastgele": 0.015
+    }
+   }
+  },
+  {
+   "ens": "EURUSD",
+   "n": 130,
+   "model": "ny7",
+   "hizalama_giris_cikis": 0.985,
+   "kirilim": {
+    "5dk": {
+     "hesap": 0.085,
+     "rastgele": 0.124
+    },
+    "15dk": {
+     "hesap": 0.062,
+     "rastgele": 0.072
+    },
+    "60dk": {
+     "hesap": 0.0,
+     "rastgele": 0.033
+    },
+    "240dk": {
+     "hesap": 0.0,
+     "rastgele": 0.015
+    }
+   }
+  },
+  {
+   "ens": "GBPAUD",
+   "n": 386,
+   "model": "ny7",
+   "hizalama_giris_cikis": 0.925,
+   "kirilim": {
+    "5dk": {
+     "hesap": 0.034,
+     "rastgele": 0.125
+    },
+    "15dk": {
+     "hesap": 0.0,
+     "rastgele": 0.069
+    },
+    "60dk": {
+     "hesap": 0.0,
+     "rastgele": 0.035
+    },
+    "240dk": {
+     "hesap": 0.0,
+     "rastgele": 0.017
+    }
+   }
+  },
+  {
+   "ens": "GBPUSD",
+   "n": 95,
+   "model": "ny7",
+   "hizalama_giris_cikis": 0.958,
+   "kirilim": {
+    "5dk": {
+     "hesap": 0.158,
+     "rastgele": 0.125
+    },
+    "15dk": {
+     "hesap": 0.137,
+     "rastgele": 0.074
+    },
+    "60dk": {
+     "hesap": 0.126,
+     "rastgele": 0.035
+    },
+    "240dk": {
+     "hesap": 0.126,
+     "rastgele": 0.017
+    }
+   }
+  },
+  {
+   "ens": "NDX",
+   "n": 570,
+   "model": "ny7",
+   "hizalama_giris_cikis": 0.635
+  },
+  {
+   "ens": "OIL",
+   "n": 68,
+   "model": "",
+   "hizalama_giris_cikis": -1.0
+  },
+  {
+   "ens": "XAU",
+   "n": 2626,
+   "model": "ny7",
+   "hizalama_giris_cikis": 0.903,
+   "kirilim": {
+    "5dk": {
+     "hesap": 0.53,
+     "rastgele": 0.127
+    },
+    "15dk": {
+     "hesap": 0.454,
+     "rastgele": 0.071
+    },
+    "60dk": {
+     "hesap": 0.428,
+     "rastgele": 0.03
+    },
+    "240dk": {
+     "hesap": 0.403,
+     "rastgele": 0.013
+    }
+   }
+  }
+ ],
+ "kopya": {
+  "n": 3643,
+  "gun": 266,
+  "kendi_bp": 4.778,
+  "gercek_bp": 3.68,
+  "plasebo_bp": 1.062,
+  "fark_bp": 2.618,
+  "ters_bp": -7.078,
+  "gercek_stres_bp": 2.919,
+  "P_fark_pozitif": 0.829,
+  "yari1_fark": 4.382,
+  "yari2_fark": 0.854,
+  "esik_P": 0.9,
+  "hukum": "X",
+  "enstruman": {
+   "AUDUSD": {
+    "n": 102,
+    "gun": 40,
+    "kendi_bp": 3.953,
+    "gercek_bp": 2.85,
+    "plasebo_bp": 2.128,
+    "fark_bp": 0.722,
+    "ters_bp": -6.245,
+    "gercek_stres_bp": 2.108,
+    "P_fark_pozitif": 0.603,
+    "yari1_fark": -3.869,
+    "yari2_fark": 5.313,
+    "esik_P": 0.9,
+    "hukum": "X"
+   },
+   "EURAUD": {
+    "n": 304,
+    "gun": 115,
+    "kendi_bp": 3.518,
+    "gercek_bp": 1.98,
+    "plasebo_bp": -3.85,
+    "fark_bp": 5.83,
+    "ters_bp": -8.891,
+    "gercek_stres_bp": 0.717,
+    "P_fark_pozitif": 1.0,
+    "yari1_fark": 5.037,
+    "yari2_fark": 6.622,
+    "esik_P": 0.9,
+    "hukum": "B"
+   },
+   "EURUSD": {
+    "n": 130,
+    "gun": 86,
+    "kendi_bp": 3.002,
+    "gercek_bp": 2.811,
+    "plasebo_bp": -2.23,
+    "fark_bp": 5.041,
+    "ters_bp": -3.341,
+    "gercek_stres_bp": 2.679,
+    "P_fark_pozitif": 0.979,
+    "yari1_fark": 4.865,
+    "yari2_fark": 5.217,
+    "esik_P": 0.9,
+    "hukum": "B"
+   },
+   "GBPAUD": {
+    "n": 386,
+    "gun": 123,
+    "kendi_bp": 1.898,
+    "gercek_bp": 0.58,
+    "plasebo_bp": -5.278,
+    "fark_bp": 5.858,
+    "ters_bp": -7.799,
+    "gercek_stres_bp": -0.78,
+    "P_fark_pozitif": 1.0,
+    "yari1_fark": 7.069,
+    "yari2_fark": 4.647,
+    "esik_P": 0.9,
+    "hukum": "X"
+   },
+   "GBPUSD": {
+    "n": 95,
+    "gun": 36,
+    "kendi_bp": -1.155,
+    "gercek_bp": -1.887,
+    "plasebo_bp": -1.802,
+    "fark_bp": -0.085,
+    "ters_bp": 0.537,
+    "gercek_stres_bp": -2.216,
+    "P_fark_pozitif": 0.48,
+    "yari1_fark": 2.96,
+    "yari2_fark": -3.066,
+    "esik_P": 0.9,
+    "hukum": "X"
+   },
+   "XAU": {
+    "n": 2626,
+    "gun": 138,
+    "kendi_bp": 5.682,
+    "gercek_bp": 4.609,
+    "plasebo_bp": 2.788,
+    "fark_bp": 1.821,
+    "ters_bp": -7.255,
+    "gercek_stres_bp": 3.947,
+    "P_fark_pozitif": 0.69,
+    "yari1_fark": 3.137,
+    "yari2_fark": 0.505,
+    "esik_P": 0.9,
+    "hukum": "X"
+   }
+  }
+ }
+}

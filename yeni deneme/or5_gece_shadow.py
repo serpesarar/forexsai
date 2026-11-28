@@ -38,6 +38,14 @@ import caprev_shadow as cs   # saat dilimi yardımcıları; emir göndermez
 
 HERE = Path(__file__).resolve().parent
 EVENTS_JSONL = HERE / "or5_gece_shadow.jsonl"
+_SON_HATA: dict[str, str] = {}
+
+
+def _uyar(log, anahtar: str, mesaj: str) -> None:
+    """Gölge hatasını WARNING ile görünür yap; aynı hata her döngüde tekrar yazılmasın (log seli olmasın)."""
+    if _SON_HATA.get(anahtar) != mesaj:
+        _SON_HATA[anahtar] = mesaj
+        log.warning(mesaj)
 STATE_FILE = HERE / "or5_gece_state.json"
 ORB_SHADOW_JSONL = HERE / "orb_vix_shadow.jsonl"
 CANLI_OLAYLAR = HERE / "kural_canli_olaylar.jsonl"
@@ -259,7 +267,7 @@ def _resolve_open(mt5, log, resolve_symbol, offset_fn, st: dict, now: float) -> 
             else:
                 out["status"] = "open"
         except Exception as exc:     # tek olayın hatası diğerini bozmasın
-            log.debug("or5_gece çözüm hatası: %s", exc)
+            _uyar(log, "cozum", f"or5_gece çözüm hatası: {exc!r}")
             still.append(ev); continue
         if out["status"] == "open":
             changed = changed or out != ev
@@ -287,7 +295,7 @@ def poll(mt5, log, resolve_symbol, offset_fn, now: float | None = None, force: b
         try:
             changed = _tara(mt5, log, resolve_symbol, offset_fn, st, now, prof) or changed
         except Exception as exc:          # bir kolun hatası diğerini durdurmasın
-            log.debug("or5_gece %s tarama hatası: %s", prof["etiket"], exc)
+            _uyar(log, prof["etiket"], f"or5_gece {prof['etiket']} tarama hatası: {exc!r}")
     today = cs.to_local(now, TZ)[0]
     if st["open"]:
         changed = _resolve_open(mt5, log, resolve_symbol, offset_fn, st, now) or changed

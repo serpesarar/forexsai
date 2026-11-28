@@ -1,0 +1,425 @@
+{
+ "2268766": {
+  "isim": "Soma PureGold",
+  "sayfa": {
+   "growth_pct": 1138,
+   "weeks": 107,
+   "trades": 7392,
+   "win_pct": 52,
+   "pf": 1.31,
+   "drawdown_pct": 29
+  },
+  "islem": {
+   "n": 7392,
+   "donem": [
+    "2024-11-07",
+    "2026-11-20"
+   ],
+   "net_usd": 41063.3,
+   "isabet": 0.52,
+   "PF_usd": 1.319,
+   "en_iyi_%5_islemin_net_payi": 2.12,
+   "en_kotu_islem_usd": -995.0
+  },
+  "lot_etkisi": {
+   "lot_min_maks": [
+    0.01,
+    25.0
+   ],
+   "lot_zaman_korelasyonu": 0.048,
+   "en_buyuk_%10_lotun_net_payi": -0.09,
+   "esit_lot_ort_bp": 4.251,
+   "esit_lot_P(bp>0)": 0.9995,
+   "esit_lot_yarilar_bp": [
+    2.198,
+    6.304
+   ]
+  },
+  "yillik": {
+   "2024": {
+    "n": 387,
+    "net_usd": 424.5,
+    "ort_bp": 2.31
+   },
+   "2025": {
+    "n": 4078,
+    "net_usd": 8055.3,
+    "ort_bp": 2.06
+   },
+   "2026": {
+    "n": 2927,
+    "net_usd": 32583.5,
+    "ort_bp": 7.56
+   }
+  },
+  "kopya_ayristirma": {
+   "n": 2443,
+   "kendi_bp": 9.61,
+   "gercek": 7.78,
+   "plasebo": 7.07,
+   "trend_kurali": 7.61,
+   "hep_alis": 2.57,
+   "ters": -10.75,
+   "gercek_stres": 7.04,
+   "maliyet_ve_gecikme_bp": 1.83,
+   "zamanlama_bp(kopya−plasebo)": 0.71,
+   "zamanlama_P": 0.604,
+   "yon_payi_bp(plasebo)": 7.07,
+   "kopya_P(>0)": 0.9935,
+   "ens": {
+    "XAU": 2121,
+    "DAX": 322
+   }
+  }
+ },
+ "2347514": {
+  "isim": "CWDT BAXP",
+  "sayfa": {
+   "growth_pct": 86,
+   "weeks": 64,
+   "trades": 6149,
+   "win_pct": 65,
+   "pf": 1.19,
+   "drawdown_pct": 28
+  },
+  "islem": {
+   "n": 6149,
+   "donem": [
+    "2025-09-04",
+    "2026-11-20"
+   ],
+   "net_usd": 85797.5,
+   "isabet": 0.653,
+   "PF_usd": 1.196,
+   "en_iyi_%5_islemin_net_payi": 3.04,
+   "en_kotu_islem_usd": -5659.8
+  },
+  "lot_etkisi": {
+   "lot_min_maks": [
+    0.01,
+    66.32
+   ],
+   "lot_zaman_korelasyonu": -0.113,
+   "en_buyuk_%10_lotun_net_payi": -0.09,
+   "esit_lot_ort_bp": 2.377,
+   "esit_lot_P(bp>0)": 0.9095,
+   "esit_lot_yarilar_bp": [
+    1.694,
+    3.06
+   ]
+  },
+  "yillik": {
+   "2025": {
+    "n": 1133,
+    "net_usd": 30947.0,
+    "ort_bp": 4.27
+   },
+   "2026": {
+    "n": 5016,
+    "net_usd": 54850.6,
+    "ort_bp": 1.95
+   }
+  },
+  "kopya_ayristirma": {
+   "n": 2953,
+   "kendi_bp": 5.28,
+   "gercek": 4.26,
+   "plasebo": 2.42,
+   "trend_kurali": 4.02,
+   "hep_alis": 0.14,
+   "ters": -6.8,
+   "gercek_stres": 3.63,
+   "maliyet_ve_gecikme_bp": 1.02,
+   "zamanlama_bp(kopya−plasebo)": 1.84,
+   "zamanlama_P": 0.7135,
+   "yon_payi_bp(plasebo)": 2.42,
+   "kopya_P(>0)": 0.8952,
+   "ens": {
+    "XAU": 2626,
+    "EURUSD": 130,
+    "AUDUSD": 102,
+    "GBPUSD": 95
+   }
+  }
+ },
+ "2111391": {
+  "isim": "TirolRisk",
+  "sayfa": {
+   "growth_pct": 83,
+   "weeks": 160,
+   "trades": 1030,
+   "win_pct": 69,
+   "pf": 1.18,
+   "drawdown_pct": 33
+  },
+  "islem": {
+   "n": 1030,
+   "donem": [
+    "2023-10-30",
+    "2026-11-17"
+   ],
+   "net_usd": 434.6,
+   "isabet": 0.691,
+   "PF_usd": 1.184,
+   "en_iyi_%5_islemin_net_payi": 1.95,
+   "en_kotu_islem_usd": -27.0
+  },
+  "lot_etkisi": {
+   "lot_min_maks": [
+    0.01,
+    0.01
+   ],
+   "lot_zaman_korelasyonu": 0.0,
+   "en_buyuk_%10_lotun_net_payi": 1.0,
+   "esit_lot_ort_bp": 4.606,
+   "esit_lot_P(bp>0)": 0.9217,
+   "esit_lot_yarilar_bp": [
+    7.176,
+    2.035
+   ]
+  },
+  "yillik": {
+   "2023": {
+    "n": 51,
+    "net_usd": 34.9,
+    "ort_bp": 13.34
+   },
+   "2024": {
+    "n": 376,
+    "net_usd": 253.1,
+    "ort_bp": 8.58
+   },
+   "2025": {
+    "n": 354,
+    "net_usd": 250.5,
+    "ort_bp": 7.14
+   },
+   "2026": {
+    "n": 249,
+    "net_usd": -103.9,
+    "ort_bp": -6.79
+   }
+  },
+  "kopya_ayristirma": {
+   "n": 506,
+   "kendi_bp": 7.14,
+   "gercek": 6.7,
+   "plasebo": 19.79,
+   "trend_kurali": 5.64,
+   "hep_alis": 2.82,
+   "ters": -8.76,
+   "gercek_stres": 6.19,
+   "maliyet_ve_gecikme_bp": 0.44,
+   "zamanlama_bp(kopya−plasebo)": -13.09,
+   "zamanlama_P": 0.0,
+   "yon_payi_bp(plasebo)": 19.79,
+   "kopya_P(>0)": 0.9728,
+   "ens": {
+    "EURUSD": 142,
+    "XAU": 120,
+    "GBPUSD": 98,
+    "AUDUSD": 86,
+    "USDCAD": 60
+   }
+  }
+ },
+ "2269966": {
+  "isim": "BreakZone",
+  "sayfa": {
+   "growth_pct": 1992,
+   "weeks": 109,
+   "trades": 456,
+   "win_pct": 75,
+   "pf": 1.37,
+   "drawdown_pct": 52
+  },
+  "islem": {
+   "n": 456,
+   "donem": [
+    "2024-10-22",
+    "2026-11-20"
+   ],
+   "net_usd": 431.3,
+   "isabet": 0.739,
+   "PF_usd": 1.398,
+   "en_iyi_%5_islemin_net_payi": 0.86,
+   "en_kotu_islem_usd": -28.2
+  },
+  "lot_etkisi": {
+   "lot_min_maks": [
+    0.01,
+    0.04
+   ],
+   "lot_zaman_korelasyonu": 0.631,
+   "en_buyuk_%10_lotun_net_payi": 0.83,
+   "esit_lot_ort_bp": 1.733,
+   "esit_lot_P(bp>0)": 0.9998,
+   "esit_lot_yarilar_bp": [
+    2.118,
+    1.348
+   ]
+  },
+  "yillik": {
+   "2024": {
+    "n": 32,
+    "net_usd": 58.9,
+    "ort_bp": 7.44
+   },
+   "2025": {
+    "n": 246,
+    "net_usd": 114.0,
+    "ort_bp": 1.07
+   },
+   "2026": {
+    "n": 178,
+    "net_usd": 258.4,
+    "ort_bp": 1.62
+   }
+  },
+  "kopya_ayristirma": {
+   "n": 452,
+   "kendi_bp": 1.71,
+   "gercek": -0.69,
+   "plasebo": -1.18,
+   "trend_kurali": -0.45,
+   "hep_alis": -1.76,
+   "ters": -2.51,
+   "gercek_stres": -1.49,
+   "maliyet_ve_gecikme_bp": 2.4,
+   "zamanlama_bp(kopya−plasebo)": 0.49,
+   "zamanlama_P": 0.7765,
+   "yon_payi_bp(plasebo)": -1.18,
+   "kopya_P(>0)": 0.1348,
+   "ens": {
+    "XAU": 452
+   }
+  }
+ },
+ "2361794": {
+  "isim": "AI Wall Street",
+  "sayfa": {
+   "growth_pct": 83,
+   "weeks": 80,
+   "trades": 605,
+   "win_pct": 66,
+   "pf": 1.21,
+   "drawdown_pct": 16
+  },
+  "islem": {
+   "n": 605,
+   "donem": [
+    "2025-05-12",
+    "2026-11-19"
+   ],
+   "net_usd": 142.2,
+   "isabet": 0.664,
+   "PF_usd": 1.212,
+   "en_iyi_%5_islemin_net_payi": 1.69,
+   "en_kotu_islem_usd": -21.1
+  },
+  "lot_etkisi": {
+   "lot_min_maks": [
+    0.1,
+    0.3
+   ],
+   "lot_zaman_korelasyonu": -0.264,
+   "en_buyuk_%10_lotun_net_payi": -0.19,
+   "esit_lot_ort_bp": 0.823,
+   "esit_lot_P(bp>0)": 0.9487,
+   "esit_lot_yarilar_bp": [
+    1.191,
+    0.456
+   ]
+  },
+  "yillik": {
+   "2025": {
+    "n": 333,
+    "net_usd": 101.0,
+    "ort_bp": 0.92
+   },
+   "2026": {
+    "n": 272,
+    "net_usd": 41.2,
+    "ort_bp": 0.7
+   }
+  },
+  "kopya_ayristirma": {
+   "n": 352,
+   "kendi_bp": 0.77,
+   "gercek": -0.41,
+   "plasebo": -0.55,
+   "trend_kurali": -0.46,
+   "hep_alis": -1.85,
+   "ters": -1.89,
+   "gercek_stres": -0.99,
+   "maliyet_ve_gecikme_bp": 1.18,
+   "zamanlama_bp(kopya−plasebo)": 0.14,
+   "zamanlama_P": 0.0,
+   "yon_payi_bp(plasebo)": -0.55,
+   "kopya_P(>0)": 0.0,
+   "ens": {
+    "NDX": 352
+   }
+  }
+ },
+ "2103795": {
+  "isim": "Bitcoin Scalp Pro",
+  "sayfa": {
+   "growth_pct": 83,
+   "weeks": 162,
+   "trades": 1317,
+   "win_pct": 40,
+   "pf": 1.02,
+   "drawdown_pct": 71
+  },
+  "islem": {
+   "n": 1317,
+   "donem": [
+    "2023-10-20",
+    "2026-11-20"
+   ],
+   "net_usd": 834.6,
+   "isabet": 0.408,
+   "PF_usd": 1.027,
+   "en_iyi_%5_islemin_net_payi": 8.71,
+   "en_kotu_islem_usd": -158.4
+  },
+  "lot_etkisi": {
+   "lot_min_maks": [
+    0.03,
+    0.33
+   ],
+   "lot_zaman_korelasyonu": -0.142,
+   "en_buyuk_%10_lotun_net_payi": -1.69,
+   "esit_lot_ort_bp": 1.296,
+   "esit_lot_P(bp>0)": 0.8095,
+   "esit_lot_yarilar_bp": [
+    2.294,
+    0.3
+   ]
+  },
+  "yillik": {
+   "2023": {
+    "n": 63,
+    "net_usd": -105.1,
+    "ort_bp": -3.48
+   },
+   "2024": {
+    "n": 394,
+    "net_usd": 997.1,
+    "ort_bp": 4.78
+   },
+   "2025": {
+    "n": 543,
+    "net_usd": -1098.8,
+    "ort_bp": -1.68
+   },
+   "2026": {
+    "n": 317,
+    "net_usd": 1041.4,
+    "ort_bp": 3.01
+   }
+  },
+  "kopya_ayristirma": null
+ }
+}

@@ -1,0 +1,7 @@
+cift,olay_a,olay_b,ortak,ortak_payi_a,plasebo_ort,b_gecikme_medyan_sn,ayni_saniye
+Soma×CWDT,648,832,532,0.821,0.3,-3.0,0.11
+Soma×BreakZone,1238,446,117,0.095,0.3,1.0,0.18
+Soma×TirolRisk,1230,75,181,0.147,0.1,0.0,0.12
+CWDT×BreakZone,834,265,90,0.108,0.2,-1.0,0.1
+CWDT×TirolRisk,824,38,105,0.127,0.0,-2.0,0.08
+BreakZone×TirolRisk,452,77,5,0.011,0.0,1.0,0.0

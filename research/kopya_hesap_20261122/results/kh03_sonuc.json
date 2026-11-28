@@ -1,0 +1,392 @@
+{
+ "n_test": 5,
+ "hizalama": {
+  "2111391": [
+   {
+    "ens": "AUDUSD",
+    "n": 86,
+    "model": "ny7",
+    "hizalama": 0.93
+   },
+   {
+    "ens": "EURUSD",
+    "n": 142,
+    "model": "ny7",
+    "hizalama": 0.93
+   },
+   {
+    "ens": "GBPUSD",
+    "n": 98,
+    "model": "ny7",
+    "hizalama": 0.959
+   },
+   {
+    "ens": "USDCAD",
+    "n": 60,
+    "model": "ny7",
+    "hizalama": 0.95
+   },
+   {
+    "ens": "XAU",
+    "n": 120,
+    "model": "ny7",
+    "hizalama": 0.858
+   }
+  ],
+  "2268766": [
+   {
+    "ens": "DAX",
+    "n": 322,
+    "model": "ny7",
+    "hizalama": 0.96
+   },
+   {
+    "ens": "NDX",
+    "n": 2400,
+    "model": "ny7",
+    "hizalama": 0.876
+   },
+   {
+    "ens": "OIL",
+    "n": 152,
+    "model": "",
+    "hizalama": -1.0
+   },
+   {
+    "ens": "XAU",
+    "n": 2121,
+    "model": "ny7",
+    "hizalama": 0.965
+   }
+  ],
+  "2269966": [
+   {
+    "ens": "XAU",
+    "n": 452,
+    "model": "ny7",
+    "hizalama": 0.92
+   }
+  ],
+  "2347514": [
+   {
+    "ens": "AUDUSD",
+    "n": 102,
+    "model": "ny7",
+    "hizalama": 0.951
+   },
+   {
+    "ens": "DAX",
+    "n": 439,
+    "model": "ny7",
+    "hizalama": 0.779
+   },
+   {
+    "ens": "EURUSD",
+    "n": 130,
+    "model": "ny7",
+    "hizalama": 1.0
+   },
+   {
+    "ens": "GBPUSD",
+    "n": 95,
+    "model": "ny7",
+    "hizalama": 0.968
+   },
+   {
+    "ens": "NDX",
+    "n": 570,
+    "model": "ny7",
+    "hizalama": 0.779
+   },
+   {
+    "ens": "OIL",
+    "n": 68,
+    "model": "",
+    "hizalama": -1.0
+   },
+   {
+    "ens": "XAU",
+    "n": 2626,
+    "model": "ny7",
+    "hizalama": 0.938
+   }
+  ],
+  "2361794": [
+   {
+    "ens": "NDX",
+    "n": 352,
+    "model": "ny7",
+    "hizalama": 0.949
+   }
+  ]
+ },
+ "hesap": {
+  "2111391": {
+   "n": 385,
+   "gun": 205,
+   "kendi_bp": 6.611,
+   "gercek_bp": 16.706,
+   "plasebo_bp": 28.923,
+   "fark_bp": -12.217,
+   "ters_bp": -18.192,
+   "gercek_stres_bp": 16.334,
+   "P_fark_pozitif": 0.0,
+   "yari1_fark": -16.677,
+   "yari2_fark": -7.781,
+   "esik_P": 0.98,
+   "hukum": "X"
+  },
+  "2268766": {
+   "n": 2443,
+   "gun": 303,
+   "kendi_bp": 9.61,
+   "gercek_bp": 9.719,
+   "plasebo_bp": 8.059,
+   "fark_bp": 1.66,
+   "ters_bp": -12.687,
+   "gercek_stres_bp": 8.978,
+   "P_fark_pozitif": 0.722,
+   "yari1_fark": 5.464,
+   "yari2_fark": -2.141,
+   "esik_P": 0.98,
+   "hukum": "X"
+  },
+  "2269966": {
+   "n": 452,
+   "gun": 298,
+   "kendi_bp": 1.712,
+   "gercek_bp": -0.451,
+   "plasebo_bp": -1.123,
+   "fark_bp": 0.672,
+   "ters_bp": -2.75,
+   "gercek_stres_bp": -1.251,
+   "P_fark_pozitif": 0.876,
+   "yari1_fark": 0.664,
+   "yari2_fark": 0.68,
+   "esik_P": 0.98,
+   "hukum": "X"
+  },
+  "2347514": {
+   "n": 2951,
+   "gun": 217,
+   "kendi_bp": 5.571,
+   "gercek_bp": 5.125,
+   "plasebo_bp": 3.065,
+   "fark_bp": 2.06,
+   "ters_bp": -7.663,
+   "gercek_stres_bp": 4.495,
+   "P_fark_pozitif": 0.737,
+   "yari1_fark": 3.31,
+   "yari2_fark": 0.812,
+   "esik_P": 0.98,
+   "hukum": "X"
+  },
+  "2361794": {
+   "n": 340,
+   "gun": 208,
+   "kendi_bp": 0.724,
+   "gercek_bp": -0.271,
+   "plasebo_bp": -0.4,
+   "fark_bp": 0.129,
+   "ters_bp": -2.03,
+   "gercek_stres_bp": -0.849,
+   "P_fark_pozitif": 0.574,
+   "yari1_fark": 0.981,
+   "yari2_fark": -0.724,
+   "esik_P": 0.98,
+   "hukum": "X"
+  }
+ },
+ "hesap_ens": {
+  "2111391": {
+   "AUDUSD": {
+    "n": 85,
+    "gun": 83,
+    "kendi_bp": 7.401,
+    "gercek_bp": 10.816,
+    "plasebo_bp": 22.291,
+    "fark_bp": -11.475,
+    "ters_bp": -13.759,
+    "gercek_stres_bp": 10.08,
+    "P_fark_pozitif": 0.013,
+    "yari1_fark": -12.784,
+    "yari2_fark": -10.197,
+    "esik_P": 0.98,
+    "hukum": "X"
+   },
+   "EURUSD": {
+    "n": 142,
+    "gun": 75,
+    "kendi_bp": 18.552,
+    "gercek_bp": 39.132,
+    "plasebo_bp": 48.603,
+    "fark_bp": -9.47,
+    "ters_bp": -39.691,
+    "gercek_stres_bp": 38.997,
+    "P_fark_pozitif": 0.077,
+    "yari1_fark": -15.405,
+    "yari2_fark": -3.536,
+    "esik_P": 0.98,
+    "hukum": "X"
+   },
+   "GBPUSD": {
+    "n": 98,
+    "gun": 44,
+    "kendi_bp": -7.214,
+    "gercek_bp": -0.861,
+    "plasebo_bp": 16.451,
+    "fark_bp": -17.312,
+    "ters_bp": -0.542,
+    "gercek_stres_bp": -1.219,
+    "P_fark_pozitif": 0.005,
+    "yari1_fark": -21.374,
+    "yari2_fark": -13.251,
+    "esik_P": 0.98,
+    "hukum": "X"
+   },
+   "USDCAD": {
+    "n": 60,
+    "gun": 50,
+    "kendi_bp": -0.186,
+    "gercek_bp": 0.666,
+    "plasebo_bp": 12.115,
+    "fark_bp": -11.449,
+    "ters_bp": -2.422,
+    "gercek_stres_bp": 0.23,
+    "P_fark_pozitif": 0.012,
+    "yari1_fark": -20.627,
+    "yari2_fark": -2.271,
+    "esik_P": 0.98,
+    "hukum": "X"
+   }
+  },
+  "2268766": {
+   "DAX": {
+    "n": 322,
+    "gun": 152,
+    "kendi_bp": -2.221,
+    "gercek_bp": -1.588,
+    "plasebo_bp": 0.703,
+    "fark_bp": -2.291,
+    "ters_bp": -0.546,
+    "gercek_stres_bp": -2.121,
+    "P_fark_pozitif": 0.108,
+    "yari1_fark": -3.032,
+    "yari2_fark": -1.55,
+    "esik_P": 0.98,
+    "hukum": "X"
+   },
+   "XAU": {
+    "n": 2121,
+    "gun": 209,
+    "kendi_bp": 11.407,
+    "gercek_bp": 11.436,
+    "plasebo_bp": 9.176,
+    "fark_bp": 2.26,
+    "ters_bp": -14.53,
+    "gercek_stres_bp": 10.663,
+    "P_fark_pozitif": 0.754,
+    "yari1_fark": 4.982,
+    "yari2_fark": -0.46,
+    "esik_P": 0.98,
+    "hukum": "X"
+   }
+  },
+  "2269966": {
+   "XAU": {
+    "n": 452,
+    "gun": 298,
+    "kendi_bp": 1.712,
+    "gercek_bp": -0.451,
+    "plasebo_bp": -1.123,
+    "fark_bp": 0.672,
+    "ters_bp": -2.75,
+    "gercek_stres_bp": -1.251,
+    "P_fark_pozitif": 0.872,
+    "yari1_fark": 0.664,
+    "yari2_fark": 0.68,
+    "esik_P": 0.98,
+    "hukum": "X"
+   }
+  },
+  "2347514": {
+   "AUDUSD": {
+    "n": 102,
+    "gun": 40,
+    "kendi_bp": 3.953,
+    "gercek_bp": 5.818,
+    "plasebo_bp": 3.69,
+    "fark_bp": 2.128,
+    "ters_bp": -9.189,
+    "gercek_stres_bp": 5.076,
+    "P_fark_pozitif": 0.758,
+    "yari1_fark": -0.551,
+    "yari2_fark": 4.807,
+    "esik_P": 0.98,
+    "hukum": "X"
+   },
+   "EURUSD": {
+    "n": 128,
+    "gun": 85,
+    "kendi_bp": 9.586,
+    "gercek_bp": 10.298,
+    "plasebo_bp": 6.261,
+    "fark_bp": 4.037,
+    "ters_bp": -10.831,
+    "gercek_stres_bp": 10.164,
+    "P_fark_pozitif": 0.987,
+    "yari1_fark": 6.546,
+    "yari2_fark": 1.528,
+    "esik_P": 0.98,
+    "hukum": "B"
+   },
+   "GBPUSD": {
+    "n": 95,
+    "gun": 36,
+    "kendi_bp": -1.155,
+    "gercek_bp": -1.853,
+    "plasebo_bp": -1.546,
+    "fark_bp": -0.308,
+    "ters_bp": 0.504,
+    "gercek_stres_bp": -2.183,
+    "P_fark_pozitif": 0.416,
+    "yari1_fark": 2.965,
+    "yari2_fark": -3.512,
+    "esik_P": 0.98,
+    "hukum": "X"
+   },
+   "XAU": {
+    "n": 2626,
+    "gun": 138,
+    "kendi_bp": 5.682,
+    "gercek_bp": 5.099,
+    "plasebo_bp": 3.052,
+    "fark_bp": 2.047,
+    "ters_bp": -7.745,
+    "gercek_stres_bp": 4.437,
+    "P_fark_pozitif": 0.721,
+    "yari1_fark": 3.775,
+    "yari2_fark": 0.319,
+    "esik_P": 0.98,
+    "hukum": "X"
+   }
+  },
+  "2361794": {
+   "NDX": {
+    "n": 340,
+    "gun": 208,
+    "kendi_bp": 0.724,
+    "gercek_bp": -0.271,
+    "plasebo_bp": -0.4,
+    "fark_bp": 0.129,
+    "ters_bp": -2.03,
+    "gercek_stres_bp": -0.849,
+    "P_fark_pozitif": 0.579,
+    "yari1_fark": 0.981,
+    "yari2_fark": -0.724,
+    "esik_P": 0.98,
+    "hukum": "X"
+   }
+  }
+ }
+}

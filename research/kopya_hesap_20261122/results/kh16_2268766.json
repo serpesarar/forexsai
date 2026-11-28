@@ -1,0 +1,181 @@
+{
+ "hesap": "2268766",
+ "isim": "Soma PureGold",
+ "hukum": "ZAYIF",
+ "neden": [
+  "uyarı: en iyi %5 işlem net kârın %212'i",
+  "kopya/plasebo ✗"
+ ],
+ "mekanizma": {
+  "sinyal": 3045,
+  "izgara_payi": 0.015,
+  "maks_derinlik_sinyal": 10,
+  "isabet": 0.52,
+  "kazanc_kayip": 1.215,
+  "tutus_medyan_dk": 45.1,
+  "sinif": "YONLU"
+ },
+ "islem_kaniti": {
+  "isim": "Soma PureGold",
+  "sayfa": {
+   "growth_pct": 1138,
+   "weeks": 107,
+   "trades": 7392,
+   "win_pct": 52,
+   "pf": 1.31,
+   "drawdown_pct": 29
+  },
+  "islem": {
+   "n": 7392,
+   "donem": [
+    "2024-11-07",
+    "2026-11-20"
+   ],
+   "net_usd": 41063.3,
+   "isabet": 0.52,
+   "PF_usd": 1.319,
+   "en_iyi_%5_islemin_net_payi": 2.12,
+   "en_kotu_islem_usd": -995.0
+  },
+  "lot_etkisi": {
+   "lot_min_maks": [
+    0.01,
+    25.0
+   ],
+   "lot_zaman_korelasyonu": 0.048,
+   "en_buyuk_%10_lotun_net_payi": -0.09,
+   "esit_lot_ort_bp": 4.251,
+   "esit_lot_P(bp>0)": 0.9992,
+   "esit_lot_yarilar_bp": [
+    2.198,
+    6.304
+   ]
+  },
+  "yillik": {
+   "2024": {
+    "n": 387,
+    "net_usd": 424.5,
+    "ort_bp": 2.31
+   },
+   "2025": {
+    "n": 4078,
+    "net_usd": 8055.3,
+    "ort_bp": 2.06
+   },
+   "2026": {
+    "n": 2927,
+    "net_usd": 32583.5,
+    "ort_bp": 7.56
+   }
+  }
+ },
+ "hizalama": [
+  {
+   "ens": "DAX",
+   "n": 322,
+   "model": "ny7",
+   "hizalama_giris_cikis": 0.944,
+   "kirilim": {
+    "5dk": {
+     "hesap": 0.457,
+     "rastgele": 0.129
+    },
+    "15dk": {
+     "hesap": 0.373,
+     "rastgele": 0.071
+    },
+    "60dk": {
+     "hesap": 0.245,
+     "rastgele": 0.033
+    },
+    "240dk": {
+     "hesap": 0.102,
+     "rastgele": 0.015
+    }
+   }
+  },
+  {
+   "ens": "NDX",
+   "n": 2400,
+   "model": "ny7",
+   "hizalama_giris_cikis": 0.826
+  },
+  {
+   "ens": "OIL",
+   "n": 152,
+   "model": "",
+   "hizalama_giris_cikis": -1.0
+  },
+  {
+   "ens": "XAU",
+   "n": 2121,
+   "model": "ny7",
+   "hizalama_giris_cikis": 0.962,
+   "kirilim": {
+    "5dk": {
+     "hesap": 0.477,
+     "rastgele": 0.135
+    },
+    "15dk": {
+     "hesap": 0.42,
+     "rastgele": 0.078
+    },
+    "60dk": {
+     "hesap": 0.388,
+     "rastgele": 0.035
+    },
+    "240dk": {
+     "hesap": 0.365,
+     "rastgele": 0.014
+    }
+   }
+  }
+ ],
+ "kopya": {
+  "n": 2443,
+  "gun": 303,
+  "kendi_bp": 9.61,
+  "gercek_bp": 7.779,
+  "plasebo_bp": 6.876,
+  "fark_bp": 0.903,
+  "ters_bp": -10.751,
+  "gercek_stres_bp": 7.037,
+  "P_fark_pozitif": 0.636,
+  "yari1_fark": 3.216,
+  "yari2_fark": -1.409,
+  "esik_P": 0.983,
+  "hukum": "X",
+  "enstruman": {
+   "DAX": {
+    "n": 322,
+    "gun": 152,
+    "kendi_bp": -2.221,
+    "gercek_bp": -1.998,
+    "plasebo_bp": 0.652,
+    "fark_bp": -2.65,
+    "ters_bp": -0.144,
+    "gercek_stres_bp": -2.532,
+    "P_fark_pozitif": 0.073,
+    "yari1_fark": -3.881,
+    "yari2_fark": -1.418,
+    "esik_P": 0.983,
+    "hukum": "X"
+   },
+   "XAU": {
+    "n": 2121,
+    "gun": 209,
+    "kendi_bp": 11.407,
+    "gercek_bp": 9.263,
+    "plasebo_bp": 7.821,
+    "fark_bp": 1.442,
+    "ters_bp": -12.361,
+    "gercek_stres_bp": 8.49,
+    "P_fark_pozitif": 0.674,
+    "yari1_fark": 2.472,
+    "yari2_fark": 0.413,
+    "esik_P": 0.983,
+    "hukum": "X"
+   }
+  }
+ }
+}

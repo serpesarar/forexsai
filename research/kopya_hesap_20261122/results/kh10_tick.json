@@ -1,0 +1,150 @@
+{
+ "BreakZone Scalper": {
+  "n": 455,
+  "dislanan_uzun": 1,
+  "kendi_bp": 1.73,
+  "taban_fark_medyan": -0.055,
+  "gecikme": {
+   "0sn": {
+    "n": 455,
+    "ort_bp": 2.671,
+    "isabet": 0.712,
+    "P": 1.0,
+    "yari1": 2.796,
+    "yari2": 2.547,
+    "spread_bp_medyan": 1.7,
+    "kendi_ile_korelasyon": 0.914,
+    "kendi_eksi_t0_bp": -0.941
+   },
+   "1sn": {
+    "n": 455,
+    "ort_bp": -0.404,
+    "isabet": 0.576,
+    "P": 0.209,
+    "yari1": 0.443,
+    "yari2": -1.248,
+    "spread_bp_medyan": 1.8
+   },
+   "2sn": {
+    "n": 455,
+    "ort_bp": -0.213,
+    "isabet": 0.565,
+    "P": 0.3386,
+    "yari1": 0.615,
+    "yari2": -1.038,
+    "spread_bp_medyan": 1.78
+   },
+   "5sn": {
+    "n": 455,
+    "ort_bp": -0.415,
+    "isabet": 0.538,
+    "P": 0.1828,
+    "yari1": 0.503,
+    "yari2": -1.329,
+    "spread_bp_medyan": 1.73
+   },
+   "10sn": {
+    "n": 455,
+    "ort_bp": -0.613,
+    "isabet": 0.503,
+    "P": 0.0998,
+    "yari1": 0.25,
+    "yari2": -1.472,
+    "spread_bp_medyan": 1.73
+   },
+   "30sn": {
+    "n": 455,
+    "ort_bp": -1.324,
+    "isabet": 0.435,
+    "P": 0.002,
+    "yari1": -0.828,
+    "yari2": -1.818,
+    "spread_bp_medyan": 1.73
+   },
+   "60sn": {
+    "n": 455,
+    "ort_bp": -1.43,
+    "isabet": 0.382,
+    "P": 0.0004,
+    "yari1": -1.266,
+    "yari2": -1.593,
+    "spread_bp_medyan": 1.76
+   }
+  },
+  "hukum": "X"
+ },
+ "AI Wall Street": {
+  "n": 355,
+  "dislanan_uzun": 1,
+  "kendi_bp": 0.802,
+  "taban_fark_medyan": -0.917,
+  "gecikme": {
+   "0sn": {
+    "n": 353,
+    "ort_bp": 2.455,
+    "isabet": 0.768,
+    "P": 0.9992,
+    "yari1": 2.476,
+    "yari2": 2.435,
+    "spread_bp_medyan": 0.46,
+    "kendi_ile_korelasyon": 0.97,
+    "kendi_eksi_t0_bp": -1.686
+   },
+   "1sn": {
+    "n": 353,
+    "ort_bp": 0.769,
+    "isabet": 0.643,
+    "P": 0.8704,
+    "yari1": 0.75,
+    "yari2": 0.788,
+    "spread_bp_medyan": 0.47
+   },
+   "2sn": {
+    "n": 353,
+    "ort_bp": 0.77,
+    "isabet": 0.635,
+    "P": 0.868,
+    "yari1": 0.695,
+    "yari2": 0.845,
+    "spread_bp_medyan": 0.47
+   },
+   "5sn": {
+    "n": 355,
+    "ort_bp": 0.708,
+    "isabet": 0.614,
+    "P": 0.8512,
+    "yari1": 0.697,
+    "yari2": 0.72,
+    "spread_bp_medyan": 0.46
+   },
+   "10sn": {
+    "n": 355,
+    "ort_bp": 0.458,
+    "isabet": 0.569,
+    "P": 0.745,
+    "yari1": 0.68,
+    "yari2": 0.238,
+    "spread_bp_medyan": 0.46
+   },
+   "30sn": {
+    "n": 355,
+    "ort_bp": 0.031,
+    "isabet": 0.544,
+    "P": 0.5236,
+    "yari1": 0.391,
+    "yari2": -0.327,
+    "spread_bp_medyan": 0.46
+   },
+   "60sn": {
+    "n": 355,
+    "ort_bp": -0.1,
+    "isabet": 0.527,
+    "P": 0.4604,
+    "yari1": 0.042,
+    "yari2": -0.241,
+    "spread_bp_medyan": 0.46
+   }
+  },
+  "hukum": "X"
+ }
+}

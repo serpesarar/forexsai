@@ -1,0 +1,125 @@
+{
+ "hesap": "2361794",
+ "isim": "AI Wall Street",
+ "hukum": "ELENDİ",
+ "neden": [
+  "tutuş < 15 dk",
+  "uyarı: en iyi %5 işlem net kârın %169'i"
+ ],
+ "mekanizma": {
+  "sinyal": 459,
+  "izgara_payi": 0.0,
+  "maks_derinlik_sinyal": 1,
+  "isabet": 0.664,
+  "kazanc_kayip": 0.612,
+  "tutus_medyan_dk": 4.9,
+  "sinif": "YONLU"
+ },
+ "islem_kaniti": {
+  "isim": "AI Wall Street",
+  "sayfa": {
+   "growth_pct": 83,
+   "weeks": 80,
+   "trades": 605,
+   "win_pct": 66,
+   "pf": 1.21,
+   "drawdown_pct": 16
+  },
+  "islem": {
+   "n": 605,
+   "donem": [
+    "2025-05-12",
+    "2026-11-19"
+   ],
+   "net_usd": 142.2,
+   "isabet": 0.664,
+   "PF_usd": 1.212,
+   "en_iyi_%5_islemin_net_payi": 1.69,
+   "en_kotu_islem_usd": -21.1
+  },
+  "lot_etkisi": {
+   "lot_min_maks": [
+    0.1,
+    0.3
+   ],
+   "lot_zaman_korelasyonu": -0.264,
+   "en_buyuk_%10_lotun_net_payi": -0.19,
+   "esit_lot_ort_bp": 0.823,
+   "esit_lot_P(bp>0)": 0.955,
+   "esit_lot_yarilar_bp": [
+    1.191,
+    0.456
+   ]
+  },
+  "yillik": {
+   "2025": {
+    "n": 333,
+    "net_usd": 101.0,
+    "ort_bp": 0.92
+   },
+   "2026": {
+    "n": 272,
+    "net_usd": 41.2,
+    "ort_bp": 0.7
+   }
+  }
+ },
+ "hizalama": [
+  {
+   "ens": "NDX",
+   "n": 352,
+   "model": "ny7",
+   "hizalama_giris_cikis": 0.943,
+   "kirilim": {
+    "5dk": {
+     "hesap": 0.543,
+     "rastgele": 0.124
+    },
+    "15dk": {
+     "hesap": 0.474,
+     "rastgele": 0.072
+    },
+    "60dk": {
+     "hesap": 0.409,
+     "rastgele": 0.033
+    },
+    "240dk": {
+     "hesap": 0.312,
+     "rastgele": 0.017
+    }
+   }
+  }
+ ],
+ "kopya": {
+  "n": 340,
+  "gun": 208,
+  "kendi_bp": 0.724,
+  "gercek_bp": -0.413,
+  "plasebo_bp": -0.535,
+  "fark_bp": 0.122,
+  "ters_bp": -1.888,
+  "gercek_stres_bp": -0.991,
+  "P_fark_pozitif": 0.569,
+  "yari1_fark": 1.038,
+  "yari2_fark": -0.794,
+  "esik_P": 0.983,
+  "hukum": "X",
+  "enstruman": {
+   "NDX": {
+    "n": 340,
+    "gun": 208,
+    "kendi_bp": 0.724,
+    "gercek_bp": -0.413,
+    "plasebo_bp": -0.535,
+    "fark_bp": 0.122,
+    "ters_bp": -1.888,
+    "gercek_stres_bp": -0.991,
+    "P_fark_pozitif": 0.573,
+    "yari1_fark": 1.038,
+    "yari2_fark": -0.794,
+    "esik_P": 0.983,
+    "hukum": "X"
+   }
+  }
+ }
+}
