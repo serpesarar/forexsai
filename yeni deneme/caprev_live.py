@@ -32,6 +32,8 @@ BÖLÜNMÜŞ GİRİŞ + YARIM TUTUŞ (2026-11-21, KQ-06, KULLANICI ONAYI; ön ka
   * Sonraki kapanışlarda bid ≥ giriş → kapanır; en geç ilk kontrolden sonraki 5. kapanışta kapanır. KQ-03 koruması (z0/VIX) bu modda YOK.
   * B bekliyorken başka CAPREV tetiği atlanır (tek pozisyon).
 NDX LOTU 0,4 (2026-11-22, KQ-08 kullanıcı kararı): ortalama zarar ve maks. düşüşü %60 azaltmak için; config.CAPREV_NDX_LOT ile değişir. DAX CAPREV_LIVE_LOT'ta kalır.
+L4 GÖLGESİ (2026-11-28, KQ-08 betimleyici, KULLANICI KARARI: GÖLGE): önceki CAPREV olayı (tüm yarıları) zararla kapandıysa ve son kapanışından bu yana
+  ≤ L4_DAYS gün geçtiyse girişe "l4_golge.yarim_lot = True" yazılır (lot DEĞİŞMEZ). Kaynak MT5 işlem geçmişi (magic +7). config.CAPREV_L4_SHADOW.
 Botun open_trade yolu KULLANILMAZ (fakeout/squeeze/probasyon kartta yok). trade_manager bu magic'e dokunmaz.
 """
 from __future__ import annotations
@@ -66,6 +68,8 @@ KQ_HOLD_CLV = 0.0                # ve kapanış gün dibinin üstünde (q)
 KQ_STOP2_DVOL = 1.5              # D0 sonrası stop (c1)
 KQ_VIX_UP = 0.10                 # s ≥ 1 koruması: VIX tırmanışı (G2)
 SPLIT_HOLD = 0.5                 # KQ-06 h: ilk kontrol kapanışı zarardaysa tutulan pay
+L4_DAYS = 14                     # KQ-08 L4: zararlı olaydan sonraki pencere (10 iş günü ≈ 14 takvim günü)
+L4_LOOKBACK_DAYS = 60
 NDX_LOT = 0.4                    # KQ-08: düz lot ×0,4 → ort. zarar −103 → −41, maks. düşüş −519 → −208, kâr +76 → +30 bp (Sharpe aynı)
 
 PROFILES: dict[str, dict] = {
@@ -160,6 +164,50 @@ def next_session_day(day: date, market: str) -> date:
         while not nyse_full_day(d):
             d = next_weekday(d)
     return d
+
+
+def l4_from_deals(deals: list, mg: int, now: float, off: int = 0) -> dict:
+    """Saf: MT5 işlem kayıtlarından son kapanmış CAPREV olayının sonucu ve L4 etiketi.
+    Olay = aynı yerel (sunucu) günde açılan pozisyonlar; sonuç = OUT işlemlerinin profit + swap + commission toplamı."""
+    from datetime import datetime as _dt
+    opened: dict[int, float] = {}
+    outs: dict[int, list] = {}
+    for d in deals:
+        if int(getattr(d, "magic", 0)) != mg:
+            continue
+        pid, t = int(getattr(d, "position_id", 0)), float(getattr(d, "time", 0)) - off
+        if int(getattr(d, "entry", -1)) == 0:
+            opened[pid] = t
+        elif int(getattr(d, "entry", -1)) == 1:
+            outs.setdefault(pid, []).append((t, float(d.profit) + float(getattr(d, "swap", 0.0)) + float(getattr(d, "commission", 0.0))))
+    events: dict[str, dict] = {}
+    for pid, t0 in opened.items():
+        if pid not in outs:
+            continue                                    # hâlâ açık
+        key = _dt.utcfromtimestamp(t0).strftime("%Y-%m-%d")
+        e = events.setdefault(key, {"pnl": 0.0, "son_cikis": 0.0, "n": 0})
+        e["pnl"] += sum(v for _, v in outs[pid])
+        e["son_cikis"] = max(e["son_cikis"], max(t for t, _ in outs[pid]))
+        e["n"] += 1
+    if not events:
+        return {"yarim_lot": False, "onceki": None}
+    key = max(events, key=lambda k: events[k]["son_cikis"])
+    e = events[key]
+    gun = (now - e["son_cikis"]) / 86400.0
+    return {"yarim_lot": bool(e["pnl"] < 0 and gun <= L4_DAYS), "onceki": key, "onceki_kar": round(e["pnl"], 2),
+            "gun": round(gun, 1), "parca": e["n"]}
+
+
+def l4_shadow(mt5, config, now: float, off: int = 0) -> dict | None:
+    """Gölge etiketi; hata → None (emri asla etkilemez)."""
+    if not bool(getattr(config, "CAPREV_L4_SHADOW", True)):
+        return None
+    try:
+        from datetime import datetime as _dt
+        deals = mt5.history_deals_get(_dt.utcfromtimestamp(now - L4_LOOKBACK_DAYS * 86400), _dt.utcfromtimestamp(now + 86400)) or []
+        return l4_from_deals(list(deals), magic(config), now, off)
+    except Exception as e:                              # noqa: BLE001 — gölge fail-open
+        return {"hata": str(e)[:120]}
 
 
 def kar_enabled(config, market: str) -> bool:
@@ -552,6 +600,11 @@ def _enter(mt5, config, log, market, sym, prof, today, ctx, base, now, st, live,
     ok = res is not None and res.retcode == mt5.TRADE_RETCODE_DONE
     rec = {"kind": "entry", "ok": ok, "retcode": getattr(res, "retcode", None), "ask": ask, "sl": sl,
            "lot": lot, "exit_t": exit_t, "mode": "split" if split else ("kar" if kar else "d0"), **base}
+    if market == "NDX.INDX":
+        rec["l4_golge"] = l4_shadow(mt5, config, now, meta_off(st))
+        if rec["l4_golge"] and rec["l4_golge"].get("yarim_lot"):
+            log.info("CAPREV L4 GÖLGE: önceki olay %s zararlı (%.2f, %.1f gün önce) → yarım lot olurdu (EMİR DEĞİŞMEDİ)",
+                     rec["l4_golge"].get("onceki"), rec["l4_golge"].get("onceki_kar", 0.0), rec["l4_golge"].get("gun", 0.0))
     try:                                            # ZM 60 dk bandı × SL (yalnız kayıt, DTS-06; fail-open)
         import range_band_bridge
         rec["range_band"] = range_band_bridge.check(mt5, sym, ask, None, sl, "BUY")

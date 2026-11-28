@@ -298,3 +298,45 @@ def test_session_day_skips_nyse_holiday_and_half_day():
     assert cl.next_session_day(date(2026, 11, 25), "GDAXI.INDX") == date(2026, 11, 26)
     assert cl.next_session_day(date(2026, 12, 23), "NDX.INDX") == date(2026, 12, 28)   # 24 yarım, 25 tatil
     assert cl.nyse_full_day(date(2026, 11, 24)) and not cl.nyse_full_day(date(2026, 11, 27))
+
+
+# ── KQ-08 L4 gölgesi ──
+class _Deal:
+    def __init__(self, pid, entry, t, profit=0.0, magic=1007):
+        self.position_id, self.entry, self.time, self.profit, self.magic, self.swap, self.commission = pid, entry, t, profit, magic, 0.0, 0.0
+
+
+def test_l4_from_deals_loss_within_window():
+    day = 86400
+    t0 = 1_800_000_000
+    deals = [_Deal(1, 0, t0), _Deal(1, 1, t0 + 3600, profit=+50.0),            # A kârla kapandı
+             _Deal(2, 0, t0 + 7200), _Deal(2, 1, t0 + 3 * day, profit=-120.0),  # B zararla: olay toplamı −70
+             _Deal(9, 0, t0, magic=555), _Deal(9, 1, t0 + 10, profit=-999.0)]  # başka magic yok sayılır
+    r = cl.l4_from_deals(deals, 1007, t0 + 10 * day)
+    assert r["yarim_lot"] and r["onceki_kar"] == -70.0 and r["parca"] == 2
+    assert not cl.l4_from_deals(deals, 1007, t0 + 20 * day)["yarim_lot"]           # 14 gün geçti
+
+
+def test_l4_ignores_open_positions_and_profit():
+    t0 = 1_800_000_000
+    assert cl.l4_from_deals([_Deal(1, 0, t0)], 1007, t0 + 100)["onceki"] is None
+    assert not cl.l4_from_deals([_Deal(1, 0, t0), _Deal(1, 1, t0 + 5, profit=10.0)], 1007, t0 + 100)["yarim_lot"]
+
+
+def test_entry_records_l4_label(tmp_path, monkeypatch):
+    monkeypatch.setattr(cl, "LOG_JSONL", tmp_path / "l.jsonl")
+    d0 = date(2026, 11, 19)
+    prof = cl.PROFILES["NDX.INDX"]
+    close = cl.session_close_utc(d0, prof)
+    t0 = close - 5 * 86400
+    m = _MT5S(100.0, close - 3600)
+    m.history_deals_get = lambda a, b: [_Deal(3, 0, t0, magic=1007), _Deal(3, 1, t0 + 600, profit=-40.0, magic=1007)]
+    class R:
+        retcode, order = 10009, 8
+    st = {"fired": {}}
+    cl._enter(m, _Cfg(LIVE_TRADING=True), _Log(), "NDX.INDX", "NAS100", prof, d0, {"dvol": 0.02},
+              {"vix": 25.0, "latency_s": 1.0}, close - 3600, st, True, lambda r, s_: R(), lambda a, b: a + b, lambda: True,
+              lambda *a: None)
+    import json
+    rec = [json.loads(x) for x in (tmp_path / "l.jsonl").read_text().splitlines() if '"entry"' in x][-1]
+    assert rec["l4_golge"]["yarim_lot"] is True and rec["lot"] == 0.2              # lot değişmedi
