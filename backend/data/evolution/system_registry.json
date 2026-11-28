@@ -1327,5 +1327,22 @@
       "rollback"
     ],
     "added": "2026-11-13"
+  },
+  {
+    "id": "gex_drift",
+    "name": "GEX duvarı + net drift gölgesi (GX-02)",
+    "file": "backend/services/gex_drift_service.py",
+    "category": "service",
+    "purpose": "Yahoo QQQ zincirinden 5 dk'da bir call/put wall, gamma flip, toplam GEX ve işaretli prim akışı (net drift vekili); 16:20 NY sonrası duvar dokunuşlarını ±%0,25 yarışıyla çözer (gex_drift_events). GEX_DRIFT_ENABLED=1. Emir/kapı yok; ≥150 olay + 6 ölçüt sonrası karar. Defter §2.148.",
+    "key_functions": [
+      "fetch_chain",
+      "compute_profile",
+      "signed_flow",
+      "drift_state",
+      "detect_events",
+      "resolve_day",
+      "report"
+    ],
+    "added": "2026-11-28"
   }
 ]

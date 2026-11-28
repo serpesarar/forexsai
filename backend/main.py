@@ -367,6 +367,20 @@ async def lifespan(app: FastAPI):
     except Exception as e:
         print(f"❌ NOM gölge modu hatası: {e}")
 
+    # 4.7c GEX DUVARLARI + NET DRIFT GÖLGESİ (default açık: GEX_DRIFT_ENABLED=0 ile kapat)
+    #      Yahoo QQQ zincirinden 5 dk'da bir call/put wall, gamma flip ve işaretli prim akışı;
+    #      16:20 NY sonrası duvar dokunuşlarını ±%0,25 yarışıyla çözer (gex_drift_events).
+    #      Emir açmaz, sinyal kapılarına dokunmaz (GX-02, research/gex_drift_20261128/).
+    try:
+        if os.getenv("GEX_DRIFT_ENABLED", "1") == "1":
+            from services.gex_drift_service import gex_drift_loop
+            asyncio.create_task(gex_drift_loop())
+            print("✅ GEX + net drift gölgesi başlatıldı (QQQ, 5 dk)")
+        else:
+            print("⏸️ GEX + net drift gölgesi kapalı (GEX_DRIFT_ENABLED=1 ile açılır)")
+    except Exception as e:
+        print(f"❌ GEX + net drift gölgesi hatası: {e}")
+
     # 4.8 FİYAT ALARMLARI (default açık: PRICE_ALERTS_ENABLED=0 ile kapat)
     #     price_alerts tablosundaki aktif alarmları 60 sn'de bir taze MT5 fiyatıyla
     #     değerlendirir; tetik atomik (çift backend'de çift bildirim yok), Telegram'a yazar.
@@ -699,6 +713,7 @@ router_module_names = [
     "time_machine_router",
     "price_alert_router",
     "nom_router",
+    "gex_drift_router",
 ]
 
 for module_name in router_module_names:

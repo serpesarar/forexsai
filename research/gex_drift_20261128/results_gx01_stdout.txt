@@ -1,0 +1,339 @@
+olay: 53823 gün: 2038 G- gün: 234
+{
+ "g10_m0.0025": {
+  "isaret": {
+   "G+": {
+    "n_gercek": 1687,
+    "gun": 1575,
+    "tutma_gercek": 0.4967,
+    "tutma_hayalet": 0.5007,
+    "fark": -0.004,
+    "P_fark>0": 0.3093
+   },
+   "G-": {
+    "n_gercek": 315,
+    "gun": 224,
+    "tutma_gercek": 0.4984,
+    "tutma_hayalet": 0.4883,
+    "fark": 0.0101,
+    "P_fark<0": 0.3
+   },
+   "H3_etkilesim": -0.0141,
+   "H3_P": 0.246
+  },
+  "ucte_bir": {
+   "G+": {
+    "n_gercek": 628,
+    "gun": 669,
+    "tutma_gercek": 0.5016,
+    "tutma_hayalet": 0.5008,
+    "fark": 0.0008,
+    "P_fark>0": 0.532
+   },
+   "G-": {
+    "n_gercek": 774,
+    "gun": 588,
+    "tutma_gercek": 0.5013,
+    "tutma_hayalet": 0.4981,
+    "fark": 0.0032,
+    "P_fark<0": 0.412
+   },
+   "H3_etkilesim": -0.0024,
+   "H3_P": 0.436
+  },
+  "islem_Gplus": {
+   "n": 1687,
+   "ortR": -0.0186,
+   "P_EV>0": 0.104,
+   "yari1": -0.0122,
+   "yari2": -0.0247,
+   "hayalet_ortR": -0.0298,
+   "destek_AL": -0.0167,
+   "direnc_SAT": -0.0206
+  },
+  "islem_Gminus_ayni_kural": {
+   "n": 315,
+   "ortR": -0.0667
+  }
+ },
+ "g10_m0.0015": {
+  "isaret": {
+   "G+": {
+    "n_gercek": 1687,
+    "gun": 1575,
+    "tutma_gercek": 0.5033,
+    "tutma_hayalet": 0.4936,
+    "fark": 0.0097,
+    "P_fark>0": 0.8633
+   },
+   "G-": {
+    "n_gercek": 315,
+    "gun": 224,
+    "tutma_gercek": 0.4889,
+    "tutma_hayalet": 0.4635,
+    "fark": 0.0254,
+    "P_fark<0": 0.1587
+   },
+   "H3_etkilesim": -0.0157,
+   "H3_P": 0.2607
+  },
+  "ucte_bir": {
+   "G+": {
+    "n_gercek": 628,
+    "gun": 669,
+    "tutma_gercek": 0.4984,
+    "tutma_hayalet": 0.4912,
+    "fark": 0.0072,
+    "P_fark>0": 0.6927
+   },
+   "G-": {
+    "n_gercek": 774,
+    "gun": 588,
+    "tutma_gercek": 0.5026,
+    "tutma_hayalet": 0.482,
+    "fark": 0.0206,
+    "P_fark<0": 0.0853
+   },
+   "H3_etkilesim": -0.0133,
+   "H3_P": 0.248
+  },
+  "islem_Gplus": {
+   "n": 1687,
+   "ortR": -0.0496,
+   "P_EV>0": 0.003,
+   "yari1": -0.0602,
+   "yari2": -0.0396,
+   "hayalet_ortR": -0.0534,
+   "destek_AL": -0.0457,
+   "direnc_SAT": -0.0535
+  },
+  "islem_Gminus_ayni_kural": {
+   "n": 315,
+   "ortR": -0.1114
+  }
+ },
+ "g10_m0.004": {
+  "isaret": {
+   "G+": {
+    "n_gercek": 1687,
+    "gun": 1575,
+    "tutma_gercek": 0.4932,
+    "tutma_hayalet": 0.5028,
+    "fark": -0.0097,
+    "P_fark>0": 0.0633
+   },
+   "G-": {
+    "n_gercek": 315,
+    "gun": 224,
+    "tutma_gercek": 0.4698,
+    "tutma_hayalet": 0.5086,
+    "fark": -0.0387,
+    "P_fark<0": 0.9867
+   },
+   "H3_etkilesim": 0.029,
+   "H3_P": 0.9427
+  },
+  "ucte_bir": {
+   "G+": {
+    "n_gercek": 628,
+    "gun": 669,
+    "tutma_gercek": 0.4968,
+    "tutma_hayalet": 0.5072,
+    "fark": -0.0104,
+    "P_fark>0": 0.14
+   },
+   "G-": {
+    "n_gercek": 774,
+    "gun": 588,
+    "tutma_gercek": 0.4884,
+    "tutma_hayalet": 0.505,
+    "fark": -0.0166,
+    "P_fark<0": 0.9433
+   },
+   "H3_etkilesim": 0.0062,
+   "H3_P": 0.6513
+  },
+  "islem_Gplus": {
+   "n": 1687,
+   "ortR": -0.0153,
+   "P_EV>0": 0.0815,
+   "yari1": -0.011,
+   "yari2": -0.0193,
+   "hayalet_ortR": -0.0103,
+   "destek_AL": -0.0136,
+   "direnc_SAT": -0.017
+  },
+  "islem_Gminus_ayni_kural": {
+   "n": 315,
+   "ortR": -0.0547
+  }
+ },
+ "g5_m0.0025": {
+  "isaret": {
+   "G+": {
+    "n_gercek": 3360,
+    "gun": 1782,
+    "tutma_gercek": 0.4938,
+    "tutma_hayalet": 0.4897,
+    "fark": 0.0041,
+    "P_fark>0": 0.774
+   },
+   "G-": {
+    "n_gercek": 637,
+    "gun": 233,
+    "tutma_gercek": 0.5024,
+    "tutma_hayalet": 0.4818,
+    "fark": 0.0205,
+    "P_fark<0": 0.0947
+   },
+   "H3_etkilesim": -0.0165,
+   "H3_P": 0.1527
+  },
+  "ucte_bir": {
+   "G+": {
+    "n_gercek": 1263,
+    "gun": 764,
+    "tutma_gercek": 0.4917,
+    "tutma_hayalet": 0.4979,
+    "fark": -0.0063,
+    "P_fark>0": 0.2213
+   },
+   "G-": {
+    "n_gercek": 1594,
+    "gun": 632,
+    "tutma_gercek": 0.5006,
+    "tutma_hayalet": 0.4836,
+    "fark": 0.017,
+    "P_fark<0": 0.0247
+   },
+   "H3_etkilesim": -0.0232,
+   "H3_P": 0.022
+  },
+  "islem_Gplus": {
+   "n": 3360,
+   "ortR": -0.0343,
+   "P_EV>0": 0.0015,
+   "yari1": -0.0212,
+   "yari2": -0.0445,
+   "hayalet_ortR": -0.0284,
+   "destek_AL": -0.0361,
+   "direnc_SAT": -0.0325
+  },
+  "islem_Gminus_ayni_kural": {
+   "n": 637,
+   "ortR": -0.0392
+  }
+ },
+ "g5_m0.0015": {
+  "isaret": {
+   "G+": {
+    "n_gercek": 3360,
+    "gun": 1782,
+    "tutma_gercek": 0.4905,
+    "tutma_hayalet": 0.4867,
+    "fark": 0.0038,
+    "P_fark>0": 0.7313
+   },
+   "G-": {
+    "n_gercek": 637,
+    "gun": 233,
+    "tutma_gercek": 0.4835,
+    "tutma_hayalet": 0.4581,
+    "fark": 0.0254,
+    "P_fark<0": 0.072
+   },
+   "H3_etkilesim": -0.0216,
+   "H3_P": 0.1307
+  },
+  "ucte_bir": {
+   "G+": {
+    "n_gercek": 1263,
+    "gun": 764,
+    "tutma_gercek": 0.4925,
+    "tutma_hayalet": 0.4938,
+    "fark": -0.0014,
+    "P_fark>0": 0.4353
+   },
+   "G-": {
+    "n_gercek": 1594,
+    "gun": 632,
+    "tutma_gercek": 0.4893,
+    "tutma_hayalet": 0.4734,
+    "fark": 0.016,
+    "P_fark<0": 0.0493
+   },
+   "H3_etkilesim": -0.0173,
+   "H3_P": 0.1027
+  },
+  "islem_Gplus": {
+   "n": 3360,
+   "ortR": -0.0544,
+   "P_EV>0": 0.0,
+   "yari1": -0.0664,
+   "yari2": -0.0451,
+   "hayalet_ortR": -0.0613,
+   "destek_AL": -0.0534,
+   "direnc_SAT": -0.0554
+  },
+  "islem_Gminus_ayni_kural": {
+   "n": 637,
+   "ortR": -0.0896
+  }
+ },
+ "g5_m0.004": {
+  "isaret": {
+   "G+": {
+    "n_gercek": 3360,
+    "gun": 1782,
+    "tutma_gercek": 0.4929,
+    "tutma_hayalet": 0.4937,
+    "fark": -0.0009,
+    "P_fark>0": 0.4173
+   },
+   "G-": {
+    "n_gercek": 637,
+    "gun": 233,
+    "tutma_gercek": 0.4867,
+    "tutma_hayalet": 0.4961,
+    "fark": -0.0094,
+    "P_fark<0": 0.7693
+   },
+   "H3_etkilesim": 0.0085,
+   "H3_P": 0.75
+  },
+  "ucte_bir": {
+   "G+": {
+    "n_gercek": 1263,
+    "gun": 764,
+    "tutma_gercek": 0.4941,
+    "tutma_hayalet": 0.5004,
+    "fark": -0.0063,
+    "P_fark>0": 0.1853
+   },
+   "G-": {
+    "n_gercek": 1594,
+    "gun": 632,
+    "tutma_gercek": 0.4912,
+    "tutma_hayalet": 0.4927,
+    "fark": -0.0015,
+    "P_fark<0": 0.5913
+   },
+   "H3_etkilesim": -0.0049,
+   "H3_P": 0.3367
+  },
+  "islem_Gplus": {
+   "n": 3360,
+   "ortR": -0.0222,
+   "P_EV>0": 0.001,
+   "yari1": -0.0228,
+   "yari2": -0.0218,
+   "hayalet_ortR": -0.0235,
+   "destek_AL": -0.0253,
+   "direnc_SAT": -0.0192
+  },
+  "islem_Gminus_ayni_kural": {
+   "n": 637,
+   "ortR": -0.0135
+  }
+ }
+}
