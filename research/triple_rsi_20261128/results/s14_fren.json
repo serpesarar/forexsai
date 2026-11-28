@@ -1,0 +1,116 @@
+{
+ "NDX|1990-2009": {
+  "V2": {
+   "yillik": 4.54,
+   "sharpe": 0.39,
+   "maxdd": -45.1
+  },
+  "V2F": {
+   "yillik": 3.79,
+   "sharpe": 0.43,
+   "maxdd": -29.0
+  },
+  "al_tut": {
+   "yillik": 10.07,
+   "sharpe": 0.33,
+   "maxdd": -85.9
+  },
+  "fren_kapali_oran": 0.237
+ },
+ "NDX|2010-2026": {
+  "V2": {
+   "yillik": 7.0,
+   "sharpe": 0.66,
+   "maxdd": -20.9
+  },
+  "V2F": {
+   "yillik": 6.34,
+   "sharpe": 0.61,
+   "maxdd": -22.5
+  },
+  "al_tut": {
+   "yillik": 12.89,
+   "sharpe": 0.61,
+   "maxdd": -39.0
+  },
+  "fren_kapali_oran": 0.044
+ },
+ "SPY|1990-2009": {
+  "V2": {
+   "yillik": 0.55,
+   "sharpe": 0.05,
+   "maxdd": -52.9
+  },
+  "V2F": {
+   "yillik": 1.61,
+   "sharpe": 0.19,
+   "maxdd": -20.3
+  },
+  "al_tut": {
+   "yillik": 4.35,
+   "sharpe": 0.22,
+   "maxdd": -67.2
+  },
+  "fren_kapali_oran": 0.304
+ },
+ "SPY|2010-2026": {
+  "V2": {
+   "yillik": 6.76,
+   "sharpe": 0.63,
+   "maxdd": -19.8
+  },
+  "V2F": {
+   "yillik": 6.22,
+   "sharpe": 0.61,
+   "maxdd": -19.8
+  },
+  "al_tut": {
+   "yillik": 9.21,
+   "sharpe": 0.54,
+   "maxdd": -34.0
+  },
+  "fren_kapali_oran": 0.056
+ },
+ "QQQ|1990-2009": {
+  "V2": {
+   "yillik": 1.65,
+   "sharpe": 0.13,
+   "maxdd": -47.2
+  },
+  "V2F": {
+   "yillik": 0.38,
+   "sharpe": 0.04,
+   "maxdd": -31.7
+  },
+  "al_tut": {
+   "yillik": 0.23,
+   "sharpe": 0.01,
+   "maxdd": -85.7
+  },
+  "fren_kapali_oran": 0.361
+ },
+ "QQQ|2010-2026": {
+  "V2": {
+   "yillik": 7.29,
+   "sharpe": 0.69,
+   "maxdd": -20.7
+  },
+  "V2F": {
+   "yillik": 6.59,
+   "sharpe": 0.63,
+   "maxdd": -23.0
+  },
+  "al_tut": {
+   "yillik": 13.65,
+   "sharpe": 0.65,
+   "maxdd": -38.6
+  },
+  "fren_kapali_oran": 0.043
+ },
+ "seed": {
+  "kaynak": "research/triple_rsi_20261128/src/s14_fren.py",
+  "pencere": 504,
+  "son_gun": "2026-11-17",
+  "son504_toplam_bp": 2225.3
+ }
+}

@@ -1,0 +1,112 @@
+{
+ "SPY_1993": {
+  "triple|rsi5": {
+   "maruz": 5.1,
+   "yillik": 3.78,
+   "sharpe": 0.73
+  },
+  "c3b|ilk_yukselen": {
+   "maruz": 9.3,
+   "yillik": 6.71,
+   "sharpe": 0.8
+  },
+  "c3b|rsi5>50": {
+   "maruz": 21.5,
+   "yillik": 8.65,
+   "sharpe": 0.72
+  },
+  "al_tut": {
+   "maruz": 100,
+   "yillik": 11.82,
+   "sharpe": 0.64
+  }
+ },
+ "QQQ_1999": {
+  "triple|rsi5": {
+   "maruz": 5.7,
+   "yillik": 3.34,
+   "sharpe": 0.48
+  },
+  "c3b|ilk_yukselen": {
+   "maruz": 9.9,
+   "yillik": 7.61,
+   "sharpe": 0.66
+  },
+  "c3b|rsi5>50": {
+   "maruz": 23.1,
+   "yillik": 10.44,
+   "sharpe": 0.59
+  },
+  "al_tut": {
+   "maruz": 100,
+   "yillik": 13.45,
+   "sharpe": 0.5
+  }
+ },
+ "NDX_1986": {
+  "triple|rsi5": {
+   "maruz": 6.9,
+   "yillik": 3.16,
+   "sharpe": 0.36
+  },
+  "c3b|ilk_yukselen": {
+   "maruz": 10.2,
+   "yillik": 6.37,
+   "sharpe": 0.56
+  },
+  "c3b|rsi5>50": {
+   "maruz": 23.5,
+   "yillik": 11.07,
+   "sharpe": 0.65
+  },
+  "al_tut": {
+   "maruz": 100,
+   "yillik": 16.37,
+   "sharpe": 0.63
+  }
+ },
+ "SPY_2018": {
+  "triple|rsi5": {
+   "maruz": 6.1,
+   "yillik": 2.45,
+   "sharpe": 0.44
+  },
+  "c3b|ilk_yukselen": {
+   "maruz": 9.6,
+   "yillik": 8.69,
+   "sharpe": 0.95
+  },
+  "c3b|rsi5>50": {
+   "maruz": 21.3,
+   "yillik": 7.46,
+   "sharpe": 0.58
+  },
+  "al_tut": {
+   "maruz": 100,
+   "yillik": 14.55,
+   "sharpe": 0.76
+  }
+ },
+ "GSPC_1960": {
+  "triple|rsi5": {
+   "maruz": 9.5,
+   "yillik": -0.23,
+   "sharpe": -0.04
+  },
+  "c3b|ilk_yukselen": {
+   "maruz": 14.3,
+   "yillik": -4.04,
+   "sharpe": -0.59
+  },
+  "c3b|rsi5>50": {
+   "maruz": 31.4,
+   "yillik": -2.06,
+   "sharpe": -0.22
+  },
+  "al_tut": {
+   "maruz": 100,
+   "yillik": 7.01,
+   "sharpe": 0.5
+  }
+ }
+}

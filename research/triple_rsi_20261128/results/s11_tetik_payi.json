@@ -1,0 +1,32 @@
+{
+ "KESIF": {
+  "n": 212,
+  "tetik_payi": 97.5,
+  "P": 0.959,
+  "art\u0131_piyasa": 4,
+  "piyasa": 5,
+  "ruselsiz": 121.6,
+  "P_ruselsiz": 0.983,
+  "c3b_icinde": 0.929
+ },
+ "TEST": {
+  "n": 84,
+  "tetik_payi": 67.0,
+  "P": 0.972,
+  "art\u0131_piyasa": 5,
+  "piyasa": 5,
+  "ruselsiz": 63.0,
+  "P_ruselsiz": 0.956,
+  "c3b_icinde": 0.929
+ },
+ "KOR": {
+  "n": 71,
+  "tetik_payi": 33.2,
+  "P": 0.687,
+  "art\u0131_piyasa": 3,
+  "piyasa": 4,
+  "ruselsiz": 99.3,
+  "P_ruselsiz": 0.912,
+  "c3b_icinde": 0.93
+ }
+}

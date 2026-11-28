@@ -54,6 +54,10 @@ try:                                    # NDX RSI2 C3b/C3 GÖLGE (TR-C3b) — em
     import c3b_shadow
 except Exception:                       # pragma: no cover
     c3b_shadow = None
+try:                                    # VIX rejim tutuşu GÖLGE (2026-11-28, triple_rsi EK-6) — emir göndermez; import hatası botu durdurmaz
+    import vix_rejim_shadow
+except Exception:                       # pragma: no cover
+    vix_rejim_shadow = None
 try:                                    # DAX FOMC öncesi uzun GÖLGE (DP-03, 2026-11-12) — emir göndermez; import hatası botu durdurmaz
     import dax_fomc_shadow
 except Exception:                       # pragma: no cover
@@ -2841,6 +2845,15 @@ def main():
                     c3b_shadow.poll(mt5, log, resolve_symbol, get_vix, _daycombo_offset)
                 except Exception as e:
                     log.warning("c3b gölge hatası: %s", e)
+
+            # ── VIX rejim tutuşu GÖLGE (research/triple_rsi_20261128 EK-5/EK-6; VIX ≥ 18,4 iken oynaklık hedefli uzun, çağ
+            #    frenli; hüküm X = çağ bahsi, kullanıcı 2026-11-28 "Gölgede kur") — EMİR YOK. Fren 'continue'undan ÖNCE.
+            #    Karne: python vix_rejim_shadow.py --karne. Kapatma: config.VIX_REJIM_SHADOW_ENABLED = False.
+            if vix_rejim_shadow is not None and getattr(config, "VIX_REJIM_SHADOW_ENABLED", True):
+                try:
+                    vix_rejim_shadow.poll(mt5, log, resolve_symbol, get_vix, _daycombo_offset)
+                except Exception as e:
+                    log.warning("vix rejim gölge hatası: %s", e)
 
             # ── DAX FOMC öncesi uzun GÖLGE (DP-03, kart go_live_cards/dax_fomc_oncesi.json) — EMİR YOK. Fren 'continue'undan
             #    ÖNCE: fren devredeyken de ölçüm sürmeli. Kapatma: config.DAX_FOMC_SHADOW_ENABLED = False.

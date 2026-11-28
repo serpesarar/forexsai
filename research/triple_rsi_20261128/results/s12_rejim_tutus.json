@@ -1,0 +1,1017 @@
+{
+ "GSPC": {
+  "1990-2009": {
+   "V1": {
+    "maruz": 0.52,
+    "yillik_pct": 1.41,
+    "sharpe": 0.08,
+    "maxdd": -70.7,
+    "gun_bp_maruz": 1.15,
+    "P_gun_gt_altut": 0.593
+   },
+   "V2": {
+    "maruz": 0.52,
+    "yillik_pct": 0.32,
+    "sharpe": 0.03,
+    "maxdd": -57.3,
+    "gun_bp_maruz": 1.07
+   },
+   "V3": {
+    "maruz": 0.254,
+    "yillik_pct": -4.57,
+    "sharpe": -0.43,
+    "maxdd": -69.6,
+    "gun_bp_maruz": -6.63,
+    "P_gun_gt_altut": 0.004
+   },
+   "V4": {
+    "maruz": 0.265,
+    "yillik_pct": 4.9,
+    "sharpe": 0.36,
+    "maxdd": -33.5,
+    "gun_bp_maruz": 7.86,
+    "P_gun_gt_altut": 0.999
+   },
+   "dusuk_VIX": {
+    "maruz": 0.48,
+    "yillik_pct": 0.57,
+    "sharpe": 0.08,
+    "maxdd": -23.4,
+    "gun_bp_maruz": 0.55
+   },
+   "al_tut": {
+    "maruz": 1.0,
+    "yillik_pct": 2.36,
+    "sharpe": 0.13,
+    "maxdd": -71.8,
+    "gun_bp_maruz": 0.94
+   }
+  },
+  "2010-2026": {
+   "V1": {
+    "maruz": 0.377,
+    "yillik_pct": 7.33,
+    "sharpe": 0.49,
+    "maxdd": -28.8,
+    "gun_bp_maruz": 7.91,
+    "P_gun_gt_altut": 0.99
+   },
+   "V2": {
+    "maruz": 0.377,
+    "yillik_pct": 6.22,
+    "sharpe": 0.58,
+    "maxdd": -20.4,
+    "gun_bp_maruz": 7.84
+   },
+   "V3": {
+    "maruz": 0.169,
+    "yillik_pct": 2.82,
+    "sharpe": 0.33,
+    "maxdd": -20.4,
+    "gun_bp_maruz": 7.19,
+    "P_gun_gt_altut": 0.911
+   },
+   "V4": {
+    "maruz": 0.208,
+    "yillik_pct": 3.78,
+    "sharpe": 0.31,
+    "maxdd": -26.6,
+    "gun_bp_maruz": 7.8,
+    "P_gun_gt_altut": 0.926
+   },
+   "dusuk_VIX": {
+    "maruz": 0.623,
+    "yillik_pct": -0.58,
+    "sharpe": -0.07,
+    "maxdd": -30.9,
+    "gun_bp_maruz": -0.25
+   },
+   "al_tut": {
+    "maruz": 1.0,
+    "yillik_pct": 7.49,
+    "sharpe": 0.43,
+    "maxdd": -34.2,
+    "gun_bp_maruz": 2.97
+   }
+  }
+ },
+ "NDX": {
+  "1990-2009": {
+   "V1": {
+    "maruz": 0.52,
+    "yillik_pct": 7.17,
+    "sharpe": 0.26,
+    "maxdd": -84.6,
+    "gun_bp_maruz": 5.54,
+    "P_gun_gt_altut": 0.76
+   },
+   "V2": {
+    "maruz": 0.52,
+    "yillik_pct": 4.45,
+    "sharpe": 0.38,
+    "maxdd": -45.1,
+    "gun_bp_maruz": 5.47
+   },
+   "V3": {
+    "maruz": 0.254,
+    "yillik_pct": -2.86,
+    "sharpe": -0.16,
+    "maxdd": -78.6,
+    "gun_bp_maruz": -3.96,
+    "P_gun_gt_altut": 0.053
+   },
+   "V4": {
+    "maruz": 0.265,
+    "yillik_pct": 9.03,
+    "sharpe": 0.44,
+    "maxdd": -47.6,
+    "gun_bp_maruz": 14.05,
+    "P_gun_gt_altut": 0.996
+   },
+   "dusuk_VIX": {
+    "maruz": 0.48,
+    "yillik_pct": 2.5,
+    "sharpe": 0.2,
+    "maxdd": -36.5,
+    "gun_bp_maruz": 2.14
+   },
+   "al_tut": {
+    "maruz": 1.0,
+    "yillik_pct": 10.04,
+    "sharpe": 0.33,
+    "maxdd": -85.9,
+    "gun_bp_maruz": 3.98
+   }
+  },
+  "2010-2026": {
+   "V1": {
+    "maruz": 0.377,
+    "yillik_pct": 10.31,
+    "sharpe": 0.59,
+    "maxdd": -36.5,
+    "gun_bp_maruz": 11.05,
+    "P_gun_gt_altut": 0.991
+   },
+   "V2": {
+    "maruz": 0.377,
+    "yillik_pct": 7.0,
+    "sharpe": 0.66,
+    "maxdd": -20.9,
+    "gun_bp_maruz": 10.98
+   },
+   "V3": {
+    "maruz": 0.169,
+    "yillik_pct": 4.79,
+    "sharpe": 0.46,
+    "maxdd": -22.5,
+    "gun_bp_maruz": 11.81,
+    "P_gun_gt_altut": 0.942
+   },
+   "V4": {
+    "maruz": 0.208,
+    "yillik_pct": 4.8,
+    "sharpe": 0.34,
+    "maxdd": -29.4,
+    "gun_bp_maruz": 9.75,
+    "P_gun_gt_altut": 0.896
+   },
+   "dusuk_VIX": {
+    "maruz": 0.623,
+    "yillik_pct": 1.83,
+    "sharpe": 0.16,
+    "maxdd": -25.6,
+    "gun_bp_maruz": 1.28
+   },
+   "al_tut": {
+    "maruz": 1.0,
+    "yillik_pct": 12.89,
+    "sharpe": 0.61,
+    "maxdd": -39.0,
+    "gun_bp_maruz": 5.11
+   }
+  }
+ },
+ "SPY": {
+  "1990-2009": {
+   "V1": {
+    "maruz": 0.544,
+    "yillik_pct": 2.12,
+    "sharpe": 0.11,
+    "maxdd": -67.6,
+    "gun_bp_maruz": 1.6,
+    "P_gun_gt_altut": 0.492
+   },
+   "V2": {
+    "maruz": 0.544,
+    "yillik_pct": 0.41,
+    "sharpe": 0.03,
+    "maxdd": -52.9,
+    "gun_bp_maruz": 1.53
+   },
+   "V3": {
+    "maruz": 0.27,
+    "yillik_pct": -4.66,
+    "sharpe": -0.41,
+    "maxdd": -66.3,
+    "gun_bp_maruz": -6.36,
+    "P_gun_gt_altut": 0.003
+   },
+   "V4": {
+    "maruz": 0.274,
+    "yillik_pct": 5.58,
+    "sharpe": 0.38,
+    "maxdd": -34.0,
+    "gun_bp_maruz": 8.58,
+    "P_gun_gt_altut": 0.998
+   },
+   "dusuk_VIX": {
+    "maruz": 0.456,
+    "yillik_pct": 1.78,
+    "sharpe": 0.25,
+    "maxdd": -22.0,
+    "gun_bp_maruz": 1.62
+   },
+   "al_tut": {
+    "maruz": 1.0,
+    "yillik_pct": 4.23,
+    "sharpe": 0.21,
+    "maxdd": -67.2,
+    "gun_bp_maruz": 1.68
+   }
+  },
+  "2010-2026": {
+   "V1": {
+    "maruz": 0.377,
+    "yillik_pct": 7.96,
+    "sharpe": 0.54,
+    "maxdd": -28.6,
+    "gun_bp_maruz": 8.57,
+    "P_gun_gt_altut": 0.99
+   },
+   "V2": {
+    "maruz": 0.377,
+    "yillik_pct": 6.76,
+    "sharpe": 0.63,
+    "maxdd": -19.8,
+    "gun_bp_maruz": 8.5
+   },
+   "V3": {
+    "maruz": 0.169,
+    "yillik_pct": 3.06,
+    "sharpe": 0.36,
+    "maxdd": -19.8,
+    "gun_bp_maruz": 7.74,
+    "P_gun_gt_altut": 0.901
+   },
+   "V4": {
+    "maruz": 0.208,
+    "yillik_pct": 4.18,
+    "sharpe": 0.34,
+    "maxdd": -26.7,
+    "gun_bp_maruz": 8.56,
+    "P_gun_gt_altut": 0.927
+   },
+   "dusuk_VIX": {
+    "maruz": 0.623,
+    "yillik_pct": 0.51,
+    "sharpe": 0.06,
+    "maxdd": -27.9,
+    "gun_bp_maruz": 0.44
+   },
+   "al_tut": {
+    "maruz": 1.0,
+    "yillik_pct": 9.21,
+    "sharpe": 0.54,
+    "maxdd": -34.0,
+    "gun_bp_maruz": 3.65
+   }
+  }
+ },
+ "QQQ": {
+  "1990-2009": {
+   "V1": {
+    "maruz": 0.636,
+    "yillik_pct": 0.24,
+    "sharpe": 0.01,
+    "maxdd": -84.3,
+    "gun_bp_maruz": 0.2,
+    "P_gun_gt_altut": 0.584
+   },
+   "V2": {
+    "maruz": 0.636,
+    "yillik_pct": 1.5,
+    "sharpe": 0.12,
+    "maxdd": -47.2,
+    "gun_bp_maruz": 0.08
+   },
+   "V3": {
+    "maruz": 0.319,
+    "yillik_pct": -6.78,
+    "sharpe": -0.31,
+    "maxdd": -78.1,
+    "gun_bp_maruz": -7.98,
+    "P_gun_gt_altut": 0.075
+   },
+   "V4": {
+    "maruz": 0.317,
+    "yillik_pct": 5.63,
+    "sharpe": 0.23,
+    "maxdd": -45.0,
+    "gun_bp_maruz": 7.53,
+    "P_gun_gt_altut": 0.959
+   },
+   "dusuk_VIX": {
+    "maruz": 0.364,
+    "yillik_pct": -1.17,
+    "sharpe": -0.12,
+    "maxdd": -37.0,
+    "gun_bp_maruz": -1.19
+   },
+   "al_tut": {
+    "maruz": 1.0,
+    "yillik_pct": -0.62,
+    "sharpe": -0.02,
+    "maxdd": -85.7,
+    "gun_bp_maruz": -0.25
+   }
+  },
+  "2010-2026": {
+   "V1": {
+    "maruz": 0.377,
+    "yillik_pct": 10.64,
+    "sharpe": 0.61,
+    "maxdd": -36.0,
+    "gun_bp_maruz": 11.4,
+    "P_gun_gt_altut": 0.992
+   },
+   "V2": {
+    "maruz": 0.377,
+    "yillik_pct": 7.28,
+    "sharpe": 0.69,
+    "maxdd": -20.7,
+    "gun_bp_maruz": 11.32
+   },
+   "V3": {
+    "maruz": 0.169,
+    "yillik_pct": 4.86,
+    "sharpe": 0.48,
+    "maxdd": -22.3,
+    "gun_bp_maruz": 11.98,
+    "P_gun_gt_altut": 0.938
+   },
+   "V4": {
+    "maruz": 0.208,
+    "yillik_pct": 5.05,
+    "sharpe": 0.36,
+    "maxdd": -29.1,
+    "gun_bp_maruz": 10.23,
+    "P_gun_gt_altut": 0.902
+   },
+   "dusuk_VIX": {
+    "maruz": 0.623,
+    "yillik_pct": 2.26,
+    "sharpe": 0.2,
+    "maxdd": -25.1,
+    "gun_bp_maruz": 1.56
+   },
+   "al_tut": {
+    "maruz": 1.0,
+    "yillik_pct": 13.64,
+    "sharpe": 0.65,
+    "maxdd": -38.6,
+    "gun_bp_maruz": 5.41
+   }
+  }
+ },
+ "DIA": {
+  "1990-2009": {
+   "V1": {
+    "maruz": 0.666,
+    "yillik_pct": 0.89,
+    "sharpe": 0.04,
+    "maxdd": -56.8,
+    "gun_bp_maruz": 0.57,
+    "P_gun_gt_altut": 0.573
+   },
+   "V2": {
+    "maruz": 0.666,
+    "yillik_pct": -0.43,
+    "sharpe": -0.03,
+    "maxdd": -44.1,
+    "gun_bp_maruz": 0.47
+   },
+   "V3": {
+    "maruz": 0.336,
+    "yillik_pct": -4.8,
+    "sharpe": -0.39,
+    "maxdd": -56.1,
+    "gun_bp_maruz": -5.2,
+    "P_gun_gt_altut": 0.03
+   },
+   "V4": {
+    "maruz": 0.331,
+    "yillik_pct": 4.22,
+    "sharpe": 0.26,
+    "maxdd": -30.0,
+    "gun_bp_maruz": 5.56,
+    "P_gun_gt_altut": 0.974
+   },
+   "dusuk_VIX": {
+    "maruz": 0.334,
+    "yillik_pct": -0.16,
+    "sharpe": -0.03,
+    "maxdd": -21.4,
+    "gun_bp_maruz": -0.1
+   },
+   "al_tut": {
+    "maruz": 1.0,
+    "yillik_pct": 1.04,
+    "sharpe": 0.05,
+    "maxdd": -57.5,
+    "gun_bp_maruz": 0.41
+   }
+  },
+  "2010-2026": {
+   "V1": {
+    "maruz": 0.377,
+    "yillik_pct": 7.12,
+    "sharpe": 0.5,
+    "maxdd": -31.3,
+    "gun_bp_maruz": 7.69,
+    "P_gun_gt_altut": 0.99
+   },
+   "V2": {
+    "maruz": 0.377,
+    "yillik_pct": 6.05,
+    "sharpe": 0.57,
+    "maxdd": -20.9,
+    "gun_bp_maruz": 7.62
+   },
+   "V3": {
+    "maruz": 0.169,
+    "yillik_pct": 2.75,
+    "sharpe": 0.35,
+    "maxdd": -18.5,
+    "gun_bp_maruz": 7.02,
+    "P_gun_gt_altut": 0.918
+   },
+   "V4": {
+    "maruz": 0.208,
+    "yillik_pct": 3.65,
+    "sharpe": 0.31,
+    "maxdd": -29.2,
+    "gun_bp_maruz": 7.55,
+    "P_gun_gt_altut": 0.91
+   },
+   "dusuk_VIX": {
+    "maruz": 0.623,
+    "yillik_pct": -0.14,
+    "sharpe": -0.02,
+    "maxdd": -35.7,
+    "gun_bp_maruz": 0.03
+   },
+   "al_tut": {
+    "maruz": 1.0,
+    "yillik_pct": 7.72,
+    "sharpe": 0.47,
+    "maxdd": -37.0,
+    "gun_bp_maruz": 3.06
+   }
+  }
+ },
+ "IWM": {
+  "1990-2009": {
+   "V1": {
+    "maruz": 0.59,
+    "yillik_pct": 0.56,
+    "sharpe": 0.02,
+    "maxdd": -61.3,
+    "gun_bp_maruz": 0.43,
+    "P_gun_gt_altut": 0.467
+   },
+   "V2": {
+    "maruz": 0.59,
+    "yillik_pct": -0.4,
+    "sharpe": -0.03,
+    "maxdd": -39.4,
+    "gun_bp_maruz": 0.28
+   },
+   "V3": {
+    "maruz": 0.298,
+    "yillik_pct": -2.63,
+    "sharpe": -0.17,
+    "maxdd": -42.8,
+    "gun_bp_maruz": -3.05,
+    "P_gun_gt_altut": 0.229
+   },
+   "V4": {
+    "maruz": 0.292,
+    "yillik_pct": 1.93,
+    "sharpe": 0.1,
+    "maxdd": -41.5,
+    "gun_bp_maruz": 3.12,
+    "P_gun_gt_altut": 0.751
+   },
+   "dusuk_VIX": {
+    "maruz": 0.41,
+    "yillik_pct": 0.94,
+    "sharpe": 0.09,
+    "maxdd": -21.1,
+    "gun_bp_maruz": 0.99
+   },
+   "al_tut": {
+    "maruz": 1.0,
+    "yillik_pct": 1.83,
+    "sharpe": 0.07,
+    "maxdd": -62.0,
+    "gun_bp_maruz": 0.73
+   }
+  },
+  "2010-2026": {
+   "V1": {
+    "maruz": 0.377,
+    "yillik_pct": 9.29,
+    "sharpe": 0.51,
+    "maxdd": -36.4,
+    "gun_bp_maruz": 9.97,
+    "P_gun_gt_altut": 0.992
+   },
+   "V2": {
+    "maruz": 0.377,
+    "yillik_pct": 6.16,
+    "sharpe": 0.59,
+    "maxdd": -20.5,
+    "gun_bp_maruz": 9.9
+   },
+   "V3": {
+    "maruz": 0.169,
+    "yillik_pct": 3.37,
+    "sharpe": 0.31,
+    "maxdd": -28.0,
+    "gun_bp_maruz": 8.48,
+    "P_gun_gt_altut": 0.912
+   },
+   "V4": {
+    "maruz": 0.208,
+    "yillik_pct": 5.19,
+    "sharpe": 0.35,
+    "maxdd": -36.3,
+    "gun_bp_maruz": 10.49,
+    "P_gun_gt_altut": 0.941
+   },
+   "dusuk_VIX": {
+    "maruz": 0.623,
+    "yillik_pct": -2.66,
+    "sharpe": -0.21,
+    "maxdd": -51.9,
+    "gun_bp_maruz": -1.58
+   },
+   "al_tut": {
+    "maruz": 1.0,
+    "yillik_pct": 7.37,
+    "sharpe": 0.33,
+    "maxdd": -45.6,
+    "gun_bp_maruz": 2.92
+   }
+  }
+ },
+ "GDAXI": {
+  "1990-2009": {
+   "V1": {
+    "maruz": 0.519,
+    "yillik_pct": -0.13,
+    "sharpe": -0.01,
+    "maxdd": -80.9,
+    "gun_bp_maruz": -0.02,
+    "P_gun_gt_altut": 0.234
+   },
+   "V2": {
+    "maruz": 0.519,
+    "yillik_pct": -0.89,
+    "sharpe": -0.08,
+    "maxdd": -66.3,
+    "gun_bp_maruz": -0.09
+   },
+   "V3": {
+    "maruz": 0.251,
+    "yillik_pct": -4.2,
+    "sharpe": -0.31,
+    "maxdd": -67.2,
+    "gun_bp_maruz": -6.14,
+    "P_gun_gt_altut": 0.039
+   },
+   "V4": {
+    "maruz": 0.267,
+    "yillik_pct": 2.83,
+    "sharpe": 0.18,
+    "maxdd": -54.0,
+    "gun_bp_maruz": 4.73,
+    "P_gun_gt_altut": 0.852
+   },
+   "dusuk_VIX": {
+    "maruz": 0.481,
+    "yillik_pct": 3.27,
+    "sharpe": 0.32,
+    "maxdd": -24.0,
+    "gun_bp_maruz": 2.78
+   },
+   "al_tut": {
+    "maruz": 1.0,
+    "yillik_pct": 3.52,
+    "sharpe": 0.15,
+    "maxdd": -76.6,
+    "gun_bp_maruz": 1.4
+   }
+  },
+  "2010-2026": {
+   "V1": {
+    "maruz": 0.378,
+    "yillik_pct": 6.01,
+    "sharpe": 0.39,
+    "maxdd": -34.2,
+    "gun_bp_maruz": 6.5,
+    "P_gun_gt_altut": 0.975
+   },
+   "V2": {
+    "maruz": 0.378,
+    "yillik_pct": 3.43,
+    "sharpe": 0.32,
+    "maxdd": -26.9,
+    "gun_bp_maruz": 6.43
+   },
+   "V3": {
+    "maruz": 0.172,
+    "yillik_pct": 0.82,
+    "sharpe": 0.09,
+    "maxdd": -32.2,
+    "gun_bp_maruz": 2.44,
+    "P_gun_gt_altut": 0.574
+   },
+   "V4": {
+    "maruz": 0.206,
+    "yillik_pct": 4.46,
+    "sharpe": 0.36,
+    "maxdd": -34.2,
+    "gun_bp_maruz": 9.19,
+    "P_gun_gt_altut": 0.959
+   },
+   "dusuk_VIX": {
+    "maruz": 0.622,
+    "yillik_pct": -1.48,
+    "sharpe": -0.13,
+    "maxdd": -48.3,
+    "gun_bp_maruz": -0.83
+   },
+   "al_tut": {
+    "maruz": 1.0,
+    "yillik_pct": 5.26,
+    "sharpe": 0.27,
+    "maxdd": -46.9,
+    "gun_bp_maruz": 2.09
+   }
+  }
+ },
+ "vekil": {
+  "vix_ustu_oran": 0.455,
+  "theta_rv_pct": 13.81
+ },
+ "GSPC_RVvekil": {
+  "1951-1969": {
+   "V1": {
+    "maruz": 0.123,
+    "yillik_pct": 0.95,
+    "sharpe": 0.18,
+    "maxdd": -33.1,
+    "gun_bp_maruz": 3.22,
+    "P_gun_gt_altut": 0.712
+   },
+   "V2": {
+    "maruz": 0.123,
+    "yillik_pct": 0.77,
+    "sharpe": 0.17,
+    "maxdd": -29.5,
+    "gun_bp_maruz": 3.16
+   },
+   "V3": {
+    "maruz": 0.047,
+    "yillik_pct": 1.0,
+    "sharpe": 0.33,
+    "maxdd": -12.4,
+    "gun_bp_maruz": 9.05,
+    "P_gun_gt_altut": 0.903
+   },
+   "V4": {
+    "maruz": 0.077,
+    "yillik_pct": -0.25,
+    "sharpe": -0.05,
+    "maxdd": -33.3,
+    "gun_bp_maruz": -0.84,
+    "P_gun_gt_altut": 0.405
+   },
+   "dusuk_VIX": {
+    "maruz": 0.877,
+    "yillik_pct": 2.27,
+    "sharpe": 0.25,
+    "maxdd": -32.9,
+    "gun_bp_maruz": 1.05
+   },
+   "al_tut": {
+    "maruz": 1.0,
+    "yillik_pct": 3.42,
+    "sharpe": 0.32,
+    "maxdd": -29.9,
+    "gun_bp_maruz": 1.36
+   }
+  },
+  "1970-1989": {
+   "V1": {
+    "maruz": 0.353,
+    "yillik_pct": 0.63,
+    "sharpe": 0.05,
+    "maxdd": -43.0,
+    "gun_bp_maruz": 0.82,
+    "P_gun_gt_altut": 0.468
+   },
+   "V2": {
+    "maruz": 0.353,
+    "yillik_pct": 0.55,
+    "sharpe": 0.06,
+    "maxdd": -33.9,
+    "gun_bp_maruz": 0.75
+   },
+   "V3": {
+    "maruz": 0.156,
+    "yillik_pct": -0.31,
+    "sharpe": -0.04,
+    "maxdd": -35.1,
+    "gun_bp_maruz": -0.28,
+    "P_gun_gt_altut": 0.404
+   },
+   "V4": {
+    "maruz": 0.197,
+    "yillik_pct": 0.29,
+    "sharpe": 0.03,
+    "maxdd": -32.1,
+    "gun_bp_maruz": 1.04,
+    "P_gun_gt_altut": 0.555
+   },
+   "dusuk_VIX": {
+    "maruz": 0.647,
+    "yillik_pct": 1.82,
+    "sharpe": 0.19,
+    "maxdd": -39.0,
+    "gun_bp_maruz": 1.17
+   },
+   "al_tut": {
+    "maruz": 1.0,
+    "yillik_pct": 2.83,
+    "sharpe": 0.18,
+    "maxdd": -52.5,
+    "gun_bp_maruz": 1.12
+   }
+  },
+  "1990-2026_kontrol": {
+   "V1": {
+    "maruz": 0.454,
+    "yillik_pct": 3.7,
+    "sharpe": 0.23,
+    "maxdd": -64.5,
+    "gun_bp_maruz": 3.3,
+    "P_gun_gt_altut": 0.89
+   },
+   "V2": {
+    "maruz": 0.454,
+    "yillik_pct": 2.38,
+    "sharpe": 0.24,
+    "maxdd": -46.5,
+    "gun_bp_maruz": 3.23
+   },
+   "V3": {
+    "maruz": 0.205,
+    "yillik_pct": -0.18,
+    "sharpe": -0.02,
+    "maxdd": -64.6,
+    "gun_bp_maruz": 0.03,
+    "P_gun_gt_altut": 0.286
+   },
+   "V4": {
+    "maruz": 0.249,
+    "yillik_pct": 3.21,
+    "sharpe": 0.25,
+    "maxdd": -37.7,
+    "gun_bp_maruz": 5.44,
+    "P_gun_gt_altut": 0.958
+   },
+   "dusuk_VIX": {
+    "maruz": 0.546,
+    "yillik_pct": 0.76,
+    "sharpe": 0.09,
+    "maxdd": -45.9,
+    "gun_bp_maruz": 0.6
+   },
+   "al_tut": {
+    "maruz": 1.0,
+    "yillik_pct": 4.74,
+    "sharpe": 0.26,
+    "maxdd": -71.8,
+    "gun_bp_maruz": 1.88
+   }
+  }
+ },
+ "NAS100": {
+  "2018-2026": {
+   "V1": {
+    "maruz": 0.468,
+    "yillik_pct": 14.35,
+    "sharpe": 0.73,
+    "maxdd": -35.8,
+    "gun_bp_maruz": 12.22,
+    "P_gun_gt_altut": 0.982
+   },
+   "V2": {
+    "maruz": 0.468,
+    "yillik_pct": 9.08,
+    "sharpe": 0.78,
+    "maxdd": -21.3,
+    "gun_bp_maruz": 12.2
+   },
+   "V3": {
+    "maruz": 0.219,
+    "yillik_pct": 7.99,
+    "sharpe": 0.64,
+    "maxdd": -21.8,
+    "gun_bp_maruz": 14.59,
+    "P_gun_gt_altut": 0.954
+   },
+   "V4": {
+    "maruz": 0.249,
+    "yillik_pct": 6.12,
+    "sharpe": 0.4,
+    "maxdd": -28.2,
+    "gun_bp_maruz": 9.93,
+    "P_gun_gt_altut": 0.796
+   },
+   "dusuk_VIX": {
+    "maruz": 0.532,
+    "yillik_pct": -1.04,
+    "sharpe": -0.09,
+    "maxdd": -26.1,
+    "gun_bp_maruz": -0.73
+   },
+   "al_tut": {
+    "maruz": 1.0,
+    "yillik_pct": 13.54,
+    "sharpe": 0.59,
+    "maxdd": -39.0,
+    "gun_bp_maruz": 5.37
+   }
+  }
+ },
+ "US500": {
+  "2018-2026": {
+   "V1": {
+    "maruz": 0.513,
+    "yillik_pct": 8.72,
+    "sharpe": 0.6,
+    "maxdd": -26.6,
+    "gun_bp_maruz": 6.81,
+    "P_gun_gt_altut": 0.916
+   },
+   "V2": {
+    "maruz": 0.512,
+    "yillik_pct": 7.56,
+    "sharpe": 0.62,
+    "maxdd": -20.8,
+    "gun_bp_maruz": 6.84
+   },
+   "V3": {
+    "maruz": 0.246,
+    "yillik_pct": 4.62,
+    "sharpe": 0.5,
+    "maxdd": -18.1,
+    "gun_bp_maruz": 7.65,
+    "P_gun_gt_altut": 0.841
+   },
+   "V4": {
+    "maruz": 0.267,
+    "yillik_pct": 3.77,
+    "sharpe": 0.33,
+    "maxdd": -19.1,
+    "gun_bp_maruz": 5.79,
+    "P_gun_gt_altut": 0.704
+   },
+   "dusuk_VIX": {
+    "maruz": 0.487,
+    "yillik_pct": 0.59,
+    "sharpe": 0.08,
+    "maxdd": -14.4,
+    "gun_bp_maruz": 0.54
+   },
+   "al_tut": {
+    "maruz": 1.0,
+    "yillik_pct": 9.61,
+    "sharpe": 0.58,
+    "maxdd": -28.3,
+    "gun_bp_maruz": 3.81
+   }
+  }
+ },
+ "US30": {
+  "2018-2026": {
+   "V1": {
+    "maruz": 0.475,
+    "yillik_pct": 7.35,
+    "sharpe": 0.47,
+    "maxdd": -32.6,
+    "gun_bp_maruz": 6.19,
+    "P_gun_gt_altut": 0.964
+   },
+   "V2": {
+    "maruz": 0.475,
+    "yillik_pct": 5.72,
+    "sharpe": 0.48,
+    "maxdd": -21.7,
+    "gun_bp_maruz": 6.17
+   },
+   "V3": {
+    "maruz": 0.225,
+    "yillik_pct": 5.11,
+    "sharpe": 0.54,
+    "maxdd": -16.8,
+    "gun_bp_maruz": 9.18,
+    "P_gun_gt_altut": 0.973
+   },
+   "V4": {
+    "maruz": 0.25,
+    "yillik_pct": 1.98,
+    "sharpe": 0.16,
+    "maxdd": -29.5,
+    "gun_bp_maruz": 3.31,
+    "P_gun_gt_altut": 0.652
+   },
+   "dusuk_VIX": {
+    "maruz": 0.525,
+    "yillik_pct": -2.87,
+    "sharpe": -0.36,
+    "maxdd": -32.8,
+    "gun_bp_maruz": -2.12
+   },
+   "al_tut": {
+    "maruz": 1.0,
+    "yillik_pct": 4.73,
+    "sharpe": 0.27,
+    "maxdd": -38.2,
+    "gun_bp_maruz": 1.88
+   }
+  }
+ },
+ "US2000": {
+  "2018-2026": {
+   "V1": {
+    "maruz": 0.469,
+    "yillik_pct": 9.9,
+    "sharpe": 0.49,
+    "maxdd": -38.7,
+    "gun_bp_maruz": 8.49,
+    "P_gun_gt_altut": 0.975
+   },
+   "V2": {
+    "maruz": 0.469,
+    "yillik_pct": 5.68,
+    "sharpe": 0.49,
+    "maxdd": -21.0,
+    "gun_bp_maruz": 8.45
+   },
+   "V3": {
+    "maruz": 0.221,
+    "yillik_pct": 6.42,
+    "sharpe": 0.51,
+    "maxdd": -25.6,
+    "gun_bp_maruz": 11.82,
+    "P_gun_gt_altut": 0.974
+   },
+   "V4": {
+    "maruz": 0.247,
+    "yillik_pct": 2.98,
+    "sharpe": 0.19,
+    "maxdd": -38.7,
+    "gun_bp_maruz": 5.11,
+    "P_gun_gt_altut": 0.728
+   },
+   "dusuk_VIX": {
+    "maruz": 0.531,
+    "yillik_pct": -6.82,
+    "sharpe": -0.53,
+    "maxdd": -49.0,
+    "gun_bp_maruz": -5.0
+   },
+   "al_tut": {
+    "maruz": 1.0,
+    "yillik_pct": 3.58,
+    "sharpe": 0.15,
+    "maxdd": -48.3,
+    "gun_bp_maruz": 1.42
+   }
+  }
+ }
+}

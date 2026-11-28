@@ -1,0 +1,694 @@
+{
+ "A_ayristirma": {
+  "KESIF|SPY": {
+   "n": 45,
+   "T3b": 49.5,
+   "rastgele_her_gun": 5.6,
+   "rastgele_rejimde": -20.9,
+   "rejim_payi": -26.4,
+   "tetik_payi": 70.4
+  },
+  "KESIF|QQQ": {
+   "n": 44,
+   "T3b": 133.8,
+   "rastgele_her_gun": -26.0,
+   "rastgele_rejimde": -54.0,
+   "rejim_payi": -28.0,
+   "tetik_payi": 187.7
+  },
+  "KESIF|DIA": {
+   "n": 39,
+   "T3b": 11.0,
+   "rastgele_her_gun": -2.9,
+   "rastgele_rejimde": 2.3,
+   "rejim_payi": 5.2,
+   "tetik_payi": 8.7
+  },
+  "KESIF|IWM": {
+   "n": 29,
+   "T3b": -51.9,
+   "rastgele_her_gun": 2.8,
+   "rastgele_rejimde": 3.2,
+   "rejim_payi": 0.4,
+   "tetik_payi": -55.1
+  },
+  "KESIF|NDX": {
+   "n": 55,
+   "T3b": 164.3,
+   "rastgele_her_gun": 18.8,
+   "rastgele_rejimde": -26.4,
+   "rejim_payi": -45.2,
+   "tetik_payi": 190.7
+  },
+  "KESIF|ORT": {
+   "T3b": 75.8,
+   "rastgele_her_gun": 0.5,
+   "rastgele_rejimde": -21.6,
+   "rejim_payi": -22.1,
+   "tetik_payi": 97.4,
+   "n": 212
+  },
+  "TEST|SPY": {
+   "n": 12,
+   "T3b": 151.4,
+   "rastgele_her_gun": 14.6,
+   "rastgele_rejimde": 69.7,
+   "rejim_payi": 55.1,
+   "tetik_payi": 81.7
+  },
+  "TEST|QQQ": {
+   "n": 17,
+   "T3b": 210.0,
+   "rastgele_her_gun": 22.0,
+   "rastgele_rejimde": 118.6,
+   "rejim_payi": 96.6,
+   "tetik_payi": 91.4
+  },
+  "TEST|DIA": {
+   "n": 14,
+   "T3b": 96.0,
+   "rastgele_her_gun": 13.2,
+   "rastgele_rejimde": 69.3,
+   "rejim_payi": 56.1,
+   "tetik_payi": 26.7
+  },
+  "TEST|IWM": {
+   "n": 24,
+   "T3b": 127.0,
+   "rastgele_her_gun": 14.6,
+   "rastgele_rejimde": 50.1,
+   "rejim_payi": 35.5,
+   "tetik_payi": 76.9
+  },
+  "TEST|NDX": {
+   "n": 17,
+   "T3b": 158.1,
+   "rastgele_her_gun": 20.6,
+   "rastgele_rejimde": 106.7,
+   "rejim_payi": 86.1,
+   "tetik_payi": 51.4
+  },
+  "TEST|ORT": {
+   "T3b": 148.4,
+   "rastgele_her_gun": 17.1,
+   "rastgele_rejimde": 81.4,
+   "rejim_payi": 64.3,
+   "tetik_payi": 67.0,
+   "n": 84
+  },
+  "KOR|NAS100": {
+   "n": 16,
+   "T3b": 147.4,
+   "rastgele_her_gun": 38.2,
+   "rastgele_rejimde": 29.8,
+   "rejim_payi": -8.3,
+   "tetik_payi": 117.6
+  },
+  "KOR|US500": {
+   "n": 16,
+   "T3b": 172.1,
+   "rastgele_her_gun": 16.3,
+   "rastgele_rejimde": 28.2,
+   "rejim_payi": 11.9,
+   "tetik_payi": 143.9
+  },
+  "KOR|US30": {
+   "n": 19,
+   "T3b": 93.0,
+   "rastgele_her_gun": 11.4,
+   "rastgele_rejimde": 46.7,
+   "rejim_payi": 35.3,
+   "tetik_payi": 46.3
+  },
+  "KOR|US2000": {
+   "n": 20,
+   "T3b": -103.1,
+   "rastgele_her_gun": 11.9,
+   "rastgele_rejimde": 32.3,
+   "rejim_payi": 20.4,
+   "tetik_payi": -135.5
+  },
+  "KOR|ORT": {
+   "T3b": 67.8,
+   "rastgele_her_gun": 18.7,
+   "rastgele_rejimde": 34.7,
+   "rejim_payi": 16.0,
+   "tetik_payi": 33.2,
+   "n": 71
+  }
+ },
+ "B_rejim": {
+  "GSPC|1951-1969": {
+   "SMA200_alti_uzun": {
+    "maruz": 0.298,
+    "yillik": -1.96,
+    "gunluk_bp_maruzken": -2.55,
+    "sharpe": -0.27
+   },
+   "SMA200_ustu_uzun": {
+    "maruz": 0.702,
+    "yillik": 4.83,
+    "gunluk_bp_maruzken": 2.7,
+    "sharpe": 0.63
+   },
+   "al_tut": {
+    "maruz": 1.0,
+    "yillik": 3.04,
+    "gunluk_bp_maruzken": 1.2,
+    "sharpe": 0.29
+   }
+  },
+  "GSPC|1970-1989": {
+   "SMA200_alti_uzun": {
+    "maruz": 0.334,
+    "yillik": -1.33,
+    "gunluk_bp_maruzken": -1.53,
+    "sharpe": -0.12
+   },
+   "SMA200_ustu_uzun": {
+    "maruz": 0.666,
+    "yillik": 4.69,
+    "gunluk_bp_maruzken": 2.74,
+    "sharpe": 0.45
+   },
+   "al_tut": {
+    "maruz": 1.0,
+    "yillik": 3.61,
+    "gunluk_bp_maruzken": 1.43,
+    "sharpe": 0.23
+   }
+  },
+  "GSPC|1990-2009": {
+   "SMA200_alti_uzun": {
+    "maruz": 0.295,
+    "yillik": -0.35,
+    "gunluk_bp_maruzken": -0.45,
+    "sharpe": -0.02
+   },
+   "SMA200_ustu_uzun": {
+    "maruz": 0.705,
+    "yillik": 3.55,
+    "gunluk_bp_maruzken": 1.96,
+    "sharpe": 0.31
+   },
+   "al_tut": {
+    "maruz": 1.0,
+    "yillik": 3.48,
+    "gunluk_bp_maruzken": 1.38,
+    "sharpe": 0.19
+   }
+  },
+  "GSPC|2010-2026": {
+   "SMA200_alti_uzun": {
+    "maruz": 0.166,
+    "yillik": 3.88,
+    "gunluk_bp_maruzken": 8.68,
+    "sharpe": 0.31
+   },
+   "SMA200_ustu_uzun": {
+    "maruz": 0.834,
+    "yillik": 3.63,
+    "gunluk_bp_maruzken": 1.7,
+    "sharpe": 0.31
+   },
+   "al_tut": {
+    "maruz": 1.0,
+    "yillik": 7.74,
+    "gunluk_bp_maruzken": 3.07,
+    "sharpe": 0.45
+   }
+  },
+  "NDX|<2010": {
+   "SMA200_alti_uzun": {
+    "maruz": 0.307,
+    "yillik": 1.35,
+    "gunluk_bp_maruzken": 1.66,
+    "sharpe": 0.06
+   },
+   "SMA200_ustu_uzun": {
+    "maruz": 0.693,
+    "yillik": 8.35,
+    "gunluk_bp_maruzken": 4.68,
+    "sharpe": 0.43
+   },
+   "al_tut": {
+    "maruz": 1.0,
+    "yillik": 10.0,
+    "gunluk_bp_maruzken": 3.97,
+    "sharpe": 0.34
+   }
+  },
+  "NDX|2010+": {
+   "SMA200_alti_uzun": {
+    "maruz": 0.16,
+    "yillik": 3.97,
+    "gunluk_bp_maruzken": 9.25,
+    "sharpe": 0.29
+   },
+   "SMA200_ustu_uzun": {
+    "maruz": 0.84,
+    "yillik": 8.8,
+    "gunluk_bp_maruzken": 4.1,
+    "sharpe": 0.56
+   },
+   "al_tut": {
+    "maruz": 1.0,
+    "yillik": 12.98,
+    "gunluk_bp_maruzken": 5.15,
+    "sharpe": 0.62
+   }
+  },
+  "GDAXI|<2010": {
+   "SMA200_alti_uzun": {
+    "maruz": 0.329,
+    "yillik": -2.24,
+    "gunluk_bp_maruzken": -2.63,
+    "sharpe": -0.12
+   },
+   "SMA200_ustu_uzun": {
+    "maruz": 0.671,
+    "yillik": 6.96,
+    "gunluk_bp_maruzken": 4.06,
+    "sharpe": 0.48
+   },
+   "al_tut": {
+    "maruz": 1.0,
+    "yillik": 4.92,
+    "gunluk_bp_maruzken": 1.95,
+    "sharpe": 0.21
+   }
+  },
+  "GDAXI|2010+": {
+   "SMA200_alti_uzun": {
+    "maruz": 0.256,
+    "yillik": 2.94,
+    "gunluk_bp_maruzken": 4.34,
+    "sharpe": 0.21
+   },
+   "SMA200_ustu_uzun": {
+    "maruz": 0.744,
+    "yillik": 2.21,
+    "gunluk_bp_maruzken": 1.16,
+    "sharpe": 0.16
+   },
+   "al_tut": {
+    "maruz": 1.0,
+    "yillik": 5.42,
+    "gunluk_bp_maruzken": 2.15,
+    "sharpe": 0.28
+   }
+  },
+  "FCHI|<2010": {
+   "SMA200_alti_uzun": {
+    "maruz": 0.379,
+    "yillik": -1.86,
+    "gunluk_bp_maruzken": -1.89,
+    "sharpe": -0.1
+   },
+   "SMA200_ustu_uzun": {
+    "maruz": 0.621,
+    "yillik": 3.78,
+    "gunluk_bp_maruzken": 2.37,
+    "sharpe": 0.28
+   },
+   "al_tut": {
+    "maruz": 1.0,
+    "yillik": 2.19,
+    "gunluk_bp_maruzken": 0.87,
+    "sharpe": 0.1
+   }
+  },
+  "FCHI|2010+": {
+   "SMA200_alti_uzun": {
+    "maruz": 0.334,
+    "yillik": 1.5,
+    "gunluk_bp_maruzken": 1.7,
+    "sharpe": 0.1
+   },
+   "SMA200_ustu_uzun": {
+    "maruz": 0.666,
+    "yillik": -0.34,
+    "gunluk_bp_maruzken": -0.2,
+    "sharpe": -0.03
+   },
+   "al_tut": {
+    "maruz": 1.0,
+    "yillik": 1.5,
+    "gunluk_bp_maruzken": 0.6,
+    "sharpe": 0.08
+   }
+  },
+  "FTSE|<2010": {
+   "SMA200_alti_uzun": {
+    "maruz": 0.323,
+    "yillik": 0.73,
+    "gunluk_bp_maruzken": 0.85,
+    "sharpe": 0.05
+   },
+   "SMA200_ustu_uzun": {
+    "maruz": 0.677,
+    "yillik": 1.64,
+    "gunluk_bp_maruzken": 0.94,
+    "sharpe": 0.15
+   },
+   "al_tut": {
+    "maruz": 1.0,
+    "yillik": 2.72,
+    "gunluk_bp_maruzken": 1.08,
+    "sharpe": 0.15
+   }
+  },
+  "FTSE|2010+": {
+   "SMA200_alti_uzun": {
+    "maruz": 0.295,
+    "yillik": 3.14,
+    "gunluk_bp_maruzken": 3.94,
+    "sharpe": 0.27
+   },
+   "SMA200_ustu_uzun": {
+    "maruz": 0.705,
+    "yillik": -3.56,
+    "gunluk_bp_maruzken": -1.95,
+    "sharpe": -0.36
+   },
+   "al_tut": {
+    "maruz": 1.0,
+    "yillik": 0.01,
+    "gunluk_bp_maruzken": 0.0,
+    "sharpe": 0.0
+   }
+  },
+  "IBEX|<2010": {
+   "SMA200_alti_uzun": {
+    "maruz": 0.372,
+    "yillik": -1.77,
+    "gunluk_bp_maruzken": -1.83,
+    "sharpe": -0.1
+   },
+   "SMA200_ustu_uzun": {
+    "maruz": 0.628,
+    "yillik": 6.89,
+    "gunluk_bp_maruzken": 4.27,
+    "sharpe": 0.51
+   },
+   "al_tut": {
+    "maruz": 1.0,
+    "yillik": 5.35,
+    "gunluk_bp_maruzken": 2.12,
+    "sharpe": 0.23
+   }
+  },
+  "IBEX|2010+": {
+   "SMA200_alti_uzun": {
+    "maruz": 0.4,
+    "yillik": 0.13,
+    "gunluk_bp_maruzken": 0.13,
+    "sharpe": 0.01
+   },
+   "SMA200_ustu_uzun": {
+    "maruz": 0.6,
+    "yillik": 0.21,
+    "gunluk_bp_maruzken": 0.13,
+    "sharpe": 0.02
+   },
+   "al_tut": {
+    "maruz": 1.0,
+    "yillik": 0.7,
+    "gunluk_bp_maruzken": 0.28,
+    "sharpe": 0.03
+   }
+  },
+  "SSMI|<2010": {
+   "SMA200_alti_uzun": {
+    "maruz": 0.354,
+    "yillik": -2.49,
+    "gunluk_bp_maruzken": -2.7,
+    "sharpe": -0.16
+   },
+   "SMA200_ustu_uzun": {
+    "maruz": 0.646,
+    "yillik": 6.29,
+    "gunluk_bp_maruzken": 3.8,
+    "sharpe": 0.56
+   },
+   "al_tut": {
+    "maruz": 1.0,
+    "yillik": 4.03,
+    "gunluk_bp_maruzken": 1.6,
+    "sharpe": 0.21
+   }
+  },
+  "SSMI|2010+": {
+   "SMA200_alti_uzun": {
+    "maruz": 0.307,
+    "yillik": 2.82,
+    "gunluk_bp_maruzken": 3.44,
+    "sharpe": 0.26
+   },
+   "SMA200_ustu_uzun": {
+    "maruz": 0.693,
+    "yillik": -1.9,
+    "gunluk_bp_maruzken": -1.06,
+    "sharpe": -0.19
+   },
+   "al_tut": {
+    "maruz": 1.0,
+    "yillik": 1.31,
+    "gunluk_bp_maruzken": 0.52,
+    "sharpe": 0.09
+   }
+  },
+  "AEX|<2010": {
+   "SMA200_alti_uzun": {
+    "maruz": 0.336,
+    "yillik": -4.14,
+    "gunluk_bp_maruzken": -4.73,
+    "sharpe": -0.21
+   },
+   "SMA200_ustu_uzun": {
+    "maruz": 0.664,
+    "yillik": 6.39,
+    "gunluk_bp_maruzken": 3.75,
+    "sharpe": 0.48
+   },
+   "al_tut": {
+    "maruz": 1.0,
+    "yillik": 2.48,
+    "gunluk_bp_maruzken": 0.98,
+    "sharpe": 0.11
+   }
+  },
+  "AEX|2010+": {
+   "SMA200_alti_uzun": {
+    "maruz": 0.262,
+    "yillik": 2.62,
+    "gunluk_bp_maruzken": 3.74,
+    "sharpe": 0.21
+   },
+   "SMA200_ustu_uzun": {
+    "maruz": 0.738,
+    "yillik": 0.67,
+    "gunluk_bp_maruzken": 0.35,
+    "sharpe": 0.06
+   },
+   "al_tut": {
+    "maruz": 1.0,
+    "yillik": 3.61,
+    "gunluk_bp_maruzken": 1.43,
+    "sharpe": 0.22
+   }
+  },
+  "N225|<2010": {
+   "SMA200_alti_uzun": {
+    "maruz": 0.37,
+    "yillik": -2.86,
+    "gunluk_bp_maruzken": -2.98,
+    "sharpe": -0.18
+   },
+   "SMA200_ustu_uzun": {
+    "maruz": 0.63,
+    "yillik": 4.54,
+    "gunluk_bp_maruzken": 2.82,
+    "sharpe": 0.39
+   },
+   "al_tut": {
+    "maruz": 1.0,
+    "yillik": 1.9,
+    "gunluk_bp_maruzken": 0.75,
+    "sharpe": 0.1
+   }
+  },
+  "N225|2010+": {
+   "SMA200_alti_uzun": {
+    "maruz": 0.322,
+    "yillik": 5.77,
+    "gunluk_bp_maruzken": 6.71,
+    "sharpe": 0.39
+   },
+   "SMA200_ustu_uzun": {
+    "maruz": 0.678,
+    "yillik": 2.95,
+    "gunluk_bp_maruzken": 1.68,
+    "sharpe": 0.18
+   },
+   "al_tut": {
+    "maruz": 1.0,
+    "yillik": 9.11,
+    "gunluk_bp_maruzken": 3.62,
+    "sharpe": 0.42
+   }
+  },
+  "NAS100|2018-26": {
+   "SMA200_alti_uzun": {
+    "maruz": 0.179,
+    "yillik": 0.89,
+    "gunluk_bp_maruzken": 1.9,
+    "sharpe": 0.06
+   },
+   "SMA200_ustu_uzun": {
+    "maruz": 0.821,
+    "yillik": 13.93,
+    "gunluk_bp_maruzken": 6.68,
+    "sharpe": 0.79
+   },
+   "al_tut": {
+    "maruz": 1.0,
+    "yillik": 14.86,
+    "gunluk_bp_maruzken": 5.9,
+    "sharpe": 0.64
+   }
+  },
+  "US500|2018-26": {
+   "SMA200_alti_uzun": {
+    "maruz": 0.207,
+    "yillik": 2.09,
+    "gunluk_bp_maruzken": 3.8,
+    "sharpe": 0.18
+   },
+   "SMA200_ustu_uzun": {
+    "maruz": 0.793,
+    "yillik": 5.13,
+    "gunluk_bp_maruzken": 2.53,
+    "sharpe": 0.44
+   },
+   "al_tut": {
+    "maruz": 1.0,
+    "yillik": 7.29,
+    "gunluk_bp_maruzken": 2.89,
+    "sharpe": 0.44
+   }
+  },
+  "US30|2018-26": {
+   "SMA200_alti_uzun": {
+    "maruz": 0.204,
+    "yillik": 4.6,
+    "gunluk_bp_maruzken": 8.24,
+    "sharpe": 0.34
+   },
+   "SMA200_ustu_uzun": {
+    "maruz": 0.796,
+    "yillik": 0.27,
+    "gunluk_bp_maruzken": 0.13,
+    "sharpe": 0.02
+   },
+   "al_tut": {
+    "maruz": 1.0,
+    "yillik": 4.97,
+    "gunluk_bp_maruzken": 1.97,
+    "sharpe": 0.28
+   }
+  },
+  "US2000|2018-26": {
+   "SMA200_alti_uzun": {
+    "maruz": 0.349,
+    "yillik": 4.5,
+    "gunluk_bp_maruzken": 4.87,
+    "sharpe": 0.24
+   },
+   "SMA200_ustu_uzun": {
+    "maruz": 0.651,
+    "yillik": 0.58,
+    "gunluk_bp_maruzken": 0.34,
+    "sharpe": 0.04
+   },
+   "al_tut": {
+    "maruz": 1.0,
+    "yillik": 5.3,
+    "gunluk_bp_maruzken": 2.1,
+    "sharpe": 0.21
+   }
+  }
+ },
+ "C_vix": {
+  "SPY": {
+   "sma_alti_gun": 1880,
+   "bunlarin_vix_ustu_orani": 0.897,
+   "vix_ustu_gunlerin_sma_alti_orani": 0.431,
+   "SMA200_alti": {
+    "n": 77,
+    "tetikli": 87.7,
+    "rastgele_rejimde": 9.3,
+    "rastgele_her_gun": 13.1
+   },
+   "VIX>=18.4": {
+    "n": 124,
+    "tetikli": 108.2,
+    "rastgele_rejimde": 18.8,
+    "rastgele_her_gun": 11.4
+   },
+   "VIX>=18.4_ve_SMA_ustu": {
+    "n": 62,
+    "tetikli": 149.6,
+    "rastgele_rejimde": 28.2,
+    "rastgele_her_gun": 9.5
+   },
+   "VIX>=18.4_uzun": {
+    "maruz": 0.482,
+    "yillik": 5.51,
+    "gunluk_bp_maruzken": 4.3,
+    "sharpe": 0.32
+   },
+   "VIX<18.4_uzun": {
+    "maruz": 0.518,
+    "yillik": 0.89,
+    "gunluk_bp_maruzken": 0.65,
+    "sharpe": 0.11
+   }
+  },
+  "QQQ": {
+   "sma_alti_gun": 1768,
+   "bunlarin_vix_ustu_orani": 0.84,
+   "vix_ustu_gunlerin_sma_alti_orani": 0.445,
+   "SMA200_alti": {
+    "n": 78,
+    "tetikli": 150.6,
+    "rastgele_rejimde": -2.6,
+    "rastgele_her_gun": 11.3
+   },
+   "VIX>=18.4": {
+    "n": 118,
+    "tetikli": 156.3,
+    "rastgele_rejimde": 22.9,
+    "rastgele_her_gun": 10.9
+   },
+   "VIX>=18.4_ve_SMA_ustu": {
+    "n": 53,
+    "tetikli": 129.5,
+    "rastgele_rejimde": 31.1,
+    "rastgele_her_gun": 9.0
+   },
+   "VIX>=18.4_uzun": {
+    "maruz": 0.451,
+    "yillik": 4.88,
+    "gunluk_bp_maruzken": 4.04,
+    "sharpe": 0.21
+   },
+   "VIX<18.4_uzun": {
+    "maruz": 0.549,
+    "yillik": 1.17,
+    "gunluk_bp_maruzken": 0.8,
+    "sharpe": 0.11
+   }
+  }
+ }
+}
