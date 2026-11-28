@@ -291,3 +291,10 @@ def test_ndx_default_lot_is_0_4(tmp_path, monkeypatch):
               {"dvol": 0.02}, {"vix": 25.0, "latency_s": 1.0}, close - 3600, st, True, lambda r, s_: (sent.append(r), R())[1],
               lambda a, b: a + b, lambda: True, lambda *a: None)
     assert sent[0]["volume"] == 0.2 and st["pending_b"]["NDX.INDX|2026-11-19"]["lot"] == 0.2
+
+
+def test_session_day_skips_nyse_holiday_and_half_day():
+    assert cl.next_session_day(date(2026, 11, 25), "NDX.INDX") == date(2026, 11, 30)   # Şükran + yarım gün atlanır
+    assert cl.next_session_day(date(2026, 11, 25), "GDAXI.INDX") == date(2026, 11, 26)
+    assert cl.next_session_day(date(2026, 12, 23), "NDX.INDX") == date(2026, 12, 28)   # 24 yarım, 25 tatil
+    assert cl.nyse_full_day(date(2026, 11, 24)) and not cl.nyse_full_day(date(2026, 11, 27))

@@ -139,6 +139,29 @@ def next_weekday(day: date) -> date:
     return d
 
 
+def nyse_full_day(d: date) -> bool:
+    """NYSE tam seans günü mü (hafta sonu, tatil ve yarım gün değil). Araştırma motoru (cr_motor) yarım günleri saymaz.
+    Yarım gün: Şükran Günü ertesi Cuma ve (tatil değilse) 24 Aralık."""
+    import aysonu_live as ay
+    if d.weekday() >= 5 or d in ay.NYSE_HOLIDAYS:
+        return False
+    first = date(d.year, 11, 1)
+    thanksgiving = first.toordinal() + (3 - first.weekday()) % 7 + 21
+    if d.toordinal() == thanksgiving + 1 or (d.month == 12 and d.day == 24):
+        return False
+    return True
+
+
+def next_session_day(day: date, market: str) -> date:
+    """Sonraki kontrol günü: NDX'te NYSE tam seans günü (2026-11-26 Şükran Günü'nde piyasa kapalıyken kapanış denendi
+    → retcode 10018); DAX'ta hafta içi."""
+    d = next_weekday(day)
+    if market == "NDX.INDX":
+        while not nyse_full_day(d):
+            d = next_weekday(d)
+    return d
+
+
 def kar_enabled(config, market: str) -> bool:
     mk = tuple(getattr(config, "CAPREV_KAR_MARKETS", ("NDX.INDX",)))
     return bool(getattr(config, "CAPREV_KAR_EXIT", True)) and market in mk
@@ -207,9 +230,9 @@ def _load_state() -> dict:
 
 
 def _save_state(st: dict) -> None:
-    tmp = STATE_FILE.with_suffix(".tmp")
-    tmp.write_text(json.dumps(st, ensure_ascii=False), encoding="utf-8")
-    tmp.replace(STATE_FILE)
+    """OneDrive kilidinde (WinError 5, 2026-11-26) tekrar dener, olmazsa doğrudan yazar (kural_katalogu.save_json)."""
+    import kural_katalogu as kk
+    kk.save_json(STATE_FILE, st)
 
 
 def _append(rec: dict) -> None:
@@ -342,7 +365,7 @@ def _kar_check(mt5, config, log, now: float, pos, meta: dict, off: int = 0, get_
         log.info("CAPREV kâr çıkışı: D%d kapanışı zararda (bid %.2f < giriş %.2f) → tut", step, tick.bid, meta["entry"])
     else:
         _append({"kind": "kar_check", "ticket": pos.ticket, "step": step, "decision": "bayat tick, gün sayılmadı"})
-    meta["exit_t"] = session_close_utc(next_weekday(cs.to_local(meta["exit_t"], prof["tz"])[0]), prof)
+    meta["exit_t"] = session_close_utc(next_session_day(cs.to_local(meta["exit_t"], prof["tz"])[0], meta["market"]), prof)
 
 
 def _split_check(mt5, config, log, now: float, pos, meta: dict, off: int = 0) -> None:
@@ -373,7 +396,7 @@ def _split_check(mt5, config, log, now: float, pos, meta: dict, off: int = 0) ->
         meta["step"] = step + 1
     else:
         _append({"kind": "split_check", "ticket": pos.ticket, "step": step, "decision": "bayat tick, gün sayılmadı"})
-    meta["exit_t"] = session_close_utc(next_weekday(cs.to_local(meta["exit_t"], prof["tz"])[0]), prof)
+    meta["exit_t"] = session_close_utc(next_session_day(cs.to_local(meta["exit_t"], prof["tz"])[0], meta["market"]), prof)
 
 
 def _open_split_b(mt5, config, log, now: float, st: dict) -> None:
@@ -413,7 +436,7 @@ def _open_split_b(mt5, config, log, now: float, st: dict) -> None:
             d0 = cs.to_local(pb["due"], prof["tz"])[0]
             st.setdefault("pos", {})[str(ticket)] = {"entry_t": now, "market": pb["market"], "mode": "split", "part": "B",
                                                       "entry": ask, "step": 0, "dvol": pb["dvol"], "vix0": pb.get("vix0"),
-                                                      "exit_t": session_close_utc(next_weekday(d0), prof)}
+                                                      "exit_t": session_close_utc(next_session_day(d0, pb["market"]), prof)}
             rec["ticket"] = ticket
             log.info("[CANLI] ✅ CAPREV %s bölünmüş giriş B %.2f lot @ %s SL=%s ticket=%s", pb["market"], pb["lot"], ask, sl, ticket)
         else:
