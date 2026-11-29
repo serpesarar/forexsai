@@ -1,0 +1,70 @@
+{
+ "above_flip": {
+  "n_gercek": 171,
+  "gun": 306,
+  "tutma_gercek": 0.4386,
+  "tutma_hayalet": 0.4548,
+  "fark": -0.0162,
+  "P_fark>0": 0.3497
+ },
+ "below_flip": {
+  "n_gercek": 159,
+  "gun": 259,
+  "tutma_gercek": 0.5283,
+  "tutma_hayalet": 0.4805,
+  "fark": 0.0478,
+  "P_fark>0": 0.846
+ },
+ "H3_etkilesim": -0.064,
+ "H3_P": 0.155,
+ "islem_above_flip": {
+  "n": 171,
+  "ortR": -0.144,
+  "P_EV>0": 0.0205,
+  "yari1": -0.1525,
+  "yari2": -0.1352,
+  "hayalet_ortR": -0.0544,
+  "put_AL": -0.0741,
+  "call_SAT": -0.1737
+ },
+ "islem_below_flip": {
+  "n": 159,
+  "ortR": 0.1175,
+  "P_EV>0": 0.9305,
+  "yari1": 0.0908,
+  "yari2": 0.1438,
+  "hayalet_ortR": -0.0897,
+  "put_AL": 0.0581,
+  "call_SAT": 0.1692
+ },
+ "ikincil_dun_drift": [
+  {
+   "flow_state": "A_HOLD",
+   "wall": "call",
+   "n": 108,
+   "tutma": 0.5185,
+   "ortR": 0.0579
+  },
+  {
+   "flow_state": "A_HOLD",
+   "wall": "put",
+   "n": 64,
+   "tutma": 0.4844,
+   "ortR": -0.0906
+  },
+  {
+   "flow_state": "BREAK",
+   "wall": "call",
+   "n": 98,
+   "tutma": 0.4184,
+   "ortR": -0.1195
+  },
+  {
+   "flow_state": "BREAK",
+   "wall": "put",
+   "n": 63,
+   "tutma": 0.5079,
+   "ortR": 0.0685
+  }
+ ]
+}

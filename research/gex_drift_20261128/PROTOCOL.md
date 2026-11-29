@@ -71,3 +71,40 @@ put > düz → `BREAK`; aksi `WAIT`. Call wall'da simetrik.
 ±%0,25 yarışı, giriş = anlık görüntü zamanından SONRAKİ ilk dokunuş barının ardından gelen 1m açılışı.
 **Hüküm eşiği:** ≥150 çözülmüş olay ve CLAUDE.md 2. Kural 6 ölçüt; `A_HOLD` vs `WAIT` vs `BREAK` ayrışması
 (A_HOLD tutma oranı − BREAK tutma oranı > 0, P ≥ 0,95) birincil. O zamana kadar canlıya bağlanmaz.
+
+---
+
+## EK-1 (2026-11-28, sonuçlara bakmadan) — GX-03: GERÇEK duvarlarla geçmiş sınama
+
+Yeni veri: kullanıcının bulduğu QQQ gün sonu opsiyon zinciri arşivi (Dubach, MIT; ayna `anahatsingh-ui/options-dataset-hist`,
+SHA-1 doğrulamalı), 2023–2025, kontrat×gün: OI, IV, gamma, bid/ask/last/mark, hacim. 16:00 ET anlık görüntü.
+
+**Duvarlar (gün d için, yalnız d−1 kapanış zinciri):** vade > d−1 ve ≤ 35 gün; GEX canlı servisle AYNI fonksiyon
+(`gex_drift_service.compute_profile`, BS gamma, veri IV'si, T = d−1 16:00'dan vadeye). Spot = QQQ kapanış(d−1).
+call wall / put wall / gamma flip / rejim (spot ≥ flip → above_flip).
+**Gün içi fiyat:** NDX Duka 1m; seviye NDX'e k = QQQ kapanış(d−1)/NDX 16:00(d−1) ile çevrilir (GX-01 ile aynı).
+**Olay/yarış/işlem:** GX-01 ile birebir (09:45–15:30 ilk dokunuş, ±%0,25, 120 dk, sonraki 1m açılışı + spread).
+**Hayalet:** aynı günün duvarı ±$3 kaydırılmış (iki hayalet, ortalaması).
+
+**Hipotezler:** H1 above_flip'te tutma gerçek − hayalet > 0; H2 below_flip'te < 0;
+**H3 (birincil) etkileşim > 0, gün-kümeli bootstrap P ≥ 0,95.** İşlem: above_flip'te duvarı sönümle
+(put wall AL, call wall SAT) ort. R > 0, P(EV>0) ≥ 0,95, iki yarı ≥ 0, hayaletten iyi. below_flip'te aynı kural < 0 beklenir.
+
+**İkincil — dünün drift vekili (videodaki gün-içi drift DEĞİL):** d−1 için kontrat başına hacim × mark × 100,
+işaret = sign(last − mark) (0 → sayılmaz); call ve put toplamı. Put wall'da call akışı > put akışı → `A_HOLD`,
+tersi → `BREAK`. A_HOLD − BREAK tutma farkı raporlanır; seçim için kullanılmaz.
+
+Geçerse: 2018–2022 arşivi (aynı kaynak) bağımsız dönem olarak indirilir ve aynı kod koşulur (kullanıcı onayıyla).
+
+---
+
+## EK-2 (2026-11-28, GX-03 sonucu görüldükten SONRA, 2018–2022 verisi görülmeden ÖNCE) — GX-04 ters hipotezin bağımsız sınaması
+
+GX-03 (2023–2025) videonun iddiasının tersini gösterdi: flip ALTINDA gerçek duvar hayaletten sık tutuyor (+4,8 pp)
+ve sönümleme işlemi +0,118R (P 0,93, iki yarı +); flip ÜSTÜNDE −0,144R. Bu sonradan görülmüş bir kesim; tek başına kanıt değil.
+**Ön kayıtlı ters hipotez (GX-04):** aynı kod, aynı parametreler, değişiklik YOK; veri QQQ zinciri 2018-01 → 2022-12
+(aynı ayna, SHA-1 doğrulamalı) + NDX Duka 1m.
+- T1: below_flip'te gerçek − hayalet tutma > 0, P ≥ 0,95.
+- T2: below_flip sönümleme işlemi (put wall AL + call wall SAT) ort. R > 0, P(EV>0) ≥ 0,95, iki yarı ≥ 0, hayaletten iyi.
+- T3: etkileşim (above − below) < 0.
+Hepsi geçerse sınıf B (2 dönem), canlı gölgede `regime=below_flip` olayları ayrıca izlenir; geçmezse GX-03 tersi tesadüf → X.
