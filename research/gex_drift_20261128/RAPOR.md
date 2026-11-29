@@ -45,3 +45,25 @@ O zamana kadar hiçbir kapıya/bota bağlanmaz.
 
 **Bilinen zayıflıklar:** Yahoo ~15 dk gecikme (sızıntı değil, sinyal zayıflatır); kotasyon-kuralı işaretlemesi gerçek
 agresör akışından kaba; dealer işaret varsayımı (call +, put −) standart ama tartışmalı; OI günde bir güncellenir.
+
+## GX-03 / GX-04 — GERÇEK duvarlarla geçmiş (kullanıcının bulduğu zincir arşivi) — sonuç: X
+
+Kaynak: QQQ gün sonu opsiyon zinciri (Dubach, MIT; ayna `anahatsingh-ui/options-dataset-hist`, SHA-1 doğrulamalı,
+`research/options_market_data/download_qqq.py`). Her gün d için d−1 kapanış zincirinden, canlı servisle AYNI
+`compute_profile` ile call/put wall + gamma flip; olay/yarış GX-01 ile aynı; hayalet duvar ±$3.
+
+| Dönem | Rejim | Tutma gerçek / hayalet | Sönümleme işlemi | n |
+|---|---|---|---|---|
+| 2023–25 (GX-03, ön kayıt EK-1) | flip üstü | %43,9 / %45,5 | −0,144R | 171 |
+| | flip altı | %52,8 / %48,1 | +0,118R (P 0,93) | 159 |
+| 2018–22 (GX-04, ters hipotez ön kaydı EK-2) | flip üstü | %47,3 / %44,5 | +0,015R | 165 |
+| | flip altı | %49,0 / %47,0 | **−0,048R (P 0,21)** | 304 |
+
+- Videonun yönü (flip üstü tutar / altı kırılır) iki dönemde de yok: etkileşim −6,4 pp (P 0,16) ve +0,7 pp (P 0,53).
+- GX-03'ün tersi (flip altı tutar) bağımsız dönemde tutmadı → tesadüf (E170).
+- Gerçek duvar hayaletten iki dönemde de 2–5 pp daha çok tutuyor ama anlamlı değil ve işlem kazandırmıyor.
+- İkincil "dünün drift" vekili (gün sonu last−mark işaretli prim) tutarsız; videodaki gün-içi drift bu arşivde yok.
+
+**QuantConnect:** NDX/SPX/VIX endeks opsiyonları 2012→, günlük OI+greeks; yalnız QC bulutunda ücretsiz, yerel indirme
+ücretli (toplu $1.200). İşaretli işlem akışı vermediği için drift sorusunu çözmez; GEX tarafı QQQ'da iki dönemde X olduğundan
+şimdilik gereksiz. Açık tek parça: gün-içi net drift → GX-02 canlı gölge.

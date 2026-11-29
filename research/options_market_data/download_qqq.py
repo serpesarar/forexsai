@@ -11,6 +11,11 @@ BASE_URL = (
     "88b5b931879306a2a0b835e52016c741eb6afd3b/qqq/"
 )
 FILES = {
+    "options_2018.parquet": "4a130fe579ee141c5836ccaaf093c0cb752ebb19",
+    "options_2019.parquet": "95386cb37a6b1ca757e7fd6a0b0fd458c91e04ca",
+    "options_2020.parquet": "9d7abe1144c55e0091d28eca61deec4ac72393a5",
+    "options_2021.parquet": "3488cffd498a8851861a8dca7d1849a748bc759d",
+    "options_2022.parquet": "e9bcb16986835e3eba304300aeb6d6a8ed56bbe9",
     "options_2023.parquet": "bbaa5aeefc54c76628142a6e95c7424995049063",
     "options_2024.parquet": "40c1c2fd986da9b5bcf363cd44c9d5ac3eecc8c3",
     "options_2025.parquet": "e92ad6b5c2e757d2c869f747a94853e630142cbf",

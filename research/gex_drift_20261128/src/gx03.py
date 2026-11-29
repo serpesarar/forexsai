@@ -25,11 +25,15 @@ NY = "America/New_York"
 MAX_DTE = 35
 M = 0.0025
 GHOST = (-3.0, 3.0)
+import os
+YEARS = tuple(int(y) for y in os.getenv("GX_YEARS", "2023-2025").split("-"))
+TAG = os.getenv("GX_TAG", "gx03")
 COLS = ["date", "expiration", "strike", "type", "open_interest", "implied_volatility", "volume", "last", "mark"]
 
 
 def load_chains() -> pd.DataFrame:
-    parts = [pd.read_parquet(p, columns=COLS) for p in sorted(DATA.glob("options_20*.parquet"))]
+    parts = [pd.read_parquet(p, columns=COLS) for p in sorted(DATA.glob("options_20*.parquet"))
+             if YEARS[0] <= int(p.stem[-4:]) <= YEARS[1]]
     d = pd.concat(parts, ignore_index=True)
     d = d[(d.strike * 2 == np.round(d.strike * 2))]  # standart strike (ayarlı kontratları dışla)
     return d
@@ -161,13 +165,13 @@ def summarize(ev: pd.DataFrame) -> dict:
 def main() -> None:
     walls = daily_walls()
     (HERE / "results").mkdir(exist_ok=True)
-    walls.to_csv(HERE / "results/gx03_walls.csv", index=False)
+    walls.to_csv(HERE / f"results/{TAG}_walls.csv", index=False)
     print("duvar günü:", len(walls), walls.regime.value_counts(dropna=False).to_dict())
     print(walls.tail(5).to_string())
     ev = events(walls)
-    ev.to_parquet(HERE / "results/gx03_events.parquet")
+    ev.to_parquet(HERE / f"results/{TAG}_events.parquet")
     res = summarize(ev)
-    (HERE / "results/gx03.json").write_text(json.dumps(res, indent=1, ensure_ascii=False, default=str))
+    (HERE / f"results/{TAG}.json").write_text(json.dumps(res, indent=1, ensure_ascii=False, default=str))
     print(json.dumps(res, indent=1, ensure_ascii=False, default=str))
 
 

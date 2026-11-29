@@ -1,0 +1,77 @@
+duvar günü: 1255 {'below_flip': 697, 'above_flip': 502, None: 56}
+          d_prev    spot  call_wall  put_wall        flip     total_gex      regime   call_flow     put_flow
+1250  2022-12-23  267.36      280.0     265.0  276.302707 -1.112348e+09  below_flip  -4624997.0   44778246.0
+1251  2022-12-27  263.58      265.0     260.0  275.298547 -1.432430e+09  below_flip   4118313.0   13455354.0
+1252  2022-12-28  260.10      265.0     260.0  273.347184 -1.495439e+09  below_flip  -4175081.0  718647335.0
+1253  2022-12-29  266.44      270.0     265.0  269.536364 -5.782576e+08  below_flip -23403304.0 -631568638.0
+1254  2022-12-30  266.28      280.0     265.0  271.398670 -3.529174e+08  below_flip  -9051424.0  552293804.0
+{
+ "above_flip": {
+  "n_gercek": 165,
+  "gun": 332,
+  "tutma_gercek": 0.4727,
+  "tutma_hayalet": 0.4452,
+  "fark": 0.0275,
+  "P_fark>0": 0.6927
+ },
+ "below_flip": {
+  "n_gercek": 304,
+  "gun": 505,
+  "tutma_gercek": 0.4901,
+  "tutma_hayalet": 0.4696,
+  "fark": 0.0205,
+  "P_fark>0": 0.713
+ },
+ "H3_etkilesim": 0.007,
+ "H3_P": 0.528,
+ "islem_above_flip": {
+  "n": 165,
+  "ortR": 0.0147,
+  "P_EV>0": 0.5555,
+  "yari1": -0.051,
+  "yari2": 0.0781,
+  "hayalet_ortR": -0.129,
+  "put_AL": -0.1341,
+  "call_SAT": 0.0723
+ },
+ "islem_below_flip": {
+  "n": 304,
+  "ortR": -0.0482,
+  "P_EV>0": 0.2055,
+  "yari1": -0.1309,
+  "yari2": 0.0379,
+  "hayalet_ortR": -0.0626,
+  "put_AL": -0.0417,
+  "call_SAT": -0.0577
+ },
+ "ikincil_dun_drift": [
+  {
+   "flow_state": "A_HOLD",
+   "wall": "call",
+   "n": 148,
+   "tutma": 0.4865,
+   "ortR": -0.015
+  },
+  {
+   "flow_state": "A_HOLD",
+   "wall": "put",
+   "n": 114,
+   "tutma": 0.4474,
+   "ortR": -0.0585
+  },
+  {
+   "flow_state": "BREAK",
+   "wall": "call",
+   "n": 102,
+   "tutma": 0.5,
+   "ortR": 0.0664
+  },
+  {
+   "flow_state": "BREAK",
+   "wall": "put",
+   "n": 130,
+   "tutma": 0.5231,
+   "ortR": -0.0545
+  }
+ ]
+}
