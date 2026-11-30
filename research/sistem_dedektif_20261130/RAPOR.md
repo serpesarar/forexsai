@@ -69,3 +69,19 @@ gölge karneleri, kod tutarlılığı, Supabase güvenlik uyarıları. Her bulgu
 ## Önerilen sıra
 1. K1 (kaydedici + DB temizliği + backend yeniden başlatma) · 2. K3 (lot yuvarlama) · 3. Y1 (tatil takvimi ortak modül) ·
 4. Y2 (otomatik durdurma karnesi) · 5. O1, O2 · 6. O3 · K2 kullanıcı/yönetici işi.
+
+---
+
+## ✅ Yapılanlar (2026-11-30, kullanıcı onayıyla)
+
+| Bulgu | Yapılan | Doğrulama |
+|---|---|---|
+| K1 kaydedici | `data_recorder`: offset `broker_time` kuralından; ölçüm yalnız taze tikte (≤ 2 dk) denetim, kurala uymazsa damga kaydırmaz; kapanışı şimdi + 2 dk'yı aşan bar **yazılmaz** (`broker_time.rule_offset_for_utc` eklendi). Commit b9d87165, kaydedici yeniden başlatıldı | 4 test (bayat tik tam saatte reddi dahil) · kaydedici sonrası gelecek bar **0**, Pazar 23:00 gerçek barları geri doldu (58–60/sembol) |
+| K1 backend | `mt5_recorder_feed.drop_future` + gelecekte kalmış `last_ts` sıfırlama | test · **06:41'den beri sinyal fiyatı = gerçek fiyat** (XAU 3654,00 / 3654,47) |
+| K1 veri | `indicator_snapshots` 7.625 + `candle_cache` 8.622 hayalet/gelecek satır silindi (son 120 günün Cumartesi + Pazar 21:00 öncesi, 11-28 partisi, gelecek damgalar) — **09-26/27 ve 10-17/18 hafta sonları da etkilenmişti** | yedekler `yedek_indicator_snapshots_20261130.csv`, `yedek_candle_cache_20261130.csv` |
+| K1 sinyaller | 11-29 23:00 → 11-30 06:40 arası 95 `prediction_logs` satırı `expired` + `market_closed_invalid` (eski durum `factors.data_invalid`'de), 27 `shadow_pattern_trades` → `invalid` | yedekler `yedek_prediction_logs_20261130.csv`, `yedek_shadow_pattern_trades_20261130.csv` |
+| K3 lot | `kural_katalogu.buy/sell` lotu `volume_step`'e **aşağı** yuvarlar, min altını göndermez, reddi loglar → ORB×VIX artık **0,7 lot** | 3 test · commit 19bd5e9f |
+| Y1 tatil | ortak gönderimde ABD endeksleri için NYSE tam tatil + yarım gün 13:00 ET sonrası giriş kilidi (`KK_US_HOLIDAY_GUARD`) | test (Şükran, 24 Ara 10:00/15:00 ET, Noel, GER40 muaf) |
+
+**Not:** K3 ve Y1 botun kodunda; bot açık pozisyon yüzünden yeniden başlatma borcunda (≈ 12-01 05:54 UTC zorla) — o zamana kadar eski kod. Kaydedici ve backend düzeltmeleri **şu an canlı**.
+**Açık kalan:** K2 (Claude erişimi — kullanıcı/yönetici), Y2 otomatik durdurma karnesi, O1 DAYCOMBO gölge geometrisi, O3 Supabase güvenlik uyarıları.
