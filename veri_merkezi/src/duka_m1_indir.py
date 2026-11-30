@@ -19,7 +19,7 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "veri_merkezi/data/duka"
+OUT = Path(os.getenv("DUKA_OUT_DIR") or ROOT / "veri_merkezi/data/duka")   # kutuda OneDrive dışı: C:\\forexsai_veri\\duka
 URL = "https://datafeed.dukascopy.com/datafeed/{s}/{y}/{m:02d}/{d:02d}/{side}_candles_min_1.bi5"
 PACE_S = float(os.getenv("DUKA_PACE_S", "4.0"))
 START = D.date.fromisoformat(os.getenv("DUKA_START", "2016-01-01"))

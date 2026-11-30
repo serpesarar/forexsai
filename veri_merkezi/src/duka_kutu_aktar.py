@@ -7,12 +7,13 @@ Yarım yıllar da yüklenir; tekrar çalıştırmak üstüne yazar (sonraki ça�
 from __future__ import annotations
 
 import io
+import os
 import sys
 import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-RAW = ROOT / "veri_merkezi/data/duka"
+RAW = Path(os.getenv("DUKA_OUT_DIR") or ROOT / "veri_merkezi/data/duka")
 PREFIX = "duka_m1"
 BUCKET = "research-xfer"
 

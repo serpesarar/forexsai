@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import datetime as D
 import json
+import os
 import lzma
 import sys
 from pathlib import Path
@@ -17,7 +18,7 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
-RAW = ROOT / "veri_merkezi/data/duka"
+RAW = Path(os.getenv("DUKA_OUT_DIR") or ROOT / "veri_merkezi/data/duka")
 OUT = ROOT / "veri_merkezi/data/duka_m1"
 SCALE = 1e-3
 DT = np.dtype([("s", ">i4"), ("o", ">i4"), ("c", ">i4"), ("l", ">i4"), ("h", ">i4"), ("v", ">f4")])
