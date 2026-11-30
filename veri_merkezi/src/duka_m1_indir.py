@@ -22,7 +22,10 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "veri_merkezi/data/duka"
 URL = "https://datafeed.dukascopy.com/datafeed/{s}/{y}/{m:02d}/{d:02d}/{side}_candles_min_1.bi5"
 PACE_S = float(os.getenv("DUKA_PACE_S", "4.0"))
-START, END = D.date(2016, 1, 1), D.date.fromisoformat(os.getenv("DUKA_END", "2026-11-27"))
+START = D.date.fromisoformat(os.getenv("DUKA_START", "2016-01-01"))
+END = D.date.fromisoformat(os.getenv("DUKA_END", "2026-11-27"))
+# 2026-11-29 bölüşüm (sunucu IP başına yavaşlatıyor): Mac DUKA_END=2021-05-31, kutu DUKA_START=2021-06-01
+# → kutu dosyaları veri_merkezi/src/duka_kutu_aktar.py ile research-xfer üzerinden Mac'e gelir.
 # Öncelik sırası: NDX iki taraf (spread + hacim), sonra bağımsız ABD endeksleri, sonra diğerleri
 KUYRUK = [("USATECHIDXUSD", "BID"), ("USATECHIDXUSD", "ASK"), ("USA500IDXUSD", "BID"), ("USA30IDXUSD", "BID"),
           ("DEUIDXEUR", "BID"), ("LIGHTCMDUSD", "BID"), ("XAUUSD", "BID"), ("USA500IDXUSD", "ASK")]
@@ -91,7 +94,7 @@ def indir(sym: str, side: str, log) -> None:
 
 
 def main() -> None:
-    logf = OUT / "indirme.log"
+    logf = OUT / f"indirme_{START:%Y%m%d}_{END:%Y%m%d}.log"
     OUT.mkdir(parents=True, exist_ok=True)
 
     def log(msg: str) -> None:
