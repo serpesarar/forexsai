@@ -130,7 +130,8 @@ def test_e2_entry_and_exits():
     ay._data.update(t=1e18, eq=eq, bd=bd); ay._last_poll = 0.0
     ay.poll(*args, now=ep(D, 16, 26))
     assert [(s, r["type"], r["magic"]) for s, r in orders] == [("NAS100", 0, 1013), ("US500", 0, 1013)]
-    assert orders[0][1]["volume"] == 0.75 and orders[0][1]["sl"] < orders[0][1]["price"]
+    # 2026-11-30: kural_katalogu lotu sembol adımına (0,1) aşağı yuvarlar → 0,75 → 0,7
+    assert orders[0][1]["volume"] == 0.7 and orders[0][1]["sl"] < orders[0][1]["price"]
     # çıkışlar: E2 pozisyonu D+3 (3 Ara) 16:30'da, son seans pozisyonu 16:00'da kapanır
     orders.clear()
     pos_list += [types.SimpleNamespace(symbol="NAS100", ticket=11, volume=0.75, type=0, price_open=100.5, magic=1013, time=ep(D, 16, 26)),

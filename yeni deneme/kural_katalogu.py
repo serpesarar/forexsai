@@ -18,6 +18,8 @@ Kapatma bayrakları (config): C3B_LIVE, ORB_VIX_LIVE, CEKIC_LIVE, CAPREV_LIVE, K
 """
 from __future__ import annotations
 
+import math
+
 import json
 import time
 from pathlib import Path
@@ -264,26 +266,89 @@ def open_positions(mt5, config, rule_id: str, symbol: str | None = None) -> list
 
 # ═════════════════════════ MT5 icra (ortak) ═════════════════════════
 
-def buy(mt5, config, log, send_order, mk_comment, rule_id: str, sym: str, lot: float, ask: float,
-        sl: float, tp: float, tag: str):
-    """Market BUY. (ok, ticket, retcode). SL/TP 0.0 = yok."""
-    req = {"action": mt5.TRADE_ACTION_DEAL, "symbol": sym, "volume": lot, "type": mt5.ORDER_TYPE_BUY,
-           "price": ask, "sl": sl, "tp": tp, "deviation": config.DEVIATION_POINTS, "magic": magic(config, rule_id),
+def normalize_lot(mt5, sym: str, lot: float) -> float:
+    """Lotu sembolün volume_step'ine AŞAĞI yuvarla (riski aşma), volume_max'a kırp; min altındaysa 0.
+
+    2026-11-30: ORB×VIX 0,75 lot NAS100'de (adım 0,1) 6/6 emirde retcode 10014 ile reddedildi —
+    kural canlıya alındığından beri hiç işlem açmamıştı. Bilgi alınamazsa lot olduğu gibi döner.
+    """
+    try:
+        info = mt5.symbol_info(sym)
+        step, vmin, vmax = float(info.volume_step), float(info.volume_min), float(info.volume_max)
+    except Exception:
+        return lot
+    if step <= 0:
+        return lot
+    n = math.floor(lot / step + 1e-9)
+    out = min(round(n * step, 8), vmax)
+    return out if out >= vmin - 1e-12 else 0.0
+
+
+US_INDEX_SYMBOLS = ("NAS100", "US500", "US30", "US2000", "USTEC")
+HALF_DAY_CLOSE_MIN = 13 * 60          # yarım günde NYSE 13:00 ET kapanır
+
+
+def nyse_half_day(d) -> bool:
+    """Şükran Günü ertesi Cuma ve (tatil değilse) 24 Aralık — caprev_live.nyse_full_day ile aynı tanım."""
+    from datetime import date
+    first = date(d.year, 11, 1)
+    thanksgiving = first.toordinal() + (3 - first.weekday()) % 7 + 21
+    return d.toordinal() == thanksgiving + 1 or (d.month == 12 and d.day == 24)
+
+
+def us_session_block(sym: str, now_utc: float | None = None) -> str | None:
+    """ABD endeks CFD'sinde giriş yasağı nedeni (None = serbest). 2026-11-30: KSG Şükran'da 10018 ile reddedildi;
+    takvim yalnız CAPREV/AYSONU/KORKU'daydı. NYSE tam tatil → giriş yok; yarım gün 13:00 ET sonrası → giriş yok."""
+    if not any(sym.upper().startswith(x) for x in US_INDEX_SYMBOLS):
+        return None
+    import time as _t
+    from datetime import datetime, timezone
+    from zoneinfo import ZoneInfo
+    import aysonu_live as ay
+    et = datetime.fromtimestamp(now_utc if now_utc is not None else _t.time(), tz=timezone.utc).astimezone(ZoneInfo("America/New_York"))
+    d = et.date()
+    if d.year > ay.CAL_LAST_YEAR:
+        return None                                   # takvim dışı: engelleme (aysonu zaten uyarı yazar)
+    if d in ay.NYSE_HOLIDAYS:
+        return f"NYSE tatili {d}"
+    if nyse_half_day(d) and et.hour * 60 + et.minute >= HALF_DAY_CLOSE_MIN:
+        return f"NYSE yarım gün {d} (13:00 ET sonrası)"
+    return None
+
+
+def _send(mt5, config, log, send_order, mk_comment, rule_id: str, sym: str, lot: float, price: float,
+          sl: float, tp: float, tag: str, order_type):
+    why = us_session_block(sym) if getattr(config, "KK_US_HOLIDAY_GUARD", True) else None
+    if why:
+        log.warning("%s %s: giriş atlandı — %s", rule_id, sym, why)
+        append_event({"kind": "skip", "rule": rule_id, "reason": why, "market": sym})
+        return False, 0, None
+    vol = normalize_lot(mt5, sym, lot)
+    if vol != lot:
+        log.warning("%s %s: lot %.4g → %.4g (sembol lot adımı)", rule_id, sym, lot, vol)
+    if vol <= 0:
+        log.error("%s %s: lot %.4g sembolün en küçük lotunun altında — emir gönderilmedi", rule_id, sym, lot)
+        return False, 0, None
+    req = {"action": mt5.TRADE_ACTION_DEAL, "symbol": sym, "volume": vol, "type": order_type,
+           "price": price, "sl": sl, "tp": tp, "deviation": config.DEVIATION_POINTS, "magic": magic(config, rule_id),
            "comment": mk_comment("fxs ", tag), "type_time": mt5.ORDER_TIME_GTC}
     res = send_order(req, sym)
     ok = res is not None and res.retcode == mt5.TRADE_RETCODE_DONE
+    if not ok:
+        log.error("%s %s: emir reddedildi retcode=%s (lot %.4g)", rule_id, sym, getattr(res, "retcode", None), vol)
     return ok, int(getattr(res, "order", 0)) if ok else 0, getattr(res, "retcode", None)
+
+
+def buy(mt5, config, log, send_order, mk_comment, rule_id: str, sym: str, lot: float, ask: float,
+        sl: float, tp: float, tag: str):
+    """Market BUY. (ok, ticket, retcode). SL/TP 0.0 = yok. Lot sembol adımına aşağı yuvarlanır."""
+    return _send(mt5, config, log, send_order, mk_comment, rule_id, sym, lot, ask, sl, tp, tag, mt5.ORDER_TYPE_BUY)
 
 
 def sell(mt5, config, log, send_order, mk_comment, rule_id: str, sym: str, lot: float, bid: float,
          sl: float, tp: float, tag: str):
     """Market SELL (açığa satış). (ok, ticket, retcode). SL/TP 0.0 = yok. 2026-11-12: AYSONU son seans iki yönlü."""
-    req = {"action": mt5.TRADE_ACTION_DEAL, "symbol": sym, "volume": lot, "type": mt5.ORDER_TYPE_SELL,
-           "price": bid, "sl": sl, "tp": tp, "deviation": config.DEVIATION_POINTS, "magic": magic(config, rule_id),
-           "comment": mk_comment("fxs ", tag), "type_time": mt5.ORDER_TIME_GTC}
-    res = send_order(req, sym)
-    ok = res is not None and res.retcode == mt5.TRADE_RETCODE_DONE
-    return ok, int(getattr(res, "order", 0)) if ok else 0, getattr(res, "retcode", None)
+    return _send(mt5, config, log, send_order, mk_comment, rule_id, sym, lot, bid, sl, tp, tag, mt5.ORDER_TYPE_SELL)
 
 
 def _is_short(mt5, pos) -> bool:
