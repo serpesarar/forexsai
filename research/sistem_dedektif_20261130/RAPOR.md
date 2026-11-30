@@ -85,3 +85,15 @@ gölge karneleri, kod tutarlılığı, Supabase güvenlik uyarıları. Her bulgu
 
 **Not:** K3 ve Y1 botun kodunda; bot açık pozisyon yüzünden yeniden başlatma borcunda (≈ 12-01 05:54 UTC zorla) — o zamana kadar eski kod. Kaydedici ve backend düzeltmeleri **şu an canlı**.
 **Açık kalan:** K2 (Claude erişimi — kullanıcı/yönetici), Y2 otomatik durdurma karnesi, O1 DAYCOMBO gölge geometrisi, O3 Supabase güvenlik uyarıları.
+
+## 🔁 İkinci inceleme turu (2026-11-30) — kendi düzeltmelerimde bulunan hatalar
+
+| # | Bulunan | Düzeltme |
+|---|---|---|
+| İ1 | Kaydedici offset'i yalnız saatlik ve taze tikli ölçümde güncelliyordu. DST geçişi Pazar (piyasa kapalı) olduğundan açılıştan sonraki ilk ölçüme dek barlar **1 saat geçmişe** damgalanırdı — gelecek bar reddi bunu yakalamaz | Kural (`broker_time`) her döngüde uygulanır; değişince son pencere yeni kuralla yeniden yazılır. Ölçüm yalnız denetim |
+| İ2 | Gelecek bar atlansa bile `last_seen` en son (atlanan) bara ayarlanıyordu → o barlar bir daha yazılmazdı | `last_seen` yalnız yazılan son bar; test |
+| İ3 | Backend: bellekte gelecek `last_ts` bulunca yalnız "ekle" yapıyordu, hub serisindeki gelecek barlar kalırdı (log "yeniden tohumlanıyor" diyordu ama yapmıyordu) | O dalda `replace_candles` ile tam yeniden tohumlama; test |
+| İ4 | NYSE yarım gün tanımında **3 Temmuz** yoktu (ör. 2028-07-03); CAPREV'de de | Tek tanım `kural_katalogu.nyse_half_day`, CAPREV de onu kullanır; test |
+| İ5 | Önceki olayların **Cuma 22:00–24:00 UTC** hayalet barları kalmıştı (09-25, 10-16 tam; 09-18, 10-09, 11-20 1h) | NDX/XAU/USOIL'de 966 + 1.020 satır yedeklenip silindi (DAX kapanış saati kesin olmadığından dokunulmadı) |
+| — | Kontrol: 09-28 ve 10-19 Pazar gecesi sinyallerinde sapma vardı ama saat saat sabit (USOIL ≈ 400 bp, XAU ≈ 80 bp) → donma değil, o dönemin bilinen Yahoo vadeli baz farkı (11-04'te düzeltildi). İşaretlenmedi | — |
+| — | Kontrol: `kk.buy/sell` yalnız girişlerde çağrılıyor; çıkışlar `close()` — tatil kilidi çıkışı engellemez | — |

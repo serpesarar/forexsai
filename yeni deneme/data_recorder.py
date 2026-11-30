@@ -312,7 +312,8 @@ def record(client, fx_symbol: str, mt5_symbol: str, tf_name: str, tf_const,
     if future:
         log.error("%s %s: %d bar GELECEKTE görünüyor (offset %+d dk) — yazılmadı", fx_symbol, tf_name,
                   len(future), _SERVER_OFFSET_SEC // 60)
-        new_idx = [i for i in new_idx if i not in set(future)]
+        skip = set(future)
+        new_idx = [i for i in new_idx if i not in skip]
     if not new_idx:
         return
 
@@ -347,9 +348,9 @@ def record(client, fx_symbol: str, mt5_symbol: str, tf_name: str, tf_const,
     # kapsamı %54'e inmişti). Küçük parça + azalan boyutla yeniden deneme.
     _upsert_indicators(client, fx_symbol, tf_name, ind_rows)
 
-    last_seen[key] = t[-1]
+    last_seen[key] = t[new_idx[-1]]          # yalnız YAZILAN son bar (atlanan gelecek barlar sonra yeniden denenir)
     log.info("  %-12s %-3s: +%d bar (son %s)", fx_symbol, tf_name, len(new_idx),
-             _iso(t[-1])[11:16])
+             _iso(t[new_idx[-1]])[11:16])
 
 
 IND_CHUNK = 25            # JSONB ağır → küçük parça
@@ -434,8 +435,15 @@ def main():
                 continue
             # DST geçişi / broker değişikliği: offset'i saatte bir tazele
             loops += 1
-            if loops % max(1, int(3600 / max(config.RECORDER_POLL, 1))) == 0:
-                new_off = detect_server_offset()
+            # 2026-11-30 inceleme: kural (broker_time) HER döngüde uygulanır. Eskiden yalnız saatlik ve taze tikli
+            # ölçüm güncelliyordu; DST geçişi piyasa kapalıyken (Pazar) olduğundan açılıştan sonraki ilk ölçüme dek
+            # _history_rule_trusted() False dönüyor ve barlar eski offset'le 1 saat GEÇMİŞE damgalanıyordu
+            # (gelecek bar reddi bunu yakalamaz). Ölçüm artık yalnız saatlik denetim.
+            rule_now = rule_offset_for_utc(time.time())
+            new_off = rule_now if rule_now != _SERVER_OFFSET_SEC else None
+            if new_off is None and loops % max(1, int(3600 / max(config.RECORDER_POLL, 1))) == 0:
+                detect_server_offset()              # denetim: kurala uymayan taze ölçüm ERROR yazar, damga kaydırmaz
+            if new_off is not None:
                 # None = güvenilir ölçüm yok → mevcut offset'i KORU (eski sürüm
                 # burada 0'a düşüp tüm barları broker saatinde yazıyordu)
                 if new_off is not None and new_off != _SERVER_OFFSET_SEC:

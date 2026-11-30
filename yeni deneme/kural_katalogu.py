@@ -289,11 +289,15 @@ HALF_DAY_CLOSE_MIN = 13 * 60          # yarım günde NYSE 13:00 ET kapanır
 
 
 def nyse_half_day(d) -> bool:
-    """Şükran Günü ertesi Cuma ve (tatil değilse) 24 Aralık — caprev_live.nyse_full_day ile aynı tanım."""
+    """NYSE erken kapanış (13:00 ET) günleri: Şükran Günü ertesi Cuma, 24 Aralık ve 3 Temmuz (hafta içiyse).
+    Tatil olan günler çağıranda önce elenir (ör. 2026-07-03 gözlenen tatil, 2027-12-24 tatil). Tek tanım —
+    caprev_live.nyse_full_day de bunu kullanır (2026-11-30 incelemesi: 3 Temmuz eksikti)."""
     from datetime import date
     first = date(d.year, 11, 1)
     thanksgiving = first.toordinal() + (3 - first.weekday()) % 7 + 21
-    return d.toordinal() == thanksgiving + 1 or (d.month == 12 and d.day == 24)
+    if d.weekday() >= 5:
+        return False
+    return d.toordinal() == thanksgiving + 1 or (d.month == 12 and d.day == 24) or (d.month == 7 and d.day == 3)
 
 
 def us_session_block(sym: str, now_utc: float | None = None) -> str | None:

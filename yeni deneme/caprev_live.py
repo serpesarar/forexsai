@@ -149,11 +149,8 @@ def nyse_full_day(d: date) -> bool:
     import aysonu_live as ay
     if d.weekday() >= 5 or d in ay.NYSE_HOLIDAYS:
         return False
-    first = date(d.year, 11, 1)
-    thanksgiving = first.toordinal() + (3 - first.weekday()) % 7 + 21
-    if d.toordinal() == thanksgiving + 1 or (d.month == 12 and d.day == 24):
-        return False
-    return True
+    import kural_katalogu as kk
+    return not kk.nyse_half_day(d)          # tek tanım (3 Temmuz dahil)
 
 
 def next_session_day(day: date, market: str) -> date:

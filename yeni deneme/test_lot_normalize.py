@@ -47,3 +47,13 @@ def test_us_holiday_and_half_day_guard():
     assert kk.us_session_block("NAS100", ts(2026, 12, 1, 21, 0)) is None          # normal gün
     assert kk.us_session_block("GER40", ts(2026, 11, 26, 9, 0)) is None           # ABD dışı sembol
     assert kk.us_session_block("NAS100", ts(2026, 12, 25, 15, 0)) is not None     # Noel
+
+
+def test_half_day_definition():
+    from datetime import date
+    assert kk.nyse_half_day(date(2026, 11, 27)) and kk.nyse_half_day(date(2026, 12, 24))
+    assert kk.nyse_half_day(date(2028, 7, 3))            # Pazartesi, 4 Temmuz Salı
+    assert not kk.nyse_half_day(date(2027, 7, 3))        # Cumartesi
+    assert not kk.nyse_half_day(date(2026, 12, 23))
+    import caprev_live
+    assert not caprev_live.nyse_full_day(date(2028, 7, 3)) and caprev_live.nyse_full_day(date(2026, 12, 1))

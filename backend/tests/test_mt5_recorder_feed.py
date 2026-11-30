@@ -175,3 +175,26 @@ def test_drop_future_bars_never_become_latest():
     kept = drop_future([real, fut], now)
     assert kept == [real]
     assert latest_price(kept, now)[0] == 100.0
+
+
+def test_future_last_ts_triggers_full_reseed(monkeypatch):
+    """Bellekteki last_ts gelecekteyse hub serisi ekleme değil replace ile yeniden kurulur (2026-11-30 inceleme)."""
+    import time as _t
+    now_ms = int(_t.time() * 1000)
+    good = [{"timestamp": now_ms - 120_000, "open": 1, "high": 1, "low": 1, "close": 5.0, "volume": 1}]
+    calls = []
+    monkeypatch.setattr(feed, "feed_symbols", lambda: ["NDX.INDX"])
+    monkeypatch.setattr(feed, "_fetch", lambda db, s, tf, since, n: good)
+    monkeypatch.setattr(hub, "replace_candles", lambda s, tf, c, src: calls.append(("replace", tf)) or len(c))
+
+    async def _ingest(s, tf, c, source=None):
+        calls.append(("ingest", tf)); return len(c)
+
+    async def _price(*a, **k):
+        return None
+    monkeypatch.setattr(hub, "ingest_candles", _ingest)
+    monkeypatch.setattr(hub, "ingest_live_price", _price)
+    st = {"seeded": True, "last_ts": {tf: now_ms + 7 * 3600_000 for tf in feed.TF_MS}, "bars": {}}
+    monkeypatch.setitem(feed._state, "symbols", {"NDX.INDX": st})
+    asyncio.run(feed._cycle(object()))
+    assert ("replace", "1m") in calls and not any(k == "ingest" for k, _ in calls)

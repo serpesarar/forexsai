@@ -135,13 +135,16 @@ async def _cycle(db) -> None:
                 n = hub.replace_candles(symbol, tf, candles, hub.MT5_RECORDER_SOURCE) if candles else 0
             else:
                 last = st["last_ts"].get(tf)
-                if last and last > now_s * 1000 + FUTURE_TOL_MS:      # bellekte kalmış gelecek damga → sıfırla
-                    logger.error("[recorder-feed] %s %s last_ts gelecekte, yeniden tohumlanıyor", symbol, tf)
-                    last = None
-                since = (datetime.fromtimestamp((last - OVERLAP_BARS * ms) / 1000, tz=timezone.utc).isoformat()
-                         if last else None)
-                candles = await asyncio.to_thread(_fetch, db, symbol, tf, since, 500)
-                n = await hub.ingest_candles(symbol, tf, candles, source=hub.MT5_RECORDER_SOURCE) if candles else 0
+                if last and last > now_s * 1000 + FUTURE_TOL_MS:
+                    # Bellekte gelecek damga: hub serisinde de gelecek barlar var → ekleme değil TAM yeniden tohumlama
+                    logger.error("[recorder-feed] %s %s last_ts gelecekte, seri yeniden tohumlanıyor", symbol, tf)
+                    candles = await asyncio.to_thread(_fetch, db, symbol, tf, None, INITIAL_BARS[tf])
+                    n = hub.replace_candles(symbol, tf, candles, hub.MT5_RECORDER_SOURCE) if candles else 0
+                else:
+                    since = (datetime.fromtimestamp((last - OVERLAP_BARS * ms) / 1000, tz=timezone.utc).isoformat()
+                             if last else None)
+                    candles = await asyncio.to_thread(_fetch, db, symbol, tf, since, 500)
+                    n = await hub.ingest_candles(symbol, tf, candles, source=hub.MT5_RECORDER_SOURCE) if candles else 0
             if candles:
                 st["last_ts"][tf] = candles[-1]["timestamp"]
                 st["bars"][tf] = n
