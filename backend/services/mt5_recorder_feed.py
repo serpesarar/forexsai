@@ -171,6 +171,17 @@ async def _cycle(db) -> None:
         st["checked_at"] = now_s
 
 
+def force_reseed(symbol: str) -> bool:
+    """Veri bekçisi (G3/G4): sembolün beslemesini bir sonraki turda TAM yeniden tohumlat (replace_candles)."""
+    st = (_state.get("symbols") or {}).get(symbol)
+    if not st:
+        return False
+    st["seeded"] = False
+    st["last_ts"] = {}
+    logger.warning("[recorder-feed] %s yeniden tohumlama istendi (veri bekçisi)", symbol)
+    return True
+
+
 async def start_mt5_recorder_feed() -> None:
     """Arka plan döngüsü (main.py lifespan). Kapalıysa hemen döner."""
     if not feed_enabled() or not feed_symbols():

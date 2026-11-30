@@ -61,6 +61,7 @@ import hashlib
 import json
 import logging
 import os
+import re
 import subprocess
 import sys
 import threading
@@ -641,7 +642,7 @@ def push_heartbeat(client, extra: dict | None = None) -> None:
         # bile True yazıyordu. Artık gerçek bağlantı; ölçüm yoksa None.
         "mt5": HEALTH.get("mt5_connected"),
         "open_positions": open_position_count(),
-        "agent_version": "1.9",
+        "agent_version": "1.10",
         # Panel "ajan çevrimiçi ama işlem verisi bayat" durumunun SEBEBİNİ
         # görebilsin diye trade senkron sağlığı da taşınır.
         "trade_sync_ok": TRADE_SYNC["ok"],
@@ -1579,6 +1580,107 @@ def decider_llm_error_streak(path: Path | str | None) -> int:
     return streak
 
 
+# ── A1–A3 (2026-11-30, docs/VERI_BEKCISI.md): sessiz kalan sınıflar ─────────
+# A1 ORB×VIX 6/6 emirde lot adımı yüzünden retcode 10014 aldı, kimse görmedi. A2 NYSE takvimi biterse tatil kilidi
+# sessizce "takvim dışı → engelleme yok" olur. A3 kaydedici saat farkı hatasını yalnız kendi loguna yazıyordu.
+RULE_EVENTS_FILE = _REPO / "yeni deneme" / "kural_canli_olaylar.jsonl"
+RULE_REJECT_DAYS = 14
+RULE_REJECT_MIN = 2
+RULE_EVENTS_TAIL_BYTES = 2_000_000
+CALENDAR_FILE = _REPO / "yeni deneme" / "aysonu_live.py"
+CALENDAR_WARN_DAYS = 120
+RECORDER_LOG_FILE = _REPO / "yeni deneme" / "data_recorder.log"
+RECORDER_LOG_TAIL_BYTES = 400_000
+RECORDER_ERR_WINDOW_S = 7200
+RECORDER_TIME_ERR_MARKS = ("GELECEKTE", "kuralına uymuyor", "kuralı", "offset")
+
+
+def _tail_lines(path: Path, nbytes: int) -> list[str]:
+    try:
+        with open(path, "rb") as f:
+            f.seek(0, os.SEEK_END)
+            size = f.tell()
+            f.seek(max(0, size - nbytes))
+            raw = f.read()
+    except OSError:
+        return []
+    lines = raw.decode("utf-8", errors="replace").splitlines()
+    return lines[1:] if size > nbytes else lines
+
+
+def rule_reject_issues(lines: list[str], now_s: float) -> list[dict]:
+    """SAF (A1): son RULE_REJECT_DAYS günde ≥ RULE_REJECT_MIN reddedilmiş ve hiç başarılı girişi olmayan kurallar."""
+    stats: dict[str, list[int]] = {}
+    since = now_s - RULE_REJECT_DAYS * 86400
+    for line in lines:
+        try:
+            ev = json.loads(line)
+        except ValueError:
+            continue
+        if not isinstance(ev, dict) or ev.get("kind") != "entry" or float(ev.get("ts") or 0) < since:
+            continue
+        rule = str(ev.get("rule") or "?")
+        ok_rej = stats.setdefault(rule, [0, 0, 0])
+        if ev.get("ok"):
+            ok_rej[0] += 1
+        else:
+            ok_rej[1] += 1
+            ok_rej[2] = ev.get("retcode") or ok_rej[2]
+    return [{"code": f"rule_orders_rejected_{rule}",
+             "message": f"{rule}: son {RULE_REJECT_DAYS} günde {rej} emir reddedildi, hiç başarılı giriş yok "
+                        f"(son retcode {rc}) — lot adımı / sembol / yetki denetlenmeli"}
+            for rule, (ok, rej, rc) in sorted(stats.items()) if ok == 0 and rej >= RULE_REJECT_MIN]
+
+
+def calendar_issue(text: str | None, today) -> dict | None:
+    """SAF (A2): aysonu_live.CAL_LAST_YEAR bitişine CALENDAR_WARN_DAYS'ten az kaldıysa sorun."""
+    if not text:
+        return None
+    m = re.search(r"^CAL_LAST_YEAR\s*=\s*(\d{4})", text, re.M)
+    if not m:
+        return None
+    last = int(m.group(1))
+    left = (datetime(last, 12, 31).date() - today).days
+    if left >= CALENDAR_WARN_DAYS:
+        return None
+    return {"code": "nyse_calendar_expiring",
+            "message": f"NYSE tatil takvimi {last} sonunda bitiyor ({max(left, 0)} gün) — aysonu_live.NYSE_HOLIDAYS ve "
+                       "session_context_service'e yeni yılı ekle (yoksa tatil/yarım gün kilidi susar)"}
+
+
+def recorder_time_error_issue(lines: list[str], now_local: datetime) -> dict | None:
+    """SAF (A3): kaydedici logunda son RECORDER_ERR_WINDOW_S içinde saat farkı / gelecek bar ERROR satırı."""
+    hits = []
+    for line in lines:
+        if "ERROR" not in line or not any(k in line for k in RECORDER_TIME_ERR_MARKS):
+            continue
+        try:
+            stamp = datetime.strptime(line[:19], "%Y-%m-%d %H:%M:%S")
+        except ValueError:
+            continue
+        if 0 <= (now_local - stamp).total_seconds() <= RECORDER_ERR_WINDOW_S:
+            hits.append(line[19:].strip())
+    if not hits:
+        return None
+    return {"code": "recorder_time_errors",
+            "message": f"Kaydedici son 2 saatte {len(hits)} saat/gelecek-bar hatası yazdı — son: {hits[-1][:160]}"}
+
+
+def data_guard_issues(now: datetime | None = None) -> list[dict]:
+    """A1–A3 ölçümü (salt okuma)."""
+    now = now or datetime.now(timezone.utc)
+    issues = rule_reject_issues(_tail_lines(RULE_EVENTS_FILE, RULE_EVENTS_TAIL_BYTES), now.timestamp())
+    try:
+        cal_text = CALENDAR_FILE.read_text(encoding="utf-8")
+    except OSError:
+        cal_text = None
+    for issue in (calendar_issue(cal_text, now.date()),
+                  recorder_time_error_issue(_tail_lines(RECORDER_LOG_FILE, RECORDER_LOG_TAIL_BYTES), datetime.now())):
+        if issue:
+            issues.append(issue)
+    return issues
+
+
 def _health_alert(client, code: str, message: str, opened: bool) -> None:
     """Sorun açılınca/kapanınca panelin komut akışına tek satır iz bırak (watchdog gibi)."""
     log.warning("[sağlık] %s %s: %s", "SORUN" if opened else "düzeldi", code, message)
@@ -1612,6 +1714,10 @@ def health_tick(client=None) -> dict:
                         market_expected_open(datetime.now(timezone.utc)), logged_in, streak,
                         measured.get("bot_log_age_s"), measured.get("recorder_alive"),
                         measured.get("recorder_bar_age_s"))
+    try:
+        raw += data_guard_issues()
+    except Exception as e:                       # yeni dedektör ajanı düşürmesin
+        log.warning("[sağlık] veri bekçisi dedektörleri ölçülemedi: %s", e)
     # Zaten bildirilmiş sorun yeniden doğrulama beklemez: yoksa ajan yeniden başlayınca
     # ilk turda sorun "düzeldi" görünüp ikinci turda yeniden açılırdı.
     alerted = set(_load_wd().get("health_alerted") or ())

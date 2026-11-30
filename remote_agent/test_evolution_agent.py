@@ -511,7 +511,7 @@ def test_healthy_bot_not_touched_and_heartbeat_reports_alive(agent, box):
     meta = client.upserted[0]["meta"]
     assert meta["bot_alive"] is True
     assert meta["bot_log_age_s"] is not None and meta["bot_log_age_s"] < 120
-    assert "bot_last_restart" in meta and meta["agent_version"] == "1.9"
+    assert "bot_last_restart" in meta and meta["agent_version"] == "1.10"
 
 
 def test_dead_bot_restarted_without_deferral_even_with_open_positions(agent, box):
@@ -1085,3 +1085,35 @@ def test_instance_lock_is_exclusive(agent, tmp_path):
                          capture_output=True, text=True).stdout.strip()
     assert out == "busy"
     first.close()
+
+
+# ── A1–A3 veri bekçisi dedektörleri (2026-11-30) ──────────────────────────
+def test_rule_reject_issue_only_without_success(agent):
+    ea = agent
+    now = 1_796_000_000.0
+    ev = lambda rule, ok, d=1: json.dumps({"ts": now - d * 86400, "kind": "entry", "rule": rule, "ok": ok, "retcode": None if ok else 10014})
+    lines = [ev("ORBVIX", False), ev("ORBVIX", False), ev("C3B", False), ev("C3B", False), ev("C3B", True),
+             ev("KSG", False), ev("ESKI", False, 20), ev("ESKI", False, 20), "bozuk satır"]
+    codes = [i["code"] for i in ea.rule_reject_issues(lines, now)]
+    assert codes == ["rule_orders_rejected_ORBVIX"]
+
+
+def test_calendar_issue_window(agent):
+    ea = agent
+    from datetime import date
+    text = "x = 1\nCAL_LAST_YEAR = 2028\n"
+    assert ea.calendar_issue(text, date(2028, 6, 1)) is None
+    assert ea.calendar_issue(text, date(2028, 10, 1))["code"] == "nyse_calendar_expiring"
+    assert ea.calendar_issue("yok", date(2028, 10, 1)) is None
+
+
+def test_recorder_time_error_issue_window(agent):
+    ea = agent
+    from datetime import datetime
+    now = datetime(2026, 11, 30, 12, 0, 0)
+    lines = ["2026-11-30 11:30:00,001  ERROR  NDX.INDX 1m: 3 bar GELECEKTE görünüyor (offset +120 dk) — yazılmadı",
+             "2026-11-30 11:31:00,001  INFO  kayıt",
+             "2026-11-30 08:00:00,001  ERROR  eski: offset kuralına uymuyor"]
+    issue = ea.recorder_time_error_issue(lines, now)
+    assert issue["code"] == "recorder_time_errors" and "1 saat" in issue["message"]
+    assert ea.recorder_time_error_issue(lines[1:], now) is None

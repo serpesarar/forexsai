@@ -148,6 +148,15 @@ async def lifespan(app: FastAPI):
     except Exception as e:
         print(f"Failed to start candle integrity task: {e}")
 
+    # 2.57 Veri bekçisi (2026-11-30): gelecek/hayalet bar, donmuş besleme, sapık sinyal, saat kayması, boşluk,
+    # kutu sağlığı → yedekle + onar + Telegram (docs/VERI_BEKCISI.md). Kapatma VERI_BEKCISI_ENABLED=0.
+    try:
+        from services.veri_bekcisi import start_veri_bekcisi
+        asyncio.create_task(start_veri_bekcisi())
+        print("Veri bekcisi task started")
+    except Exception as e:
+        print(f"Failed to start veri bekcisi: {e}")
+
     # 2.6 Macro data service (DXY/VIX/US10Y from Yahoo, hourly refresh)
     try:
         from services.macro_data_service import ensure_started as start_macros
@@ -714,6 +723,7 @@ router_module_names = [
     "price_alert_router",
     "nom_router",
     "gex_drift_router",
+    "veri_bekcisi_router",
 ]
 
 for module_name in router_module_names:

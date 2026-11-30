@@ -50,10 +50,20 @@ _NYSE_HOLIDAYS_2026 = {
     "2026-11-26",  # Thanksgiving
     "2026-12-25",  # Christmas
 }
+# 2026-11-30 (veri bekçisi): statik takvim yalnız 2026'ydı → 2027–2028 eklendi (bot aysonu_live ile aynı liste).
+_NYSE_HOLIDAYS_2026 |= {
+    "2027-01-01", "2027-01-18", "2027-02-15", "2027-03-26", "2027-05-31", "2027-06-18", "2027-07-05",
+    "2027-09-06", "2027-11-25", "2027-12-24",
+    "2028-01-17", "2028-02-21", "2028-04-14", "2028-05-29", "2028-06-19", "2028-07-04", "2028-09-04",
+    "2028-11-23", "2028-12-25",
+}
+#: Statik takvimin kapsadığı son yıl — veri bekçisi bundan 120 gün önce uyarır.
+NYSE_STATIC_LAST_YEAR = 2028
 # 1:00 PM ET early closes.
 _NYSE_HALF_DAYS_2026 = {
     "2026-11-27",  # Day after Thanksgiving
     "2026-12-24",  # Christmas Eve
+    "2027-11-26", "2028-07-03", "2028-11-24",
 }
 
 

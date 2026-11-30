@@ -385,6 +385,98 @@ def _upsert_indicators(client, fx_symbol: str, tf_name: str, ind_rows: list) -> 
                     fx_symbol, tf_name, failed)
 
 
+# ── R1 YUVARLANAN UZLAŞTIRMA (2026-11-30, docs/VERI_BEKCISI.md) ─────────────
+# Eskiden bir bar yalnız bir kez yazılırdı: upsert zaman aşımı, kaydedici kesintisi ya da poll başına gösterge
+# tavanı (RECORDER_MAX_IND_PER_POLL) yüzünden kaçan satır elle `scripts/backfill_indicators.py` koşulana dek
+# kalıcı boşluk kalıyordu. Artık her RECONCILE_EVERY_S'de son pencere candle_cache'e yeniden yazılır ve
+# indicator_snapshots'ta EKSİK olan barlar canlıyla aynı pencereyle (HIST_BARS) hesaplanıp eklenir. Var olan
+# gösterge satırına dokunulmaz. Açılışta (derin backfill sonrası) pencere derin backfill boyudur.
+RECONCILE_EVERY_S = int(getattr(config, "RECORDER_RECONCILE_EVERY_S", 1800))
+GAP_FILL_MAX = int(getattr(config, "RECORDER_GAP_FILL_MAX", 3000))      # anahtar başına tek turda hesaplanacak eksik bar
+IND_MIN_BARS = 30
+EXISTING_PAGE = 1000
+
+
+def _epoch_of(value) -> int:
+    return int(datetime.fromisoformat(str(value).replace("Z", "+00:00")).timestamp())
+
+
+def _existing_times(client, fx_symbol: str, tf_name: str, start_iso: str, end_iso: str) -> set[int] | None:
+    """indicator_snapshots'ta pencerede var olan barların UTC epoch kümesi; okuma hatasında None (yazma yok)."""
+    out: set[int] = set()
+    start = 0
+    try:
+        while True:
+            res = (client.table("indicator_snapshots").select("candle_time").eq("symbol", fx_symbol)
+                   .eq("timeframe", tf_name).gte("candle_time", start_iso).lte("candle_time", end_iso)
+                   .order("candle_time").range(start, start + EXISTING_PAGE - 1).execute())
+            rows = getattr(res, "data", None) or []
+            out.update(_epoch_of(r["candle_time"]) for r in rows)
+            if len(rows) < EXISTING_PAGE:
+                return out
+            start += EXISTING_PAGE
+    except Exception as e:
+        log.warning("%s %s uzlaştırma okuma hata: %s — bu tur atlandı", fx_symbol, tf_name, e)
+        return None
+
+
+def reconcile(client, fx_symbol: str, mt5_symbol: str, tf_name: str, tf_const, count: int = HIST_BARS) -> int:
+    """Son `count` kapalı barı candle_cache'e yeniden yaz, indicator_snapshots boşluklarını doldur. Eklenen gösterge sayısı."""
+    rates = mt5.copy_rates_from_pos(mt5_symbol, tf_const, 1, count)
+    if rates is None or len(rates) < IND_MIN_BARS:
+        return 0
+    o = [float(r["open"]) for r in rates]; h = [float(r["high"]) for r in rates]
+    l = [float(r["low"]) for r in rates];  c = [float(r["close"]) for r in rates]
+    v = [float(r["tick_volume"]) for r in rates]
+    t = [int(r["time"]) for r in rates]
+    now_s = time.time()
+    tf_s = _TF_SEC.get(tf_name, 60)
+    keep = [i for i in range(len(t)) if _utc_epoch(t[i]) + tf_s <= now_s + FUTURE_TOL_SEC]
+    if not keep:
+        return 0
+    stamp = datetime.now(timezone.utc).isoformat()
+    cc_rows = [{"symbol": fx_symbol, "timeframe": tf_name, "candle_time": _iso(t[i]), "open": o[i], "high": h[i],
+                "low": l[i], "close": c[i], "volume": v[i], "fetched_at": stamp} for i in keep]
+    if _source_column_available(client):
+        for row in cc_rows:
+            row["source"] = CACHE_SOURCE
+    for j in range(0, len(cc_rows), CC_CHUNK):
+        try:
+            client.table("candle_cache").upsert(cc_rows[j:j + CC_CHUNK], on_conflict="symbol,timeframe,candle_time").execute()
+        except Exception as e:
+            log.warning("%s %s uzlaştırma candle_cache hata: %s", fx_symbol, tf_name, e)
+    have = _existing_times(client, fx_symbol, tf_name, _iso(t[keep[0]]), _iso(t[keep[-1]]))
+    if have is None:
+        return 0
+    missing = [i for i in keep if i >= IND_MIN_BARS and _utc_epoch(t[i]) not in have][-GAP_FILL_MAX:]
+    rows = []
+    for i in missing:
+        a = max(0, i - HIST_BARS + 1)
+        ind = compute_all(o[a:i + 1], h[a:i + 1], l[a:i + 1], c[a:i + 1], v[a:i + 1])
+        rows.append({"symbol": fx_symbol, "timeframe": tf_name, "candle_time": _iso(t[i]), "open": o[i], "high": h[i],
+                     "low": l[i], "close": c[i], "volume": v[i], "ind": ind})
+    if rows:
+        _upsert_indicators(client, fx_symbol, tf_name, rows)
+        log.warning("%s %s uzlaştırma: %d eksik gösterge barı dolduruldu (%s → %s)", fx_symbol, tf_name, len(rows),
+                    rows[0]["candle_time"][:16], rows[-1]["candle_time"][:16])
+    return len(rows)
+
+
+def reconcile_all(client, resolved: dict, deep: bool) -> None:
+    for fx, rs in resolved.items():
+        if not rs:
+            continue
+        for tf_name in config.RECORDER_TIMEFRAMES:
+            tf_const = TF_MAP.get(tf_name)
+            if tf_const is None:
+                continue
+            count = config.RECORDER_BACKFILL_BARS.get(tf_name, HIST_BARS) if deep and _history_rule_trusted() else HIST_BARS
+            try:
+                reconcile(client, fx, rs, tf_name, tf_const, count)
+            except Exception as e:
+                log.exception("%s %s uzlaştırma hata: %s", fx, tf_name, e)
+
+
 def resolve(mt5_symbol: str) -> str | None:
     if mt5.symbol_info(mt5_symbol) is not None:
         mt5.symbol_select(mt5_symbol, True)
@@ -426,6 +518,7 @@ def main():
         sys.exit(2)
 
     link_state: dict = {"fails": 0}
+    last_reconcile = 0.0          # 0 → ilk turda derin pencereyle uzlaştır (açılış backfill'inin gösterge boşlukları)
     try:
         loops = 0
         while True:
@@ -473,6 +566,9 @@ def main():
                         record(client, fx, rs, tf_name, tf_const, last_seen)
                     except Exception as e:
                         log.exception("%s %s kayıt hata: %s", fx, tf_name, e)
+            if time.time() - last_reconcile >= RECONCILE_EVERY_S:
+                reconcile_all(client, resolved, deep=(last_reconcile == 0.0))
+                last_reconcile = time.time()
             time.sleep(config.RECORDER_POLL)
     except KeyboardInterrupt:
         log.info("Durduruldu (Ctrl+C).")
