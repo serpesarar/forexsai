@@ -123,7 +123,7 @@ def cftc(ozet: dict) -> None:
         try:
             z = zipfile.ZipFile(io.BytesIO(get(u)))
             for n in z.namelist():
-                frames.append(pd.read_csv(z.open(n), low_memory=False))
+                frames.append(pd.read_csv(z.open(n), dtype=str))
         except Exception as ex:  # noqa: BLE001
             ozet[f"cftc/{u.rsplit('/', 1)[-1]}"] = {"hata": str(ex)[:120]}
         time.sleep(1)

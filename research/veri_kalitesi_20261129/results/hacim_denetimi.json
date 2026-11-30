@@ -1,0 +1,740 @@
+{
+ "MT5_NAS100_birlesik_2017_26 (Gemini)": {
+  "dosya": "research/ndx_sl_derin_20261128/data/mt5_nas100_m1_2017_2026.parquet",
+  "hacim_sutunu": true,
+  "yillar": [
+   {
+    "yil": 2017,
+    "bar": 170240,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 2.5,
+    "tekrar_%": 5.1,
+    "benzersiz": 420,
+    "rho_vol_aralik": 0.86
+   },
+   {
+    "yil": 2018,
+    "bar": 330141,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.5,
+    "tekrar_%": 2.9,
+    "benzersiz": 506,
+    "rho_vol_aralik": 0.86
+   },
+   {
+    "yil": 2019,
+    "bar": 342644,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.2,
+    "tekrar_%": 2.5,
+    "benzersiz": 512,
+    "rho_vol_aralik": 0.83
+   },
+   {
+    "yil": 2020,
+    "bar": 342584,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.0,
+    "tekrar_%": 1.8,
+    "benzersiz": 731,
+    "rho_vol_aralik": 0.78
+   },
+   {
+    "yil": 2021,
+    "bar": 347402,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.0,
+    "tekrar_%": 1.9,
+    "benzersiz": 865,
+    "rho_vol_aralik": 0.84
+   },
+   {
+    "yil": 2022,
+    "bar": 347099,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.0,
+    "tekrar_%": 1.8,
+    "benzersiz": 444,
+    "rho_vol_aralik": 0.86
+   },
+   {
+    "yil": 2023,
+    "bar": 347715,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.0,
+    "tekrar_%": 2.2,
+    "benzersiz": 744,
+    "rho_vol_aralik": 0.88
+   },
+   {
+    "yil": 2024,
+    "bar": 349136,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.0,
+    "tekrar_%": 2.7,
+    "benzersiz": 793,
+    "rho_vol_aralik": 0.82
+   },
+   {
+    "yil": 2025,
+    "bar": 345616,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.0,
+    "tekrar_%": 2.6,
+    "benzersiz": 285,
+    "rho_vol_aralik": 0.86
+   },
+   {
+    "yil": 2026,
+    "bar": 313998,
+    "vol_yok_veya_0_%": 0.7,
+    "vol_1_%": 0.0,
+    "tekrar_%": 2.7,
+    "benzersiz": 296,
+    "rho_vol_aralik": 0.79
+   }
+  ]
+ },
+ "MT5_NAS100_hcc_m1": {
+  "dosya": "research/ndx_tf_yapilandirma_20261117/out/ek/mt5_hcc_m1.parquet",
+  "hacim_sutunu": true,
+  "yillar": [
+   {
+    "yil": 2017,
+    "bar": 172226,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 2.6,
+    "tekrar_%": 5.1,
+    "benzersiz": 420,
+    "rho_vol_aralik": 0.86
+   },
+   {
+    "yil": 2018,
+    "bar": 334574,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.5,
+    "tekrar_%": 2.9,
+    "benzersiz": 506,
+    "rho_vol_aralik": 0.86
+   },
+   {
+    "yil": 2019,
+    "bar": 347791,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.2,
+    "tekrar_%": 2.5,
+    "benzersiz": 512,
+    "rho_vol_aralik": 0.83
+   },
+   {
+    "yil": 2020,
+    "bar": 347426,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.0,
+    "tekrar_%": 1.8,
+    "benzersiz": 731,
+    "rho_vol_aralik": 0.78
+   },
+   {
+    "yil": 2021,
+    "bar": 352536,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.0,
+    "tekrar_%": 1.9,
+    "benzersiz": 865,
+    "rho_vol_aralik": 0.84
+   },
+   {
+    "yil": 2022,
+    "bar": 352183,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.0,
+    "tekrar_%": 1.8,
+    "benzersiz": 444,
+    "rho_vol_aralik": 0.85
+   },
+   {
+    "yil": 2023,
+    "bar": 352754,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.0,
+    "tekrar_%": 2.2,
+    "benzersiz": 744,
+    "rho_vol_aralik": 0.88
+   },
+   {
+    "yil": 2024,
+    "bar": 354295,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.0,
+    "tekrar_%": 2.7,
+    "benzersiz": 793,
+    "rho_vol_aralik": 0.82
+   },
+   {
+    "yil": 2025,
+    "bar": 350654,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.0,
+    "tekrar_%": 2.6,
+    "benzersiz": 285,
+    "rho_vol_aralik": 0.86
+   },
+   {
+    "yil": 2026,
+    "bar": 309569,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.0,
+    "tekrar_%": 2.7,
+    "benzersiz": 295,
+    "rho_vol_aralik": 0.79
+   }
+  ]
+ },
+ "MT5_NAS100_ek_gunler": {
+  "dosya": "research/ndx_tf_yapilandirma_20261117/out/ek/mt5_m1_ek_gunler.parquet",
+  "hacim_sutunu": true,
+  "yillar": [
+   {
+    "yil": 2026,
+    "bar": 171334,
+    "vol_yok_veya_0_%": 41.7,
+    "vol_1_%": 0.0,
+    "tekrar_%": 1.6,
+    "benzersiz": 283,
+    "rho_vol_aralik": 0.75
+   }
+  ]
+ },
+ "Duka_NDX_1m (nom v3)": {
+  "dosya": "research/nom_20261113/data/ndx_1m_v3_duka.parquet",
+  "hacim_sutunu": false,
+  "yillar": [
+   {
+    "yil": 2018,
+    "bar": 305645,
+    "vol_yok_veya_0_%": 100.0,
+    "vol_1_%": 0.0,
+    "tekrar_%": 0.0,
+    "benzersiz": 0,
+    "rho_vol_aralik": null
+   },
+   {
+    "yil": 2019,
+    "bar": 342112,
+    "vol_yok_veya_0_%": 100.0,
+    "vol_1_%": 0.0,
+    "tekrar_%": 0.0,
+    "benzersiz": 0,
+    "rho_vol_aralik": null
+   },
+   {
+    "yil": 2020,
+    "bar": 341059,
+    "vol_yok_veya_0_%": 100.0,
+    "vol_1_%": 0.0,
+    "tekrar_%": 0.0,
+    "benzersiz": 0,
+    "rho_vol_aralik": null
+   },
+   {
+    "yil": 2021,
+    "bar": 343905,
+    "vol_yok_veya_0_%": 100.0,
+    "vol_1_%": 0.0,
+    "tekrar_%": 0.0,
+    "benzersiz": 0,
+    "rho_vol_aralik": null
+   },
+   {
+    "yil": 2022,
+    "bar": 342774,
+    "vol_yok_veya_0_%": 100.0,
+    "vol_1_%": 0.0,
+    "tekrar_%": 0.0,
+    "benzersiz": 0,
+    "rho_vol_aralik": null
+   },
+   {
+    "yil": 2023,
+    "bar": 340974,
+    "vol_yok_veya_0_%": 100.0,
+    "vol_1_%": 0.0,
+    "tekrar_%": 0.0,
+    "benzersiz": 0,
+    "rho_vol_aralik": null
+   },
+   {
+    "yil": 2024,
+    "bar": 342269,
+    "vol_yok_veya_0_%": 100.0,
+    "vol_1_%": 0.0,
+    "tekrar_%": 0.0,
+    "benzersiz": 0,
+    "rho_vol_aralik": null
+   },
+   {
+    "yil": 2025,
+    "bar": 306635,
+    "vol_yok_veya_0_%": 100.0,
+    "vol_1_%": 0.0,
+    "tekrar_%": 0.0,
+    "benzersiz": 0,
+    "rho_vol_aralik": null
+   },
+   {
+    "yil": 2026,
+    "bar": 297698,
+    "vol_yok_veya_0_%": 100.0,
+    "vol_1_%": 0.0,
+    "tekrar_%": 0.0,
+    "benzersiz": 0,
+    "rho_vol_aralik": null
+   }
+  ]
+ },
+ "Duka_NDX_2025_tik_1m": {
+  "dosya": "research/ndx_tf_yapilandirma_20261117/out/ek/duka_2025_tik_1m.parquet",
+  "hacim_sutunu": false,
+  "yillar": [
+   {
+    "yil": 2025,
+    "bar": 306635,
+    "vol_yok_veya_0_%": 100.0,
+    "vol_1_%": 0.0,
+    "tekrar_%": 0.0,
+    "benzersiz": 0,
+    "rho_vol_aralik": null
+   }
+  ]
+ },
+ "Duka_DAX_1m": {
+  "dosya": "research/fibo_altin_bolge_20261116/cache/DAX_1m_raw.parquet",
+  "hacim_sutunu": true,
+  "yillar": [
+   {
+    "yil": 2018,
+    "bar": 282522,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.0,
+    "tekrar_%": 2.2,
+    "benzersiz": 57379,
+    "rho_vol_aralik": 0.63
+   },
+   {
+    "yil": 2019,
+    "bar": 326527,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.0,
+    "tekrar_%": 1.0,
+    "benzersiz": 57085,
+    "rho_vol_aralik": 0.79
+   },
+   {
+    "yil": 2020,
+    "bar": 340062,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.0,
+    "tekrar_%": 0.2,
+    "benzersiz": 40058,
+    "rho_vol_aralik": 0.68
+   },
+   {
+    "yil": 2021,
+    "bar": 335089,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.0,
+    "tekrar_%": 0.7,
+    "benzersiz": 26568,
+    "rho_vol_aralik": 0.77
+   },
+   {
+    "yil": 2022,
+    "bar": 339342,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.0,
+    "tekrar_%": 1.1,
+    "benzersiz": 34705,
+    "rho_vol_aralik": 0.66
+   },
+   {
+    "yil": 2023,
+    "bar": 332100,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.0,
+    "tekrar_%": 1.9,
+    "benzersiz": 13401,
+    "rho_vol_aralik": 0.71
+   },
+   {
+    "yil": 2024,
+    "bar": 333039,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.0,
+    "tekrar_%": 4.5,
+    "benzersiz": 3600,
+    "rho_vol_aralik": 0.64
+   },
+   {
+    "yil": 2025,
+    "bar": 335949,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.0,
+    "tekrar_%": 4.3,
+    "benzersiz": 1436,
+    "rho_vol_aralik": 0.78
+   },
+   {
+    "yil": 2026,
+    "bar": 296145,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.0,
+    "tekrar_%": 2.5,
+    "benzersiz": 18101,
+    "rho_vol_aralik": 0.66
+   }
+  ]
+ },
+ "Duka_XAU_1m": {
+  "dosya": "research/fibo_altin_bolge_20261116/cache/XAU_1m_raw.parquet",
+  "hacim_sutunu": true,
+  "yillar": [
+   {
+    "yil": 2018,
+    "bar": 353923,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.0,
+    "tekrar_%": 0.1,
+    "benzersiz": 19300,
+    "rho_vol_aralik": 0.59
+   },
+   {
+    "yil": 2019,
+    "bar": 353349,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.0,
+    "tekrar_%": 0.1,
+    "benzersiz": 18381,
+    "rho_vol_aralik": 0.69
+   },
+   {
+    "yil": 2020,
+    "bar": 355495,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.0,
+    "tekrar_%": 0.3,
+    "benzersiz": 26730,
+    "rho_vol_aralik": 0.66
+   },
+   {
+    "yil": 2021,
+    "bar": 354346,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.0,
+    "tekrar_%": 0.2,
+    "benzersiz": 19473,
+    "rho_vol_aralik": 0.71
+   },
+   {
+    "yil": 2022,
+    "bar": 354633,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.0,
+    "tekrar_%": 0.1,
+    "benzersiz": 17446,
+    "rho_vol_aralik": 0.69
+   },
+   {
+    "yil": 2023,
+    "bar": 352969,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.0,
+    "tekrar_%": 0.8,
+    "benzersiz": 15458,
+    "rho_vol_aralik": 0.69
+   },
+   {
+    "yil": 2024,
+    "bar": 355892,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.0,
+    "tekrar_%": 0.3,
+    "benzersiz": 20438,
+    "rho_vol_aralik": 0.68
+   },
+   {
+    "yil": 2025,
+    "bar": 354435,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.0,
+    "tekrar_%": 0.2,
+    "benzersiz": 17638,
+    "rho_vol_aralik": 0.53
+   },
+   {
+    "yil": 2026,
+    "bar": 309384,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.0,
+    "tekrar_%": 0.3,
+    "benzersiz": 13098,
+    "rho_vol_aralik": 0.6
+   }
+  ]
+ },
+ "Duka_CAC_1m": {
+  "dosya": "research/fibo_altin_bolge_20261116/cache/CAC_1m_raw.parquet",
+  "hacim_sutunu": true,
+  "yillar": [
+   {
+    "yil": 2018,
+    "bar": 280989,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.0,
+    "tekrar_%": 3.5,
+    "benzersiz": 42624,
+    "rho_vol_aralik": 0.52
+   },
+   {
+    "yil": 2019,
+    "bar": 232842,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.0,
+    "tekrar_%": 2.4,
+    "benzersiz": 11335,
+    "rho_vol_aralik": 0.65
+   },
+   {
+    "yil": 2020,
+    "bar": 213390,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.0,
+    "tekrar_%": 2.6,
+    "benzersiz": 2953,
+    "rho_vol_aralik": 0.81
+   },
+   {
+    "yil": 2021,
+    "bar": 214007,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.0,
+    "tekrar_%": 1.9,
+    "benzersiz": 14272,
+    "rho_vol_aralik": 0.62
+   },
+   {
+    "yil": 2022,
+    "bar": 215017,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.0,
+    "tekrar_%": 2.6,
+    "benzersiz": 5439,
+    "rho_vol_aralik": 0.57
+   },
+   {
+    "yil": 2023,
+    "bar": 212638,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.0,
+    "tekrar_%": 3.4,
+    "benzersiz": 7216,
+    "rho_vol_aralik": 0.64
+   },
+   {
+    "yil": 2024,
+    "bar": 211964,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.0,
+    "tekrar_%": 4.7,
+    "benzersiz": 4155,
+    "rho_vol_aralik": 0.55
+   },
+   {
+    "yil": 2025,
+    "bar": 211531,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.0,
+    "tekrar_%": 4.5,
+    "benzersiz": 3547,
+    "rho_vol_aralik": 0.69
+   },
+   {
+    "yil": 2026,
+    "bar": 185977,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.0,
+    "tekrar_%": 3.8,
+    "benzersiz": 2282,
+    "rho_vol_aralik": 0.31
+   }
+  ]
+ },
+ "haber_derin_NDX_1m": {
+  "dosya": "research/haber_derin_20261105/data/NDX_1m.parquet",
+  "hacim_sutunu": false,
+  "yillar": [
+   {
+    "yil": 2024,
+    "bar": 342269,
+    "vol_yok_veya_0_%": 100.0,
+    "vol_1_%": 0.0,
+    "tekrar_%": 0.0,
+    "benzersiz": 0,
+    "rho_vol_aralik": null
+   },
+   {
+    "yil": 2025,
+    "bar": 306635,
+    "vol_yok_veya_0_%": 100.0,
+    "vol_1_%": 0.0,
+    "tekrar_%": 0.0,
+    "benzersiz": 0,
+    "rho_vol_aralik": null
+   },
+   {
+    "yil": 2026,
+    "bar": 253845,
+    "vol_yok_veya_0_%": 100.0,
+    "vol_1_%": 0.0,
+    "tekrar_%": 0.0,
+    "benzersiz": 0,
+    "rho_vol_aralik": null
+   }
+  ]
+ },
+ "nom_cache_ndx_1m": {
+  "dosya": "backend/data/nom_cache/ndx_1m.parquet",
+  "hacim_sutunu": false,
+  "yillar": [
+   {
+    "yil": 2026,
+    "bar": 233949,
+    "vol_yok_veya_0_%": 100.0,
+    "vol_1_%": 0.0,
+    "tekrar_%": 0.0,
+    "benzersiz": 0,
+    "rho_vol_aralik": null
+   }
+  ]
+ },
+ "CME_NQ_kalibre": {
+  "dosya": "research/ndx_tf_yapilandirma_20261117/out/ek/NQ_kalibre.parquet",
+  "hacim_sutunu": true,
+  "yillar": [
+   {
+    "yil": 2019,
+    "bar": 24089,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.0,
+    "tekrar_%": 0.2,
+    "benzersiz": 5028,
+    "rho_vol_aralik": 0.8
+   },
+   {
+    "yil": 2020,
+    "bar": 61532,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.1,
+    "tekrar_%": 0.3,
+    "benzersiz": 9028,
+    "rho_vol_aralik": 0.67
+   },
+   {
+    "yil": 2021,
+    "bar": 60640,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.0,
+    "tekrar_%": 0.3,
+    "benzersiz": 8865,
+    "rho_vol_aralik": 0.82
+   },
+   {
+    "yil": 2022,
+    "bar": 54226,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.0,
+    "tekrar_%": 0.2,
+    "benzersiz": 9690,
+    "rho_vol_aralik": 0.84
+   },
+   {
+    "yil": 2023,
+    "bar": 69309,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.0,
+    "tekrar_%": 0.2,
+    "benzersiz": 10915,
+    "rho_vol_aralik": 0.89
+   },
+   {
+    "yil": 2024,
+    "bar": 41990,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.0,
+    "tekrar_%": 0.2,
+    "benzersiz": 9095,
+    "rho_vol_aralik": 0.88
+   }
+  ]
+ },
+ "MT5_GER40_M1": {
+  "dosya": "research/yon_lab_20261114/data/mt5/GER40_M1.csv.gz",
+  "hacim_sutunu": true,
+  "yillar": [
+   {
+    "yil": 2026,
+    "bar": 99999,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.2,
+    "tekrar_%": 2.6,
+    "benzersiz": 285,
+    "rho_vol_aralik": 0.74
+   }
+  ]
+ },
+ "MT5_US500_M1": {
+  "dosya": "research/yon_lab_20261114/data/mt5/US500_M1.csv.gz",
+  "hacim_sutunu": true,
+  "yillar": [
+   {
+    "yil": 2026,
+    "bar": 99999,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.0,
+    "tekrar_%": 2.4,
+    "benzersiz": 279,
+    "rho_vol_aralik": 0.84
+   }
+  ]
+ },
+ "MT5_US30_M1": {
+  "dosya": "research/yon_lab_20261114/data/mt5/US30_M1.csv.gz",
+  "hacim_sutunu": true,
+  "yillar": [
+   {
+    "yil": 2026,
+    "bar": 99999,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.1,
+    "tekrar_%": 2.4,
+    "benzersiz": 295,
+    "rho_vol_aralik": 0.84
+   }
+  ]
+ },
+ "Downloads_USATECHIDXUSD_M1": {
+  "dosya": "/Users/melihcanodacioglu/Downloads/USATECHIDXUSD_M1.csv",
+  "hacim_sutunu": true,
+  "yillar": [
+   {
+    "yil": 2025,
+    "bar": 100000,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 100.0,
+    "tekrar_%": 100.0,
+    "benzersiz": 1,
+    "rho_vol_aralik": null
+   }
+  ]
+ }
+}

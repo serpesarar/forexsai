@@ -54,11 +54,12 @@ def indir(sym: str, side: str, log) -> None:
     dst.mkdir(parents=True, exist_ok=True)
     if sym == "USATECHIDXUSD" and side == "BID":
         log(f"{sym} {side}: eski dosyalardan {eski_kopyala(dst)} kopyalandı")
-    todo = [x for x in gunler() if not (dst / f"{x:%Y%m%d}.bi5").exists()]
+    todo = [x for x in gunler() if not (dst / f"{x:%Y%m%d}.bi5").exists() and not (dst / f"{x:%Y%m%d}.err").exists()]
     log(f"{sym} {side}: kalan {len(todo)} gün")
     wait = 60
     for i, x in enumerate(todo, 1):
         u = URL.format(s=sym, y=x.year, m=x.month - 1, d=x.day, side=side)
+        tries = 0
         while True:
             try:
                 data = urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"}),
@@ -73,13 +74,20 @@ def indir(sym: str, side: str, log) -> None:
                 code = ex.code
             except Exception as ex:  # noqa: BLE001
                 code = type(ex).__name__
+            tries += 1
+            # Dukascopy bazı tatil günlerinde 404 yerine kalıcı 503 döndürüyor (2016-01-01 ölçüldü) → 3 denemede geç
+            if tries >= 3:
+                (dst / f"{x:%Y%m%d}.err").write_text(str(code))
+                log(f"atla {code} {sym} {side} {x} (3 deneme)")
+                break
             log(f"engel {code} {sym} {side} {x} bekle {wait}s")
             time.sleep(wait)
             wait = min(wait * 2, 1800)
         if i % 100 == 0:
             log(f"{sym} {side}: {i}/{len(todo)} ({x})")
         time.sleep(PACE_S)
-    log(f"{sym} {side}: BİTTİ")
+    errs = sorted(dst.glob("*.err"))
+    log(f"{sym} {side}: BİTTİ (atlanan {len(errs)} gün; yeniden denemek için .err dosyalarını sil)")
 
 
 def main() -> None:
