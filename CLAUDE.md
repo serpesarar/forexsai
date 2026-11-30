@@ -63,6 +63,21 @@ yeniden kurar, DBG hesabını reddeder. Ajan ≥1.8 tek kopya kilidi (`evolution
 Bot çalışıyordu ama log yazamadığı için izleyici onu ~15 dk'da bir "asılı" diye öldürdü. Çare: botu durdur, dosyayı
 yeniden adlandır, botu başlat. Teşhis: `open('demo_bot.log','a')` ile tek karakter yazıp flush et.*
 
+### Veri bekçisi — kendi kendini onarma (2026-11-30, `docs/VERI_BEKCISI.md`)
+Saat farkı / gelecek bar / kayıp bar / donmuş besleme / tatil sınıfı hatalar artık **otomatik** aranır; insan beklemez.
+- **Railway** `services/veri_bekcisi.py` (5 dk): G1 gelecek bar ve G2 piyasa kapalı bar → Storage'a yedek + sil (yedek
+  alınamazsa silmez) + kaydedici restart; G3 donmuş besleme → `mt5_recorder_feed.force_reseed`; G4 broker fiyatından sapan
+  sinyal → `expired`+`market_closed_invalid`; G5 açılış dakikası (NDX 09:30 NY / DAX 09:00 Berlin, **mum aralığıyla** — tik
+  hacmi tavanda düzleşir) ±60 dk kaymışsa art arda 2 gün → restart; G6 çekirdek seans boşluğu → restart (2 sa'te 1);
+  G7 kutu sağlığı; G8 takvim kapsamı. Telegram, aynı olay saatte bir. `GET /api/veri-bekcisi/status`, `POST .../run-once`
+  (admin). Kapatma `VERI_BEKCISI_ENABLED=0`, yalnız bildirim `VERI_BEKCISI_REPAIR=0`.
+- **Kaydedici** R1: her 30 dk son 320 barı yeniden yazar, `indicator_snapshots` boşluklarını canlıyla aynı pencereyle
+  doldurur (açılışta derin pencere, tur başına ≤3.000). `scripts/backfill_indicators.py` artık yalnız 320 bardan uzun kesintiler için.
+- **Ajan ≥1.10** A1 kural emir reddi (14 günde ≥2 red, 0 başarı), A2 NYSE takvimi < 120 gün, A3 kaydedici logunda saat/gelecek-bar ERROR.
+- Yeni NYSE yılı eklenirken iki yer: `yeni deneme/aysonu_live.py` (`NYSE_HOLIDAYS`, `CAL_LAST_YEAR`) ve
+  `backend/services/session_context_service.py` (`NYSE_STATIC_LAST_YEAR`). A2/G8 120 gün önce uyarır.
+- ⚠️ `yeni deneme/` push'u ajanda **botu** yeniden başlatır, kaydediciyi değil: kaydedici değişikliğinden sonra `remote.py restart recorder`.
+
 ### Kutunun `config.py`'si gitignore'da
 `yeni deneme/config.py` (şifre içerir) push edilemez → yeni ayarlar koda
 `getattr(config, "AD", varsayılan)` ile yazılır. Yani **varsayılan koddadır**,

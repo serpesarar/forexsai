@@ -97,3 +97,13 @@ gölge karneleri, kod tutarlılığı, Supabase güvenlik uyarıları. Her bulgu
 | İ5 | Önceki olayların **Cuma 22:00–24:00 UTC** hayalet barları kalmıştı (09-25, 10-16 tam; 09-18, 10-09, 11-20 1h) | NDX/XAU/USOIL'de 966 + 1.020 satır yedeklenip silindi (DAX kapanış saati kesin olmadığından dokunulmadı) |
 | — | Kontrol: 09-28 ve 10-19 Pazar gecesi sinyallerinde sapma vardı ama saat saat sabit (USOIL ≈ 400 bp, XAU ≈ 80 bp) → donma değil, o dönemin bilinen Yahoo vadeli baz farkı (11-04'te düzeltildi). İşaretlenmedi | — |
 | — | Kontrol: `kk.buy/sell` yalnız girişlerde çağrılıyor; çıkışlar `close()` — tatil kilidi çıkışı engellemez | — |
+
+## Kalıcı otomasyon — Veri Bekçisi (a6385fa0)
+Kullanıcı isteği: bu sınıf hatalar bir daha elle bulunmasın. Tasarım ve kurallar `docs/VERI_BEKCISI.md`.
+- Railway `services/veri_bekcisi.py` G1–G8: gelecek bar, piyasa kapalı bar, donmuş besleme, sapık sinyal fiyatı, açılış dakikası
+  saat kayması, çekirdek seans boşluğu, kutu sağlığı, takvim kapsamı. Yedeksiz silme yok; restart 2 saatte en fazla 1.
+- G5 ayarı: hacim oranı NDX açılışında 1,1–1,3 (MT5 tik tavanı), mum aralığı oranı 2,2–4,9 → aralığa geçildi; 2026-11 16 günün
+  15'i "ok", 1 "belirsiz" (11-10, −60 dk = 08:30 ET veri saati daha oynak). Bu yüzden eylem art arda 2 gün ister.
+- Kaydedici R1: 30 dk'da bir son pencere yeniden yazılır, gösterge boşlukları doldurulur (eski kalıcı boşluk sınıfı).
+- Ajan 1.10: A1 emir reddi (ORB×VIX 10014 sınıfı), A2 NYSE takvim bitişi, A3 kaydedici saat hatası.
+- Canlı kuru koşu (REPAIR=0, 11-30): hata yok, boşluk yok, NDX açılış "ok".

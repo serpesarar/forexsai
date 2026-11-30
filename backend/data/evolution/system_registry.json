@@ -1344,5 +1344,23 @@
       "report"
     ],
     "added": "2026-11-28"
+  },
+  {
+    "id": "veri_bekcisi",
+    "name": "Veri bekçisi — kendi kendini onaran veri denetimi",
+    "file": "backend/services/veri_bekcisi.py",
+    "category": "service",
+    "purpose": "5 dk döngü: gelecek/piyasa-kapalı bar yedekle+sil (G1/G2), donmuş besleme yeniden tohumlama (G3), broker fiyatından sapan sinyali geçersizle (G4), açılış dakikası saat kayması testi (G5, mum aralığı, art arda 2 gün), çekirdek seans boşluğu → kaydedici restart (G6), kutu sağlığı (G7), NYSE takvim kapsamı (G8). Kaydedicide R1 yuvarlanan uzlaştırma, ajanda A1–A3 (emir reddi, takvim, saat hatası). VERI_BEKCISI_ENABLED / VERI_BEKCISI_REPAIR. docs/VERI_BEKCISI.md.",
+    "key_functions": [
+      "run_once",
+      "g1_future_bars",
+      "g2_closed_market_bars",
+      "g3_frozen_feed",
+      "g4_signal_price",
+      "g5_open_minute",
+      "g6_gaps",
+      "open_shift_verdict"
+    ],
+    "added": "2026-11-30"
   }
 ]
