@@ -106,7 +106,20 @@ def _fetch(db, symbol: str, tf: str, since_iso: Optional[str], n: int) -> List[D
             break
         start += PAGE
     out = [c for c in (row_to_candle(r) for r in reversed(rows)) if c]
-    return out
+    return drop_future(out, time.time())
+
+
+FUTURE_TOL_MS = 120_000   # 2026-11-30: kaydedici offset hatası 'gelecek bar' yazdı; bunlar asla "son bar" sayılmaz
+
+
+def drop_future(candles: List[Dict[str, Any]], now_s: float) -> List[Dict[str, Any]]:
+    """Açılışı şimdiden ileride olan barları at (yanlış damga). 11-29'da 10:54 etiketli 54 bar
+    beslemenin last_ts'ini ileri itti ve fiyatı Pazar 23:55'te dondurdu."""
+    lim = now_s * 1000 + FUTURE_TOL_MS
+    kept = [c for c in candles if c["timestamp"] <= lim]
+    if len(kept) != len(candles):
+        logger.error("[recorder-feed] %d gelecek tarihli bar atıldı (kaydedici saat hatası?)", len(candles) - len(kept))
+    return kept
 
 
 async def _cycle(db) -> None:
@@ -122,6 +135,9 @@ async def _cycle(db) -> None:
                 n = hub.replace_candles(symbol, tf, candles, hub.MT5_RECORDER_SOURCE) if candles else 0
             else:
                 last = st["last_ts"].get(tf)
+                if last and last > now_s * 1000 + FUTURE_TOL_MS:      # bellekte kalmış gelecek damga → sıfırla
+                    logger.error("[recorder-feed] %s %s last_ts gelecekte, yeniden tohumlanıyor", symbol, tf)
+                    last = None
                 since = (datetime.fromtimestamp((last - OVERLAP_BARS * ms) / 1000, tz=timezone.utc).isoformat()
                          if last else None)
                 candles = await asyncio.to_thread(_fetch, db, symbol, tf, since, 500)

@@ -22,7 +22,7 @@ import logging
 from datetime import datetime, timezone
 
 import config
-from broker_time import rule_matches_measured, rule_offset_sec
+from broker_time import rule_matches_measured, rule_offset_for_utc, rule_offset_sec
 from indicators import compute_all
 
 try:
@@ -181,6 +181,9 @@ _OFFSET_KNOWN = False        # ilk başarılı ölçüm yapıldı mı (0 = "bili
 OFFSET_SNAP_SEC = 3600       # tam saate yuvarla (30m/1h ızgarası korunur)
 OFFSET_TOLERANCE_SEC = 240   # ham ölçüm, yuvarlanmış değerden en fazla bu kadar sapabilir
 OFFSET_MAX_ABS_SEC = 14 * 3600   # |offset| bu değeri aşarsa ölçüm saçmadır
+STALE_TICK_SEC = 120             # son tik bundan eskiyse (kural saatine göre) ölçüme oy veremez
+FUTURE_TOL_SEC = 120             # kapanışı now+bu kadarı aşan bar YAZILMAZ (gelecek bar reddi)
+_TF_SEC = {"1m": 60, "5m": 300, "15m": 900, "30m": 1800, "1h": 3600, "4h": 14400, "1d": 86400}
 
 
 def detect_server_offset() -> int | None:
@@ -194,6 +197,8 @@ def detect_server_offset() -> int | None:
 
     votes: list[int] = []
     detail: list[str] = []
+    now = _time.time()
+    rule = rule_offset_for_utc(now)
     for sym in list(config.RECORDER_SYMBOLS.values()):
         try:
             if not mt5.symbol_select(sym, True):
@@ -201,7 +206,14 @@ def detect_server_offset() -> int | None:
             tick = mt5.symbol_info_tick(sym)
             if not tick or not tick.time:
                 continue
-            delta = tick.time - _time.time()
+            # 2026-11-30: BAYAT TİK REDDİ. Piyasa kapalıyken tüm sembollerin son tiki aynı an olduğundan
+            # kapanıştan tam N saat sonra ölçülen fark ±4 dk'ya girip oybirliğiyle kabul ediliyordu:
+            # 11-28 Cumartesi −2 s, 11-29 Pazar açılışı ≈ −9 s → barlar +11 saat ileri damgalandı.
+            age = (now + rule) - tick.time
+            if age > STALE_TICK_SEC:
+                detail.append(f"{sym}=BAYAT({age/60:.0f}dk)")
+                continue
+            delta = tick.time - now
             snapped = int(round(delta / OFFSET_SNAP_SEC) * OFFSET_SNAP_SEC)
             if abs(delta - snapped) > OFFSET_TOLERANCE_SEC:
                 # bayat tick / donmuş sembol: tam saate oturmuyor → OYU SAYMA
@@ -221,6 +233,11 @@ def detect_server_offset() -> int | None:
         return None
 
     winner, n = Counter(votes).most_common(1)[0]
+    if winner != rule:
+        # Kural (broker_time: sunucu = NY+7) esas; taze ölçüm uymuyorsa broker değişmiş olabilir → DAMGA KAYDIRMA, bağır.
+        log.error("offset ölçümü %+d dk ama broker_time kuralı %+d dk (%s) — mevcut offset korunuyor; "
+                  "broker saat kuralı değiştiyse broker_time.py güncellenmeli", winner // 60, rule // 60, ", ".join(detail))
+        return None
     if n * 2 <= len(votes) and len(votes) > 1:
         # net çoğunluk yok (ör. 2'ye 2) — belirsiz ölçümle damga kaydırma
         log.warning("offset uzlaşması yok (%s) — mevcut offset korunuyor: %+.0f dk",
@@ -235,6 +252,12 @@ def detect_server_offset() -> int | None:
 def _history_rule_trusted() -> bool:
     """Canlı ölçüm dönem kuralıyla uyuşuyor mu (broker_time.py)?"""
     return rule_matches_measured(_SERVER_OFFSET_SEC, time.time())
+
+
+def _utc_epoch(epoch: int) -> int:
+    """_iso ile aynı çeviri, epoch olarak."""
+    offset = rule_offset_sec(epoch) if _history_rule_trusted() else _SERVER_OFFSET_SEC
+    return int(epoch - offset)
 
 
 def _iso(epoch: int) -> str:
@@ -282,6 +305,14 @@ def record(client, fx_symbol: str, mt5_symbol: str, tf_name: str, tf_const,
     t = [int(r["time"]) for r in rates]
     prev = last_seen.get(key, 0)
     new_idx = [i for i in range(len(t)) if t[i] > prev]
+    # 2026-11-30 GELECEK BAR REDDİ: UTC kapanışı şimdiyi aşan bar yanlış offset demektir → yazma, bağır
+    now_s = time.time()
+    tf_s = _TF_SEC.get(tf_name, 60)
+    future = [i for i in new_idx if _utc_epoch(t[i]) + tf_s > now_s + FUTURE_TOL_SEC]
+    if future:
+        log.error("%s %s: %d bar GELECEKTE görünüyor (offset %+d dk) — yazılmadı", fx_symbol, tf_name,
+                  len(future), _SERVER_OFFSET_SEC // 60)
+        new_idx = [i for i in new_idx if i not in set(future)]
     if not new_idx:
         return
 
@@ -382,6 +413,10 @@ def main():
             break
         log.warning("açılış offset ölçümü %d/5 başarısız — 10 sn sonra tekrar", attempt)
         time.sleep(10)
+    if not _OFFSET_KNOWN:
+        # 2026-11-30: taze tik yoksa (hafta sonu/açılış) broker_time kuralı güvenilir varsayılan
+        _SERVER_OFFSET_SEC, _OFFSET_KNOWN = rule_offset_for_utc(time.time()), True
+        log.warning("açılış ölçümü yok — broker_time kuralı kullanılıyor: %+d dk", _SERVER_OFFSET_SEC // 60)
     if not _OFFSET_KNOWN:
         log.error("sunucu saat offset'i açılışta ölçülemedi — YAZMADAN ÇIKILIYOR "
                   "(yanlış damgalı bar yazmaktansa hiç yazma). MT5 bağlantısını/"

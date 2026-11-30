@@ -36,3 +36,16 @@ def rule_offset_sec(server_epoch: int) -> int:
 def rule_matches_measured(measured_offset_sec: int, now_utc_epoch: float) -> bool:
     """Canlı ölçüm kurala uyuyor mu? Uymuyorsa broker kuralı değişmiş demektir."""
     return rule_offset_sec(int(now_utc_epoch + measured_offset_sec)) == measured_offset_sec
+
+
+def rule_offset_for_utc(utc_epoch: float) -> int:
+    """Gerçek UTC anı için kuralın verdiği sunucu−UTC farkı (2026-11-30).
+
+    rule_offset_sec sunucu saati ister; UTC'den başlayınca iki adayı dener ve kendi
+    kendine tutarlı olanı döndürür (geçiş anı piyasa kapalıyken, Pazar 00:00 sunucu).
+    """
+    for off in (SUMMER_OFFSET_SEC, WINTER_OFFSET_SEC):
+        if rule_offset_sec(int(utc_epoch + off)) == off:
+            return off
+    return WINTER_OFFSET_SEC
+

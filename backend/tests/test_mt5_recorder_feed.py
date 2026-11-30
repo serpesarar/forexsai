@@ -163,3 +163,15 @@ def test_yukleme_sirasinda_sahiplik_ve_gec_yahoo_reddi(monkeypatch):
              "close": 23980.5, "volume": 2000000}]
     assert asyncio.run(hub.ingest_candles(sym, "1m", late, source="dynamic_fallback")) == 0
     assert [c["close"] for c in hub.get_candles(sym, "1m", 10)] == [24000.5]
+
+
+def test_drop_future_bars_never_become_latest():
+    """2026-11-30: kaydedici +11 saat ileri damgalı bar yazdı; besleme fiyatı Pazar 23:55'te dondurdu."""
+    import time as _t
+    from services.mt5_recorder_feed import drop_future, latest_price
+    now = _t.time()
+    real = {"timestamp": int((now - 120) * 1000), "open": 1, "high": 1, "low": 1, "close": 100.0, "volume": 1}
+    fut = {"timestamp": int((now + 7 * 3600) * 1000), "open": 1, "high": 1, "low": 1, "close": 999.0, "volume": 1}
+    kept = drop_future([real, fut], now)
+    assert kept == [real]
+    assert latest_price(kept, now)[0] == 100.0
