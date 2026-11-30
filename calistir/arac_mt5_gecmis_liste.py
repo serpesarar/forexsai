@@ -3,7 +3,8 @@
 Terminal ayarına, sembole, emre dokunmaz. Amaç: 'grafikteki azami bar' (100.000) sınırının ötesinde diskte ne kadar
 M1 geçmişi (history/NAS100/*.hcc, yıl başına bir dosya) durduğunu görmek. `--yukle` verilirse dosyaları ham hâliyle
 özel 'research-xfer' deposuna `tfy_hcc_<ad>` olarak yükler (panelde ayrıştırılır).
-Çalıştırma: python3 scripts/remote.py sh "python calistir/arac_mt5_gecmis_liste.py [--yukle]"
+Çalıştırma: python3 scripts/remote.py sh "python calistir/arac_mt5_gecmis_liste.py [--semboller US500,GER40] [--yillar 2017-2025] [--yukle]"
+(2026-11-29: çok sembol; varsayılan NAS100. Yalnız yıl .hcc dosyaları yüklenir.)
 """
 from __future__ import annotations
 
@@ -15,6 +16,10 @@ import agent_config as cfg  # noqa: E402
 import MetaTrader5 as mt5  # noqa: E402
 
 SYMBOL = "NAS100"
+
+
+def _arg(name: str, default: str) -> str:
+    return sys.argv[sys.argv.index(name) + 1] if name in sys.argv else default
 BUCKET = "research-xfer"
 
 
@@ -25,10 +30,14 @@ def main() -> None:
     print("veri klasörü:", ti.data_path, "| sunucu:", acc.server, "| maxbars:", ti.maxbars)
     mt5.shutdown()
     roots = [Path(ti.data_path) / "bases", Path(ti.commondata_path) / "bases"] if hasattr(ti, "commondata_path") else [Path(ti.data_path) / "bases"]
+    syms = [x.strip() for x in _arg("--semboller", SYMBOL).split(",") if x.strip()]
+    y0, y1 = (int(v) for v in _arg("--yillar", "2000-2100").split("-"))
     files = []
     for root in roots:
         if root.exists():
-            files += [p for p in root.rglob("*") if p.is_file() and SYMBOL.lower() in str(p).lower()]
+            for p in root.rglob("*.hc*"):
+                if p.is_file() and p.parent.name in syms and p.stem.isdigit() and y0 <= int(p.stem) <= y1:
+                    files.append(p)
     for p in sorted(files):
         print(f"{p.stat().st_size:>12}  {p}")
     if "--yukle" in sys.argv:
