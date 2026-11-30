@@ -43,7 +43,9 @@ Hacim karnesi: `python research/veri_kalitesi_20261129/src/hacim_denetimi.py` (s
 
 ## 5. Yenileme
 ```bash
-.venv/bin/python veri_merkezi/src/duka_m1_indir.py          # Dukascopy (sıralı, devam eder; DUKA_ONLY=SYM:SIDE)
+# Dukascopy bölüşümü (2026-11-29): Mac DUKA_END=2021-05-31, kutu calistir/25_duka_indir.bat (2021-06-01→, C:\forexsai_veri\duka)
+# kutu→Mac: veri_merkezi/src/duka_senkron.sh (3 saatte bir duka_kutu_aktar.py yukle/al)
+DUKA_END=2021-05-31 .venv/bin/python veri_merkezi/src/duka_m1_indir.py   # Mac yarısı (sıralı, devam eder; DUKA_ONLY=SYM:SIDE)
 .venv/bin/python veri_merkezi/src/duka_m1_kur.py USATECHIDXUSD USA500IDXUSD USA30IDXUSD
 .venv/bin/python veri_merkezi/src/gunluk_indir.py           # yardımcı veriler (Yahoo 1m/5m için düzenli koşulmalı)
 python3 scripts/remote.py sh "python calistir/arac_mt5_gecmis_liste.py --semboller US500 --yillar 2017-2025 --yukle"
