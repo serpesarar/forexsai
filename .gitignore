@@ -141,3 +141,10 @@ research/trader_tersine/hesaplar/*/raw/
 research/trader_tersine/hesaplar/*/data/
 research/trader_tersine/data/
 research/kopya_hesap_20261122/results/*.parquet
+
+# KB-01 Kalshi BTC 15m ham veri (2026-11-28)
+research/btc15m_kalshi_20261128/data/
+research/tahmin_pazari_20261129/data/
+
+# ── Merkezi veri deposu (2026-11-29) — veriler git dışı, kod + MANIFEST commit'lenir ──
+veri_merkezi/data/
