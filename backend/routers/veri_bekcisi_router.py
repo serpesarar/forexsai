@@ -18,9 +18,9 @@ async def status() -> Dict[str, Any]:
 
 
 @router.post("/run-once", dependencies=[Depends(require_admin)])
-async def run_once() -> Dict[str, Any]:
+async def run_once_endpoint() -> Dict[str, Any]:
     from database.supabase_client import get_supabase_client
     db = get_supabase_client()
     if db is None:
         raise HTTPException(status_code=503, detail="Supabase yok")
-    return await vb.run_once(db)
+    return await vb.run_once_threaded(db)

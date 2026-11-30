@@ -437,6 +437,11 @@ async def run_once(db, now: Optional[datetime] = None) -> Dict[str, Any]:
     return get_status()
 
 
+async def run_once_threaded(db, now: Optional[datetime] = None) -> Dict[str, Any]:
+    """Supabase istemcisi senkron: tur ayrı iş parçacığında kendi olay döngüsüyle koşar ki FastAPI döngüsü bloklanmasın."""
+    return await asyncio.to_thread(asyncio.run, run_once(db, now))
+
+
 async def start_veri_bekcisi() -> None:
     if not _on("VERI_BEKCISI_ENABLED"):
         logger.info("[veri-bekcisi] kapalı")
@@ -447,7 +452,10 @@ async def start_veri_bekcisi() -> None:
     while True:
         db = get_supabase_client()
         if db is not None:
-            await run_once(db)
+            try:
+                await run_once_threaded(db)
+            except Exception as exc:  # noqa: BLE001 — döngü ölmesin
+                logger.warning("[veri-bekcisi] tur hata: %s", exc)
         await asyncio.sleep(INTERVAL_S)
 
 

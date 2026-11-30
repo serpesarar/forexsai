@@ -86,3 +86,35 @@ def test_g1_deletes_only_with_backup(monkeypatch):
     vb._state["last_restart"] = 0.0
     asyncio.run(vb.g1_future_bars(db, datetime(2026, 12, 1, 3, tzinfo=UTC)))
     assert db.deleted == [7] and any(t == "evolution_commands" for t, _ in db.inserted)
+
+
+def test_run_once_threaded_does_not_block_event_loop(monkeypatch):
+    """Senkron DB çağrıları ana döngüyü kilitlememeli: tur sürerken başka görev ilerler."""
+    import asyncio
+    import time as _t
+
+    async def slow_step(db, now):
+        _t.sleep(0.3)                       # bloklayan Supabase çağrısı taklidi
+
+    for name in ("g1_future_bars", "g2_closed_market_bars", "g3_frozen_feed", "g4_signal_price",
+                 "g5_open_minute", "g6_gaps", "g7_box_health"):
+        monkeypatch.setattr(vb, name, slow_step if name == "g1_future_bars" else (lambda db, now: asyncio.sleep(0)))
+
+    async def g8(now):
+        return None
+    monkeypatch.setattr(vb, "g8_calendar", g8)
+
+    async def main():
+        ticks = 0
+
+        async def ticker():
+            nonlocal ticks
+            for _ in range(20):
+                await asyncio.sleep(0.01)
+                ticks += 1
+        t = asyncio.create_task(ticker())
+        await vb.run_once_threaded(object())
+        during = ticks                      # bloklasaydı tur bitene dek 0 kalırdı
+        await t
+        return during
+    assert asyncio.run(main()) >= 10
