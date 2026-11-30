@@ -33,6 +33,7 @@ except ImportError:
 import config
 import reflex_exec
 import phase_rules as pr
+import dc_s1_shadow                 # 2026-11-29 DC_S1 SELL dönüşümü GÖLGE (emir yok)
 import probation_exec
 import vol_bracket
 import reentry_exec
@@ -974,6 +975,9 @@ def open_trade(scope_key: str, forexsai_sym: str, mt5_symbol: str,
     if _vb_note:
         log.info("%s — %s", scope_key, _vb_note)
     _k5b_shadow(scope_key, forexsai_sym, mt5_symbol, direction, price, tp_dist, sl_dist)
+    # 2026-11-29 DC_S1 GÖLGE (defter SLD-D3): derin 210m düşüşte "SELL açardım" — emir değişmez
+    dc_s1_shadow.record(mt5, config, log, shadow_log, scope_key, forexsai_sym, mt5_symbol,
+                        direction, price, tp_dist, sl_dist, time.time())
 
     if direction == "BUY":
         tp, sl = price + tp_dist, price - sl_dist
@@ -2702,6 +2706,7 @@ def main():
                    ("DAYCOMBO_ENABLED", True), ("DAYCOMBO_TP", 80.0),
                    ("DAYCOMBO_SL", 110.0), ("DAYCOMBO_VOL_BRACKET", True),
                    ("DAYCOMBO_VOL_K", 2.5),
+                   ("DC_S1_SHADOW_ENABLED", True),
                    ("CAPREV_LIVE", True), ("CAPREV_LIVE_LOT", 1.0), ("C3B_LIVE", True), ("C3B_LIVE_LOT", 2.0), ("C3B_ENTRY_1600", True), ("C3B_DOSE_K1", True), ("C3B_K1_VD_LOT", 3.0), ("C3B_K1_OTHER_LOT", 1.0), ("ORB_VIX_LIVE", True), ("ORB_VIX_LIVE_LOT", 0.75), ("CEKIC_LIVE", True), ("CEKIC_LIVE_LOT", 0.5), ("KSG_LIVE", True), ("KSG_LIVE_LOT", 0.5), ("KSG_OPEX_VETO", True), ("KSG_SHADOW_ENABLED", True), ("RULE_MAX_LOTS_PER_SYMBOL", 4.5), ("XAU_SHADOW_ENABLED", True), ("XAU_SWING_SHADOW_ENABLED", True),
                    ("USOIL_BREAKOUT_ENABLED", True), ("USOIL_BREAKOUT_DONCHIAN_N", 48),
                    ("USOIL_BREAKOUT_EMA_TREND", 200), ("USOIL_BREAKOUT_TP_ATR", 1.0),
