@@ -511,7 +511,7 @@ def test_healthy_bot_not_touched_and_heartbeat_reports_alive(agent, box):
     meta = client.upserted[0]["meta"]
     assert meta["bot_alive"] is True
     assert meta["bot_log_age_s"] is not None and meta["bot_log_age_s"] < 120
-    assert "bot_last_restart" in meta and meta["agent_version"] == "1.10"
+    assert "bot_last_restart" in meta and meta["agent_version"] == "1.11"
 
 
 def test_dead_bot_restarted_without_deferral_even_with_open_positions(agent, box):
@@ -1117,3 +1117,78 @@ def test_recorder_time_error_issue_window(agent):
     issue = ea.recorder_time_error_issue(lines, now)
     assert issue["code"] == "recorder_time_errors" and "1 saat" in issue["message"]
     assert ea.recorder_time_error_issue(lines[1:], now) is None
+
+
+# ── 1.11 çift kopya (2026-11-30: dbg_klon 11 gün iki koşucuyla aynı loga yazdı) ──
+
+def test_duplicate_instances_keeps_oldest_root(agent):
+    rows = [{"pid": 17392, "ppid": 17872, "created": 100}, {"pid": 7260, "ppid": 17588, "created": 100},
+            {"pid": 9000, "ppid": 1, "created": 50}]
+    assert agent.duplicate_instances(rows) == (9000, [7260, 17392])
+
+
+def test_duplicate_instances_launcher_chain_is_one_instance(agent):
+    """venv başlatıcısı (python) → gerçek python: aynı komut satırı ama TEK kopya."""
+    rows = [{"pid": 10, "ppid": 5, "created": 100}, {"pid": 11, "ppid": 10, "created": 101}]
+    assert agent.duplicate_instances(rows) == (10, [])
+    assert agent.duplicate_instances([]) == (None, [])
+
+
+def test_duplicate_instances_unknown_age_sorts_last(agent):
+    rows = [{"pid": 3, "ppid": None, "created": None}, {"pid": 8, "ppid": None, "created": 5}]
+    assert agent.duplicate_instances(rows) == (8, [3])
+
+
+def _dup_box(agent, box, monkeypatch):
+    box.procs["dbg_klon_runner.py"] = [7260, 17392]
+    box.procs["forexsai_demo_bot.py"] = [111]
+    klon_log = box.bot_log.parent / "dbg_klon_log.jsonl"
+    klon_log.write_text("{}", encoding="utf-8")
+    specs = dict(agent.WATCHDOG_SPECS)
+    specs["dbg_klon"] = {"file": klon_log, "stale_after_s": 900}
+    monkeypatch.setattr(agent, "WATCHDOG_SPECS", specs)
+    monkeypatch.setattr(agent, "WATCHDOG_WATCH", ("bot", "decider", "dbg_klon"))
+    monkeypatch.setattr(agent, "_proc_rows_by_cmdline", lambda m: [
+        {"pid": 17392, "ppid": 17872, "created": 100}, {"pid": 7260, "ppid": 17588, "created": 100}]
+        if m == "dbg_klon_runner.py" else [{"pid": 111, "ppid": 1, "created": 1}])
+    killed = []
+    monkeypatch.setattr(agent, "_kill_instance", lambda pid, bat: killed.append((pid, bat)) or "SUCCESS")
+    return killed
+
+
+def test_watchdog_kills_extra_copy_and_leaves_trace(agent, box, monkeypatch):
+    killed = _dup_box(agent, box, monkeypatch)
+    client = FakeInsertClient()
+    snap = agent.watchdog_tick(client)
+    assert killed == [(17392, r"calistir\19_dbg_klon_golge.bat")]
+    assert snap["dbg_klon"]["duplicates"]["keep"] == 7260 and snap["dbg_klon"]["action"] == "ok"
+    assert box.calls["start"] == [] and box.calls["kill"] == [], "çift kopya restart sayılmaz"
+    assert agent._load_wd()["duplicates"]["dbg_klon"]["killed"] is True
+    assert [r["analysis_id"] for r in client.inserted] == ["watchdog_duplicate"]
+    client2 = FakeInsertClient()
+    agent.push_heartbeat(client2)
+    assert client2.upserted[0]["meta"]["watchdog_duplicates"]["dbg_klon"]["extra"] == [17392]
+
+
+def test_watchdog_off_reports_duplicates_without_killing(agent, box, monkeypatch):
+    killed = _dup_box(agent, box, monkeypatch)
+    agent.WATCHDOG_OFF_FILE.write_text("", encoding="utf-8")
+    snap = agent.watchdog_tick(FakeInsertClient())
+    assert killed == [] and snap["dbg_klon"]["duplicates"]["killed"] is False
+
+
+def test_single_process_never_queries_tree(agent, box, monkeypatch):
+    def _boom(m):
+        raise AssertionError("tek süreçte ağaç sorgusu yapılmamalı")
+    monkeypatch.setattr(agent, "_proc_rows_by_cmdline", _boom)
+    agent.watchdog_tick(FakeInsertClient())
+
+
+def test_proc_rows_parses_powershell_output(agent, monkeypatch):
+    res = types.SimpleNamespace(returncode=0, stdout="7260 17588 1795583826\nbozuk satir\n17392 17872 1795583826\n")
+    monkeypatch.setattr(agent.subprocess, "run", lambda *a, **k: res)
+    monkeypatch.setattr(agent.sys, "platform", "win32")
+    assert agent._proc_rows_by_cmdline("dbg_klon_runner.py") == [
+        {"pid": 7260, "ppid": 17588, "created": 1795583826}, {"pid": 17392, "ppid": 17872, "created": 1795583826}]
+    res.returncode = 1
+    assert agent._proc_rows_by_cmdline("x") is None

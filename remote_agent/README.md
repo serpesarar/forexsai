@@ -64,3 +64,18 @@ node_modules glob). Kapatmak için `CLAUDE_TASK_ENABLED = False`.
 **Sınırlar:** cwd repo kökü altına kilitli · prompt ≤100 KB · timeout ≤1 saat ·
 görev protokolü kutudaki Claude'a "canlı trade süreçlerine izinsiz dokunma,
 MT5'te elle emir açma, önce gözlemle" der.
+
+## Çift kopya denetimi (ajan 1.11, 2026-11-30)
+
+Canlılık denetimi her turda (`WATCHDOG_SECONDS`, 2 dk) aynı hedeften (`bot`, `decider`, `dbg_klon`,
+`klon_coklu`, `recorder`…) birden fazla **bağımsız** python süreci olup olmadığına bakar. Bağımsız = ebeveyni
+başka bir eşleşen süreç olmayan kök; venv başlatıcısı → gerçek python zinciri tek kopya sayılır.
+
+- Fazla kopya varsa **en eski kök tutulur**, diğerleri ebeveyn `cmd` penceresiyle (o hedefin `.bat`'ını
+  koşuyorsa) birlikte kapatılır. Restart sayılmaz, cooldown'a girmez.
+- İz: komut akışında `watchdog_duplicate` satırı, kalp atışında `watchdog_duplicates`, `watchdog_state.json`
+  → `duplicates`.
+- `WATCHDOG_OFF` varken yalnız raporlar (`killed: false`), kapatmaz.
+
+Neden: 2026-11-19'da iki ajan dbg_klon'u aynı saniyede kaldırdı; iki koşucu 11 gün aynı loga yazdı
+(231 tekrar olay + bozuk satır). İki bot ya da iki decider aynı hatanın çift emir hâlidir.

@@ -642,7 +642,7 @@ def push_heartbeat(client, extra: dict | None = None) -> None:
         # bile True yazıyordu. Artık gerçek bağlantı; ölçüm yoksa None.
         "mt5": HEALTH.get("mt5_connected"),
         "open_positions": open_position_count(),
-        "agent_version": "1.10",
+        "agent_version": "1.11",
         # Panel "ajan çevrimiçi ama işlem verisi bayat" durumunun SEBEBİNİ
         # görebilsin diye trade senkron sağlığı da taşınır.
         "trade_sync_ok": TRADE_SYNC["ok"],
@@ -969,6 +969,109 @@ def _start_bat(rel_bat: str) -> str:
         subprocess.Popen(["cmd", "/c", "start", "", str(path)], cwd=str(cfg.REPO_ROOT))
         return f"başlatıldı: {rel_bat}"
     return f"(windows-dışı: {rel_bat} elle başlatılmalı)"
+
+
+# ── Çift kopya (1.11, 2026-11-30) ────────────────────────────────────────────────────────
+# 11-19'da iki ajan aynı anda dbg_klon'u kaldırdı → iki cmd penceresi, iki koşucu; 11 gün aynı
+# loga yazdılar (231 tekrar olay + bozuk satır). Denetim yalnız "süreç yok"u görüyordu. İki bot
+# ya da iki decider aynı riskin çift emir hâli. Artık aynı hedeften >1 BAĞIMSIZ kopya varsa en
+# eskisi tutulur, fazlası penceresiyle kapatılır. Bağımsız = ebeveyni başka bir eşleşen süreç
+# olmayan kök (venv başlatıcısı → gerçek python zinciri tek kopyadır).
+
+def _proc_rows_by_cmdline(match: str) -> list[dict] | None:
+    """Eşleşen python süreçleri {pid, ppid, created(epoch sn)}; sorgu başarısızsa None.
+
+    Windows dışında ebeveyn/yaş bilinmez (ppid/created None) → her PID ayrı kök sayılır.
+    """
+    if sys.platform != "win32":
+        pids = _pids_by_cmdline(match)
+        return None if pids is None else [{"pid": p, "ppid": None, "created": None} for p in pids]
+    ps = ("Get-CimInstance Win32_Process | "
+          f"Where-Object {{ $_.Name -like 'python*' -and {_ps_cmdline_filter(match)} }} | "
+          "ForEach-Object { '{0} {1} {2}' -f $_.ProcessId, $_.ParentProcessId, "
+          "([DateTimeOffset]$_.CreationDate).ToUnixTimeSeconds() }")
+    try:
+        r = subprocess.run(["powershell", "-NoProfile", "-Command", ps],
+                           capture_output=True, text=True, timeout=60)
+    except Exception as e:
+        log.warning("süreç ağacı sorgusu başarısız (%s): %s", match, e)
+        return None
+    if r.returncode != 0:
+        return None
+    rows = []
+    for line in r.stdout.splitlines():
+        parts = line.split()
+        if len(parts) == 3 and all(p.lstrip("-").isdigit() for p in parts):
+            rows.append({"pid": int(parts[0]), "ppid": int(parts[1]), "created": int(parts[2])})
+    return rows
+
+
+def duplicate_instances(rows: list[dict]) -> tuple[int | None, list[int]]:
+    """SAF karar → (tutulacak kök PID, kapatılacak kök PID'ler).
+
+    Kök = ebeveyni eşleşen kümede olmayan süreç. En eski kök tutulur (bellekteki durumu en
+    uzun süredir taşıyan); oluşturulma eşitse/bilinmiyorsa küçük PID. Tek kök → kapatılacak yok.
+    """
+    pids = {r["pid"] for r in rows}
+    roots = [r for r in rows if r.get("ppid") not in pids]
+    if len(roots) <= 1:
+        return (roots[0]["pid"] if roots else None), []
+    roots.sort(key=lambda r: (r.get("created") is None, r.get("created") or 0, r["pid"]))
+    return roots[0]["pid"], [r["pid"] for r in roots[1:]]
+
+
+def _kill_instance(pid: int, bat: str) -> str:
+    """Fazla kopyayı penceresiyle kapat: ebeveyni bu .bat'ı koşan cmd ise onun ağacı, değilse kendi ağacı."""
+    if sys.platform != "win32":
+        r = subprocess.run(["kill", str(int(pid))], capture_output=True, text=True)
+        return f"kill rc={r.returncode}"
+    bat_name = Path(bat).name.replace("'", "")
+    ps = (f"$p = Get-CimInstance Win32_Process -Filter 'ProcessId={int(pid)}'; "
+          "if (-not $p) { 'süreç yok'; return }; "
+          "$c = Get-CimInstance Win32_Process -Filter ('ProcessId=' + $p.ParentProcessId); "
+          f"$hedef = if ($c -and $c.Name -eq 'cmd.exe' -and $c.CommandLine -like '*{bat_name}*') "
+          f"{{ $c.ProcessId }} else {{ {int(pid)} }}; "
+          "taskkill /PID $hedef /T /F 2>&1 | Out-String")
+    try:
+        r = subprocess.run(["powershell", "-NoProfile", "-Command", ps],
+                           capture_output=True, text=True, timeout=60)
+        return (r.stdout or r.stderr or "").strip()
+    except Exception as e:
+        return f"HATA: {e}"
+
+
+def _dedupe_target(client, name: str, target: dict, off: bool) -> dict | None:
+    """Hedefin fazla kopyalarını bul ve (denetim açıksa) kapat. Kopya yoksa ya da bilinmiyorsa None."""
+    rows = _proc_rows_by_cmdline(target["match"])
+    if not rows:
+        return None
+    keep, extras = duplicate_instances(rows)
+    if not extras:
+        return None
+    info = {"keep": keep, "extra": extras, "killed": False}
+    if off:
+        log.warning("[watchdog] %s: %d fazla kopya (PID %s, tutulacak %s) — WATCHDOG_OFF: kapatılmıyor",
+                    name, len(extras), extras, keep)
+        return info
+    outs = [f"{p}: {_kill_instance(p, target.get('bat', ''))}" for p in extras]
+    info.update(killed=True, at=now_iso())
+    out = "\n".join(outs)
+    log.warning("[watchdog] %s ÇİFT KOPYA: %d fazla süreç kapatıldı (tutulan PID %s)\n%s",
+                name, len(extras), keep, out[:500])
+    _update_wd(lambda d: d.setdefault("duplicates", {}).update({name: info}))
+    if client is not None:
+        try:
+            client.table("evolution_commands").insert({
+                "host": HOST, "kind": "run_analysis", "requested_by": "watchdog",
+                "analysis_id": "watchdog_duplicate",
+                "analysis_name": f"Canlılık denetimi: {name} çift kopya — {len(extras)} fazla süreç kapatıldı",
+                "payload": {"target": name, **info},
+                "status": "done", "started_at": now_iso(), "finished_at": now_iso(), "return_code": 0,
+                "output": out,
+            }).execute()
+        except Exception as e:
+            log.warning("[watchdog] panel izi yazılamadı: %s", e)
+    return info
 
 
 #: Öldür+başlat ve canlılık denetiminin gözle+karar ver adımı bu kilidin altında koşar —
@@ -1308,6 +1411,7 @@ def watchdog_tick(client=None) -> dict:
                 snap[name] = {"alive": None, "action": "stopped", "reason": spec["off_file"].name}
                 continue
             pids = _pids_by_cmdline(t["match"])
+            dup = _dedupe_target(client, name, t, off) if pids and len(pids) > 1 else None
             alive = None if pids is None else bool(pids)
             age = _file_age_s(spec["file"])
             last = (wd.get("restarts") or {}).get(name) or {}
@@ -1320,6 +1424,8 @@ def watchdog_tick(client=None) -> dict:
             snap[name] = {"alive": {"ok": True, "unknown": None}.get(action, False),
                           "proc": alive, "age_s": age, "action": action, "reason": reason,
                           "last_restart": last.get("at"), "last_restart_why": last.get("why")}
+            if dup:
+                snap[name]["duplicates"] = dup
             changed = (WATCHDOG.get(name) or {}).get("action") != action
             if action == "ok":
                 if streak:
@@ -1376,6 +1482,9 @@ def _watchdog_meta() -> dict:
         "klon_coklu_net": _klon_coklu_net(),
         "watchdog_off": WATCHDOG.get("off"),
         "watchdog_checked_at": WATCHDOG.get("checked_at"),
+        # 1.11: bu turda bulunan çift kopyalar (kapatıldıysa killed=True); son kapatmalar watchdog_state'te.
+        "watchdog_duplicates": {n: v["duplicates"] for n, v in WATCHDOG.items()
+                                if isinstance(v, dict) and v.get("duplicates")} or None,
     }
 
 
