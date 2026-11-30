@@ -736,5 +736,923 @@
     "rho_vol_aralik": null
    }
   ]
+ },
+ "mt5_m1/AUS200": {
+  "dosya": "veri_merkezi/data/mt5_m1/AUS200.parquet",
+  "hacim_sutunu": true,
+  "yillar": [
+   {
+    "yil": 2020,
+    "bar": 180347,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 3.3,
+    "tekrar_%": 5.7,
+    "benzersiz": 216,
+    "rho_vol_aralik": 0.76
+   },
+   {
+    "yil": 2021,
+    "bar": 312618,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 9.0,
+    "tekrar_%": 9.5,
+    "benzersiz": 239,
+    "rho_vol_aralik": 0.79
+   },
+   {
+    "yil": 2022,
+    "bar": 310767,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 3.6,
+    "tekrar_%": 6.2,
+    "benzersiz": 207,
+    "rho_vol_aralik": 0.76
+   },
+   {
+    "yil": 2023,
+    "bar": 310049,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 10.5,
+    "tekrar_%": 10.3,
+    "benzersiz": 164,
+    "rho_vol_aralik": 0.75
+   },
+   {
+    "yil": 2024,
+    "bar": 312576,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 7.5,
+    "tekrar_%": 9.6,
+    "benzersiz": 118,
+    "rho_vol_aralik": 0.72
+   },
+   {
+    "yil": 2025,
+    "bar": 310057,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 6.9,
+    "tekrar_%": 8.9,
+    "benzersiz": 183,
+    "rho_vol_aralik": 0.74
+   }
+  ]
+ },
+ "mt5_m1/EUSTX50": {
+  "dosya": "veri_merkezi/data/mt5_m1/EUSTX50.parquet",
+  "hacim_sutunu": true,
+  "yillar": [
+   {
+    "yil": 2017,
+    "bar": 38820,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 22.6,
+    "tekrar_%": 13.8,
+    "benzersiz": 81,
+    "rho_vol_aralik": 0.75
+   },
+   {
+    "yil": 2018,
+    "bar": 156118,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 16.9,
+    "tekrar_%": 11.2,
+    "benzersiz": 142,
+    "rho_vol_aralik": 0.72
+   },
+   {
+    "yil": 2019,
+    "bar": 176291,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 23.9,
+    "tekrar_%": 16.4,
+    "benzersiz": 136,
+    "rho_vol_aralik": 0.71
+   },
+   {
+    "yil": 2020,
+    "bar": 295199,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 11.0,
+    "tekrar_%": 9.5,
+    "benzersiz": 165,
+    "rho_vol_aralik": 0.69
+   },
+   {
+    "yil": 2021,
+    "bar": 293718,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 11.1,
+    "tekrar_%": 9.8,
+    "benzersiz": 173,
+    "rho_vol_aralik": 0.66
+   },
+   {
+    "yil": 2022,
+    "bar": 314812,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 7.5,
+    "tekrar_%": 7.7,
+    "benzersiz": 222,
+    "rho_vol_aralik": 0.64
+   },
+   {
+    "yil": 2023,
+    "bar": 305513,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 25.4,
+    "tekrar_%": 20.2,
+    "benzersiz": 154,
+    "rho_vol_aralik": 0.78
+   },
+   {
+    "yil": 2024,
+    "bar": 314965,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 22.3,
+    "tekrar_%": 18.5,
+    "benzersiz": 137,
+    "rho_vol_aralik": 0.79
+   },
+   {
+    "yil": 2025,
+    "bar": 305622,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 15.9,
+    "tekrar_%": 13.0,
+    "benzersiz": 206,
+    "rho_vol_aralik": 0.73
+   }
+  ]
+ },
+ "mt5_m1/FRA40": {
+  "dosya": "veri_merkezi/data/mt5_m1/FRA40.parquet",
+  "hacim_sutunu": true,
+  "yillar": [
+   {
+    "yil": 2017,
+    "bar": 69528,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 3.4,
+    "tekrar_%": 5.7,
+    "benzersiz": 177,
+    "rho_vol_aralik": 0.77
+   },
+   {
+    "yil": 2018,
+    "bar": 205936,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 1.4,
+    "tekrar_%": 4.3,
+    "benzersiz": 259,
+    "rho_vol_aralik": 0.79
+   },
+   {
+    "yil": 2019,
+    "bar": 208917,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 1.2,
+    "tekrar_%": 3.8,
+    "benzersiz": 318,
+    "rho_vol_aralik": 0.74
+   },
+   {
+    "yil": 2020,
+    "bar": 213563,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.7,
+    "tekrar_%": 3.7,
+    "benzersiz": 343,
+    "rho_vol_aralik": 0.75
+   },
+   {
+    "yil": 2021,
+    "bar": 214469,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.8,
+    "tekrar_%": 3.9,
+    "benzersiz": 280,
+    "rho_vol_aralik": 0.78
+   },
+   {
+    "yil": 2022,
+    "bar": 213824,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.2,
+    "tekrar_%": 3.0,
+    "benzersiz": 330,
+    "rho_vol_aralik": 0.71
+   },
+   {
+    "yil": 2023,
+    "bar": 212338,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.5,
+    "tekrar_%": 4.0,
+    "benzersiz": 298,
+    "rho_vol_aralik": 0.75
+   },
+   {
+    "yil": 2024,
+    "bar": 212220,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.7,
+    "tekrar_%": 5.0,
+    "benzersiz": 204,
+    "rho_vol_aralik": 0.71
+   },
+   {
+    "yil": 2025,
+    "bar": 212391,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.8,
+    "tekrar_%": 4.2,
+    "benzersiz": 224,
+    "rho_vol_aralik": 0.7
+   }
+  ]
+ },
+ "mt5_m1/GER40": {
+  "dosya": "veri_merkezi/data/mt5_m1/GER40.parquet",
+  "hacim_sutunu": true,
+  "yillar": [
+   {
+    "yil": 2020,
+    "bar": 194184,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.9,
+    "tekrar_%": 2.7,
+    "benzersiz": 659,
+    "rho_vol_aralik": 0.74
+   },
+   {
+    "yil": 2021,
+    "bar": 341635,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 2.7,
+    "tekrar_%": 5.1,
+    "benzersiz": 512,
+    "rho_vol_aralik": 0.81
+   },
+   {
+    "yil": 2022,
+    "bar": 341299,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 1.6,
+    "tekrar_%": 4.1,
+    "benzersiz": 337,
+    "rho_vol_aralik": 0.78
+   },
+   {
+    "yil": 2023,
+    "bar": 334440,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 2.9,
+    "tekrar_%": 5.3,
+    "benzersiz": 289,
+    "rho_vol_aralik": 0.83
+   },
+   {
+    "yil": 2024,
+    "bar": 318381,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 3.4,
+    "tekrar_%": 6.3,
+    "benzersiz": 264,
+    "rho_vol_aralik": 0.76
+   },
+   {
+    "yil": 2025,
+    "bar": 305132,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 1.7,
+    "tekrar_%": 4.9,
+    "benzersiz": 241,
+    "rho_vol_aralik": 0.73
+   }
+  ]
+ },
+ "mt5_m1/HK50": {
+  "dosya": "veri_merkezi/data/mt5_m1/HK50.parquet",
+  "hacim_sutunu": true,
+  "yillar": [
+   {
+    "yil": 2017,
+    "bar": 64980,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.7,
+    "tekrar_%": 4.5,
+    "benzersiz": 298,
+    "rho_vol_aralik": 0.87
+   },
+   {
+    "yil": 2018,
+    "bar": 179108,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.1,
+    "tekrar_%": 2.3,
+    "benzersiz": 465,
+    "rho_vol_aralik": 0.8
+   },
+   {
+    "yil": 2019,
+    "bar": 267030,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 1.5,
+    "tekrar_%": 3.3,
+    "benzersiz": 401,
+    "rho_vol_aralik": 0.82
+   },
+   {
+    "yil": 2020,
+    "bar": 347962,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.6,
+    "tekrar_%": 2.8,
+    "benzersiz": 344,
+    "rho_vol_aralik": 0.79
+   },
+   {
+    "yil": 2021,
+    "bar": 335917,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 1.1,
+    "tekrar_%": 3.2,
+    "benzersiz": 294,
+    "rho_vol_aralik": 0.84
+   },
+   {
+    "yil": 2022,
+    "bar": 333622,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.3,
+    "tekrar_%": 2.6,
+    "benzersiz": 349,
+    "rho_vol_aralik": 0.83
+   },
+   {
+    "yil": 2023,
+    "bar": 274242,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.6,
+    "tekrar_%": 3.8,
+    "benzersiz": 289,
+    "rho_vol_aralik": 0.81
+   },
+   {
+    "yil": 2024,
+    "bar": 231741,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.1,
+    "tekrar_%": 3.6,
+    "benzersiz": 475,
+    "rho_vol_aralik": 0.82
+   },
+   {
+    "yil": 2025,
+    "bar": 230059,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.1,
+    "tekrar_%": 2.6,
+    "benzersiz": 276,
+    "rho_vol_aralik": 0.85
+   }
+  ]
+ },
+ "mt5_m1/SpotCrude": {
+  "dosya": "veri_merkezi/data/mt5_m1/SpotCrude.parquet",
+  "hacim_sutunu": true,
+  "yillar": [
+   {
+    "yil": 2017,
+    "bar": 176786,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 14.8,
+    "tekrar_%": 12.6,
+    "benzersiz": 432,
+    "rho_vol_aralik": 0.76
+   },
+   {
+    "yil": 2018,
+    "bar": 340947,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 12.7,
+    "tekrar_%": 11.2,
+    "benzersiz": 288,
+    "rho_vol_aralik": 0.88
+   },
+   {
+    "yil": 2019,
+    "bar": 324760,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 7.9,
+    "tekrar_%": 9.1,
+    "benzersiz": 288,
+    "rho_vol_aralik": 0.85
+   },
+   {
+    "yil": 2020,
+    "bar": 343285,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 5.2,
+    "tekrar_%": 7.1,
+    "benzersiz": 277,
+    "rho_vol_aralik": 0.82
+   },
+   {
+    "yil": 2021,
+    "bar": 347306,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 2.6,
+    "tekrar_%": 5.1,
+    "benzersiz": 298,
+    "rho_vol_aralik": 0.84
+   },
+   {
+    "yil": 2022,
+    "bar": 348800,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.3,
+    "tekrar_%": 3.0,
+    "benzersiz": 355,
+    "rho_vol_aralik": 0.81
+   },
+   {
+    "yil": 2023,
+    "bar": 346262,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 2.2,
+    "tekrar_%": 5.0,
+    "benzersiz": 297,
+    "rho_vol_aralik": 0.87
+   },
+   {
+    "yil": 2024,
+    "bar": 347847,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 5.7,
+    "tekrar_%": 8.5,
+    "benzersiz": 225,
+    "rho_vol_aralik": 0.86
+   },
+   {
+    "yil": 2025,
+    "bar": 347993,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 7.5,
+    "tekrar_%": 10.5,
+    "benzersiz": 207,
+    "rho_vol_aralik": 0.84
+   }
+  ]
+ },
+ "mt5_m1/UK100": {
+  "dosya": "veri_merkezi/data/mt5_m1/UK100.parquet",
+  "hacim_sutunu": true,
+  "yillar": [
+   {
+    "yil": 2017,
+    "bar": 96590,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 6.4,
+    "tekrar_%": 7.6,
+    "benzersiz": 212,
+    "rho_vol_aralik": 0.81
+   },
+   {
+    "yil": 2018,
+    "bar": 298905,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 5.2,
+    "tekrar_%": 6.1,
+    "benzersiz": 273,
+    "rho_vol_aralik": 0.81
+   },
+   {
+    "yil": 2019,
+    "bar": 312129,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 4.5,
+    "tekrar_%": 5.8,
+    "benzersiz": 345,
+    "rho_vol_aralik": 0.83
+   },
+   {
+    "yil": 2020,
+    "bar": 342682,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 1.7,
+    "tekrar_%": 3.8,
+    "benzersiz": 387,
+    "rho_vol_aralik": 0.8
+   },
+   {
+    "yil": 2021,
+    "bar": 342936,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 1.9,
+    "tekrar_%": 4.9,
+    "benzersiz": 267,
+    "rho_vol_aralik": 0.81
+   },
+   {
+    "yil": 2022,
+    "bar": 341019,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 1.0,
+    "tekrar_%": 3.8,
+    "benzersiz": 309,
+    "rho_vol_aralik": 0.79
+   },
+   {
+    "yil": 2023,
+    "bar": 334049,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 2.4,
+    "tekrar_%": 5.3,
+    "benzersiz": 266,
+    "rho_vol_aralik": 0.83
+   },
+   {
+    "yil": 2024,
+    "bar": 318179,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 1.7,
+    "tekrar_%": 5.4,
+    "benzersiz": 238,
+    "rho_vol_aralik": 0.8
+   },
+   {
+    "yil": 2025,
+    "bar": 301730,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.9,
+    "tekrar_%": 4.3,
+    "benzersiz": 238,
+    "rho_vol_aralik": 0.77
+   }
+  ]
+ },
+ "mt5_m1/US2000": {
+  "dosya": "veri_merkezi/data/mt5_m1/US2000.parquet",
+  "hacim_sutunu": true,
+  "yillar": [
+   {
+    "yil": 2017,
+    "bar": 94706,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 8.2,
+    "tekrar_%": 9.6,
+    "benzersiz": 179,
+    "rho_vol_aralik": 0.86
+   },
+   {
+    "yil": 2018,
+    "bar": 294071,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 3.7,
+    "tekrar_%": 6.0,
+    "benzersiz": 250,
+    "rho_vol_aralik": 0.87
+   },
+   {
+    "yil": 2019,
+    "bar": 325652,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 2.9,
+    "tekrar_%": 5.8,
+    "benzersiz": 260,
+    "rho_vol_aralik": 0.85
+   },
+   {
+    "yil": 2020,
+    "bar": 340077,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 2.0,
+    "tekrar_%": 4.8,
+    "benzersiz": 253,
+    "rho_vol_aralik": 0.81
+   },
+   {
+    "yil": 2021,
+    "bar": 340997,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 3.2,
+    "tekrar_%": 5.9,
+    "benzersiz": 230,
+    "rho_vol_aralik": 0.77
+   },
+   {
+    "yil": 2022,
+    "bar": 347785,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.2,
+    "tekrar_%": 3.3,
+    "benzersiz": 270,
+    "rho_vol_aralik": 0.85
+   },
+   {
+    "yil": 2023,
+    "bar": 346103,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 1.6,
+    "tekrar_%": 6.4,
+    "benzersiz": 354,
+    "rho_vol_aralik": 0.87
+   },
+   {
+    "yil": 2024,
+    "bar": 347912,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 2.1,
+    "tekrar_%": 7.0,
+    "benzersiz": 385,
+    "rho_vol_aralik": 0.88
+   },
+   {
+    "yil": 2025,
+    "bar": 346733,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.6,
+    "tekrar_%": 5.0,
+    "benzersiz": 254,
+    "rho_vol_aralik": 0.86
+   }
+  ]
+ },
+ "mt5_m1/US30": {
+  "dosya": "veri_merkezi/data/mt5_m1/US30.parquet",
+  "hacim_sutunu": true,
+  "yillar": [
+   {
+    "yil": 2017,
+    "bar": 109173,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 4.9,
+    "tekrar_%": 6.7,
+    "benzersiz": 309,
+    "rho_vol_aralik": 0.82
+   },
+   {
+    "yil": 2018,
+    "bar": 338938,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.8,
+    "tekrar_%": 3.5,
+    "benzersiz": 671,
+    "rho_vol_aralik": 0.85
+   },
+   {
+    "yil": 2019,
+    "bar": 344699,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.7,
+    "tekrar_%": 3.0,
+    "benzersiz": 1141,
+    "rho_vol_aralik": 0.77
+   },
+   {
+    "yil": 2020,
+    "bar": 348184,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.2,
+    "tekrar_%": 2.0,
+    "benzersiz": 927,
+    "rho_vol_aralik": 0.76
+   },
+   {
+    "yil": 2021,
+    "bar": 349479,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.3,
+    "tekrar_%": 3.2,
+    "benzersiz": 458,
+    "rho_vol_aralik": 0.82
+   },
+   {
+    "yil": 2022,
+    "bar": 348395,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.0,
+    "tekrar_%": 2.1,
+    "benzersiz": 513,
+    "rho_vol_aralik": 0.8
+   },
+   {
+    "yil": 2023,
+    "bar": 347746,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.1,
+    "tekrar_%": 2.5,
+    "benzersiz": 757,
+    "rho_vol_aralik": 0.77
+   },
+   {
+    "yil": 2024,
+    "bar": 349004,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.2,
+    "tekrar_%": 3.1,
+    "benzersiz": 750,
+    "rho_vol_aralik": 0.83
+   },
+   {
+    "yil": 2025,
+    "bar": 346734,
+    "vol_yok_veya_0_%": 0.1,
+    "vol_1_%": 0.0,
+    "tekrar_%": 3.1,
+    "benzersiz": 283,
+    "rho_vol_aralik": 0.85
+   }
+  ]
+ },
+ "mt5_m1/US500": {
+  "dosya": "veri_merkezi/data/mt5_m1/US500.parquet",
+  "hacim_sutunu": true,
+  "yillar": [
+   {
+    "yil": 2020,
+    "bar": 162951,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 1.7,
+    "tekrar_%": 4.4,
+    "benzersiz": 232,
+    "rho_vol_aralik": 0.83
+   },
+   {
+    "yil": 2021,
+    "bar": 339850,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 2.4,
+    "tekrar_%": 5.0,
+    "benzersiz": 237,
+    "rho_vol_aralik": 0.81
+   },
+   {
+    "yil": 2022,
+    "bar": 347001,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.5,
+    "tekrar_%": 3.4,
+    "benzersiz": 346,
+    "rho_vol_aralik": 0.86
+   },
+   {
+    "yil": 2023,
+    "bar": 344413,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 3.7,
+    "tekrar_%": 5.7,
+    "benzersiz": 321,
+    "rho_vol_aralik": 0.84
+   },
+   {
+    "yil": 2024,
+    "bar": 348953,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 3.2,
+    "tekrar_%": 6.2,
+    "benzersiz": 347,
+    "rho_vol_aralik": 0.86
+   },
+   {
+    "yil": 2025,
+    "bar": 346763,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.8,
+    "tekrar_%": 4.5,
+    "benzersiz": 265,
+    "rho_vol_aralik": 0.88
+   }
+  ]
+ },
+ "mt5_m1/USDX": {
+  "dosya": "veri_merkezi/data/mt5_m1/USDX.parquet",
+  "hacim_sutunu": true,
+  "yillar": [
+   {
+    "yil": 2017,
+    "bar": 82696,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 16.5,
+    "tekrar_%": 13.2,
+    "benzersiz": 85,
+    "rho_vol_aralik": 0.67
+   },
+   {
+    "yil": 2018,
+    "bar": 263111,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 12.6,
+    "tekrar_%": 11.5,
+    "benzersiz": 139,
+    "rho_vol_aralik": 0.56
+   },
+   {
+    "yil": 2019,
+    "bar": 298272,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 4.6,
+    "tekrar_%": 7.1,
+    "benzersiz": 295,
+    "rho_vol_aralik": 0.73
+   },
+   {
+    "yil": 2020,
+    "bar": 315856,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 1.4,
+    "tekrar_%": 3.8,
+    "benzersiz": 344,
+    "rho_vol_aralik": 0.79
+   },
+   {
+    "yil": 2021,
+    "bar": 308295,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 2.7,
+    "tekrar_%": 5.1,
+    "benzersiz": 244,
+    "rho_vol_aralik": 0.74
+   },
+   {
+    "yil": 2022,
+    "bar": 319237,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 1.1,
+    "tekrar_%": 4.0,
+    "benzersiz": 314,
+    "rho_vol_aralik": 0.77
+   },
+   {
+    "yil": 2023,
+    "bar": 322284,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 3.3,
+    "tekrar_%": 6.2,
+    "benzersiz": 317,
+    "rho_vol_aralik": 0.69
+   },
+   {
+    "yil": 2024,
+    "bar": 325586,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 6.4,
+    "tekrar_%": 8.7,
+    "benzersiz": 219,
+    "rho_vol_aralik": 0.71
+   },
+   {
+    "yil": 2025,
+    "bar": 324667,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 4.1,
+    "tekrar_%": 8.4,
+    "benzersiz": 181,
+    "rho_vol_aralik": 0.75
+   }
+  ]
+ },
+ "duka_m1/USATECHIDXUSD": {
+  "dosya": "veri_merkezi/data/duka_m1/USATECHIDXUSD.parquet",
+  "hacim_sutunu": true,
+  "yillar": [
+   {
+    "yil": 2016,
+    "bar": 163687,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.0,
+    "tekrar_%": 1.1,
+    "benzersiz": 11490,
+    "rho_vol_aralik": 0.58
+   },
+   {
+    "yil": 2017,
+    "bar": 44804,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.0,
+    "tekrar_%": 1.1,
+    "benzersiz": 6822,
+    "rho_vol_aralik": 0.61
+   },
+   {
+    "yil": 2025,
+    "bar": 340556,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.0,
+    "tekrar_%": 1.6,
+    "benzersiz": 9178,
+    "rho_vol_aralik": 0.74
+   },
+   {
+    "yil": 2026,
+    "bar": 4005,
+    "vol_yok_veya_0_%": 0.0,
+    "vol_1_%": 0.0,
+    "tekrar_%": 2.2,
+    "benzersiz": 600,
+    "rho_vol_aralik": 0.64
+   }
+  ]
  }
 }

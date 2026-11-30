@@ -71,7 +71,11 @@ def audit(d: pd.DataFrame) -> pd.DataFrame:
 
 def main() -> None:
     allres = {}
-    for name, rel in SETS.items():
+    sets = dict(SETS)
+    for sub in ("veri_merkezi/data/mt5_m1", "veri_merkezi/data/duka_m1"):      # veri merkezi kurulanları da kapsa
+        for f in sorted((ROOT / sub).glob("*.parquet")):
+            sets[f"{sub.split('/')[-1]}/{f.stem}"] = str(f.relative_to(ROOT))
+    for name, rel in sets.items():
         p = ROOT / rel if not rel.startswith("/") else Path(rel)
         if not p.exists():
             print(f"\n## {name}: YOK ({rel})"); continue

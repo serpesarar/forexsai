@@ -48,13 +48,13 @@ def kur(sym: str, st, sil: bool) -> dict:
             rep[y] = {"bar": 0}; continue
         df = pd.DataFrame({"t": K.server_to_utc(d["t_srv"].to_numpy()), "open": d["open"], "high": d["high"],
                            "low": d["low"], "close": d["close"], "vol": d["vol"], "spr_pt": d["sp"]})
-        df = df[(df.t // 86400 * 86400 + 17 * 3600 != df.t)]          # sunucu 00:00 günlük özet kaydı izi (kabaca)
+        df, n_kapali = H.U.drop_closed_hour(df)   # NY 17:00–17:59 (sunucu 00:00) günlük özet/dolgu kaydı — M1 değil
         day = df.t // 86400
         g = df.groupby(day).t.agg(n="size", gap=lambda x: float(np.median(np.diff(np.sort(x.to_numpy())))) if len(x) > 1 else 0)
         ok = g.index[(g.gap == 60) & (g.n >= MIN_DAKIKA)]
         kept = df[day.isin(ok)]
         parts.append(kept)
-        rep[y] = {"bar": int(len(df)), "m1_gun": int(len(ok)), "kabul_bar": int(len(kept))}
+        rep[y] = {"bar": int(len(df)), "m1_gun": int(len(ok)), "kabul_bar": int(len(kept)), "atilan_17NY": n_kapali}
     if not parts:
         return {"sembol": sym, "hata": "dosya yok"}
     out = pd.concat(parts).drop_duplicates("t").sort_values("t").reset_index(drop=True)
