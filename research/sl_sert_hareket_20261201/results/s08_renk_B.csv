@@ -1,0 +1,85 @@
+kaynak,k_mum,olcu,esikler,n,fazla_ust-alt,kes_dR_kotu,f_TRAIN,dR_TRAIN,f_VAL,dR_VAL,f_OOS,dR_OOS,tutarli,f_A,dR_A,f_B,dR_B
+REPLAY DC+RE,3,lehte,1/2,3329,0.027,-0.041,-0.021,-0.105,0.164,0.135,0.022,-0.042,False,,,,
+REPLAY DC+RE,3,seri,1/2,3329,-0.048,-0.047,-0.012,-0.048,-0.108,-0.057,-0.093,-0.03,False,,,,
+REPLAY DC+RE,3,degisim,0.333333/0.333333,3329,-0.002,-0.069,0.003,-0.06,-0.016,-0.104,-0.002,-0.058,False,,,,
+REPLAY DC+RE,5,lehte,2/3,3317,0.016,-0.066,-0.004,-0.073,0.054,-0.07,0.037,-0.037,False,,,,
+REPLAY DC+RE,5,seri,1/2,3317,-0.029,-0.045,-0.015,-0.03,-0.042,-0.128,-0.051,-0.003,False,,,,
+REPLAY DC+RE,5,degisim,0.2/0.4,3317,-0.025,-0.039,-0.018,-0.043,-0.075,-0.026,0.008,-0.044,False,,,,
+REPLAY DC+RE,10,lehte,4/6,3221,-0.004,-0.068,-0.026,-0.06,0.053,-0.142,-0.002,-0.002,False,,,,
+REPLAY DC+RE,10,seri,2/3,3221,0.015,-0.05,0.015,-0.043,-0.033,-0.146,0.073,0.038,False,,,,
+REPLAY DC+RE,10,degisim,0.4/0.5,3221,-0.026,-0.055,0.003,-0.059,-0.087,-0.066,-0.045,-0.026,False,,,,
+REPLAY DC+RE,15,lehte,7/8,3093,-0.024,-0.055,-0.022,-0.053,0.006,-0.117,-0.055,-0.0,False,,,,
+REPLAY DC+RE,15,seri,2/3,3093,0.028,-0.051,0.022,-0.036,0.016,-0.134,0.068,-0.007,False,,,,
+REPLAY DC+RE,15,degisim,0.4/0.533333,3093,-0.009,-0.036,0.014,-0.03,-0.078,-0.042,0.004,-0.05,False,,,,
+CANLI,3,lehte,1/2,986,0.073,0.017,,,,,,,False,-0.011,-0.107,0.146,0.14
+CANLI,3,seri,1/2,986,-0.006,0.002,,,,,,,False,-0.003,-0.055,-0.016,0.053
+CANLI,3,degisim,0.333333/0.333333,986,-0.008,-0.052,,,,,,,False,-0.011,-0.057,-0.005,-0.048
+CANLI,5,lehte,2/3,915,0.025,-0.033,,,,,,,False,-0.007,-0.06,0.052,-0.003
+CANLI,5,seri,1/2,915,0.003,0.01,,,,,,,False,0.015,0.037,-0.007,-0.006
+CANLI,5,degisim,0.4/0.4,915,-0.029,-0.029,,,,,,,False,-0.009,-0.024,-0.045,-0.034
+CANLI,10,lehte,4/5,760,-0.047,-0.015,,,,,,,False,-0.076,-0.001,-0.019,-0.028
+CANLI,10,seri,2/3,760,0.034,-0.017,,,,,,,False,0.039,0.013,0.033,-0.042
+CANLI,10,degisim,0.4/0.5,760,-0.005,-0.027,,,,,,,False,-0.038,0.021,0.027,-0.073
+CANLI,15,lehte,6/8,652,-0.075,-0.001,,,,,,,False,-0.099,-0.019,-0.047,0.022
+CANLI,15,seri,3/4,652,0.033,-0.044,,,,,,,False,0.031,-0.062,0.039,-0.016
+CANLI,15,degisim,0.4/0.533333,652,-0.041,-0.012,,,,,,,False,-0.025,-0.056,-0.065,0.048
+NDX VIXREG SELL,3,lehte,1/2,196,0.093,0.142,,,,,,,False,0.099,0.142,,
+NDX VIXREG SELL,3,seri,1/2,196,-0.049,-0.01,,,,,,,False,-0.065,-0.012,,
+NDX VIXREG SELL,3,degisim,0.333333/0.333333,196,-0.014,-0.032,,,,,,,False,-0.018,-0.025,,
+NDX VIXREG SELL,5,lehte,2/3,188,0.076,0.04,,,,,,,False,0.083,0.04,,
+NDX VIXREG SELL,5,seri,1/2,188,-0.064,0.054,,,,,,,False,-0.084,0.061,,
+NDX VIXREG SELL,5,degisim,0.4/0.533333,188,-0.004,-0.031,,,,,,,False,0.004,-0.042,,
+NDX VIXREG SELL,10,lehte,4/5,172,-0.045,-0.048,,,,,,,False,-0.043,-0.059,,
+NDX VIXREG SELL,10,seri,2/3,172,0.115,0.138,,,,,,,False,0.118,0.124,,
+NDX VIXREG SELL,10,degisim,0.4/0.5,172,-0.056,0.12,,,,,,,False,-0.055,0.107,,
+NDX VIXREG SELL,15,lehte,7/8,157,-0.017,-0.064,,,,,,,False,-0.013,-0.074,,
+NDX VIXREG SELL,15,seri,3/4,157,0.173,0.154,,,,,,,False,0.184,0.154,,
+NDX VIXREG SELL,15,degisim,0.4/0.533333,157,-0.117,0.061,,,,,,,False,-0.106,0.033,,
+NDX DAYCOMBO BUY,3,lehte,1/2,49,0.628,0.822,,,,,,,False,,,,
+NDX DAYCOMBO BUY,3,seri,1/1,49,-0.081,-0.221,,,,,,,False,-0.066,-0.305,-0.1,-0.137
+NDX DAYCOMBO BUY,3,degisim,0.333333/0.333333,49,-0.18,-0.147,,,,,,,False,-0.229,-0.144,-0.132,-0.151
+NDX DAYCOMBO BUY,5,lehte,2/3,48,0.116,-0.121,,,,,,,False,,,,
+NDX DAYCOMBO BUY,5,seri,1/2,48,0.273,0.206,,,,,,,False,,,,
+NDX DAYCOMBO BUY,5,degisim,0.2/0.4,48,-0.51,0.23,,,,,,,False,,,,
+NDX DAYCOMBO BUY,10,lehte,5/6,46,0.149,-0.074,,,,,,,False,,,,
+NDX DAYCOMBO BUY,10,seri,2/3,46,0.113,-0.07,,,,,,,False,,,,
+NDX DAYCOMBO BUY,10,degisim,0.4/0.5,46,-0.126,-0.216,,,,,,,False,,,,
+NDX DAYCOMBO BUY,15,lehte,7/8.66667,44,0.013,-0.334,,,,,,,False,,,,
+NDX DAYCOMBO BUY,15,seri,2/3,44,0.107,-0.16,,,,,,,False,,,,
+NDX DAYCOMBO BUY,15,degisim,0.422222/0.533333,44,-0.033,-0.12,,,,,,,False,,,,
+USOIL MOMSR BUY,3,lehte,1/2,87,-0.02,-0.117,,,,,,,False,-0.094,-0.096,,
+USOIL MOMSR BUY,3,seri,1/2,87,-0.074,-0.007,,,,,,,False,,,,
+USOIL MOMSR BUY,3,degisim,0.222222/0.333333,87,0.132,0.133,,,,,,,False,,,,
+USOIL MOMSR BUY,5,lehte,2/3,82,0.067,0.017,,,,,,,False,0.011,-0.071,,
+USOIL MOMSR BUY,5,seri,1/2,82,-0.025,-0.084,,,,,,,False,0.036,-0.175,,
+USOIL MOMSR BUY,5,degisim,0.2/0.4,82,0.044,-0.196,,,,,,,False,0.036,-0.256,,
+USOIL MOMSR BUY,10,lehte,4/5,73,-0.083,0.073,,,,,,,False,-0.091,0.119,,
+USOIL MOMSR BUY,10,seri,2/3,73,-0.133,-0.059,,,,,,,False,-0.279,0.042,,
+USOIL MOMSR BUY,10,degisim,0.3/0.5,73,0.08,-0.194,,,,,,,False,0.167,-0.118,,
+USOIL MOMSR BUY,15,lehte,6/8,68,-0.068,-0.138,,,,,,,False,-0.107,-0.115,,
+USOIL MOMSR BUY,15,seri,2/3.66667,68,-0.002,-0.198,,,,,,,False,-0.037,-0.191,,
+USOIL MOMSR BUY,15,degisim,0.355556/0.511111,68,0.088,-0.003,,,,,,,False,0.166,0.057,,
+NDX REENTRY BUY,3,lehte,1/2,23,0.072,-0.033,,,,,,,False,,,,
+NDX REENTRY BUY,3,seri,1/2,23,0.155,-0.254,,,,,,,False,,,,
+NDX REENTRY BUY,3,degisim,0.333333/0.333333,23,-0.014,-0.379,,,,,,,False,,,-0.018,-0.342
+NDX REENTRY BUY,5,lehte,2/3,22,-0.315,-0.027,,,,,,,False,,,,
+NDX REENTRY BUY,5,seri,1/2,22,0.274,0.019,,,,,,,False,,,,
+NDX REENTRY BUY,5,degisim,0.2/0.4,22,0.013,-0.162,,,,,,,False,,,,
+NDX REENTRY BUY,10,lehte,5/6,20,0.17,-0.108,,,,,,,False,,,,
+NDX REENTRY BUY,10,seri,2/3,20,-0.146,-0.131,,,,,,,False,,,,
+NDX REENTRY BUY,10,degisim,0.333333/0.5,20,-0.013,-0.322,,,,,,,False,,,,
+NDX REENTRY BUY,15,lehte,7/9,19,-0.012,-0.284,,,,,,,False,,,,
+NDX REENTRY BUY,15,seri,3/4,19,-0.063,-0.369,,,,,,,False,,,,
+NDX REENTRY BUY,15,degisim,0.466667/0.466667,19,-0.022,-0.288,,,,,,,False,,,-0.04,-0.234
+XAUUSD DECIDER BUY,3,lehte,1/2,340,0.106,0.093,,,,,,,False,,,0.106,0.093
+XAUUSD DECIDER BUY,3,seri,1/2,340,-0.026,0.074,,,,,,,False,,,-0.026,0.074
+XAUUSD DECIDER BUY,3,degisim,0.333333/0.333333,340,-0.002,0.015,,,,,,,False,,,-0.002,0.015
+XAUUSD DECIDER BUY,5,lehte,2/3,300,0.121,0.109,,,,,,,False,,,0.121,0.109
+XAUUSD DECIDER BUY,5,seri,1/2,300,-0.077,0.074,,,,,,,False,,,-0.077,0.074
+XAUUSD DECIDER BUY,5,degisim,0.4/0.6,300,0.131,0.219,,,,,,,False,,,0.131,0.219
+XAUUSD DECIDER BUY,10,lehte,4/5,219,0.037,0.027,,,,,,,False,,,0.037,0.027
+XAUUSD DECIDER BUY,10,seri,2/3,219,-0.021,-0.049,,,,,,,False,,,-0.021,-0.049
+XAUUSD DECIDER BUY,10,degisim,0.4/0.5,219,0.093,0.016,,,,,,,False,,,0.093,0.016
+XAUUSD DECIDER BUY,15,lehte,7/8,168,0.005,-0.085,,,,,,,False,,,0.005,-0.085
+XAUUSD DECIDER BUY,15,seri,3/4,168,-0.036,0.006,,,,,,,False,,,-0.036,0.006
+XAUUSD DECIDER BUY,15,degisim,0.466667/0.533333,168,0.044,0.042,,,,,,,False,,,0.044,0.042

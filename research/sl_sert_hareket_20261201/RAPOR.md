@@ -116,3 +116,46 @@ Kod `src/s06_formasyon.py` (TA-Lib 0.6.4, 61 formasyonun hepsi; ayrı ortamda ç
     toplam 222 bin sentetik işlem) SL oranını ±1,5 puan bile değiştirmiyor; girmemek ΔR −0,024…+0,013, XAU'da ters.
   - 900 hücreden sonradan seçildi → **C−** (yalnız bot girişlerine özgü bir rastlantı olabilir; kanıt değil).
 - Defterdeki önceki sonuçlarla aynı yön: MK-01/MK-05 (20 formasyon yön sinyali olarak X), AN-14 (1m mum şekli sınıfı X).
+
+---
+
+# EK-4 — Yeşil / kırmızı 1m mum sayıları, TP vs SL, strateji bazında (2026-12-01)
+Kod `src/s08_renk.py`, tablolar `results/s08_renk_A.csv`, `s08_renk_B.csv`, `s08_tablo.md`. "Lehte" = işlem yönündeki mum
+(BUY'da yeşil, SELL'de kırmızı). Girişten çıkışa, çıkış barı hariç. "Rastgele sıra" = aynı işlemin gerçek dakikalık adımları
+karıştırılıp aynı SL/TP ile yeniden yürütüldüğünde aynı ölçünün ayırma gücü (mum sırasında bilgi yoksa beklenen değer).
+
+| Strateji | TP / SL işlem | TP: ort. mum → lehte / aleyhte | SL: ort. mum → lehte / aleyhte | lehte payı medyan TP / SL | en uzun aleyhte seri TP / SL | AUC gerçek vs rastgele sıra |
+|---|---|---|---|---|---|---|
+| NDX VIXREG SELL | 113 / 88 | 76 → 40 lehte / 36 aleyhte | 69 → 31 lehte / 37 aleyhte | %56 / %45 | 3 / 5 | 0.92 vs 0.93 |
+| NDX DAYCOMBO BUY | 35 / 14 | 116 → 60 lehte / 55 aleyhte | 158 → 75 lehte / 81 aleyhte | %56 / %47 | 4 / 5.5 | 0.93 vs 0.94 |
+| USOIL MOMSR BUY | 55 / 34 | 164 → 77 lehte / 73 aleyhte | 208 → 91 lehte / 99 aleyhte | %52 / %48 | 4 / 5 | 0.78 vs 0.92 |
+| NDX REENTRY BUY | 19 / 5 | 120 → 62 lehte / 55 aleyhte | 68 → 30 lehte / 38 aleyhte | %55 / %42 | 4 / 6 | 0.95 vs 0.92 |
+| GDAXI CHREV BUY | 16 / 8 | 184 → 90 lehte / 83 aleyhte | 123 → 55 lehte / 62 aleyhte | %55 / %46 | 5 / 5 | 0.93 vs 0.93 |
+| GDAXI MOMSR BUY | 23 / 19 | 71 → 34 lehte / 32 aleyhte | 81 → 35 lehte / 39 aleyhte | %59 / %44 | 3 / 5 | 0.86 vs 0.86 |
+| USOIL MOMSR SELL | 14 / 25 | 69 → 32 lehte / 27 aleyhte | 201 → 82 lehte / 86 aleyhte | %59 / %45 | 2 / 5 | 0.94 vs 0.93 |
+| GDAXI CHREV SELL | 7 / 5 | 218 → 104 lehte / 96 aleyhte | 338 → 149 lehte / 160 aleyhte | %56 / %47 | 5 / 6 | 0.94 vs 0.83 |
+| NDX CHREV SELL | 9 / 6 | 191 → 99 lehte / 90 aleyhte | 62 → 28 lehte / 33 aleyhte | %53 / %44 | 5 / 4.5 | 0.78 vs 0.89 |
+| NDX CHREV BUY | 7 / 6 | 86 → 45 lehte / 40 aleyhte | 212 → 103 lehte / 107 aleyhte | %52 / %47 | 5 / 7 | 0.76 vs 1.00 |
+| NDX MOMSR BUY | 9 / 7 | 15 → 9 lehte / 6 aleyhte | 3 → 1 lehte / 2 aleyhte | %60 / %0 | 1 / 1 | 0.91 vs 0.90 |
+| XAUUSD DECIDER BUY | 214 / 162 | 19 → 10 lehte / 9 aleyhte | 25 → 11 lehte / 14 aleyhte | %54 / %40 | 2 / 3 | 0.85 vs 0.95 |
+| HAVUZ kalan | 96 / 73 | 35 → 18 lehte / 16 aleyhte | 96 → 41 lehte / 44 aleyhte | %56 / %42 | 2.5 / 4 | 0.89 vs 0.97 |
+| CANLI tümü | 617 / 452 | 66 → 33 lehte / 30 aleyhte | 83 → 37 lehte / 41 aleyhte | %55 / %44 | 3 / 4 | 0.87 vs 0.94 |
+| REPLAY DC | 1110 / 749 | 227 → 113 lehte / 103 aleyhte | 251 → 116 lehte / 122 aleyhte | %54 / %47 | 5 / 6 | 0.93 vs 0.94 |
+| REPLAY RE | 933 / 559 | 248 → 123 lehte / 113 aleyhte | 278 → 131 lehte / 135 aleyhte | %54 / %47 | 5 / 6 | 0.92 vs 0.93 |
+
+## Ne söylüyor
+1. **TP ile SL arasındaki fark birkaç mum.** DAYCOMBO'da SL'li işlem ortalama 158 dakika sürüyor: 75 lehte, 81 aleyhte mum.
+   TP'li 116 dakika: 60 lehte, 55 aleyhte. 9,5 yıl replay'de lehte payı TP %54, SL %47. Yani SL olan işlem kırmızı mum
+   yağmuruyla değil, neredeyse yarı yarıya bir yolun küçük bir dengesizliğiyle oluyor.
+2. **Sayıların ayırması tamamen mekanik.** Lehte payı geriye bakınca SL'yi güçlü ayırıyor (AUC 0,87–0,93). Ama aynı adımlar rastgele
+   sıraya dizilince de aynı (canlı 0,87 vs 0,94; replay 0,93 vs 0,94). Gerçek değer rastgeleden YÜKSEK değil, çoğu yerde düşük:
+   mumların SIRASINDA SL'yi önceden haber veren bir yapı yok. En uzun aleyhte seri için de aynı (gerçek 0,66 vs rastgele 0,72).
+3. **Testere (renk değişimi sıklığı) ayırmıyor:** AUC 0,50 (canlı tümü 0,505, replay 0,494–0,498). SL'li işlemler daha "karışık" değil.
+4. **İlk 3 / 5 / 10 / 15 mum** (lehte sayısı, en uzun aleyhte seri, renk değişimi), fiyatın SL'ye uzaklığına göre fazla SL:
+   9,5 yıl replay'de 12 hücrenin **hiçbiri** üç dönemde aynı yönde değil; o dilimde kesmek her hücrede eksi (−0,04…−0,07R).
+   Canlıda iz gibi görünenlerin hepsi tek dönemlik:
+   - VIXREG SELL'de ilk 15 mumda uzun aleyhte seri +17 puan; strateji 11-12'den beri açmıyor, ikinci yarı yok.
+   - XAU DECIDER BUY'da ilk 3–5 mumda az lehte mum +10…+12 puan; yalnız ikinci yarı, strateji artık canlı değil.
+
+**Hüküm: X.** Yeşil/kırmızı sayıları SL'yi sonradan "açıklıyor" ama bu, fiyatın SL'ye gitmesinin tanımı; önceden haber
+vermiyor. IO-03 (toplam yön oranı tanım gereği ayırır) ile aynı.

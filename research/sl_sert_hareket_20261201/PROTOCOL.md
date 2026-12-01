@@ -117,3 +117,16 @@ iz BELTHOLD|30 aleyhte (C0/C5 replay üç dönem + canlı 5 noktanın 5'i iki ya
 uzun geçmiş sentetik braket (HV-02 kurgusu: saat başı iki yön, canlı medyan SL/ATR5 ve RR) MT5 NAS100, MT5 GER40, Duka DAX,
 Duka XAU, MT5 SpotCrude; C0'da son tamamlanmış 30m bar aleyhte belt-hold → girmemek ΔR, dönemler TRAIN/VAL/OOS.
 Geçme: kaynakların ≥ 4/5'inde ΔR > 0 ve havuz P ≥ 0,95.
+
+## EK-4 — Yeşil / kırmızı 1m mum sayıları, TP vs SL, strateji bazında (2026-12-01, kullanıcı isteği). Sonuçlara bakılmadan yazıldı.
+Her işlemde girişten çıkışa (çıkış barı hariç) 1m mumlar sayılır: yeşil (c > o), kırmızı (c < o), doji (c = o); yöne göre lehte /
+aleyhte (BUY'da yeşil lehte). Ölçüler: lehte, aleyhte, doji sayısı; lehte payı; en uzun aleyhte seri; en uzun lehte seri;
+renk değişimi / dk (testere); dk başına net hareket / ATR1.
+**A — betimleme (geriye bakan):** canlı işlemler strateji strateji (SL $ sırası) + NDX replay DC/RE; TP ve SL medyanları, AUC.
+⚠ Lehte payı ve seriler, fiyat yolu SL'ye/TP'ye gittiği için TANIM GEREĞİ ayırır (IO-03). Bu yüzden **mekanik taban** da hesaplanır:
+aynı ölçü, aynı işlemlerin mum sırası rastgele karıştırılmış hâliyle değil, **rastgele yürüyüş eşdeğeriyle**: her işlemin gerçek
+mum gövdeleri işaretleri korunarak rastgele sıraya dizilip (permütasyon, 200) aynı SL/TP braketiyle yeniden çözülür → "mum
+sayıları sırasından bağımsız olarak ne kadar ayırırdı". Gerçek AUC − permütasyon AUC = **sıra bilgisi**.
+**B — kullanılabilir:** ilk 3, 5, 10, 15 mumdaki lehte sayısı / en uzun aleyhte seri / renk değişimi; martingal P0(s_k) tabanına göre
+fazla SL (tertil), kes ΔR; replay TRAIN/VAL/OOS + canlı iki yarı; geçme ölçütü EK-2 ile aynı (üç dönem aynı işaret ≥ 3 puan,
+kes ΔR > 0, canlı iki yarı aynı işaret, Holm).
