@@ -90,3 +90,29 @@ işaret var mı? Beş karar anı: giriş (C0), girişten 5 ve 15 dk sonra (C5, C
 ## Ne yapılmalı
 Kanıtlı ve uygulanabilir yok. Tek aday (C): kısa hedefli stratejilerde "son 1m mum aleyhte uçta kapandıysa bir bar bekle" —
 yalnız gölgede, ileri dönemle; NDX DAYCOMBO/REENTRY'ye uygulanmaz.
+
+---
+
+# EK-3 — Klasik mum formasyonları SL habercisi mi? (2026-12-01)
+Kod `src/s06_formasyon.py` (TA-Lib 0.6.4, 61 formasyonun hepsi; ayrı ortamda çalışır), `src/s07_belthold.py`. Tablolar
+`results/s06_formasyon_replay.csv`, `s06_formasyon_canli.csv`, `s07_belthold.csv`.
+61 formasyon × 5 TF (1m–60m) × aleyhte/lehte × 5 karar anı (giriş, +5, +15 dk, ilk −0,3R, ilk −0,5R). 9,5 yıl NASDAQ replay'de
+13.612, canlıda (4 sembol) 3.853 karar anı.
+
+## Hüküm: X — formasyonlar SL'yi haber vermiyor
+- **Test edilebilen 900 hücrenin 36'sı üç dönemde tutarlı; rastgele bayraklarla bu sayı ortalama 32 (%95 sınırı 41).** Yani bulunan
+  tutarlılık şanstan ayırt edilemiyor; çoklu test düzeltmesini geçen hücre yok (en küçük düzeltilmiş p 0,9).
+- Girişte SL ve TP olan işlemlerde aleyhte formasyon görülme payı aynı (%88,5 vs %88,9), ortalama aleyhte formasyon sayısı aynı
+  (3,06 vs 3,08). Formasyonlar her iki tür işlemde de aynı sıklıkta oluşuyor.
+- Kullanıcının andığı formasyonlar:
+  - **Çekiç / asılı adam / ters çekiç / kayan yıldız:** çoğu hücrede n < 30 ve işaretler TF'den TF'ye değişiyor.
+  - **5m çekiç (BUY işleminde 15. dk):** sezginin tersine SL'yi artırıyor (+14 puan, üç dönemde). Sebebi TA-Lib'in çekiç tanımı:
+    çekiç ancak düşüşün ardından tanınır, yani işlem zaten aleyhte gitmiştir. Canlıda tekrarlamıyor.
+  - **Yutan (engulfing):** ayı yutanı da boğa yutanı da üç dönemde tutarlı bir SL farkı vermiyor.
+- **Tek çapraz tutarlı iz:** 30 dakikalık "ayı belt-hold" mumu (aleyhte yönde açılıp güçlü kapanan 30m mum).
+  - Bot işlemlerinde tutarlı: NASDAQ replay'de giriş ve 5. dk'da üç dönemde, canlıda 5 karar anının 5'inde iki yarıda aynı yön.
+    Canlıda girmemek +0,18R (n 104).
+  - **Piyasanın kendisinde yok:** aynı kural 5 uzun geçmiş kaynağında (MT5 NAS100, MT5 GER40, Duka DAX, Duka XAU, MT5 SpotCrude;
+    toplam 222 bin sentetik işlem) SL oranını ±1,5 puan bile değiştirmiyor; girmemek ΔR −0,024…+0,013, XAU'da ters.
+  - 900 hücreden sonradan seçildi → **C−** (yalnız bot girişlerine özgü bir rastlantı olabilir; kanıt değil).
+- Defterdeki önceki sonuçlarla aynı yön: MK-01/MK-05 (20 formasyon yön sinyali olarak X), AN-14 (1m mum şekli sınıfı X).

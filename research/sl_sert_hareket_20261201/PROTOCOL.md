@@ -97,3 +97,23 @@ REENTRY BUY) + XAU DECIDER BUY; TRAIN modelinin canlıya taşınması (yalnız N
 ### EK-2b (s04'ü gördükten SONRA — sonradan): (1) şans kontrolü: 180 hücrenin her birinde aynı sayıda RASTGELE bayrak, 200 tekrar →
 "geçen hücre sayısı"nın şans dağılımı; (2) öne çıkan iki aile için plato: D3 ret fitili (TF 1/3/5/15 × eşik 0,4/0,5/0,6) ve
 giriş öncesi aleyhte 1m mum(lar) (C0 W2_1 / W5_1) replay DC, RE, canlı strateji strateji.
+
+## EK-3 — Klasik mum formasyonları SL habercisi mi? (2026-12-01, kullanıcı: "çekiç vb. 100–200 formasyon, oluşumuyla SL gelir mi")
+Sonuçlara bakılmadan yazıldı. Önceki kanıt: MK-01/MK-05 (20 formasyon yön sinyali olarak X), AN-14 (1m şekil sınıfı X), SH-05.
+Yeni olan: formasyonun **açık bir işlemin** SL'sini haber verip vermediği.
+- Formasyonlar: TA-Lib 0.6.4'ün 61 CDL fonksiyonunun hepsi (çekiç, ters çekiç, asılı adam, kayan yıldız, yutan, harami, doji
+  türleri, sabah/akşam yıldızı, üç beyaz asker / üç kara karga, delen, kara bulut, marubozu, kicking, tasuki, …), varsayılan ayarlar.
+- TF: 1m, 5m, 15m, 30m, 60m (saate hizalı, yalnız tamamlanmış bar). Bayrak = son tamamlanmış barda formasyon ≠ 0; işlem yönüne göre
+  **aleyhte** (BUY'da ayı formasyonu) / **lehte**. 61 × 5 × 2 = 610 bayrak × 5 karar anı (C0 giriş, C5, C15, D3 −0,3R, D5 −0,5R).
+- Ana veri: NDX DAYCOMBO+REENTRY 9,5 yıl replay. İkinci: canlı tüm işlemler (4 sembol, iki yarı). Üçüncü (yalnız ana veride
+  geçen olursa): Dukascopy DAX sentetik braket (HV-02 kurgusu).
+- Ölçü: bayraklı − bayraksız fazla SL (gözlenen − martingal P0), "kes" ΔR (C0'da girmemek = −R).
+- Geçme: n_bayrak ≥ 10 her dönemde; fazla SL aynı işaret ve ≥ 3 puan TRAIN/VAL/OOS; SL artıran işaret için kes ΔR > 0 üç
+  dönemde; canlıda iki yarı aynı işaret; kör dönem bootstrap p Holm (test edilebilir hücre sayısı) < 0,05.
+- Şans kontrolü: her hücrede aynı sayıda rastgele bayrak, 200 tekrar → geçen hücre sayısının dağılımı.
+
+### EK-3b (s06'yı gördükten SONRA): 900 hücrede üç dönem tutarlı 36 vs şans 32 (%95 41) → şans düzeyi; Holm 0. Tek çapraz tutarlı
+iz BELTHOLD|30 aleyhte (C0/C5 replay üç dönem + canlı 5 noktanın 5'i iki yarı). Bağımsız sınama (sonradan, tek hipotez, eşik yok):
+uzun geçmiş sentetik braket (HV-02 kurgusu: saat başı iki yön, canlı medyan SL/ATR5 ve RR) MT5 NAS100, MT5 GER40, Duka DAX,
+Duka XAU, MT5 SpotCrude; C0'da son tamamlanmış 30m bar aleyhte belt-hold → girmemek ΔR, dönemler TRAIN/VAL/OOS.
+Geçme: kaynakların ≥ 4/5'inde ΔR > 0 ve havuz P ≥ 0,95.
