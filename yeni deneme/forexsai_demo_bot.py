@@ -83,6 +83,14 @@ try:                                    # aileler arası yığılma Y2 GÖLGE et
     import yigilma_shadow
 except Exception:                       # pragma: no cover
     yigilma_shadow = None
+try:                                    # DAYCOMBO/REENTRY BUY M1 (H6) akış ölçekleme + U4 (-2,50) GÖLGE (SLD-14/SLD-D5, 2026-11-30)
+    import dc_flow_shadow
+except Exception:                       # pragma: no cover
+    dc_flow_shadow = None
+try:                                    # NDX KKB-1h yükselen regresyon kanalı kırılımı GÖLGE (SLD-18, sınıf C+, 2026-11-30) — emir göndermez
+    import kkb_shadow
+except Exception:                       # pragma: no cover
+    kkb_shadow = None
 try:                                    # XAU 1h yeni-tepe BUY GÖLGE (MK-04) — emir göndermez; import hatası botu durdurmaz
     import xau_shadow
 except Exception:                       # pragma: no cover
@@ -991,6 +999,12 @@ def open_trade(scope_key: str, forexsai_sym: str, mt5_symbol: str,
     if not _range_band_ok(scope_key, mt5_symbol, direction, price, tp, sl, voters):
         return
     volume = _vb_lot
+    # 2026-12-01 M1/H6 (SLD-14/SLD-17, kullanıcı kararı: CANLI): varsayılan "live" modda 0.5x/1.0x/1.5x; "shadow" modda lot değişmez
+    if dc_flow_shadow is not None and (skip_probation or not probation_exec.is_live(forexsai_sym)):
+        volume, _df_note = dc_flow_shadow.evaluate_and_scale(
+            mt5, config, log, scope_key, forexsai_sym, mt5_symbol, direction, price, tp_dist, sl_dist, volume)
+        if _df_note:
+            log.info("%s — %s", scope_key, _df_note)
 
     # FAZ 3 gölge: "5 bar bekleseydik ne olurdu" (MOD-E adayı; icra değişmez)
     _shadow_probation(scope_key, forexsai_sym, mt5_symbol, direction, price,
@@ -1947,6 +1961,12 @@ def _sl_type_ban_blocks(scope_key: str, family: str, forexsai_sym: str, mt5_symb
         if not pr.sl_type_banned(config, forexsai_sym, family, direction):
             return False
         block = bool(pr.flag(config, "SL_TYPE_BAN_BLOCK"))
+        if (block and str(family).upper() == "VIXREG" and str(direction).upper() == "SELL"
+                and not bool(getattr(config, "SL_TYPE_BAN_FORCE_VIXREG_SELL", False))):
+            block = False
+            log.warning("%s — SLD-01 KORUMASI: VIXREG SELL gölge ebeveyn olmadan sert yasaklanırsa "
+                        "REENTRY SELL (+6.102$, 14/14 kârlı çocuk) zincirini öldürür → GÖLGE'de tutuldu",
+                        scope_key)
         tick = mt5.symbol_info_tick(mt5_symbol)
         price = (tick.ask if direction == "BUY" else tick.bid) if tick else 0.0
         log.info("%s — SL TİPİ YASAĞI%s: %s %s %s → %s", scope_key, "" if block else " [GÖLGE]",
@@ -2909,6 +2929,22 @@ def main():
                     yigilma_shadow.poll(mt5, log)
                 except Exception as e:
                     log.warning("yığılma gölge hatası: %s", e)
+
+            # ── DC-AKIŞ (M1/H6) ve U4 (-2,50) açık kayıtlarının M1 çözümü (SLD-14/SLD-D5) — EMİR YOK.
+            #    Karne: python dc_flow_shadow.py --karne. Gölgeye alma: config.DC_FLOW_SIZING_MODE = "shadow" (veya "off").
+            if dc_flow_shadow is not None and getattr(config, "DC_FLOW_SIZING_MODE", "live") != "off":
+                try:
+                    dc_flow_shadow.poll(mt5, log, resolve_symbol)
+                except Exception as e:
+                    log.warning("dc akış gölge çözüm hatası: %s", e)
+
+            # ── NDX KKB-1h yükselen regresyon kanalı kırılımı GÖLGE (SLD-18, sınıf C+) — EMİR YOK.
+            #    Karne: python kkb_shadow.py --karne. Kapatma: config.KKB_SHADOW_ENABLED = False.
+            if kkb_shadow is not None and getattr(config, "KKB_SHADOW_ENABLED", True):
+                try:
+                    kkb_shadow.poll(mt5, log, resolve_symbol, cfg=config)
+                except Exception as e:
+                    log.warning("kkb-1h gölge hatası: %s", e)
 
             # ── Global risk geçidi (günlük zarar freni) ──
             if config.DAILY_MAX_LOSS and config.DAILY_MAX_LOSS > 0:
