@@ -41,3 +41,16 @@ bootstrap p).
 
 ## EK-1 (sonuçlardan SONRA): A'da ortalama hacim SL'de yüksek çıktı → oynaklığın gölgesi mi? İşlem içi ortalama aralık /
 girişteki ATR ile süre eşli AUC, ve hacmin oynaklıktan arındırılmış artığı (`src/hv_oynaklik.py`).
+
+## EK-2 — DAX, XAU, USOIL (2026-12-01, kullanıcı: "diğer sembollerde de aynısını yap"). Sonuçlara bakılmadan yazıldı.
+Bu sembollerde canlı stratejinin uzun geçmiş kopyası yok → iki katman:
+1. **Canlı işlemler** (broker 1m, karne aylık ρ DAX 0,66–0,81 / USOIL 0,77–0,82 / XAU 0,65–0,71, boş %0): GDAXI 117, USOIL 159,
+   XAU 385 TP/SL işlemi; sembol ve strateji bazında, iki yarı (≤ 09-14 / ≥ 09-15).
+2. **Uzun geçmiş sentetik braket:** her saat başı (DAX 07–15 UTC, USOIL 12–19 UTC, XAU 01–20 UTC) iki yönde giriş, sonraki 1m
+   açılışında; SL = canlı işlemlerin medyan SL/ATR14(5m) × ATR14(5m) (DAX 2,03 · USOIL 2,83 · XAU 1,51), TP = SL × canlı medyan
+   RR (0,60 · 0,88 · 0,67); en çok 480 dk, çözülmeyen atılır; aynı barda iki seviye → SL. Bu bir **piyasa özelliği** sınamasıdır
+   (botun giriş seçimi yok). Kaynaklar: DAX MT5 GER40 2020-06→2025 (ana) + Dukascopy DAX 2018→2026 (ikinci kaynak);
+   USOIL MT5 SpotCrude 2017-08→2025; XAU Dukascopy 2018→2026. Dönemler TRAIN ≤2022 / VAL 2023–24 / OOS 2025–26.
+   Yalnız 1m adımlı günler (günün medyan bar adımı 60 sn).
+Ölçüler, A/B ayrımı, model ve geçme ölçütü HV-01 ile aynı; "ikinci kaynak" = DAX'ta Duka, USOIL/XAU'da canlı. Holm ana kaynakta
+sembol başına 56 hücre.

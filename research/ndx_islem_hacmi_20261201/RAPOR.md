@@ -40,3 +40,24 @@ hacmiyle (1.554 işlem, 2019–24) · canlı NDX 420 işlem (broker 1m). Hacim, 
 ## Ne demek
 Hacim SL'yi önceden haber vermiyor; fiyat SL'ye doğru giderken hacim artıyor. Bu, IO-03 (canlı, 12 ölçü) ve IO-17 (−0,5R'de hacim
 dinamiği AUC 0,50) bulgularını 9,5 yıl ve iki bağımsız hacim kaynağıyla teyit ediyor. Kanıtlı ya da gölgeye alınabilir aday yok.
+
+---
+
+# EK-2 — DAX, XAU, USOIL (2026-12-01)
+Kod `src/hv_diger.py`, tablolar `results/hv2_*.csv`. Bu sembollerde canlı stratejinin uzun geçmiş kopyası olmadığı için uzun
+geçmiş, canlı geometriyle (SL/ATR5 ve RR medyanı) saat başı iki yönde açılan sentetik işlemlerle sınandı. Örneklem:
+- DAX: MT5 GER40 24.688 + Dukascopy 39.550 sentetik, canlı 113.
+- XAU: Dukascopy 88.559 sentetik, canlı 366 (hepsi DECIDER BUY).
+- USOIL: MT5 SpotCrude 30.600 sentetik, canlı 143.
+
+## Hüküm: üç sembolde de X — NASDAQ'tan daha da zayıf
+- **Geriye bakınca bile hacim neredeyse ayırmıyor.** Dakika başı ortalama hacmin süre eşli AUC'si DAX 0,516 / 0,512 (iki kaynak),
+  XAU 0,518, USOIL 0,508. NASDAQ bot işlemlerinde 0,58'di. Toplam hacim SL'de büyük ama yalnız SL'li işlem uzun sürdüğü için (eşli AUC 0,51–0,53).
+- **İlk 5/10/15/30 dakika:** 3 × 56 hücrenin **hiçbiri** üç dönemde aynı yönde değil. Holm'u geçen tek hücre (USOIL 5. dk CLV
+  akışı) dönemler arasında işaret değiştiriyor (TRAIN 0,0 / OOS −8,4 puan).
+- **Model:** hacim eklemek, yalnız derinliğe göre AUC'yi hiç artırmıyor (fark −0,002…+0,002, üç sembol × 4 süre × 3 dönem).
+  Kes politikası kör dönemlerde çoğunlukla eksi (USOIL 15–30 dk −38…−62R).
+- **"Kes" üç dönemde artı görünen 31 hücre:** etki +0,005…+0,03R, sentetik işlemlerde spread yok. DAX'ta spread ≈ 0,03–0,05R,
+  bu yüzden hepsi maliyetin altında. Hiçbirinde fazla SL üç dönemde tutarlı değil.
+- **Canlı:** GDAXI 113, USOIL 143, XAU 366 işlemde geriye bakan AUC'ler 0,38–0,65 arasında dağınık; n küçük ve stratejiler
+  arasında yönler ters (ör. USOIL MOMSR SELL'de hacim eğilimi 0,31, BUY'da 0,50).
