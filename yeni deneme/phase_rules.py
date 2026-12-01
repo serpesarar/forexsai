@@ -130,6 +130,13 @@ DEFAULTS: dict[str, object] = {
     "REENTRY_DELAY_TP_MIN": 5,
     "REENTRY_DELAY_SL_MIN": 1,
     "REENTRY_MAX_WAIT_MIN": 20,          # bu süreyi aşan niyet iptal
+    # ── U2 (2026-12-01, Tur 6 denetimi SLD-D5): ana işlem önceki NY gününden kalmışsa
+    # veya saat NY 09:30'dan önceyse re-entry açma. Kanıt zayıf (VAL −5,45R, 2025 +5,77R,
+    # 2023–26 ≈ 0) → kâr iddiası yok, ince piyasa hijyeni olarak GÖLGE: her re-entry
+    # would_block/would_allow olarak sonuç takibiyle yazılır, emre dokunmaz.
+    "REENTRY_U2_ENABLED": True,
+    "REENTRY_U2_BLOCK": False,
+    "REENTRY_U2_OPEN_NY_MIN": 570,       # 09:30 New York
     # ── USOIL BUY hedef mesafesi (2026-08-20 derin sınama) ──────────────────
     # v3 raporu "TP=0,6R" önerdi; 17 aylık dış-örneklem TERSİNİ söylüyor.
     # Botun USOIL:BUY momentum koşullarıyla üretilen 2.025 sızıntısız hipotetik
