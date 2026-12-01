@@ -1,0 +1,153 @@
+grup,nokta,aile,tf,esik,n,fazla,dR,toplamR,dR_OOS,dR_TRAIN,dR_VAL,dR_A,dR_B
+REPLAY DC,D3,ret_fitili,1,0.4,84,0.062,0.094,7.9,0.369,0.002,0.099,,
+REPLAY DC,D3,ret_fitili,1,0.5,42,0.137,0.224,9.4,0.201,0.144,0.687,,
+REPLAY DC,D3,ret_fitili,1,0.6,13,0.167,0.278,3.6,,0.249,,,
+REPLAY DC,D3,ret_fitili,3,0.4,258,0.1,0.128,33.1,-0.036,0.183,0.101,,
+REPLAY DC,D3,ret_fitili,3,0.5,143,0.104,0.15,21.5,-0.067,0.21,0.166,,
+REPLAY DC,D3,ret_fitili,3,0.6,81,0.102,0.157,12.7,-0.03,0.192,0.155,,
+REPLAY DC,D3,ret_fitili,5,0.4,311,0.048,0.055,17.0,0.08,0.06,0.011,,
+REPLAY DC,D3,ret_fitili,5,0.5,189,0.065,0.089,16.7,0.19,0.079,0.035,,
+REPLAY DC,D3,ret_fitili,5,0.6,98,0.059,0.087,8.5,0.069,0.096,0.077,,
+REPLAY DC,D3,ret_fitili,15,0.4,350,-0.007,-0.015,-5.4,0.092,-0.033,-0.045,,
+REPLAY DC,D3,ret_fitili,15,0.5,227,-0.023,-0.039,-8.8,0.026,0.004,-0.213,,
+REPLAY DC,D3,ret_fitili,15,0.6,146,-0.018,-0.034,-4.9,-0.033,0.021,-0.209,,
+REPLAY DC,C0,aleyhte_uc_kapanis,1,0.1,285,0.021,-0.0,-0.0,0.008,0.008,-0.03,,
+REPLAY DC,C0,aleyhte_uc_kapanis,1,0.15,389,0.04,0.023,9.0,0.013,0.023,0.035,,
+REPLAY DC,C0,aleyhte_uc_kapanis,1,0.25,563,0.013,-0.016,-8.7,-0.029,-0.041,0.087,,
+REPLAY DC,C0,aleyhte_mum_sayisi,1,2.0,881,0.009,-0.023,-20.6,0.001,-0.027,-0.036,,
+REPLAY DC,C0,aleyhte_mum_sayisi,1,3.0,195,-0.009,-0.045,-8.8,-0.135,-0.119,0.309,,
+REPLAY DC,C0,aleyhte_uc_kapanis,3,0.15,315,0.008,-0.02,-6.3,0.006,-0.01,-0.093,,
+REPLAY DC,C0,aleyhte_uc_kapanis,5,0.15,265,0.005,-0.023,-6.2,0.05,-0.016,-0.099,,
+REPLAY RE,D3,ret_fitili,1,0.4,75,-0.036,-0.138,-10.3,-0.051,-0.161,-0.175,,
+REPLAY RE,D3,ret_fitili,1,0.5,31,-0.046,-0.155,-4.8,0.103,-0.273,0.005,,
+REPLAY RE,D3,ret_fitili,1,0.6,11,0.08,0.056,0.6,,-0.06,,,
+REPLAY RE,D3,ret_fitili,3,0.4,183,0.01,-0.065,-12.0,-0.056,-0.078,-0.037,,
+REPLAY RE,D3,ret_fitili,3,0.5,111,0.08,0.043,4.8,0.291,-0.034,0.01,,
+REPLAY RE,D3,ret_fitili,3,0.6,62,0.029,-0.032,-2.0,0.252,-0.114,-0.087,,
+REPLAY RE,D3,ret_fitili,5,0.4,203,-0.096,-0.21,-42.6,-0.375,-0.166,-0.213,,
+REPLAY RE,D3,ret_fitili,5,0.5,108,-0.045,-0.148,-16.0,-0.233,-0.145,-0.1,,
+REPLAY RE,D3,ret_fitili,5,0.6,53,0.02,-0.047,-2.5,-0.042,-0.073,0.062,,
+REPLAY RE,D3,ret_fitili,15,0.4,241,-0.008,-0.089,-21.4,0.058,-0.098,-0.165,,
+REPLAY RE,D3,ret_fitili,15,0.5,140,0.013,-0.059,-8.3,0.061,-0.032,-0.268,,
+REPLAY RE,D3,ret_fitili,15,0.6,86,0.065,0.023,2.0,-0.005,0.072,-0.128,,
+REPLAY RE,C0,aleyhte_uc_kapanis,1,0.1,192,0.042,-0.017,-3.2,-0.086,-0.045,0.136,,
+REPLAY RE,C0,aleyhte_uc_kapanis,1,0.15,269,0.033,-0.034,-9.1,-0.099,-0.026,-0.005,,
+REPLAY RE,C0,aleyhte_uc_kapanis,1,0.25,392,0.021,-0.053,-20.8,0.043,-0.059,-0.11,,
+REPLAY RE,C0,aleyhte_mum_sayisi,1,2.0,820,-0.028,-0.102,-83.4,-0.128,-0.08,-0.139,,
+REPLAY RE,C0,aleyhte_mum_sayisi,1,3.0,221,-0.031,-0.125,-27.7,-0.239,-0.055,-0.217,,
+REPLAY RE,C0,aleyhte_uc_kapanis,3,0.15,359,0.031,-0.039,-14.1,-0.142,0.006,-0.101,,
+REPLAY RE,C0,aleyhte_uc_kapanis,5,0.15,393,0.058,-0.006,-2.5,-0.036,-0.007,0.016,,
+NDX VIXREG SELL,D3,ret_fitili,1,0.4,6,0.248,0.376,2.3,,,,0.376,
+NDX VIXREG SELL,D3,ret_fitili,1,0.5,2,,,-0.4,,,,,
+NDX VIXREG SELL,D3,ret_fitili,1,0.6,1,,,-1.1,,,,,
+NDX VIXREG SELL,D3,ret_fitili,3,0.4,30,0.093,0.077,2.3,,,,0.142,
+NDX VIXREG SELL,D3,ret_fitili,3,0.5,17,0.082,0.057,1.0,,,,0.173,
+NDX VIXREG SELL,D3,ret_fitili,3,0.6,11,0.106,0.098,1.1,,,,0.288,
+NDX VIXREG SELL,D3,ret_fitili,5,0.4,47,-0.044,-0.079,-3.7,,,,-0.041,
+NDX VIXREG SELL,D3,ret_fitili,5,0.5,33,-0.02,-0.066,-2.2,,,,-0.012,
+NDX VIXREG SELL,D3,ret_fitili,5,0.6,15,-0.05,-0.113,-1.7,,,,-0.113,
+NDX VIXREG SELL,D3,ret_fitili,15,0.4,40,-0.048,-0.096,-3.8,,,,-0.068,
+NDX VIXREG SELL,D3,ret_fitili,15,0.5,31,-0.027,-0.066,-2.1,,,,-0.027,
+NDX VIXREG SELL,D3,ret_fitili,15,0.6,15,-0.18,-0.326,-4.9,,,,-0.221,
+NDX VIXREG SELL,C0,aleyhte_uc_kapanis,1,0.1,31,0.07,0.1,3.1,,,,0.1,
+NDX VIXREG SELL,C0,aleyhte_uc_kapanis,1,0.15,40,0.123,0.173,6.9,,,,0.152,
+NDX VIXREG SELL,C0,aleyhte_uc_kapanis,1,0.25,64,0.075,0.086,5.5,,,,0.072,
+NDX VIXREG SELL,C0,aleyhte_mum_sayisi,1,2.0,95,0.075,0.085,8.1,,,,0.045,
+NDX VIXREG SELL,C0,aleyhte_mum_sayisi,1,3.0,25,0.051,0.079,2.0,,,,0.04,
+NDX VIXREG SELL,C0,aleyhte_uc_kapanis,3,0.15,36,-0.055,-0.072,-2.6,,,,-0.103,
+NDX VIXREG SELL,C0,aleyhte_uc_kapanis,5,0.15,41,0.004,0.005,0.2,,,,-0.02,
+NDX DAYCOMBO BUY,D3,ret_fitili,1,0.4,2,,,-2.1,,,,,
+NDX DAYCOMBO BUY,D3,ret_fitili,1,0.5,1,,,-1.1,,,,,
+NDX DAYCOMBO BUY,D3,ret_fitili,1,0.6,0,,,0.0,,,,,
+NDX DAYCOMBO BUY,D3,ret_fitili,3,0.4,8,-0.153,-0.478,-3.8,,,,,
+NDX DAYCOMBO BUY,D3,ret_fitili,3,0.5,1,,,-1.0,,,,,
+NDX DAYCOMBO BUY,D3,ret_fitili,3,0.6,1,,,-1.0,,,,,
+NDX DAYCOMBO BUY,D3,ret_fitili,5,0.4,6,-0.014,-0.294,-1.8,,,,,
+NDX DAYCOMBO BUY,D3,ret_fitili,5,0.5,3,,,0.1,,,,,
+NDX DAYCOMBO BUY,D3,ret_fitili,5,0.6,1,,,-1.0,,,,,
+NDX DAYCOMBO BUY,D3,ret_fitili,15,0.4,12,0.188,-0.081,-1.0,,,,-0.016,
+NDX DAYCOMBO BUY,D3,ret_fitili,15,0.5,8,0.045,-0.217,-1.7,,,,-0.225,
+NDX DAYCOMBO BUY,D3,ret_fitili,15,0.6,8,0.045,-0.217,-1.7,,,,-0.225,
+NDX DAYCOMBO BUY,C0,aleyhte_uc_kapanis,1,0.1,5,0.345,0.293,1.5,,,,,
+NDX DAYCOMBO BUY,C0,aleyhte_uc_kapanis,1,0.15,5,0.345,0.293,1.5,,,,,
+NDX DAYCOMBO BUY,C0,aleyhte_uc_kapanis,1,0.25,11,0.098,-0.108,-1.2,,,,0.122,-0.383
+NDX DAYCOMBO BUY,C0,aleyhte_mum_sayisi,1,2.0,22,0.389,0.134,2.9,,,,0.654,-0.02
+NDX DAYCOMBO BUY,C0,aleyhte_mum_sayisi,1,3.0,5,0.571,0.651,3.3,,,,,
+NDX DAYCOMBO BUY,C0,aleyhte_uc_kapanis,3,0.15,3,,,-0.4,,,,,
+NDX DAYCOMBO BUY,C0,aleyhte_uc_kapanis,5,0.15,2,,,0.3,,,,,
+USOIL MOMSR BUY,D3,ret_fitili,1,0.4,7,0.09,0.206,1.4,,,,0.397,
+USOIL MOMSR BUY,D3,ret_fitili,1,0.5,3,,,2.0,,,,,
+USOIL MOMSR BUY,D3,ret_fitili,1,0.6,0,,,0.0,,,,,
+USOIL MOMSR BUY,D3,ret_fitili,3,0.4,15,0.154,0.256,3.8,,,,0.29,
+USOIL MOMSR BUY,D3,ret_fitili,3,0.5,7,0.149,0.37,2.6,,,,0.319,
+USOIL MOMSR BUY,D3,ret_fitili,3,0.6,4,,,2.4,,,,,
+USOIL MOMSR BUY,D3,ret_fitili,5,0.4,8,0.095,0.169,1.4,,,,0.285,
+USOIL MOMSR BUY,D3,ret_fitili,5,0.5,3,,,2.0,,,,,
+USOIL MOMSR BUY,D3,ret_fitili,5,0.6,2,,,1.4,,,,,
+USOIL MOMSR BUY,D3,ret_fitili,15,0.4,13,0.134,0.309,4.0,,,,0.24,
+USOIL MOMSR BUY,D3,ret_fitili,15,0.5,9,0.119,0.312,2.8,,,,0.265,
+USOIL MOMSR BUY,D3,ret_fitili,15,0.6,7,0.223,0.468,3.3,,,,0.43,
+USOIL MOMSR BUY,C0,aleyhte_uc_kapanis,1,0.1,16,0.078,0.115,1.8,,,,0.074,
+USOIL MOMSR BUY,C0,aleyhte_uc_kapanis,1,0.15,26,0.06,0.061,1.6,,,,0.114,-0.116
+USOIL MOMSR BUY,C0,aleyhte_uc_kapanis,1,0.25,35,0.16,0.169,5.9,,,,0.216,0.009
+USOIL MOMSR BUY,C0,aleyhte_mum_sayisi,1,2.0,64,-0.073,-0.087,-5.6,,,,-0.12,0.012
+USOIL MOMSR BUY,C0,aleyhte_mum_sayisi,1,3.0,19,-0.008,-0.154,-2.9,,,,-0.061,-0.413
+USOIL MOMSR BUY,C0,aleyhte_uc_kapanis,3,0.15,34,-0.074,-0.105,-3.6,,,,0.032,-0.488
+USOIL MOMSR BUY,C0,aleyhte_uc_kapanis,5,0.15,30,-0.056,-0.115,-3.5,,,,-0.111,-0.126
+NDX REENTRY BUY,D3,ret_fitili,1,0.4,2,,,-2.2,,,,,
+NDX REENTRY BUY,D3,ret_fitili,1,0.5,1,,,-1.0,,,,,
+NDX REENTRY BUY,D3,ret_fitili,1,0.6,0,,,0.0,,,,,
+NDX REENTRY BUY,D3,ret_fitili,3,0.4,1,,,0.6,,,,,
+NDX REENTRY BUY,D3,ret_fitili,3,0.5,1,,,0.6,,,,,
+NDX REENTRY BUY,D3,ret_fitili,3,0.6,0,,,0.0,,,,,
+NDX REENTRY BUY,D3,ret_fitili,5,0.4,3,,,-1.4,,,,,
+NDX REENTRY BUY,D3,ret_fitili,5,0.5,2,,,-2.1,,,,,
+NDX REENTRY BUY,D3,ret_fitili,5,0.6,1,,,-1.1,,,,,
+NDX REENTRY BUY,D3,ret_fitili,15,0.4,0,,,0.0,,,,,
+NDX REENTRY BUY,D3,ret_fitili,15,0.5,0,,,0.0,,,,,
+NDX REENTRY BUY,D3,ret_fitili,15,0.6,0,,,0.0,,,,,
+NDX REENTRY BUY,C0,aleyhte_uc_kapanis,1,0.1,6,-0.061,-0.452,-2.7,,,,,-0.395
+NDX REENTRY BUY,C0,aleyhte_uc_kapanis,1,0.15,7,-0.096,-0.489,-3.4,,,,,-0.448
+NDX REENTRY BUY,C0,aleyhte_uc_kapanis,1,0.25,8,-0.128,-0.519,-4.2,,,,,-0.488
+NDX REENTRY BUY,C0,aleyhte_mum_sayisi,1,2.0,16,-0.065,-0.408,-6.5,,,,,-0.408
+NDX REENTRY BUY,C0,aleyhte_mum_sayisi,1,3.0,8,0.066,-0.291,-2.3,,,,,-0.291
+NDX REENTRY BUY,C0,aleyhte_uc_kapanis,3,0.15,6,-0.279,-0.734,-4.4,,,,,-0.734
+NDX REENTRY BUY,C0,aleyhte_uc_kapanis,5,0.15,6,-0.063,-0.457,-2.7,,,,,-0.457
+XAUUSD DECIDER BUY,D3,ret_fitili,1,0.4,24,0.149,0.204,4.9,,,,,0.204
+XAUUSD DECIDER BUY,D3,ret_fitili,1,0.5,11,0.205,0.303,3.3,,,,,0.303
+XAUUSD DECIDER BUY,D3,ret_fitili,1,0.6,6,0.213,0.32,1.9,,,,,0.32
+XAUUSD DECIDER BUY,D3,ret_fitili,3,0.4,87,-0.008,-0.032,-2.8,,,,,-0.032
+XAUUSD DECIDER BUY,D3,ret_fitili,3,0.5,56,0.063,0.059,3.3,,,,,0.059
+XAUUSD DECIDER BUY,D3,ret_fitili,3,0.6,29,-0.027,-0.067,-1.9,,,,,-0.067
+XAUUSD DECIDER BUY,D3,ret_fitili,5,0.4,81,0.003,-0.018,-1.4,,,,,-0.018
+XAUUSD DECIDER BUY,D3,ret_fitili,5,0.5,54,-0.027,-0.054,-2.9,,,,,-0.054
+XAUUSD DECIDER BUY,D3,ret_fitili,5,0.6,31,0.022,0.013,0.4,,,,,0.013
+XAUUSD DECIDER BUY,D3,ret_fitili,15,0.4,55,-0.092,-0.141,-7.7,,,,,-0.141
+XAUUSD DECIDER BUY,D3,ret_fitili,15,0.5,36,-0.135,-0.212,-7.6,,,,,-0.212
+XAUUSD DECIDER BUY,D3,ret_fitili,15,0.6,23,-0.125,-0.208,-4.8,,,,,-0.208
+XAUUSD DECIDER BUY,C0,aleyhte_uc_kapanis,1,0.1,38,0.194,0.341,13.0,,,,,0.341
+XAUUSD DECIDER BUY,C0,aleyhte_uc_kapanis,1,0.15,62,0.083,0.166,10.3,,,,,0.166
+XAUUSD DECIDER BUY,C0,aleyhte_uc_kapanis,1,0.25,97,0.1,0.176,17.0,,,,,0.176
+XAUUSD DECIDER BUY,C0,aleyhte_mum_sayisi,1,2.0,197,0.076,0.112,22.1,,,,,0.112
+XAUUSD DECIDER BUY,C0,aleyhte_mum_sayisi,1,3.0,50,0.126,0.233,11.7,,,,,0.233
+XAUUSD DECIDER BUY,C0,aleyhte_uc_kapanis,3,0.15,65,0.001,0.052,3.4,,,,,0.052
+XAUUSD DECIDER BUY,C0,aleyhte_uc_kapanis,5,0.15,65,-0.001,0.05,3.2,,,,,0.05
+CANLI havuz,D3,ret_fitili,1,0.4,62,0.017,0.013,0.8,,,,-0.025,0.038
+CANLI havuz,D3,ret_fitili,1,0.5,35,-0.025,-0.042,-1.5,,,,-0.205,0.095
+CANLI havuz,D3,ret_fitili,1,0.6,16,-0.119,-0.231,-3.7,,,,-0.809,0.116
+CANLI havuz,D3,ret_fitili,3,0.4,185,0.022,-0.027,-5.0,,,,0.008,-0.047
+CANLI havuz,D3,ret_fitili,3,0.5,112,0.04,-0.008,-0.8,,,,-0.0,-0.011
+CANLI havuz,D3,ret_fitili,3,0.6,63,-0.003,-0.057,-3.6,,,,0.214,-0.184
+CANLI havuz,D3,ret_fitili,5,0.4,193,0.0,-0.045,-8.6,,,,-0.018,-0.067
+CANLI havuz,D3,ret_fitili,5,0.5,123,-0.009,-0.055,-6.7,,,,0.014,-0.112
+CANLI havuz,D3,ret_fitili,5,0.6,68,-0.033,-0.099,-6.7,,,,-0.142,-0.069
+CANLI havuz,D3,ret_fitili,15,0.4,163,0.003,-0.039,-6.3,,,,0.034,-0.114
+CANLI havuz,D3,ret_fitili,15,0.5,115,-0.004,-0.038,-4.4,,,,0.087,-0.196
+CANLI havuz,D3,ret_fitili,15,0.6,71,-0.02,-0.063,-4.5,,,,0.078,-0.245
+CANLI havuz,C0,aleyhte_uc_kapanis,1,0.1,164,0.1,0.147,24.1,,,,0.063,0.247
+CANLI havuz,C0,aleyhte_uc_kapanis,1,0.15,232,0.085,0.126,29.2,,,,0.134,0.117
+CANLI havuz,C0,aleyhte_uc_kapanis,1,0.25,331,0.064,0.083,27.6,,,,0.057,0.109
+CANLI havuz,C0,aleyhte_mum_sayisi,1,2.0,610,0.037,0.037,22.4,,,,0.048,0.028
+CANLI havuz,C0,aleyhte_mum_sayisi,1,3.0,183,0.093,0.144,26.4,,,,0.141,0.148
+CANLI havuz,C0,aleyhte_uc_kapanis,3,0.15,248,-0.038,-0.026,-6.4,,,,0.069,-0.123
+CANLI havuz,C0,aleyhte_uc_kapanis,5,0.15,238,-0.032,-0.032,-7.7,,,,-0.013,-0.052

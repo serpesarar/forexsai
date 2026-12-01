@@ -63,3 +63,37 @@ Zorlama: K platosu k ∈ {2,5; 3; 3,5; 4; 5; 6; 8} × çıkış gecikmesi {1, 2,
 mum büyüklüğü, TP'lerde büyük mum sıklığı); H-PRE'de ölçütü geçen 3 hücreye (VIXREG P5, XAU DECIDER P2, havuz P3) etiket
 permütasyonu + Holm (70 test). **K için geçme:** bir k komşuluğunda (en az 3 ardışık k) DC'de üç dönem ΔR > 0, gecikme 2'de de
 > 0, RE'de işaret aynı; aksi C/X.
+
+## EK-2 — çoklu zaman dilimi mum + fitil anatomisi (2026-12-01, kullanıcı: "mumları fitilleriyle, diğer TF'lerde de incele;
+SL olacağına dair işaret bul"). Sonuçlara bakılmadan yazıldı.
+
+Önceki kanıt (tekrar etmemek için): IO-17 (işlem içi −0,5R anında 103 özellik, canlı 326 + sentetik, X), AN-14 (1m mum
+şekli sınıfı yön için kapandı), SH-02/03 (bu klasör). Yeni olan: 9,5 yıl × 3.351 işlemde **işlem İÇİNDE** birden çok TF'nin
+mum/fitil yapısı, martingal tabanına karşı, kronolojik kör dönemle.
+
+**Kontrol noktaları (işlem açıkken, M1 bar kapanışı):** C0 giriş anı (yalnız girişten önce kapanmış barlar) · C5 girişten
+5 dk sonra · C15 15 dk sonra · D3 kapanışla ilk s ≤ −0,3R · D5 ilk s ≤ −0,5R.
+
+**TF:** 1m, 3m, 5m, 15m, 30m, 60m (saat eksenine hizalı, yalnız tamamlanmış barlar). Her TF'nin son tamamlanmış barı için
+(yön işaretli; "aleyhte" = BUY için aşağı): gövde/aralık (işaretli), **aleyhte fitil/aralık** (BUY: üst fitil = yukarıda
+reddedilme), **lehte fitil/aralık** (BUY: alt fitil = aşağıda savunma), kapanış konumu (0 aleyhte uç…1 lehte uç), aralık/ATR14(TF),
+tik hacmi/20 bar ortalaması; son 3 barda aleyhte renk sayısı; aleyhte yutan (son bar gövdesi öncekini aleyhte yutar).
+
+**Ön kayıtlı tekil işaretler (TF başına):**
+W1 lehte fitil ≥ %50 aralık (savunma) → daha az SL · W2 kapanış konumu ≤ 0,15 (aleyhte uçta kapanış, fitilsiz) → daha çok SL ·
+W3 aleyhte fitil ≥ %50 (lehte hareket reddedildi) → daha çok SL · W4 aleyhte yutan → daha çok SL · W5 son 3 barın 3'ü aleyhte
+→ daha çok SL · W6 aralık ≥ 2 ATR(TF) ∧ aleyhte gövde → daha çok SL.
+6 işaret × 6 TF × 5 nokta = 180 hücre.
+
+**Ölçüm:** hücrede fazla SL = ort(SL − P0) bayraklı − bayraksız (P0 = martingal (TP_R − s)/(TP_R + 1); C0'da s = 0), ve
+"bayrakta kes" ΔR (sonraki M1 açılışında çık; C0'da = girişi engelle, ΔR = −R). Dönemler TRAIN ≤2022 / VAL 2023–24 / OOS 2025–26.
+**Geçme:** fazla SL aynı işaretle ve |·| ≥ 3 puan TRAIN, VAL, OOS'ta; "kes" ΔR > 0 üç dönemde; TRAIN'de seçim yok (tüm 180 hücre
+raporlanır), kör dönemde Holm (180). Ayrıca **model:** her kontrol noktasında tüm TF özellikleri + s ile lojistik (standardize,
+L2) ve LightGBM, TRAIN'de eğitilir; VAL/OOS'ta AUC(model) − AUC(yalnız s) farkı; politika "P̂(SL) − P0 > e kes" eşiği TRAIN'de
+seçilir, VAL/OOS ΔR ölçülür. Geçme: AUC farkı ≥ 0,02 ve politika ΔR > 0 VAL ve OOS'ta.
+**Canlı:** aynı 180 hücre canlı havuzda ve SL zararı sırasıyla ilk 4 stratejide (VIXREG SELL, DAYCOMBO BUY, USOIL MOMSR BUY,
+REENTRY BUY) + XAU DECIDER BUY; TRAIN modelinin canlıya taşınması (yalnız NDX BUY'da anlamlı) betimleyici.
+
+### EK-2b (s04'ü gördükten SONRA — sonradan): (1) şans kontrolü: 180 hücrenin her birinde aynı sayıda RASTGELE bayrak, 200 tekrar →
+"geçen hücre sayısı"nın şans dağılımı; (2) öne çıkan iki aile için plato: D3 ret fitili (TF 1/3/5/15 × eşik 0,4/0,5/0,6) ve
+giriş öncesi aleyhte 1m mum(lar) (C0 W2_1 / W5_1) replay DC, RE, canlı strateji strateji.

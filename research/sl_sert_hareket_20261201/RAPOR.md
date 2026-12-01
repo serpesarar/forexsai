@@ -51,3 +51,42 @@ EK-1'de "o ana kadar olay yok" koşuluyla düzeltildi (+2,5…+6,5 puan). Hükü
 - **İzleme (C):** DAYCOMBO'da tek 1m mum ≥ 4 × ATR(1m) aleyhte → bir sonraki açılışta kes. 9,5 yılda 188 olay, +11,4R,
   P 0,85; plato ve REENTRY'de tutmuyor. Canlıya değil; istenirse yalnız gölgede "would_cut" kaydı.
 - **Denenmiş, yapma:** U3 dev mum engeli (SLD-19 X), erken kesme (DX-05/06), BE/kilit (M9), başarısız kırılım çıkışı (Y3).
+
+---
+
+# EK-2 — Mumlar fitilleriyle, çoklu zaman diliminde (2026-12-01, ikinci tur)
+
+Soru: 1m / 3m / 5m / 15m / 30m / 60m mumlarının gövde, fitil, kapanış konumu, aralık ve hacim yapısında SL'yi haber veren bir
+işaret var mı? Beş karar anı: giriş (C0), girişten 5 ve 15 dk sonra (C5, C15), fiyat ilk kez −0,3R ve −0,5R'de kapandığında
+(D3, D5). 9,5 yıl replay'de 13.612, canlıda 3.853 karar anı. Kod `src/s03_mtf_fitil.py`, `s04_analiz.py`, `s05_sans.py`.
+
+## Hüküm
+1. **Mum ve fitil yapısı, fiyatın SL'ye ne kadar yaklaştığına anlamlı bilgi eklemiyor.** 48 mum özelliği + derinlikle kurulan
+   model (2017–22'de eğitildi) kör dönemde yalnız derinlikten daha iyi ayırmıyor: 15 dk'da AUC 0,665 / 0,687 vs yalnız derinlik
+   0,678 / 0,695 (VAL / OOS); 5 dk'da 0,588 / 0,617 vs 0,607 / 0,638. Modelin "kes" politikası kör dönemde 10 hücrenin 7'sinde eksi.
+   LightGBM eğitimde AUC 0,97–0,99 = ezber.
+2. **180 ön kayıtlı tekil işaretten 11'i üç dönemde tutarlı; şansla beklenen 4 (en çok 10).** Toplu olarak biraz bilgi var
+   ama hiçbir tekil işaret çoklu test düzeltmesini geçmiyor (Holm en küçük 0,54) ve hiçbiri hem DAYCOMBO'da hem REENTRY'de hem
+   canlıda aynı yönde değil.
+3. En tutarlı görünen iki aile zorlandı ve dağıldı:
+   - **−0,3R'de 3m ret fitili** (fiyat toparlanmaya çalışıp reddedildi): DAYCOMBO'da 2017–24 kesmek +0,15–0,21R, ama 2025–26'da
+     −0,03…−0,07R; REENTRY'de çoğu eşikte eksi; canlıda eksi. → X.
+   - **Girişten hemen önceki 1m mum aleyhte uçta kapandı** (BUY'da kırmızı mum dibinde kapanıp hemen alım): canlı havuz
+     girmemek +0,126R/işlem (n 232, iki yarıda artı), XAU DECIDER BUY +0,17…+0,34R, VIXREG SELL +0,10…+0,17R (yalnız ilk yarı),
+     son 3 aleyhte 1m mum varken canlıda +0,144R. **Ama 9,5 yıllık NDX replay'de yok** (DAYCOMBO +0,023, REENTRY −0,034R; 3 aleyhte
+     mumda −0,045 / −0,125R) ve canlı REENTRY BUY'da tersi. 828 canlı hücre içinden sonradan seçildi. → **C** (kısa hedefli canlı
+     stratejilerde ileri dönem gölge adayı; NDX DAYCOMBO/REENTRY'de değil). Defterdeki 30 dk ölçekli "bıçak yakalama" (IO-25) X'ti.
+4. Fitil yönü sezgisi kısmen tutuyor ama paraya dönmüyor: −0,3R'de aleyhte tarafta uzun fitil (alıcı savundu) SL'yi 8–17 puan
+   azaltıyor (3m / 30m, üç dönem) — bu "tutmaya devam" demek, mevcut davranışın kendisi; ek kazanç yok.
+
+## Strateji strateji (ilk 4 + XAU)
+- **NDX VIXREG SELL:** ret fitili 3m küçük artı (n 30), 5m/15m eksi; giriş öncesi aleyhte uçta kapanış +0,17R (n 40, yalnız ilk
+  yarıda veri). Tutarlı işaret yok.
+- **NDX DAYCOMBO BUY:** canlıda n küçük (D3'te 8 olay); replay hükmü yukarıda.
+- **USOIL MOMSR BUY:** ret fitili her TF'de artı (+0,17…+0,47R) ama n 3–15, yalnız ilk yarı. İz, kanıt değil.
+- **NDX REENTRY BUY:** giriş öncesi aleyhte mum işaretleri TERS (−0,29…−0,73R): düşen 1m mumdan sonraki re-entry daha iyi.
+- **XAU DECIDER BUY:** giriş öncesi aleyhte 1m mum işaretleri en güçlü yer (+0,11…+0,34R), ama strateji artık canlıda değil.
+
+## Ne yapılmalı
+Kanıtlı ve uygulanabilir yok. Tek aday (C): kısa hedefli stratejilerde "son 1m mum aleyhte uçta kapandıysa bir bar bekle" —
+yalnız gölgede, ileri dönemle; NDX DAYCOMBO/REENTRY'ye uygulanmaz.
