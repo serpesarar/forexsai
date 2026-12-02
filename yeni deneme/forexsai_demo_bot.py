@@ -87,6 +87,10 @@ try:                                    # DAYCOMBO/REENTRY BUY M1 (H6) akış ö
     import dc_flow_shadow
 except Exception:                       # pragma: no cover
     dc_flow_shadow = None
+try:                                    # D5 sabah agresif alış (MT5 vekil) → öğleden sonra AL GÖLGE (GH-04/05, 2026-12-02) — emir göndermez
+    import d5_shadow
+except Exception:                       # pragma: no cover
+    d5_shadow = None
 try:                                    # VB ek tetiği (VWAP σ-bant korku gecesi, KORKU'nun açmadığı geceler) GÖLGE (VB-03, 2026-12-02) — emir göndermez
     import vb_shadow
 except Exception:                       # pragma: no cover
@@ -2949,6 +2953,14 @@ def main():
                     kkb_shadow.poll(mt5, log, resolve_symbol, cfg=config)
                 except Exception as e:
                     log.warning("kkb-1h gölge hatası: %s", e)
+
+            # ── D5 sabah agresif alış → öğleden sonra AL GÖLGE (GH-04/05, C+) — EMİR YOK; MT5 tik hacmi vekili.
+            #    Karne: python d5_shadow.py --karne. Kapatma: config.D5_SHADOW_ENABLED = False.
+            if d5_shadow is not None and getattr(config, "D5_SHADOW_ENABLED", True):
+                try:
+                    d5_shadow.poll(mt5, log, resolve_symbol, _daycombo_offset, cfg=config)
+                except Exception as e:
+                    log.warning("d5 gölge hatası: %s", e)
 
             # ── VB ek tetiği (VWAP σ-bant korku gecesi) GÖLGE (VB-03, C+) — EMİR YOK; KORKU'nun açmadığı geceler.
             #    Karne: python vb_shadow.py --karne. Kapatma: config.VB_SHADOW_ENABLED = False.
