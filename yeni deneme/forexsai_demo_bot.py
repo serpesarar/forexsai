@@ -95,6 +95,10 @@ try:                                    # VB ek tetiği (VWAP σ-bant korku gece
     import vb_shadow
 except Exception:                       # pragma: no cover
     vb_shadow = None
+try:                                    # HK50 Asya korku gecesi × VIX ≥ 18,4 GÖLGE (OD-12, C+, 2026-12-02) — emir göndermez
+    import hk50_korku_shadow
+except Exception:                       # pragma: no cover
+    hk50_korku_shadow = None
 try:                                    # NDX KKB-1h yükselen regresyon kanalı kırılımı GÖLGE (SLD-18, sınıf C+, 2026-11-30) — emir göndermez
     import kkb_shadow
 except Exception:                       # pragma: no cover
@@ -2969,6 +2973,14 @@ def main():
                     vb_shadow.poll(mt5, log, resolve_symbol, _daycombo_offset, cfg=config)
                 except Exception as e:
                     log.warning("vb gölge hatası: %s", e)
+
+            # ── HK50 Asya korku gecesi × VIX GÖLGE (OD-12, C+) — EMİR YOK; 16:00 HKT sanal AL, ertesi 16:00 HKT.
+            #    Karne: python hk50_korku_shadow.py --karne. Kapatma: config.HK50_KORKU_SHADOW_ENABLED = False.
+            if hk50_korku_shadow is not None and getattr(config, "HK50_KORKU_SHADOW_ENABLED", True):
+                try:
+                    hk50_korku_shadow.poll(mt5, log, resolve_symbol, _daycombo_offset, cfg=config)
+                except Exception as e:
+                    log.warning("hk50 korku gölge hatası: %s", e)
 
             # ── Global risk geçidi (günlük zarar freni) ──
             if config.DAILY_MAX_LOSS and config.DAILY_MAX_LOSS > 0:
