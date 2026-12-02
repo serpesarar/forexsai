@@ -87,6 +87,10 @@ try:                                    # DAYCOMBO/REENTRY BUY M1 (H6) akış ö
     import dc_flow_shadow
 except Exception:                       # pragma: no cover
     dc_flow_shadow = None
+try:                                    # VB ek tetiği (VWAP σ-bant korku gecesi, KORKU'nun açmadığı geceler) GÖLGE (VB-03, 2026-12-02) — emir göndermez
+    import vb_shadow
+except Exception:                       # pragma: no cover
+    vb_shadow = None
 try:                                    # NDX KKB-1h yükselen regresyon kanalı kırılımı GÖLGE (SLD-18, sınıf C+, 2026-11-30) — emir göndermez
     import kkb_shadow
 except Exception:                       # pragma: no cover
@@ -2945,6 +2949,14 @@ def main():
                     kkb_shadow.poll(mt5, log, resolve_symbol, cfg=config)
                 except Exception as e:
                     log.warning("kkb-1h gölge hatası: %s", e)
+
+            # ── VB ek tetiği (VWAP σ-bant korku gecesi) GÖLGE (VB-03, C+) — EMİR YOK; KORKU'nun açmadığı geceler.
+            #    Karne: python vb_shadow.py --karne. Kapatma: config.VB_SHADOW_ENABLED = False.
+            if vb_shadow is not None and getattr(config, "VB_SHADOW_ENABLED", True):
+                try:
+                    vb_shadow.poll(mt5, log, resolve_symbol, _daycombo_offset, cfg=config)
+                except Exception as e:
+                    log.warning("vb gölge hatası: %s", e)
 
             # ── Global risk geçidi (günlük zarar freni) ──
             if config.DAILY_MAX_LOSS and config.DAILY_MAX_LOSS > 0:
