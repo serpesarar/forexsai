@@ -19,6 +19,8 @@ KURAL (donduruldu; değiştirmek kanıtı geçersiz kılar). Tüm saatler New Yo
   D1 16:00'da XP çıkmadıysa ve D1 P16 girişin ≥ 50 bp altındaysa "+1 birim" sanal alınır (D1 P16 + giriş spread'i), ana pozisyonla aynı XP
   çıkışında sanal kapanır. EMİR YOK; yalnız korku_ekleme_golge.jsonl. config.KORKU_ADD_SHADOW (varsayılan True).
   Kaçırılan çıkış kontrolü (bot kapalıyken 16:00 geçtiyse): bar geçmişinden aynı kural yeniden hesaplanır, çıkış günü geçmişse hemen kapatılır.
+  VIX ETİKETİ (2026-12-02, research/nq_grafik400_20261201 EK-38/39/41, defter OD-05/06): her kayda dünkü VIX + rejim (≥ 18,4 "yuksek").
+  Kenar yüksek VIX'te 2–10× büyük (ETF 3 çağ, NQ 4 dönem) ama lot anahtarı/ek lot Sharpe'ı artırmadı → YALNIZ ETİKET, lot ve kural aynı.
 """
 from __future__ import annotations
 
@@ -45,6 +47,20 @@ EMERGENCY_SL = 0.13
 FETCH_M30 = 400
 ADD_LOSS_BP = 50.0
 ADD_SHADOW_LOG = HERE / "korku_ekleme_golge.jsonl"
+VIX_TAG_TH = 18.4
+
+
+def _vix_prev(today: date) -> float | None:
+    """ORB gölgesinin günlük VIX geçmişinden dünkü değer (salt okunur; hata → None). Yalnız etiket için."""
+    try:
+        import orb_vix_shadow as ovs
+        return cs.vix_features(ovs._load_state().get("vix_hist", {}), today, None)["vix_prev"]
+    except Exception:
+        return None
+
+
+def vix_tag(vix_prev: float | None) -> dict:
+    return {"vix_prev": vix_prev, "vix_rejim": None if vix_prev is None else ("yuksek" if vix_prev >= VIX_TAG_TH else "dusuk")}
 
 
 # ═════════════════════════ takvim ═════════════════════════
@@ -283,7 +299,7 @@ def poll(mt5, config, log, resolve_symbol, get_vix, offset_fn, send_order, mk_co
     if sig is None:
         return
     rec = {"day": str(today), **{k: v for k, v in sig.items() if k != "t16"}, "latency_s": round(now - sig["t16"], 1),
-           "vadeye_gun": days_to_opex(today)}
+           "vadeye_gun": days_to_opex(today), **vix_tag(_vix_prev(today))}
     if opex_veto(today):
         kk.append_event({"kind": "skip", "rule": RULE, "reason": "OPEX vetosu (vadeye 0–2 işlem günü)", **rec})
         log.info("KORKU sinyali OPEX vetosuyla atlandı (vadeye %d işlem günü): %s", rec["vadeye_gun"], rec)

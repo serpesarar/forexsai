@@ -118,3 +118,9 @@ def test_add_shadow_records_result(tmp_path, monkeypatch):
     assert "5" not in st["add_shadow"]
     lines = (tmp_path / "g.jsonl").read_text().strip().splitlines()
     assert len(lines) == 2 and '"ek_kapanis"' in lines[1]
+
+
+def test_vix_tag_label_only():
+    assert kl.vix_tag(None) == {"vix_prev": None, "vix_rejim": None}
+    assert kl.vix_tag(18.4)["vix_rejim"] == "yuksek"
+    assert kl.vix_tag(17.9)["vix_rejim"] == "dusuk"
