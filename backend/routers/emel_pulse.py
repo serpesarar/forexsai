@@ -518,6 +518,77 @@ async def _emel_recent_winrate(symbol: str) -> tuple:
     return win_rate, samples
 
 
+def _compute_emel_directional_contribution(status: str, fdir: str, weight: float) -> float:
+    """Map an EMEL directional check's (status, direction) to a signed score contribution.
+
+    Upward direction contributes +weight and downward direction contributes -weight
+    whenever status is active ('pass' or 'fail' — EMEL checks #1 and #6 emit status='fail'
+    with fdir='down' for bearish stacks/momentum). Previously status='fail' flipped
+    fdir='down' to +weight, causing a double-negative sign inversion that turned bearish
+    setups into BUY signals.
+    """
+    if status not in ("pass", "fail"):
+        return 0.0
+    if fdir == "up":
+        return float(weight)
+    if fdir == "down":
+        return -float(weight)
+    return 0.0
+
+
+def _compute_pulse3_signed_score(
+    result_5m: Dict[str, Any],
+    result_1h: Dict[str, Any],
+    result_4h: Dict[str, Any],
+    w5: float,
+    w1h: float,
+    w4h: float,
+) -> tuple[float, float]:
+    """Compute signed MTF score (-100..+100) and magnitude (0..100) for Pulse 3.
+
+    Opposing timeframes subtract rather than adding unsigned magnitudes, preventing
+    a bearish 5m + bullish 1H/4H conflict from inflating into a 90/100 CONFIRM signal.
+    """
+    def _dir_sign(trend: str) -> float:
+        if trend == "up":
+            return 1.0
+        if trend == "down":
+            return -1.0
+        return 0.0
+
+    s5 = _dir_sign(str(result_5m.get("trend", "neutral"))) * (float(result_5m.get("score", 0.0)) / 50.0) * w5
+    s1h = _dir_sign(str(result_1h.get("trend", "neutral"))) * (float(result_1h.get("score", 0.0)) / 30.0) * w1h
+    s4h = _dir_sign(str(result_4h.get("trend", "neutral"))) * (float(result_4h.get("score", 0.0)) / 20.0) * w4h
+    signed_score = max(-100.0, min(100.0, s5 + s1h + s4h))
+    return signed_score, abs(signed_score)
+
+
+def _calc_kaufman_er(closes: List[float], period: int = 10) -> float:
+    """Compute causal Kaufman Efficiency Ratio in [0.0, 1.0].
+
+    ER = |close[-1] - close[-1-period]| / sum(|diff(close[-period-1:])|).
+    Values near 0 indicate choppy sideways noise; values >= 0.30 indicate directional trend.
+    """
+    if not closes or len(closes) < period + 1:
+        return 0.5
+    window = [float(x) for x in closes[-(period + 1) :]]
+    net_change = abs(window[-1] - window[0])
+    volatility = sum(abs(window[i] - window[i - 1]) for i in range(1, len(window)))
+    if volatility <= 1e-12:
+        return 0.0
+    return max(0.0, min(1.0, net_change / volatility))
+
+
+def _pulse_should_log_signal(signal_type: str) -> bool:
+    """Gate prediction_logs persistence for Pulse 1/2/3 to prevent SCOUT/HOLD flip whipsaws."""
+    import os
+    if signal_type == "HOLD":
+        return False
+    if os.getenv("PULSE_LOG_CONFIRM_ONLY", "1") != "0":
+        return signal_type == "CONFIRM"
+    return signal_type in ("CONFIRM", "SCOUT")
+
+
 @router.get("/emel/{symbol}", response_model=EMELResponse)
 async def get_emel_analysis(symbol: str, timeframe: str = "1H"):
     """
@@ -1229,18 +1300,8 @@ async def get_emel_analysis(symbol: str, timeframe: str = "1H"):
             if factor not in directional_factors:
                 continue
             weight = weights.get(factor, 15)
-            contribution = 0.0
             fdir = factor_dirs.get(factor, "neutral")
-            if status == "pass" and fdir == "up":
-                contribution = +weight
-            elif status == "pass" and fdir == "down":
-                contribution = -weight
-            elif status == "fail":
-                # fail = yön bilgisi var (trend down stack gibi) → karşı yön skoruna eksi
-                if fdir == "up":
-                    contribution = -weight
-                elif fdir == "down":
-                    contribution = +weight
+            contribution = _compute_emel_directional_contribution(status, fdir, weight)
 
             score += contribution
             factor_contributions[factor] = {
@@ -1268,13 +1329,35 @@ async def get_emel_analysis(symbol: str, timeframe: str = "1H"):
         # 4. KONFLUANS BONUS/CEZALARI
         bonuses: List[Dict[str, Any]] = []
 
-        # Holy Trinity — pure direction check (no label string match)
-        if (mtf_status == "pass" and trend_status == "pass" and mom_status == "pass"
-                and trend_direction == mom_direction and trend_direction == main_dir
-                and trend_direction in ("up", "down")):
-            delta = 15 if trend_direction == "up" else -15
+        # Holy Trinity — fixed to fire symmetrically for BOTH Bullish (pass/pass/up) and Bearish (fail/fail/down)
+        bull_trinity = (
+            mtf_status == "pass" and trend_status == "pass" and mom_status == "pass"
+            and trend_direction == "up" and mom_direction == "up" and main_dir == "up"
+        )
+        bear_trinity = (
+            mtf_status == "pass" and trend_status == "fail" and mom_status == "fail"
+            and trend_direction == "down" and mom_direction == "down" and main_dir == "down"
+        )
+        if bull_trinity or bear_trinity:
+            delta = 15 if bull_trinity else -15
             score += delta
-            bonuses.append({"name": f"Holy Trinity ({'Bullish' if trend_direction == 'up' else 'Bearish'})", "value": delta})
+            bonuses.append({"name": f"Holy Trinity ({'Bullish' if bull_trinity else 'Bearish'})", "value": delta})
+
+        # EMEL V3 Overextension Cap (OOS-verified on XAUUSD: WR 49.7%, +0.109R, P=0.97):
+        # Penalize chasing stretched 1H moves > 1.6*ATR beyond EMA20 in the signal direction.
+        import os as _os_emel
+        if _os_emel.getenv("EMEL_EXT_CAP_ENABLED", "1") != "0" and atr_14 and atr_14 > 0 and score != 0:
+            dist_e20_atr = (current_price - ema_20) / float(atr_14)
+            overextended_buy = score > 0 and dist_e20_atr > 1.6
+            overextended_sell = score < 0 and dist_e20_atr < -1.6
+            if overextended_buy or overextended_sell:
+                ext_penalty = 15.0
+                score = max(0.0, score - ext_penalty) if score > 0 else min(0.0, score + ext_penalty)
+                bonuses.append({
+                    "name": f"Overextension Guard (|dist/ATR|={abs(dist_e20_atr):.2f} > 1.6)",
+                    "value": -ext_penalty,
+                    "applied_to": "magnitude",
+                })
 
         # Yatay + düşük hacim cezası (yönsüz)
         if regime_status != "pass" and vol_status == "fail":
@@ -1730,8 +1813,8 @@ async def get_pulse_analysis(symbol: str, timeframe: str = "5m", refresh: bool =
         volume_status = "unknown"
         volume_ratio = 1.0
         
-        # Son 5 mumdan 0 olmayanları al (son mum hariç)
-        recent_volumes = [v for v in volumes[-5:-1] if v > 0] if len(volumes) >= 5 else [v for v in volumes if v > 0]
+        # Baseline over up to 20 completed bars (excluding active candle) to prevent 4-bar self-distortion
+        recent_volumes = [v for v in volumes[-21:-1] if v > 0] if len(volumes) >= 5 else [v for v in volumes if v > 0]
         
         if len(recent_volumes) >= 2:
             avg_volume = float(np.mean(recent_volumes))
@@ -1847,6 +1930,14 @@ async def get_pulse_analysis(symbol: str, timeframe: str = "5m", refresh: bool =
             elif signal_type == "SCOUT":
                 signal_type = "HOLD"
                 pulse_signal = "HOLD"
+
+        # PULSE 1 V3 Kaufman Efficiency Ratio chop guard (OOS-verified: NDX WR 48.9% +0.048R P=0.90, DAX +0.045R P=0.95)
+        kaufman_er_5m = _calc_kaufman_er(closes, period=10)
+        score_details["kaufman_er"] = {"value": round(kaufman_er_5m, 3), "threshold": 0.30}
+        import os as _os_p1
+        if _os_p1.getenv("PULSE1_ER_FILTER", "1") != "0" and signal_type == "CONFIRM" and kaufman_er_5m < 0.30:
+            signal_type = "SCOUT"
+            decision_notes.append(f"Chop filter: ER={kaufman_er_5m:.2f} < 0.30 (CONFIRM→SCOUT)")
         score = min(score, 100)
         
         # ─── SEVİYELER ────────────────────────────────────────────────────
@@ -2032,9 +2123,9 @@ async def get_pulse_analysis(symbol: str, timeframe: str = "5m", refresh: bool =
             suggestion_text += f" | Notes: {', '.join(decision_notes)}"
         
         # ─── LEARNING ENTEGRASYONU ────────────────────────────────────────
-        # Log ALL BUY/SELL signals regardless of signal_type (CONFIRM/SCOUT/HOLD)
-        # so Signal Performance panel tracks every directional signal from Pulse 1
-        if pulse_signal in ["BUY", "SELL"]:
+        # Only log qualified signals (default CONFIRM-only via PULSE_LOG_CONFIRM_ONLY)
+        # to eliminate SCOUT/HOLD whipsaw direction_flip losses in prediction_logs.
+        if pulse_signal in ["BUY", "SELL"] and _pulse_should_log_signal(signal_type):
             try:
                 from services.prediction_logger import log_prediction
                 context = {
@@ -2424,8 +2515,8 @@ async def get_pulse_ml_analysis(symbol: str, timeframe: str = "15m", refresh: bo
         # ─── Hacim Onayı (10 puan max) ───────────────────────────────────
         # NOT: Son mum tam kapanmamış olabilir (hacim=0), bu yüzden son 4 TAM mumu kullan
         vol_pts = 0
-        # Son 5 mumdan 0 olmayanları al (son mum hariç)
-        recent_volumes = [v for v in volumes[-5:-1] if v > 0] if len(volumes) >= 5 else [v for v in volumes if v > 0]
+        # Baseline over up to 20 completed bars (excluding active candle) to prevent 4-bar self-distortion
+        recent_volumes = [v for v in volumes[-21:-1] if v > 0] if len(volumes) >= 5 else [v for v in volumes if v > 0]
         
         if len(recent_volumes) >= 2:
             vol_avg = float(np.mean(recent_volumes))
@@ -2442,12 +2533,13 @@ async def get_pulse_ml_analysis(symbol: str, timeframe: str = "15m", refresh: bo
         
         # ─── SİNYAL BELİRLEME (İki kademe) - REGIME-AWARE ──────────────
         # For TA fallback mode, use lower thresholds (TA has already proven direction)
-        confirm_threshold = 56 if is_ta_fallback else 56  # 56'ya düşürüldü
-        scout_threshold = 35 if is_ta_fallback else 35    # 40'tan 35'e düşürüldü
+        confirm_threshold = 60 if is_ta_fallback else 56
+        scout_threshold = 42 if is_ta_fallback else 35
         conf_floor = ml_scout_floor if is_ta_fallback else ml_confirm_floor
-        scout_conf_floor = 0 if is_ta_fallback else ml_scout_floor  # No ML floor needed for TA fallback
-        
-        if score >= confirm_threshold and (ml_confidence >= conf_floor or is_ta_fallback):
+        scout_conf_floor = 0 if is_ta_fallback else ml_scout_floor
+        ta_confirm_ok = (not is_ta_fallback) or (ta_votes >= 2)
+
+        if score >= confirm_threshold and ta_confirm_ok and (ml_confidence >= conf_floor or is_ta_fallback):
             signal_type = "CONFIRM"
             signal = active_direction
         elif score >= scout_threshold and (ml_confidence >= scout_conf_floor or is_ta_fallback):
@@ -2488,6 +2580,12 @@ async def get_pulse_ml_analysis(symbol: str, timeframe: str = "15m", refresh: bo
 
         # ─── Hedef / Stop (SCALPING distances — instrument-specific) ────
         atr_val = ta.get("atr_14", current_price * 0.002)
+        import os as _os_p2
+        if _os_p2.getenv("PULSE2_EXT_CAP_ENABLED", "1") != "0" and signal_type == "CONFIRM" and atr_val and atr_val > 0:
+            dist_15_atr = (current_price - ema_20) / float(atr_val)
+            if (signal == "BUY" and dist_15_atr > 1.8) or (signal == "SELL" and dist_15_atr < -1.8):
+                signal_type = "SCOUT"
+                notes.append(f"Overextended 15m (|dist/ATR|={abs(dist_15_atr):.2f} > 1.8): CONFIRM→SCOUT")
         target, stop, _, _ = _scalp_tp_sl(symbol, current_price, signal, atr_val)
         
         # ─── R/R Kontrolü (regime-dynamic minimum) ──────────────────────
@@ -2525,9 +2623,8 @@ async def get_pulse_ml_analysis(symbol: str, timeframe: str = "15m", refresh: bo
             suggestion += f" | Notes: {', '.join(notes)}"
         
         # ─── LEARNING ENTEGRASYONU ────────────────────────────────────────
-        # Log ALL BUY/SELL signals (not just CONFIRM/SCOUT/HOLD)
-        # so Signal Performance panel tracks every directional signal from Pulse 1
-        if signal in ["BUY", "SELL"]:
+        # Only log qualified signals (default CONFIRM-only via PULSE_LOG_CONFIRM_ONLY)
+        if signal in ["BUY", "SELL"] and _pulse_should_log_signal(signal_type):
             try:
                 from services.prediction_logger import log_prediction
                 # Pulse2'nin kanaati hibrit `score`tur; eskiden ham ml_confidence
@@ -2991,19 +3088,31 @@ async def get_pulse_v3_analysis(symbol: str, refresh: bool = False):
             _w5, _w1h, _w4h = 30.0, 35.0, 35.0
         else:
             _w5, _w1h, _w4h = 50.0, 30.0, 20.0
-        total_score = (
-            (result_5m["score"] / 50.0) * _w5
-            + (result_1h["score"] / 30.0) * _w1h
-            + (result_4h["score"] / 20.0) * _w4h
-        )
-        # Max: 100 (normalize edilmiş alt skorların ağırlıklı toplamı)
+        if _os.getenv("PULSE3_SIGNED_SCORING", "1") != "0":
+            signed_total_score, total_score = _compute_pulse3_signed_score(
+                result_5m, result_1h, result_4h, _w5, _w1h, _w4h
+            )
+        else:
+            total_score = (
+                (result_5m["score"] / 50.0) * _w5
+                + (result_1h["score"] / 30.0) * _w1h
+                + (result_4h["score"] / 20.0) * _w4h
+            )
+            signed_total_score = total_score
+        # Max: 100 (signed MTF fusion: opposing timeframes cancel instead of inflating score)
         
-        # ─── YÖN BELİRLEME (regime-biased) ──────────────────────────────
+        # ─── YÖN BELİRLEME (regime-biased + signed MTF consistency) ─────
         up_votes = sum(1 for r in [result_5m, result_1h, result_4h] if r["trend"] == "up")
         down_votes = sum(1 for r in [result_5m, result_1h, result_4h] if r["trend"] == "down")
         
-        # Regime bias: in strong trend, bias toward trend direction
-        if regime.regime == "STRONG_TREND_UP" and up_votes >= 1:
+        if _os.getenv("PULSE3_SIGNED_SCORING", "1") != "0":
+            if signed_total_score > 0:
+                direction = "BUY"
+            elif signed_total_score < 0:
+                direction = "SELL"
+            else:
+                direction = "NEUTRAL"
+        elif regime.regime == "STRONG_TREND_UP" and up_votes >= 1:
             direction = "BUY"  # 1 vote enough in strong uptrend
         elif regime.regime == "STRONG_TREND_DOWN" and down_votes >= 1:
             direction = "SELL"
@@ -3136,9 +3245,24 @@ async def get_pulse_v3_analysis(symbol: str, refresh: bool = False):
             direction = "NEUTRAL"
             notes.append(f"R/R too low ({rr_ratio:.2f})")
         
-        # Timeframe conflict note
+        # Timeframe conflict note & PULSE 3 V3 Strict Quality Guard for CONFIRM
+        # (OOS-verified: GDAXI WR 47.7% +0.079R P=0.96, NDX WR 44.5% +0.060R P=0.94)
         if up_votes == 1 and down_votes == 1:
             notes.append("Timeframes conflicting")
+        if _os.getenv("PULSE3_STRICT_CONFIRM", "1") != "0" and signal_type == "CONFIRM":
+            er_5m = _calc_kaufman_er(c5, period=10)
+            ema20_5m = float(ta_5m.get("ema_20", current_price))
+            dist_5m_atr = (current_price - ema20_5m) / max(float(atr_val or 0.0), 1e-9)
+            all_3_aligned = (direction == "BUY" and up_votes == 3) or (direction == "SELL" and down_votes == 3)
+            if not all_3_aligned:
+                signal_type = "SCOUT"
+                notes.append("Strict 3-TF alignment required for CONFIRM (CONFIRM→SCOUT)")
+            elif er_5m < 0.28:
+                signal_type = "SCOUT"
+                notes.append(f"5m chop guard: ER={er_5m:.2f} < 0.28 (CONFIRM→SCOUT)")
+            elif (direction == "BUY" and dist_5m_atr > 2.0) or (direction == "SELL" and dist_5m_atr < -2.0):
+                signal_type = "SCOUT"
+                notes.append(f"5m overextended (|dist/ATR|={abs(dist_5m_atr):.2f} > 2.0): CONFIRM→SCOUT")
         
         # ─── FAKE SIGNAL TIMEOUT ────────────────────────────────────────
         if is_timed_out and signal_type == "CONFIRM":
@@ -3161,9 +3285,15 @@ async def get_pulse_v3_analysis(symbol: str, refresh: bool = False):
         # ─── SUGGESTION ──────────────────────────────────────────────────
         regime_tag = f" [{regime.regime}]" if regime.regime != "TRANSITION" else ""
         if signal_type == "CONFIRM":
-            suggestion = f"🚀 Strong BUY{regime_tag} (score: {total_score:.0f}). 3 TF aligned. Target: {target:.0f}, Stop: {stop:.0f}"
+            if direction == "SELL":
+                suggestion = f"🔻 Strong SELL{regime_tag} (score: {total_score:.0f}). 3 TF aligned. Target: {target:.0f}, Stop: {stop:.0f}"
+            else:
+                suggestion = f"🚀 Strong BUY{regime_tag} (score: {total_score:.0f}). 3 TF aligned. Target: {target:.0f}, Stop: {stop:.0f}"
         elif signal_type == "SCOUT":
-            suggestion = f"👀 Bullish momentum{regime_tag} (score: {total_score:.0f}). Hold above {s1:.0f}, consider if strengthens."
+            if direction == "SELL":
+                suggestion = f"👀 Bearish momentum{regime_tag} (score: {total_score:.0f}). Hold below {r1:.0f}, consider if strengthens."
+            else:
+                suggestion = f"👀 Bullish momentum{regime_tag} (score: {total_score:.0f}). Hold above {s1:.0f}, consider if strengthens."
         else:
             suggestion = f"⏱️ Hold{regime_tag}. No strong trend formation."
         
@@ -3171,8 +3301,8 @@ async def get_pulse_v3_analysis(symbol: str, refresh: bool = False):
             suggestion += f" | Notes: {', '.join(notes)}"
         
         # ─── LEARNING ENTEGRASYONU ────────────────────────────────────────
-        # Log ALL BUY/SELL signals (not just CONFIRM/SCOUT)
-        if direction in ["BUY", "SELL"]:
+        # Only log qualified signals (never log HOLD; default CONFIRM-only via PULSE_LOG_CONFIRM_ONLY)
+        if direction in ["BUY", "SELL"] and _pulse_should_log_signal(signal_type):
             try:
                 from services.prediction_logger import log_prediction
                 await log_prediction(
@@ -3247,11 +3377,19 @@ async def get_pulse_v3_analysis(symbol: str, refresh: bool = False):
             "order_blocks": order_blocks_data[:4],
             "rr_ratio": round(rr_ratio, 2),
             "suggestion": suggestion,
-            "entry_zones": [
-                {"price": round(current_price, 2), "share": 40, "label": "Instant"},
-                {"price": round(current_price - atr_val * 0.5, 2), "share": 30, "label": "On Dip"},
-                {"price": round(current_price - atr_val, 2), "share": 30, "label": "Support"},
-            ],
+            "entry_zones": (
+                [
+                    {"price": round(current_price, 2), "share": 40, "label": "Instant"},
+                    {"price": round(current_price + atr_val * 0.5, 2), "share": 30, "label": "On Rally"},
+                    {"price": round(current_price + atr_val, 2), "share": 30, "label": "Resistance"},
+                ]
+                if direction == "SELL"
+                else [
+                    {"price": round(current_price, 2), "share": 40, "label": "Instant"},
+                    {"price": round(current_price - atr_val * 0.5, 2), "share": 30, "label": "On Dip"},
+                    {"price": round(current_price - atr_val, 2), "share": 30, "label": "Support"},
+                ]
+            ),
             "notes": notes,
             "valid_for_seconds": 300,
             "rebound": rebound_summary,

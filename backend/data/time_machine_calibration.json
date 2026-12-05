@@ -1,775 +1,406 @@
 {
  "_meta": {
-  "test": "TM-01 / TM-01b / DTS-03",
-  "date": "2026-11-04",
-  "plan": "1×ATR14 stop, 1R hedef, 24 bar ufuk, 1000 simülasyon",
-  "data": "NDX/XAUUSD/USOIL 5m broker arşivi",
-  "script": "research/zaman_makinesi_20261104/",
+  "test": "TM-03 (v3 Log-HAR GK + Blok-3 + Eşlenik) vs TM-01 (v1)",
+  "date": "2026-12-04",
+  "engine": "v3_loghar_gk_block3_anti",
+  "plan": "1×ATR14 stop, 1R hedef, 24 bar (5m) / 16 bar (15m GDAXI), 1000 simülasyon, sıfır sızıntı",
+  "data": "NDX/XAUUSD/USOIL 5m + GDAXI 15m broker arşivi",
   "dts03": "5m/15m/1h × NDX/DAX/XAU/USOIL × 3 ufuk; %90 kapsama 33/33 hücrede %88,2–91,7; Brier yalnız kısa ufukta tabanı geçiyor (11/33)"
+ },
+ "v3_vs_v1": {
+  "NDX": {
+   "tf": "5m",
+   "horizon_bars": 24,
+   "n": 904,
+   "v1_IS90_%": 1.709,
+   "v3_IS90_%": 1.3486,
+   "is90_gain_%": 21.09,
+   "v1_ECE_pt": 3.91,
+   "v3_ECE_pt": 0.89,
+   "ece_gain_%": 77.2,
+   "v1_brier": 0.25168,
+   "v3_brier": 0.24779,
+   "brier_iklim": 0.24982,
+   "v1_cov50_%": 62.7,
+   "v3_cov50_%": 52.9,
+   "v3_cov90_%": 90.6
+  },
+  "XAUUSD": {
+   "tf": "5m",
+   "horizon_bars": 24,
+   "n": 703,
+   "v1_IS90_%": 2.1805,
+   "v3_IS90_%": 1.8697,
+   "is90_gain_%": 14.25,
+   "v1_ECE_pt": 6.59,
+   "v3_ECE_pt": 0.94,
+   "ece_gain_%": 85.7,
+   "v1_brier": 0.25527,
+   "v3_brier": 0.24951,
+   "brier_iklim": 0.2499,
+   "v1_cov50_%": 59.3,
+   "v3_cov50_%": 56.8,
+   "v3_cov90_%": 90.9
+  },
+  "USOIL": {
+   "tf": "5m",
+   "horizon_bars": 24,
+   "n": 704,
+   "v1_IS90_%": 3.6909,
+   "v3_IS90_%": 3.4685,
+   "is90_gain_%": 6.03,
+   "v1_ECE_pt": 5.48,
+   "v3_ECE_pt": 1.21,
+   "ece_gain_%": 77.9,
+   "v1_brier": 0.25208,
+   "v3_brier": 0.24968,
+   "brier_iklim": 0.24989,
+   "v1_cov50_%": 57.1,
+   "v3_cov50_%": 53.4,
+   "v3_cov90_%": 92.2
+  },
+  "GDAXI": {
+   "tf": "15m",
+   "horizon_bars": 16,
+   "n": 1617,
+   "v1_IS90_%": 1.6553,
+   "v3_IS90_%": 1.4752,
+   "is90_gain_%": 10.88,
+   "v1_ECE_pt": 4.33,
+   "v3_ECE_pt": 2.4,
+   "ece_gain_%": 44.6,
+   "v1_brier": 0.25057,
+   "v3_brier": 0.24666,
+   "brier_iklim": 0.24791,
+   "v1_cov50_%": 58.8,
+   "v3_cov50_%": 57.8,
+   "v3_cov90_%": 91.1
+  },
+  "tum_5m": {
+   "n": 2311,
+   "v1_IS90_%": 2.4562,
+   "v3_IS90_%": 2.1529,
+   "is90_gain_%": 12.35,
+   "v1_ECE_pt": 4.7,
+   "v3_ECE_pt": 1.06,
+   "ece_gain_%": 77.4,
+   "v1_brier": 0.25289,
+   "v3_brier": 0.24889,
+   "brier_iklim": 0.24987
+  }
  },
  "olasilik": {
   "NDX": {
-   "brier": 0.2535360232936078,
-   "brier_iklim": 0.24978607372210587,
+   "brier": 0.24778603926991152,
+   "brier_iklim": 0.2498237919962409,
+   "brier_neither": 0.01070966592920354,
+   "kova_sapma_puan": 0.89,
    "kovalar": [
     [
-     32.7,
-     51.4,
-     183
+     43.2,
+     40.2,
+     169
     ],
     [
-     40.6,
-     50.0,
-     182
-    ],
-    [
-     42.9,
-     47.6,
+     48.7,
+     48.7,
      189
     ],
     [
-     44.4,
-     41.9,
-     179
+     49.2,
+     48.4,
+     128
     ],
     [
-     45.8,
-     41.6,
-     185
+     49.5,
+     50.0,
+     234
+    ],
+    [
+     49.7,
+     48.1,
+     129
+    ],
+    [
+     49.8,
+     49.0,
+     202
+    ],
+    [
+     49.9,
+     50.0,
+     262
+    ],
+    [
+     50.0,
+     50.3,
+     495
+    ]
+   ],
+   "n": 1808
+  },
+  "XAUUSD": {
+   "brier": 0.24950850711237554,
+   "brier_iklim": 0.24990085166397208,
+   "brier_neither": 0.012395388335704128,
+   "kova_sapma_puan": 0.94,
+   "kovalar": [
+    [
+     46.0,
+     44.8,
+     134
+    ],
+    [
+     48.8,
+     50.0,
+     138
+    ],
+    [
+     49.3,
+     50.0,
+     126
+    ],
+    [
+     49.6,
+     50.3,
+     145
+    ],
+    [
+     49.7,
+     50.0,
+     114
+    ],
+    [
+     49.8,
+     49.7,
+     155
+    ],
+    [
+     49.9,
+     46.9,
+     260
+    ],
+    [
+     50.0,
+     50.3,
+     334
+    ]
+   ],
+   "n": 1406
+  },
+  "USOIL": {
+   "brier": 0.24968423295454542,
+   "brier_iklim": 0.2498865048747418,
+   "brier_neither": 0.011678073863636366,
+   "kova_sapma_puan": 1.21,
+   "kovalar": [
+    [
+     44.2,
+     45.3,
+     139
+    ],
+    [
+     48.5,
+     48.1,
+     133
+    ],
+    [
+     49.1,
+     48.7,
+     150
+    ],
+    [
+     49.4,
+     51.3,
+     113
+    ],
+    [
+     49.5,
+     48.2,
+     85
+    ],
+    [
+     49.7,
+     47.7,
+     197
+    ],
+    [
+     49.8,
+     51.8,
+     137
+    ],
+    [
+     49.9,
+     50.5,
+     194
+    ],
+    [
+     50.0,
+     48.8,
+     260
+    ]
+   ],
+   "n": 1408
+  },
+  "GDAXI": {
+   "brier": 0.24665690136054425,
+   "brier_iklim": 0.2479056782661341,
+   "brier_neither": 0.06212854174397031,
+   "kova_sapma_puan": 2.4,
+   "kovalar": [
+    [
+     40.4,
+     35.8,
+     324
+    ],
+    [
+     45.5,
+     38.3,
+     321
     ],
     [
      47.1,
-     48.0,
-     177
+     42.9,
+     317
     ],
     [
-     48.3,
-     50.8,
-     187
+     48.1,
+     45.1,
+     324
+    ],
+    [
+     48.7,
+     48.8,
+     326
+    ],
+    [
+     49.1,
+     48.8,
+     252
+    ],
+    [
+     49.4,
+     49.0,
+     257
+    ],
+    [
+     49.5,
+     47.4,
+     323
+    ],
+    [
+     49.7,
+     49.9,
+     399
+    ],
+    [
+     50.0,
+     48.1,
+     391
+    ]
+   ],
+   "n": 3234
+  },
+  "tum": {
+   "brier": 0.2488882561661618,
+   "brier_iklim": 0.24986851026294019,
+   "brier_neither": 0.011517464301168324,
+   "kova_sapma_puan": 1.06,
+   "kovalar": [
+    [
+     44.2,
+     42.9,
+     434
+    ],
+    [
+     48.6,
+     50.4,
+     411
+    ],
+    [
+     49.2,
+     48.1,
+     441
+    ],
+    [
+     49.5,
+     49.2,
+     417
+    ],
+    [
+     49.6,
+     51.5,
+     266
+    ],
+    [
+     49.7,
+     47.7,
+     354
     ],
     [
      49.8,
      50.0,
-     190
+     494
     ],
     [
-     51.5,
-     48.7,
-     187
+     49.9,
+     49.0,
+     716
     ],
     [
-     54.8,
-     55.1,
-     187
+     50.0,
+     50.0,
+     1089
     ]
    ],
-   "n": 1846
-  },
-  "XAUUSD": {
-   "brier": 0.2541239971751412,
-   "brier_iklim": 0.2498723227680424,
-   "kovalar": [
-    [
-     33.3,
-     46.1,
-     141
-    ],
-    [
-     41.8,
-     44.2,
-     138
-    ],
-    [
-     43.9,
-     51.8,
-     141
-    ],
-    [
-     45.3,
-     51.4,
-     142
-    ],
-    [
-     46.6,
-     49.3,
-     144
-    ],
-    [
-     47.7,
-     47.6,
-     143
-    ],
-    [
-     48.9,
-     58.0,
-     138
-    ],
-    [
-     50.2,
-     43.8,
-     144
-    ],
-    [
-     52.1,
-     48.9,
-     141
-    ],
-    [
-     55.8,
-     47.9,
-     144
-    ]
-   ],
-   "n": 1416
-  },
-  "USOIL": {
-   "brier": 0.2516382623413258,
-   "brier_iklim": 0.24985627067663188,
-   "kovalar": [
-    [
-     32.9,
-     40.7,
-     140
-    ],
-    [
-     42.2,
-     44.8,
-     143
-    ],
-    [
-     44.3,
-     46.2,
-     143
-    ],
-    [
-     45.8,
-     57.4,
-     141
-    ],
-    [
-     47.1,
-     51.9,
-     133
-    ],
-    [
-     48.3,
-     52.7,
-     148
-    ],
-    [
-     49.5,
-     50.4,
-     141
-    ],
-    [
-     50.8,
-     47.6,
-     143
-    ],
-    [
-     52.5,
-     43.4,
-     143
-    ],
-    [
-     56.0,
-     53.1,
-     143
-    ]
-   ],
-   "n": 1418
-  },
-  "tum": {
-   "brier": 0.25313891773504277,
-   "brier_iklim": 0.24983563445101908,
-   "kovalar": [
-    [
-     32.9,
-     47.6,
-     464
-    ],
-    [
-     41.4,
-     46.6,
-     455
-    ],
-    [
-     43.5,
-     46.1,
-     451
-    ],
-    [
-     45.0,
-     49.2,
-     484
-    ],
-    [
-     46.4,
-     49.8,
-     466
-    ],
-    [
-     47.6,
-     48.7,
-     470
-    ],
-    [
-     48.9,
-     51.9,
-     474
-    ],
-    [
-     50.3,
-     47.5,
-     476
-    ],
-    [
-     52.0,
-     48.1,
-     466
-    ],
-    [
-     55.5,
-     51.5,
-     474
-    ]
-   ],
-   "n": 4680
+   "n": 4622
   }
  },
  "aralik": {
   "NDX": {
-   "n": 920,
-   "kapsama90_%": 90.32608695652173,
-   "kapsama50_%": 61.84782608695652,
-   "saatsiz_kapsama90_%": 90.76086956521739,
-   "saatsiz_kapsama50_%": 66.08695652173913,
-   "genislik90_medyan_%": 1.0277903591102606,
+   "n": 904,
+   "kapsama90_%": 90.59734513274337,
+   "kapsama50_%": 52.876106194690266,
+   "genislik90_medyan_%": 0.8452237962854569,
+   "IS90_%": 1.3486,
+   "IS50_%": 0.7622,
    "saatsiz_genislik90_medyan_%": 1.1851024162658792
   },
   "XAUUSD": {
-   "n": 706,
-   "kapsama90_%": 90.22662889518413,
-   "kapsama50_%": 59.490084985835686,
-   "saatsiz_kapsama90_%": 90.08498583569406,
-   "saatsiz_kapsama50_%": 61.47308781869688,
-   "genislik90_medyan_%": 1.3720456564076993,
+   "n": 703,
+   "kapsama90_%": 90.89615931721194,
+   "kapsama50_%": 56.75675675675676,
+   "genislik90_medyan_%": 1.2257091622328544,
+   "IS90_%": 1.8697,
+   "IS50_%": 1.04,
    "saatsiz_genislik90_medyan_%": 1.4072404828429654
   },
   "USOIL": {
-   "n": 707,
-   "kapsama90_%": 90.52333804809052,
-   "kapsama50_%": 56.85997171145686,
-   "saatsiz_kapsama90_%": 90.80622347949081,
-   "saatsiz_kapsama50_%": 59.4059405940594,
-   "genislik90_medyan_%": 2.2616589701965397,
+   "n": 704,
+   "kapsama90_%": 92.1875,
+   "kapsama50_%": 53.40909090909091,
+   "genislik90_medyan_%": 2.2279527724428494,
+   "IS90_%": 3.4685,
+   "IS50_%": 1.8389,
    "saatsiz_genislik90_medyan_%": 2.088292117058787
   },
+  "GDAXI": {
+   "n": 1617,
+   "kapsama90_%": 91.09461966604823,
+   "kapsama50_%": 57.82312925170068,
+   "genislik90_medyan_%": 1.0562471618553344,
+   "IS90_%": 1.4752,
+   "IS50_%": 0.8281,
+   "saatsiz_genislik90_medyan_%": 1.1646845476097738
+  },
   "tum": {
-   "n": 2333,
-   "kapsama90_%": 90.35576510930133,
-   "kapsama50_%": 59.622803257608226,
-   "saatsiz_kapsama90_%": 90.57008144020574,
-   "saatsiz_kapsama50_%": 62.66609515645092,
-   "genislik90_medyan_%": 1.3816270661753687,
+   "n": 2311,
+   "kapsama90_%": 91.1726525313717,
+   "kapsama50_%": 54.21895283427089,
+   "genislik90_medyan_%": 1.2215957670087414,
+   "IS90_%": 2.1529,
+   "IS50_%": 1.1747,
    "saatsiz_genislik90_medyan_%": 1.4564213349234605
   }
- },
- "tf_hucreleri": [
-  {
-   "tf": "15m",
-   "sym": "GDAXI",
-   "h": 4,
-   "n": 2356.0,
-   "kapsama90": 90.705,
-   "kapsama50": 54.711,
-   "saatsiz90": 89.261,
-   "genislik_%": 0.535,
-   "saatsiz_genislik_%": 0.563,
-   "brier": 0.221,
-   "brier_taban": 0.222,
-   "aralik_gecti": true,
-   "brier_gecti": true
-  },
-  {
-   "tf": "15m",
-   "sym": "GDAXI",
-   "h": 16,
-   "n": 2349.0,
-   "kapsama90": 89.144,
-   "kapsama50": 56.322,
-   "saatsiz90": 89.272,
-   "genislik_%": 1.159,
-   "saatsiz_genislik_%": 1.143,
-   "brier": 0.253,
-   "brier_taban": 0.249,
-   "aralik_gecti": true,
-   "brier_gecti": false
-  },
-  {
-   "tf": "15m",
-   "sym": "GDAXI",
-   "h": 32,
-   "n": 2245.0,
-   "kapsama90": 89.399,
-   "kapsama50": 54.744,
-   "saatsiz90": 89.354,
-   "genislik_%": 1.678,
-   "saatsiz_genislik_%": 1.634,
-   "brier": 0.252,
-   "brier_taban": 0.25,
-   "aralik_gecti": true,
-   "brier_gecti": false
-  },
-  {
-   "tf": "15m",
-   "sym": "NDX",
-   "h": 4,
-   "n": 2425.0,
-   "kapsama90": 89.237,
-   "kapsama50": 55.753,
-   "saatsiz90": 90.598,
-   "genislik_%": 0.612,
-   "saatsiz_genislik_%": 0.705,
-   "brier": 0.23,
-   "brier_taban": 0.226,
-   "aralik_gecti": true,
-   "brier_gecti": false
-  },
-  {
-   "tf": "15m",
-   "sym": "NDX",
-   "h": 16,
-   "n": 2362.0,
-   "kapsama90": 89.5,
-   "kapsama50": 56.52,
-   "saatsiz90": 89.162,
-   "genislik_%": 1.354,
-   "saatsiz_genislik_%": 1.445,
-   "brier": 0.254,
-   "brier_taban": 0.249,
-   "aralik_gecti": true,
-   "brier_gecti": false
-  },
-  {
-   "tf": "15m",
-   "sym": "NDX",
-   "h": 32,
-   "n": 2274.0,
-   "kapsama90": 89.05,
-   "kapsama50": 55.189,
-   "saatsiz90": 88.742,
-   "genislik_%": 2.051,
-   "saatsiz_genislik_%": 2.032,
-   "brier": 0.252,
-   "brier_taban": 0.25,
-   "aralik_gecti": true,
-   "brier_gecti": false
-  },
-  {
-   "tf": "15m",
-   "sym": "USOIL",
-   "h": 4,
-   "n": 2365.0,
-   "kapsama90": 91.036,
-   "kapsama50": 55.264,
-   "saatsiz90": 90.909,
-   "genislik_%": 1.21,
-   "saatsiz_genislik_%": 1.28,
-   "brier": 0.232,
-   "brier_taban": 0.236,
-   "aralik_gecti": true,
-   "brier_gecti": true
-  },
-  {
-   "tf": "15m",
-   "sym": "USOIL",
-   "h": 16,
-   "n": 2300.0,
-   "kapsama90": 91.652,
-   "kapsama50": 56.304,
-   "saatsiz90": 90.957,
-   "genislik_%": 2.631,
-   "saatsiz_genislik_%": 2.611,
-   "brier": 0.252,
-   "brier_taban": 0.25,
-   "aralik_gecti": true,
-   "brier_gecti": false
-  },
-  {
-   "tf": "15m",
-   "sym": "USOIL",
-   "h": 32,
-   "n": 2218.0,
-   "kapsama90": 91.389,
-   "kapsama50": 55.681,
-   "saatsiz90": 90.938,
-   "genislik_%": 3.842,
-   "saatsiz_genislik_%": 3.711,
-   "brier": 0.253,
-   "brier_taban": 0.25,
-   "aralik_gecti": true,
-   "brier_gecti": false
-  },
-  {
-   "tf": "15m",
-   "sym": "XAUUSD",
-   "h": 4,
-   "n": 2366.0,
-   "kapsama90": 88.715,
-   "kapsama50": 54.015,
-   "saatsiz90": 89.434,
-   "genislik_%": 0.58,
-   "saatsiz_genislik_%": 0.592,
-   "brier": 0.229,
-   "brier_taban": 0.23,
-   "aralik_gecti": true,
-   "brier_gecti": true
-  },
-  {
-   "tf": "15m",
-   "sym": "XAUUSD",
-   "h": 16,
-   "n": 2302.0,
-   "kapsama90": 89.835,
-   "kapsama50": 57.602,
-   "saatsiz90": 90.139,
-   "genislik_%": 1.28,
-   "saatsiz_genislik_%": 1.213,
-   "brier": 0.254,
-   "brier_taban": 0.25,
-   "aralik_gecti": false,
-   "brier_gecti": false
-  },
-  {
-   "tf": "15m",
-   "sym": "XAUUSD",
-   "h": 32,
-   "n": 2219.0,
-   "kapsama90": 89.86,
-   "kapsama50": 55.025,
-   "saatsiz90": 89.725,
-   "genislik_%": 1.881,
-   "saatsiz_genislik_%": 1.736,
-   "brier": 0.253,
-   "brier_taban": 0.25,
-   "aralik_gecti": false,
-   "brier_gecti": false
-  },
-  {
-   "tf": "1h",
-   "sym": "GDAXI",
-   "h": 4,
-   "n": 4438.0,
-   "kapsama90": 90.536,
-   "kapsama50": 55.566,
-   "saatsiz90": 90.288,
-   "genislik_%": 1.294,
-   "saatsiz_genislik_%": 1.208,
-   "brier": 0.22,
-   "brier_taban": 0.228,
-   "aralik_gecti": false,
-   "brier_gecti": true
-  },
-  {
-   "tf": "1h",
-   "sym": "GDAXI",
-   "h": 8,
-   "n": 4271.0,
-   "kapsama90": 90.096,
-   "kapsama50": 55.537,
-   "saatsiz90": 90.002,
-   "genislik_%": 1.83,
-   "saatsiz_genislik_%": 1.737,
-   "brier": 0.25,
-   "brier_taban": 0.248,
-   "aralik_gecti": false,
-   "brier_gecti": false
-  },
-  {
-   "tf": "1h",
-   "sym": "GDAXI",
-   "h": 24,
-   "n": 3605.0,
-   "kapsama90": 88.35,
-   "kapsama50": 52.621,
-   "saatsiz90": 88.96,
-   "genislik_%": 2.938,
-   "saatsiz_genislik_%": 3.025,
-   "brier": 0.254,
-   "brier_taban": 0.25,
-   "aralik_gecti": true,
-   "brier_gecti": false
-  },
-  {
-   "tf": "1h",
-   "sym": "NDX",
-   "h": 4,
-   "n": 7186.0,
-   "kapsama90": 89.827,
-   "kapsama50": 54.884,
-   "saatsiz90": 90.05,
-   "genislik_%": 1.395,
-   "saatsiz_genislik_%": 1.489,
-   "brier": 0.201,
-   "brier_taban": 0.212,
-   "aralik_gecti": true,
-   "brier_gecti": true
-  },
-  {
-   "tf": "1h",
-   "sym": "NDX",
-   "h": 8,
-   "n": 6914.0,
-   "kapsama90": 89.167,
-   "kapsama50": 55.713,
-   "saatsiz90": 88.935,
-   "genislik_%": 2.077,
-   "saatsiz_genislik_%": 2.131,
-   "brier": 0.238,
-   "brier_taban": 0.239,
-   "aralik_gecti": true,
-   "brier_gecti": true
-  },
-  {
-   "tf": "1h",
-   "sym": "NDX",
-   "h": 24,
-   "n": 5906.0,
-   "kapsama90": 88.825,
-   "kapsama50": 53.827,
-   "saatsiz90": 88.639,
-   "genislik_%": 3.722,
-   "saatsiz_genislik_%": 3.712,
-   "brier": 0.252,
-   "brier_taban": 0.25,
-   "aralik_gecti": true,
-   "brier_gecti": false
-  },
-  {
-   "tf": "1h",
-   "sym": "USOIL",
-   "h": 4,
-   "n": 7131.0,
-   "kapsama90": 90.282,
-   "kapsama50": 53.527,
-   "saatsiz90": 89.483,
-   "genislik_%": 2.61,
-   "saatsiz_genislik_%": 2.695,
-   "brier": 0.207,
-   "brier_taban": 0.221,
-   "aralik_gecti": true,
-   "brier_gecti": true
-  },
-  {
-   "tf": "1h",
-   "sym": "USOIL",
-   "h": 8,
-   "n": 6860.0,
-   "kapsama90": 90.364,
-   "kapsama50": 53.732,
-   "saatsiz90": 89.519,
-   "genislik_%": 3.811,
-   "saatsiz_genislik_%": 3.823,
-   "brier": 0.242,
-   "brier_taban": 0.243,
-   "aralik_gecti": true,
-   "brier_gecti": true
-  },
-  {
-   "tf": "1h",
-   "sym": "USOIL",
-   "h": 24,
-   "n": 5843.0,
-   "kapsama90": 88.944,
-   "kapsama50": 52.387,
-   "saatsiz90": 89.218,
-   "genislik_%": 6.664,
-   "saatsiz_genislik_%": 6.673,
-   "brier": 0.253,
-   "brier_taban": 0.25,
-   "aralik_gecti": true,
-   "brier_gecti": false
-  },
-  {
-   "tf": "1h",
-   "sym": "XAUUSD",
-   "h": 4,
-   "n": 7117.0,
-   "kapsama90": 89.659,
-   "kapsama50": 53.759,
-   "saatsiz90": 89.855,
-   "genislik_%": 1.037,
-   "saatsiz_genislik_%": 1.12,
-   "brier": 0.221,
-   "brier_taban": 0.224,
-   "aralik_gecti": true,
-   "brier_gecti": true
-  },
-  {
-   "tf": "1h",
-   "sym": "XAUUSD",
-   "h": 8,
-   "n": 6861.0,
-   "kapsama90": 90.001,
-   "kapsama50": 53.826,
-   "saatsiz90": 89.797,
-   "genislik_%": 1.524,
-   "saatsiz_genislik_%": 1.616,
-   "brier": 0.247,
-   "brier_taban": 0.246,
-   "aralik_gecti": true,
-   "brier_gecti": false
-  },
-  {
-   "tf": "1h",
-   "sym": "XAUUSD",
-   "h": 24,
-   "n": 5843.0,
-   "kapsama90": 89.406,
-   "kapsama50": 53.072,
-   "saatsiz90": 89.954,
-   "genislik_%": 2.82,
-   "saatsiz_genislik_%": 2.848,
-   "brier": 0.25,
-   "brier_taban": 0.25,
-   "aralik_gecti": true,
-   "brier_gecti": false
-  },
-  {
-   "tf": "5m",
-   "sym": "NDX",
-   "h": 12,
-   "n": 921.0,
-   "kapsama90": 91.097,
-   "kapsama50": 59.826,
-   "saatsiz90": 91.422,
-   "genislik_%": 0.727,
-   "saatsiz_genislik_%": 0.839,
-   "brier": 0.258,
-   "brier_taban": 0.25,
-   "aralik_gecti": true,
-   "brier_gecti": false
-  },
-  {
-   "tf": "5m",
-   "sym": "NDX",
-   "h": 48,
-   "n": 892.0,
-   "kapsama90": 89.798,
-   "kapsama50": 59.529,
-   "saatsiz90": 90.359,
-   "genislik_%": 1.635,
-   "saatsiz_genislik_%": 1.707,
-   "brier": 0.256,
-   "brier_taban": 0.25,
-   "aralik_gecti": true,
-   "brier_gecti": false
-  },
-  {
-   "tf": "5m",
-   "sym": "NDX",
-   "h": 96,
-   "n": 862.0,
-   "kapsama90": 89.443,
-   "kapsama50": 57.773,
-   "saatsiz90": 91.067,
-   "genislik_%": 2.514,
-   "saatsiz_genislik_%": 2.435,
-   "brier": 0.255,
-   "brier_taban": 0.25,
-   "aralik_gecti": true,
-   "brier_gecti": false
-  },
-  {
-   "tf": "5m",
-   "sym": "USOIL",
-   "h": 12,
-   "n": 720.0,
-   "kapsama90": 90.278,
-   "kapsama50": 56.25,
-   "saatsiz90": 89.722,
-   "genislik_%": 1.637,
-   "saatsiz_genislik_%": 1.676,
-   "brier": 0.25,
-   "brier_taban": 0.249,
-   "aralik_gecti": true,
-   "brier_gecti": false
-  },
-  {
-   "tf": "5m",
-   "sym": "USOIL",
-   "h": 48,
-   "n": 695.0,
-   "kapsama90": 90.791,
-   "kapsama50": 52.374,
-   "saatsiz90": 90.36,
-   "genislik_%": 3.297,
-   "saatsiz_genislik_%": 3.754,
-   "brier": 0.249,
-   "brier_taban": 0.25,
-   "aralik_gecti": true,
-   "brier_gecti": true
-  },
-  {
-   "tf": "5m",
-   "sym": "USOIL",
-   "h": 96,
-   "n": 673.0,
-   "kapsama90": 91.085,
-   "kapsama50": 54.978,
-   "saatsiz90": 89.896,
-   "genislik_%": 4.577,
-   "saatsiz_genislik_%": 5.398,
-   "brier": 0.248,
-   "brier_taban": 0.25,
-   "aralik_gecti": true,
-   "brier_gecti": true
-  },
-  {
-   "tf": "5m",
-   "sym": "XAUUSD",
-   "h": 12,
-   "n": 720.0,
-   "kapsama90": 91.111,
-   "kapsama50": 56.806,
-   "saatsiz90": 91.389,
-   "genislik_%": 0.973,
-   "saatsiz_genislik_%": 0.99,
-   "brier": 0.253,
-   "brier_taban": 0.249,
-   "aralik_gecti": true,
-   "brier_gecti": false
-  },
-  {
-   "tf": "5m",
-   "sym": "XAUUSD",
-   "h": 48,
-   "n": 696.0,
-   "kapsama90": 89.799,
-   "kapsama50": 58.764,
-   "saatsiz90": 90.517,
-   "genislik_%": 2.058,
-   "saatsiz_genislik_%": 2.017,
-   "brier": 0.252,
-   "brier_taban": 0.25,
-   "aralik_gecti": true,
-   "brier_gecti": false
-  },
-  {
-   "tf": "5m",
-   "sym": "XAUUSD",
-   "h": 96,
-   "n": 672.0,
-   "kapsama90": 88.244,
-   "kapsama50": 55.208,
-   "saatsiz90": 89.435,
-   "genislik_%": 3.046,
-   "saatsiz_genislik_%": 2.918,
-   "brier": 0.254,
-   "brier_taban": 0.25,
-   "aralik_gecti": true,
-   "brier_gecti": false
-  }
- ]
+ }
 }

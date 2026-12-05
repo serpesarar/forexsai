@@ -121,6 +121,10 @@ class TechnicalSnapshot:
     def get_conditions(self, direction: str) -> List[TechnicalCondition]:
         """Evaluate 8 technical conditions for the proposed direction."""
         conditions = []
+        if direction not in ("BUY", "SELL"):
+            return [
+                TechnicalCondition(name="direction_neutral", passed=False, value=0.0, detail="HOLD — directional checks skipped")
+            ]
         is_buy = direction == "BUY"
 
         # 1. EMA Stack (20 > 50 > 200 for BUY, opposite for SELL)
@@ -312,10 +316,11 @@ class MetaAnalysisEngine:
                     resp = await get_emel_analysis(symbol)
                     data = resp.dict() if hasattr(resp, 'dict') else resp
                 elif model_id == "smc":
-                    candles = get_candles(symbol, "1d", limit=50)
-                    if not candles or len(candles) < 20:
+                    # Use 1h intraday structure (not 1d daily candles) to align with EMEL & Pulse timeframes
+                    candles = get_candles(symbol, "1h", limit=100)
+                    if not candles or len(candles) < 30:
                         from services.market_data_service import get_ohlcv_data
-                        candles = await get_ohlcv_data(symbol, "1D", limit=50)
+                        candles = await get_ohlcv_data(symbol, "1h", limit=100)
                     if candles and len(candles) >= 20:
                         # return raw dict, wrap it to match standard
                         resp = await calculate_smc_with_gaps(symbol, candles)
@@ -472,13 +477,15 @@ class MetaAnalysisEngine:
 
             price = closes[-1] if closes else 0
 
-            # EMA calculations (alpha = 2 / (period + 1))
+            # EMA calculations (SMA-seeded standard EMA, alpha = 2 / (period + 1))
             def ema(data, period):
+                if not data:
+                    return 0.0
                 if len(data) < period:
-                    return data[-1] if data else 0
+                    return sum(data) / len(data)
                 alpha = 2.0 / (period + 1)
-                result = data[0]
-                for v in data[1:]:
+                result = sum(data[:period]) / period
+                for v in data[period:]:
                     result = alpha * v + (1 - alpha) * result
                 return result
 
@@ -596,7 +603,7 @@ class MetaAnalysisEngine:
 
             adx = calc_adx(highs, lows, closes)
 
-            # ATR
+            # ATR (Wilder's RMA smoothing, seeded with SMA of first `period` true ranges)
             def calc_atr(highs_l, lows_l, closes_l, period=14):
                 if len(highs_l) < 2:
                     return 0
@@ -606,7 +613,14 @@ class MetaAnalysisEngine:
                     high_close = abs(highs_l[i] - closes_l[i - 1])
                     low_close = abs(lows_l[i] - closes_l[i - 1])
                     tr_list.append(max(high_low, high_close, low_close))
-                return sum(tr_list[-period:]) / min(period, len(tr_list)) if tr_list else 0
+                if not tr_list:
+                    return 0
+                if len(tr_list) <= period:
+                    return sum(tr_list) / len(tr_list)
+                rma = sum(tr_list[:period]) / period
+                for tr_val in tr_list[period:]:
+                    rma = (rma * (period - 1) + tr_val) / period
+                return rma
 
             atr_14 = calc_atr(highs, lows, closes)
 
@@ -797,26 +811,73 @@ class MetaAnalysisEngine:
             _meta_cache[symbol] = (time.time(), hold_signal)
             return hold_signal
 
-        # === Determine majority direction ===
-        buy_count = sum(1 for s in available_signals if s.direction == "BUY")
-        sell_count = sum(1 for s in available_signals if s.direction == "SELL")
-        total_active = buy_count + sell_count
+        # === Determine consensus direction (de-correlated by model family) ===
+        # Grouping correlated scalp/hybrid models into 4 independent families prevents
+        # Pulse 1/2/3 from triple-voting on the exact same 5m candle flip.
+        import os as _os
+        if _os.getenv("META_FAMILY_VOTING", "1") != "0":
+            _FAMILIES = {
+                "scalp": ("pulse1", "pulse3"),
+                "ml_hybrid": ("ml", "pulse2"),
+                "structural": ("emel",),
+                "smc": ("smc",),
+            }
+            fam_buy = 0.0
+            fam_sell = 0.0
+            for _fam_members in _FAMILIES.values():
+                _m_sigs = [s for s in available_signals if s.model_id in _fam_members and s.direction in ("BUY", "SELL")]
+                if not _m_sigs:
+                    continue
+                _b_score = sum(max(1.0, float(s.confidence)) for s in _m_sigs if s.direction == "BUY")
+                _s_score = sum(max(1.0, float(s.confidence)) for s in _m_sigs if s.direction == "SELL")
+                if _b_score > _s_score:
+                    fam_buy += 1.0
+                elif _s_score > _b_score:
+                    fam_sell += 1.0
+            total_fam = fam_buy + fam_sell
+            if total_fam == 0:
+                return None
+            if fam_buy > fam_sell:
+                direction = "BUY"
+                agreement_ratio = fam_buy / total_fam
+                winning_families = fam_buy
+            elif fam_sell > fam_buy:
+                direction = "SELL"
+                agreement_ratio = fam_sell / total_fam
+                winning_families = fam_sell
+            else:
+                buy_conf = sum(s.confidence for s in available_signals if s.direction == "BUY")
+                sell_conf = sum(s.confidence for s in available_signals if s.direction == "SELL")
+                direction = "BUY" if buy_conf >= sell_conf else "SELL"
+                agreement_ratio = 0.5
+                winning_families = fam_buy if direction == "BUY" else fam_sell
 
-        if total_active == 0:
-            return None
-
-        if buy_count > sell_count:
-            direction = "BUY"
-            agreement_ratio = buy_count / total_active
-        elif sell_count > buy_count:
-            direction = "SELL"
-            agreement_ratio = sell_count / total_active
+            # Require >= 2 independent model families to agree (prevents pulse1+pulse3 solo hijack)
+            if _os.getenv("META_REQUIRE_2_FAMILIES", "1") != "0" and winning_families < 2.0:
+                logger.info(
+                    f"[MetaEngine] {symbol}: single-family signal blocked "
+                    f"(winning_families={winning_families:.0f} < 2) -> HOLD"
+                )
+                direction = "HOLD"
         else:
-            # Tie — use weighted confidence to break
-            buy_conf = sum(s.confidence for s in available_signals if s.direction == "BUY")
-            sell_conf = sum(s.confidence for s in available_signals if s.direction == "SELL")
-            direction = "BUY" if buy_conf >= sell_conf else "SELL"
-            agreement_ratio = 0.5
+            buy_count = sum(1 for s in available_signals if s.direction == "BUY")
+            sell_count = sum(1 for s in available_signals if s.direction == "SELL")
+            total_active = buy_count + sell_count
+
+            if total_active == 0:
+                return None
+
+            if buy_count > sell_count:
+                direction = "BUY"
+                agreement_ratio = buy_count / total_active
+            elif sell_count > buy_count:
+                direction = "SELL"
+                agreement_ratio = sell_count / total_active
+            else:
+                buy_conf = sum(s.confidence for s in available_signals if s.direction == "BUY")
+                sell_conf = sum(s.confidence for s in available_signals if s.direction == "SELL")
+                direction = "BUY" if buy_conf >= sell_conf else "SELL"
+                agreement_ratio = 0.5
 
         agreeing_models = [s.model_id for s in available_signals if s.direction == direction]
         current_combo = "+".join(sorted(agreeing_models))
@@ -833,25 +894,17 @@ class MetaAnalysisEngine:
         except Exception as e:
             logger.warning(f"[MetaEngine] Regime detection failed: {e}")
 
-        # === LAYER 2: Find best historical combination ===
+        # === LAYER 2: Look up historical performance of the CURRENT firing combination ===
+        # Never substitute an unrelated best_combo that is not firing; both the Toxic
+        # Confluence Gate and confidence boost must evaluate `current_combo` honestly.
         combos = await self.get_best_combinations(symbol, direction, regime, agreeing_models)
-        best_combo = combos[0] if combos else None
-
-        # If we have historical data and a better combo exists, prefer it
-        if best_combo and best_combo.combo_key != current_combo:
-            # Check if current combo is in the list
-            current_in_list = next(
-                (c for c in combos if c.combo_key == current_combo), None
-            )
-            if current_in_list and current_in_list.win_rate > 0.5:
-                best_combo = current_in_list
-
-        display_combo = best_combo.combo_key if best_combo and best_combo.combo_key else current_combo
+        current_combo_info = next((c for c in combos if c.combo_key == current_combo), None)
+        best_combo = current_combo_info
+        display_combo = current_combo
 
         # === DYNAMIC CONFLUENCE GATE (COMBINATORIAL TOXIC RULE BLOCKER) ===
-        # If the current combination historically performs terribly (win_rate < 40% with at least 5 signals),
+        # If the CURRENT combination historically performs terribly (win_rate < 40% with at least 5 signals),
         # force block the signal by changing direction to HOLD. Prevents false positive bleed.
-        current_combo_info = next((c for c in combos if c.combo_key == display_combo), None)
         if current_combo_info and current_combo_info.total_signals >= 5 and current_combo_info.win_rate < 0.40:
             logger.warning(
                 f"[MetaEngine] {symbol} {direction} BLOCKED by Confluence Gate. "

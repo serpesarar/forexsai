@@ -20,7 +20,16 @@ export interface TimeMachinePlanInput {
   tf?: TmTimeframe;
 }
 
-/** Ufuk-sonu fiyat bandı — /api/time-machine/{symbol}/band (DTS-03: %90 bant tüm TF/sembollerde kalibre). */
+export interface VolRegime {
+  multiplier: number;
+  slow_multiplier: number;
+  label: "calm" | "normal" | "elevated" | "high";
+  label_tr: string;
+  label_en: string;
+  engine: string;
+}
+
+/** Ufuk-sonu fiyat bandı — /api/time-machine/{symbol}/band (TM-03 v3: Log-HAR GK + Blok-3 + Eşlenik). */
 export interface RangeBand {
   symbol: string;
   tf: TmTimeframe;
@@ -39,6 +48,8 @@ export interface RangeBand {
   width_pct: number;
   pool_sessions: number;
   calibration: string;
+  vol_regime?: VolRegime | null;
+  bands?: number[][];
 }
 
 export interface TimeMachineResult {
@@ -72,6 +83,7 @@ export interface TimeMachineResult {
     avg_R: number;
     r_at_target: number;
     bands: number[][];
+    engine?: string;
   };
   history: {
     sessions: number;
@@ -81,14 +93,33 @@ export interface TimeMachineResult {
     close: number;
     avg_R: number | null;
   };
+  vol_regime?: VolRegime | null;
   verdict: string;
   notes: string[];
   note: string;
 }
 
 export interface TimeMachineCalibration {
-  _meta?: { test: string; date: string; plan: string; data: string };
-  olasilik?: Record<string, { brier: number; brier_iklim: number; n: number; kovalar: [number, number, number][] }>;
+  _meta?: { test: string; date: string; plan: string; data: string; engine?: string };
+  v3_vs_v1?: Record<
+    string,
+    {
+      n: number;
+      "v1_IS90_%"?: number;
+      "v3_IS90_%"?: number;
+      "is90_gain_%"?: number;
+      v1_ECE_pt?: number;
+      v3_ECE_pt?: number;
+      "ece_gain_%"?: number;
+      v1_brier?: number;
+      v3_brier?: number;
+      brier_iklim?: number;
+    }
+  >;
+  olasilik?: Record<
+    string,
+    { brier: number; brier_iklim: number; kova_sapma_puan?: number; n: number; kovalar: [number, number, number][] }
+  >;
   aralik?: Record<string, Record<string, number>>;
 }
 

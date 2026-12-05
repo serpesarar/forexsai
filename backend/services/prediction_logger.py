@@ -197,18 +197,31 @@ def _close_existing_signal(
     try:
         existing_factors: Dict[str, Any] = {}
         tp_already_hit = False
+        existing_created_at: Optional[str] = None
+        existing_entry_price: Optional[float] = None
+        existing_direction: str = ""
+        existing_timeframe: str = "15m"
         existing_result = (
             client.table("prediction_logs")
-            .select("factors, targets_hit")
+            .select("factors, targets_hit, created_at, ml_entry_price, ml_direction, timeframe")
             .eq("id", signal_id)
             .limit(1)
             .execute()
         )
         existing_rows = safe_get_data(existing_result) or []
         if existing_rows:
-            if isinstance(existing_rows[0].get("factors"), dict):
-                existing_factors = dict(existing_rows[0]["factors"])
-            raw_targets_hit = existing_rows[0].get("targets_hit")
+            row0 = existing_rows[0]
+            if isinstance(row0.get("factors"), dict):
+                existing_factors = dict(row0["factors"])
+            existing_created_at = row0.get("created_at")
+            if row0.get("ml_entry_price") is not None:
+                try:
+                    existing_entry_price = float(row0["ml_entry_price"])
+                except (TypeError, ValueError):
+                    existing_entry_price = None
+            existing_direction = str(row0.get("ml_direction") or "").upper().strip()
+            existing_timeframe = str(row0.get("timeframe") or "15m").lower().strip()
+            raw_targets_hit = row0.get("targets_hit")
             if isinstance(raw_targets_hit, str):
                 try:
                     import json as _json
@@ -219,15 +232,46 @@ def _close_existing_signal(
                 tp_already_hit = any(bool(v) for v in raw_targets_hit.values())
 
         import os as _os
+        # Flip Hysteresis Guard: prevent 5m/15m whipsaw noise from killing a newly opened
+        # signal minutes after entry (live autopsy: 60%+ of Pulse losses were premature flips).
+        if reason == "direction_flip" and not tp_already_hit and _os.getenv("SIGNAL_FLIP_MIN_HOLD_ENABLED", "1") != "0":
+            default_hold = 30 if existing_timeframe in ("30m", "1h", "4h", "1d") else 15
+            min_hold_min = int(_os.getenv("SIGNAL_FLIP_MIN_HOLD_MIN", str(default_hold)))
+            if min_hold_min > 0 and existing_created_at:
+                try:
+                    created_dt = datetime.fromisoformat(str(existing_created_at).replace("Z", "+00:00"))
+                    if created_dt.tzinfo is None:
+                        created_dt = created_dt.replace(tzinfo=timezone.utc)
+                    age_minutes = (datetime.now(timezone.utc) - created_dt).total_seconds() / 60.0
+                    if 0.0 <= age_minutes < min_hold_min:
+                        logger.info(
+                            f"🛡️ Flip hysteresis kept active signal {signal_id[:8]} "
+                            f"(age={age_minutes:.1f}m < min_hold={min_hold_min}m; blocked flip -> {new_direction})"
+                        )
+                        return False
+                except Exception:
+                    pass
+
         breakeven_enabled = _os.getenv("SIGNAL_BREAKEVEN_AFTER_TP1", "1") != "0"
 
         existing_factors["close_reason"] = reason
         existing_factors["replaced_by_direction"] = new_direction
 
+        flip_in_profit = False
+        if exit_price is not None and existing_entry_price is not None and existing_entry_price > 0:
+            if existing_direction == "BUY":
+                flip_in_profit = float(exit_price) > existing_entry_price
+            elif existing_direction == "SELL":
+                flip_in_profit = float(exit_price) < existing_entry_price
+
         if breakeven_enabled and tp_already_hit:
             final_status = "completed"
             final_reason = f"{reason}_after_tp"
             existing_factors["tp_hit_before_flip"] = True
+        elif reason == "direction_flip" and flip_in_profit:
+            # Profitable flip-close before TP1 is NOT a stop-loss hit; mark expired (neutral/profit)
+            final_status = "expired"
+            final_reason = f"{reason}_profit"
         else:
             final_status = "stopped"
             final_reason = reason

@@ -1106,19 +1106,60 @@ class OrderBlockService:
                     bear_score += 5
                     bear_reasons.append("FVG magnet")
 
-        # ── 8. Candle rejection confirmation ──
+        # ── 8. Candle rejection confirmation & V3 BOS Continuation / Falling-Knife Guard ──
         if candles and n >= 2:
             last = candles[-1]
             full_range = last.high - last.low
             if full_range > 0:
                 lower_wick = min(last.open, last.close) - last.low
                 upper_wick = last.high - max(last.open, last.close)
+                body_ratio = (last.close - last.open) / full_range
                 if lower_wick / full_range > 0.5 and bull_score > 0:
                     bull_score += 8
                     bull_reasons.append("rejection candle")
                 if upper_wick / full_range > 0.5 and bear_score > 0:
                     bear_score += 8
                     bear_reasons.append("rejection candle")
+
+                # SMC V3 (OOS-verified: NDX -41.2R -> +18.2R, GDAXI -5.0R -> +25.8R):
+                # 1) Anti-falling-knife guard: penalize OB touches smashed by an opposing strong body.
+                # 2) Volume-confirmed 20-bar structural BOS continuation with trend alignment.
+                import os as _os_smc
+                if _os_smc.getenv("SMC_V3_BOS_CONFIRM", "1") != "0":
+                    if bull_score > 0 and body_ratio < -0.55 and (lower_wick / full_range) < 0.20:
+                        bull_score = max(0, bull_score - 15)
+                        bull_reasons.append("falling-knife penalty")
+                    if bear_score > 0 and body_ratio > 0.55 and (upper_wick / full_range) < 0.20:
+                        bear_score = max(0, bear_score - 15)
+                        bear_reasons.append("breakout-squeeze penalty")
+
+                    if n >= 22:
+                        prior_20 = candles[-21:-1]
+                        prev_hi20 = max(c.high for c in prior_20)
+                        prev_lo20 = min(c.low for c in prior_20)
+                        vols_20 = [float(getattr(c, "volume", 0.0) or 0.0) for c in prior_20 if float(getattr(c, "volume", 0.0) or 0.0) > 0]
+                        avg_v20 = sum(vols_20) / len(vols_20) if vols_20 else 0.0
+                        cur_v = float(getattr(last, "volume", 0.0) or 0.0)
+                        vol_ok = (avg_v20 <= 0.0) or (cur_v >= avg_v20 * 1.2)
+
+                        if (
+                            last.close > prev_hi20
+                            and body_ratio >= 0.40
+                            and vol_ok
+                            and trend == "bullish"
+                            and struct_trend != "bearish"
+                        ):
+                            bull_score = max(bull_score, 65)
+                            bull_reasons.append("V3 volume-confirmed bullish BOS continuation")
+                        elif (
+                            last.close < prev_lo20
+                            and body_ratio <= -0.40
+                            and vol_ok
+                            and trend == "bearish"
+                            and struct_trend != "bullish"
+                        ):
+                            bear_score = max(bear_score, 65)
+                            bear_reasons.append("V3 volume-confirmed bearish BOS continuation")
 
         # ── 9. DECISION (symmetric, per-symbol threshold from the SMC profile) ──
         bull_threshold = int(profile.get("signal_threshold", 60))

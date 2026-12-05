@@ -7,10 +7,47 @@
  */
 
 import { useState } from "react";
-import { AlertTriangle, BellPlus, Hourglass, Loader2 } from "lucide-react";
+import { Activity, AlertTriangle, BellPlus, Hourglass, Loader2 } from "lucide-react";
 
 import { useCreatePlanAlerts } from "@/lib/api/alerts";
-import { type TimeMachineResult, type TmTimeframe, type TradeSide, useTimeMachine, useTimeMachineCalibration } from "@/lib/api/timeMachine";
+import {
+  type TimeMachineResult,
+  type TmTimeframe,
+  type TradeSide,
+  type VolRegime,
+  useTimeMachine,
+  useTimeMachineCalibration,
+} from "@/lib/api/timeMachine";
+import { useI18nStore } from "@/lib/i18n/store";
+
+const TM_UI = {
+  tr: {
+    regimePrefix: "Oynaklık Rejimi",
+    engineTag: "v3 · Log-HAR GK + Blok-3",
+    calibTitle: "Bu aracın geçmiş karnesi",
+    rangeReliable: "Fiyat aralığı kalibre (v3):",
+    rangeGain: "v1'e göre aralık keskinliği",
+    probHonest: "Olasılık kalibrasyonu (v3):",
+    probSummary: "ortalama kova sapması",
+    probCaveat: "Yön kehaneti vermez; hedef/stop oranlarını rejim-uyumlu dürüst olasılıkla verir.",
+    pointsUnit: "puan",
+    beatsBase: "tabanı geçti",
+    nearBase: "tabana yakın",
+  },
+  en: {
+    regimePrefix: "Volatility Regime",
+    engineTag: "v3 · Log-HAR GK + Block-3",
+    calibTitle: "Historical calibration scorecard",
+    rangeReliable: "Price range calibrated (v3):",
+    rangeGain: "interval sharpness gain vs v1",
+    probHonest: "Probability calibration (v3):",
+    probSummary: "mean bin error",
+    probCaveat: "Not a directional forecast; gives honest regime-adjusted hit probabilities.",
+    pointsUnit: "pt",
+    beatsBase: "beats baseline",
+    nearBase: "near baseline",
+  },
+} as const;
 
 const SYMBOLS = [
   { key: "NDX", label: "NASDAQ 100" },
@@ -92,21 +129,60 @@ function FanChart({ bands, entry, stop, target }: { bands: number[][]; entry: nu
   );
 }
 
-function CalibrationCard() {
+function VolRegimeBadge({ regime, lang }: { regime?: VolRegime | null; lang: "tr" | "en" }) {
+  if (!regime) return null;
+  const ui = TM_UI[lang];
+  const label = lang === "en" ? regime.label_en : regime.label_tr;
+  const tone =
+    regime.label === "calm"
+      ? "border-emerald-500/25 bg-emerald-500/10 text-emerald-300"
+      : regime.label === "normal"
+      ? "border-white/10 bg-white/[0.05] text-slate-200"
+      : regime.label === "elevated"
+      ? "border-amber-500/30 bg-amber-500/10 text-amber-300"
+      : "border-rose-500/30 bg-rose-500/10 text-rose-300";
+
+  return (
+    <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${tone}`}>
+      <Activity className="h-3 w-3" />
+      <span>{ui.regimePrefix}:</span>
+      <b className="font-mono tabular-nums">{regime.multiplier.toFixed(2)}×</b>
+      <span>{label}</span>
+    </span>
+  );
+}
+
+function CalibrationCard({ lang }: { lang: "tr" | "en" }) {
   const { data } = useTimeMachineCalibration();
+  const ui = TM_UI[lang];
   const p = data?.olasilik?.tum;
   const r = data?.aralik?.tum;
+  const cmp = data?.v3_vs_v1?.tum_5m;
   if (!p || !r) return null;
+  const beats = p.brier <= p.brier_iklim;
   return (
     <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-3 text-xs text-slate-300">
-      <div className="mb-1 flex items-center gap-1.5 font-medium text-amber-200"><AlertTriangle className="h-4 w-4" /> Bu aracın geçmiş karnesi ({data?._meta?.test})</div>
+      <div className="mb-1 flex items-center gap-1.5 font-medium text-amber-200">
+        <AlertTriangle className="h-4 w-4" /> {ui.calibTitle} ({data?._meta?.test})
+      </div>
       <p>
-        <b className="text-green-300">Fiyat aralığı güvenilir:</b> %90 aralık {r.n} geçmiş sorgunun %{r["kapsama90_%"].toFixed(1)}'inde tuttu
-        (saat-koşulsuz aralıktan daha dar: %{r["genislik90_medyan_%"].toFixed(2)} vs %{r["saatsiz_genislik90_medyan_%"].toFixed(2)}).
+        <b className="text-emerald-300">{ui.rangeReliable}</b> %90 → %{r["kapsama90_%"].toFixed(1)}, %50 → %{r["kapsama50_%"].toFixed(1)} (n={r.n})
+        {cmp?.["is90_gain_%"] !== undefined && (
+          <span className="ml-1 text-emerald-300 font-medium">
+            · {ui.rangeGain}: +{cmp["is90_gain_%"].toFixed(1)}%
+          </span>
+        )}
       </p>
       <p className="mt-1">
-        <b className="text-red-300">Olasılık meyli güvenilir değil:</b> "hedefe/stopa meyilli" sapmaları sabit %50'den iyi tahmin etmedi
-        (Brier {p.brier.toFixed(4)} vs taban {p.brier_iklim.toFixed(4)}, n={p.n}). "Yazı-tura" hükmü doğru; meyilleri gürültü say.
+        <b className={beats ? "text-emerald-300" : "text-amber-300"}>{ui.probHonest}</b>{" "}
+        Brier {p.brier.toFixed(4)} vs {p.brier_iklim.toFixed(4)} ({beats ? ui.beatsBase : ui.nearBase})
+        {p.kova_sapma_puan !== undefined && (
+          <span> · {ui.probSummary}: {p.kova_sapma_puan.toFixed(2)} {ui.pointsUnit}</span>
+        )}
+        {cmp?.["ece_gain_%"] !== undefined && (
+          <span className="ml-1 text-emerald-300 font-medium">(+{cmp["ece_gain_%"].toFixed(0)}%)</span>
+        )}
+        . {ui.probCaveat}
       </p>
     </div>
   );
@@ -132,6 +208,9 @@ function PlanAlertButton({ symbol, data, horizonMin }: { symbol: string; data: T
 }
 
 export default function TimeMachinePanel({ initialSymbol = "NDX" }: { initialSymbol?: string }) {
+  const locale = useI18nStore((s) => s.locale);
+  const lang: "tr" | "en" = locale === "en" ? "en" : "tr";
+  const ui = TM_UI[lang];
   const [symbol, setSymbol] = useState(initialSymbol);
   const [side, setSide] = useState<TradeSide>("buy");
   const [stopAtr, setStopAtr] = useState(1);
@@ -144,12 +223,13 @@ export default function TimeMachinePanel({ initialSymbol = "NDX" }: { initialSym
   return (
     <section className="rounded-2xl border border-white/10 bg-slate-900/60 p-4 shadow-xl backdrop-blur sm:p-6">
       <header className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Hourglass className="h-5 w-5 text-indigo-400" />
           <h2 className="text-lg font-semibold text-white">Zaman Makinesi — kaç pips gidebilir?</h2>
+          <VolRegimeBadge regime={data?.vol_regime} lang={lang} />
           {isFetching && <Loader2 className="h-4 w-4 animate-spin text-slate-400" />}
         </div>
-        <span className="text-[11px] text-slate-500">yöntem: day-trader-skill / trader-timemachine (MIT)</span>
+        <span className="text-[11px] text-slate-400">{ui.engineTag}</span>
       </header>
 
       <div className="mb-4 flex flex-col gap-2">
@@ -194,7 +274,7 @@ export default function TimeMachinePanel({ initialSymbol = "NDX" }: { initialSym
             </p>
           </div>
           <PlanAlertButton symbol={symbol} data={data} horizonMin={horizonMin} />
-          <CalibrationCard />
+          <CalibrationCard lang={lang} />
           <p className="text-[11px] text-slate-500">{data.note}</p>
         </div>
       )}

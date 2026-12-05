@@ -461,14 +461,15 @@ class FVGDetector:
                 if gap_size < min_gap or gap_size > max_gap:
                     continue
 
-                # Check if filled using ONLY the last candle (no future look-ahead)
-                last_candle = candles[-1]
-                filled = last_candle.low <= c_prev2.high
+                # Check fill across all subsequent historical candles up to current bar (causal: <= candles[-1])
+                subsequent = candles[i + 1 :]
+                min_sub_low = min((c.low for c in subsequent), default=c_current.low)
+                filled = bool(subsequent) and (min_sub_low <= c_prev2.high)
                 fill_pct = 0.0
                 if filled:
                     fill_pct = 100.0
-                elif last_candle.low < c_current.low:
-                    fill_pct = min(100, ((c_current.low - last_candle.low) / gap_size) * 100)
+                elif subsequent and min_sub_low < c_current.low:
+                    fill_pct = min(100.0, ((c_current.low - min_sub_low) / gap_size) * 100.0)
 
                 fvg_list.append(FVG(
                     index=i,
@@ -487,14 +488,15 @@ class FVGDetector:
                 if gap_size < min_gap or gap_size > max_gap:
                     continue
 
-                # Check if filled using ONLY the last candle (no future look-ahead)
-                last_candle = candles[-1]
-                filled = last_candle.high >= c_prev2.low
+                # Check fill across all subsequent historical candles up to current bar (causal: <= candles[-1])
+                subsequent = candles[i + 1 :]
+                max_sub_high = max((c.high for c in subsequent), default=c_current.high)
+                filled = bool(subsequent) and (max_sub_high >= c_prev2.low)
                 fill_pct = 0.0
                 if filled:
                     fill_pct = 100.0
-                elif last_candle.high > c_current.high:
-                    fill_pct = min(100, ((last_candle.high - c_current.high) / gap_size) * 100)
+                elif subsequent and max_sub_high > c_current.high:
+                    fill_pct = min(100.0, ((max_sub_high - c_current.high) / gap_size) * 100.0)
 
                 fvg_list.append(FVG(
                     index=i,
@@ -582,16 +584,16 @@ class OrderBlockDetector:
                         score = min(100, score + 10)
                     strength = "strong" if score > 70 else "moderate" if score > 50 else "weak"
                     
-                    # Check tested/mitigated using ONLY the current (last) candle
-                    # Mitigated = CLOSE below zone (confirmed break)
-                    # Tested = wick into zone OR sweep below zone with close back inside
-                    last_candle = candles[-1]
+                    # Check tested/mitigated across ALL subsequent bars after displacement (i+2..end)
+                    # Prevents broken ghost zones from resurrecting once price bounces back above them.
                     tested = False
                     mitigated = False
-                    if last_candle.close < c_current.low:
-                        mitigated = True
-                    elif last_candle.low <= c_current.high:
-                        tested = True
+                    for fut in candles[i + 2 :]:
+                        if fut.close < c_current.low:
+                            mitigated = True
+                            break
+                        if fut.low <= c_current.high:
+                            tested = True
                     
                     ob_list.append(OrderBlock(
                         index=i,
@@ -616,16 +618,15 @@ class OrderBlockDetector:
                         score = min(100, score + 10)
                     strength = "strong" if score > 70 else "moderate" if score > 50 else "weak"
                     
-                    # Check tested/mitigated using ONLY the current (last) candle
-                    # Mitigated = CLOSE above zone (confirmed break)
-                    # Tested = wick into zone OR sweep above zone with close back inside
-                    last_candle = candles[-1]
+                    # Check tested/mitigated across ALL subsequent bars after displacement (i+2..end)
                     tested = False
                     mitigated = False
-                    if last_candle.close > c_current.high:
-                        mitigated = True
-                    elif last_candle.high >= c_current.low:
-                        tested = True
+                    for fut in candles[i + 2 :]:
+                        if fut.close > c_current.high:
+                            mitigated = True
+                            break
+                        if fut.high >= c_current.low:
+                            tested = True
                     
                     ob_list.append(OrderBlock(
                         index=i,

@@ -1882,7 +1882,7 @@ async def get_ml_prediction(symbol: str, enabled_factors: list = None, strategy:
         from services.error_analysis_service import apply_learning_feedback
         factors = {
             "rsi_14": ta.get("rsi_14"),
-            "macd_histogram": ta.get("macd_histogram"),
+            "macd_histogram": ta.get("macd_hist", ta.get("macd_histogram")),
             "volume_ratio": ta.get("volume_ratio", 1.0),
             "volatility": vol,
             "trend_score": trend_score,
@@ -2024,26 +2024,23 @@ async def get_ml_prediction(symbol: str, enabled_factors: list = None, strategy:
         # EKSİK #2: MTF Hard Veto
         # ═══════════════════════════════════════════════════════════════
         if direction != "HOLD":
-            mtf_data = {}
-            # MTF verisi varsa kullan (mtf_analysis'den geliyorsa)
-            if 'mtf_analysis' in dir() and mtf_analysis:
-                mtf_data = mtf_analysis
-            elif 'ta' in dir() and ta:
-                # Basit MTF approximation
+            # Preserve real fetched mtf_data (previously wiped by `mtf_data = {}` + typo `mtf_analysis`)
+            mtf_check_payload = mtf_data if isinstance(mtf_data, dict) and mtf_data else {}
+            if not mtf_check_payload and ta:
                 trend_up = ta.get('ema_20', 0) > ta.get('ema_50', 0) > ta.get('ema_200', 0)
                 trend_down = ta.get('ema_20', 0) < ta.get('ema_50', 0) < ta.get('ema_200', 0)
-                mtf_data = {
+                mtf_check_payload = {
                     '4H': {
                         'trend': 'UP' if trend_up else ('DOWN' if trend_down else 'NEUTRAL'),
                         'confidence': abs(trend_score) / 100 if trend_score else 0.5
                     }
                 }
             
-            if mtf_data:
-                mtf_check = validate_mtf_consensus(normalized_symbol, direction, mtf_data)
+            if mtf_check_payload:
+                mtf_check = validate_mtf_consensus(normalized_symbol, direction, mtf_check_payload)
                 
                 if not mtf_check['allowed']:
-                    # Dashboard mode: warn but don't force HOLD
+                    # Dashboard mode: warn and penalize confidence (checked against degraded floor below)
                     confidence = max(confidence * 0.75, 35)
                     reasoning.append(f"⚠️ MTF: {mtf_check['reason']}")
                     logger.info(f"MTF warning (not blocking): {direction}")
@@ -2057,19 +2054,27 @@ async def get_ml_prediction(symbol: str, enabled_factors: list = None, strategy:
         if direction != "HOLD":
             try:
                 from services.error_analysis_service import get_symbol_performance
-                perf_data = await get_symbol_performance(normalized_symbol) if 'await' in dir() else None
-            except:
+                perf_data = await get_symbol_performance(normalized_symbol)
+            except Exception:
                 perf_data = None
             
             threshold_info = get_adaptive_threshold(normalized_symbol, engine_strategy, perf_data)
             adaptive_min = threshold_info['threshold'] * 100
             
             if confidence < adaptive_min:
-                # Dashboard mode: warn but don't force HOLD
                 reasoning.append(f"⚠️ Confidence {confidence:.0f}% < Adaptif threshold {adaptive_min:.0f}%")
                 if threshold_info.get('reason'):
                     reasoning.append(f"   ({threshold_info['reason']})")
-                confidence = max(confidence, adaptive_min * 0.8)  # Bump slightly to show signal
+                # Never artificially inflate degraded confidence upwards; convert deeply degraded
+                # signals below floor into HOLD so junk <42% trades are not emitted.
+                degraded_floor = float(os.getenv("ML_DEGRADED_CONF_FLOOR", "42.0"))
+                if confidence < degraded_floor:
+                    logger.info(
+                        f"ML degraded confidence guard: {normalized_symbol} {direction} "
+                        f"({confidence:.1f}% < {degraded_floor:.1f}%) -> HOLD"
+                    )
+                    direction = "HOLD"
+                    reasoning.append(f"🛑 Güven eşiği altı ({confidence:.0f}% < {degraded_floor:.0f}%) → HOLD")
         
         # ═══════════════════════════════════════════════════════════════
         # EKSİK #5: Pattern Conflict Resolution (pattern varsa)

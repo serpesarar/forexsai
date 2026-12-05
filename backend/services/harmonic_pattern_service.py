@@ -151,12 +151,26 @@ def _indices_between(start_idx: int, end_idx: int) -> List[int]:
     return list(range(lo, hi + 1))
 
 
+def _price_decimals(price: float) -> int:
+    ap = abs(price)
+    if ap == 0:
+        return 2
+    if ap < 5.0:
+        return 5
+    if ap < 20.0:
+        return 4
+    return 2
+
+
 def _serialize_point(point: Dict[str, Any]) -> Dict[str, Any]:
-    return {"time": point["time"], "price": round(point["price"], 4), "type": point["type"], "index": point["index"]}
+    dec = max(4, _price_decimals(float(point["price"])))
+    return {"time": point["time"], "price": round(point["price"], dec), "type": point["type"], "index": point["index"]}
 
 
 def _build_pattern(pattern_type: str, definition: Dict[str, Any], timeframe: str, direction: str, confidence: int, status: str, candle_indices: List[int], points: Dict[str, Dict[str, Any]], target_price: float | None = None, stop_loss: float | None = None, fib_ratios: Dict[str, float] | None = None, projected: Dict[str, Any] | None = None, invalidation_price: float | None = None) -> Dict[str, Any]:
     signal = direction.lower()
+    ref_price = next((float(p["price"]) for p in points.values() if p.get("price")), 100.0)
+    dec = _price_decimals(ref_price)
     pattern: Dict[str, Any] = {
         "type": pattern_type,
         "name": definition["name"],
@@ -172,19 +186,16 @@ def _build_pattern(pattern_type: str, definition: Dict[str, Any], timeframe: str
         "points": {label: _serialize_point(point) for label, point in points.items()},
     }
     if target_price is not None:
-        pattern["target_price"] = round(target_price, 2)
+        pattern["target_price"] = round(target_price, dec)
     if stop_loss is not None:
-        pattern["stop_loss"] = round(stop_loss, 2)
+        pattern["stop_loss"] = round(stop_loss, dec)
     if fib_ratios is not None:
         pattern["fib_ratios"] = fib_ratios
     if projected is not None:
         pattern["projected_d"] = projected
-    # Kesin bozulma seviyesi: fiyat bu seviyeyi (yön aleyhine) geçerse formasyon
-    # geçersizdir. Verilmemişse stop_loss aynı rolü üstlenir (klasik formasyonlar
-    # ve tamamlanmış harmonikler için stop = yapının ihlal seviyesi).
     effective_invalidation = invalidation_price if invalidation_price is not None else stop_loss
     if effective_invalidation is not None:
-        pattern["invalidation_price"] = round(effective_invalidation, 2)
+        pattern["invalidation_price"] = round(effective_invalidation, dec)
     return pattern
 
 
@@ -215,84 +226,225 @@ def _dedupe_classics(patterns: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     return unique
 
 
+_RETRACEMENT_HARMONICS = {"GARTLEY", "BAT"}
+_C_INSIDE_A_HARMONICS = {"GARTLEY", "BAT", "BUTTERFLY", "CRAB", "DEEP_CRAB"}
+
+
 def _detect_harmonic_patterns(candles: List[Dict[str, Any]], timeframe: str, deviation: float, fib_tolerance: float, min_confidence: float) -> List[Dict[str, Any]]:
     pivots = _find_pivots(candles, deviation)
     if len(pivots) < 4:
         return []
     patterns: List[Dict[str, Any]] = []
     max_idx = len(pivots)
+    n_candles = len(candles)
+
     for xi in range(max_idx - 3):
         x_point = pivots[xi]
+        is_bull = x_point["type"] == "low"
+        direction = "BULLISH" if is_bull else "BEARISH"
+        xp = x_point["price"]
+
         for ai in range(xi + 1, min(xi + 4, max_idx)):
             a_point = pivots[ai]
             if x_point["type"] == a_point["type"]:
                 continue
-            xa = abs(a_point["price"] - x_point["price"])
-            if xa == 0:
+            ap = a_point["price"]
+            # Enforce true impulse polarity (Bullish: X low -> A high; Bearish: X high -> A low)
+            if is_bull and ap <= xp:
                 continue
+            if (not is_bull) and ap >= xp:
+                continue
+            xa = abs(ap - xp)
+            if xa <= 1e-12:
+                continue
+
             for bi in range(ai + 1, min(ai + 4, max_idx)):
                 b_point = pivots[bi]
                 if b_point["type"] == a_point["type"]:
                     continue
-                ab = abs(b_point["price"] - a_point["price"])
-                if ab == 0:
+                bp = b_point["price"]
+                # B must retrace XA without breaking X
+                if is_bull and not (xp < bp < ap):
+                    continue
+                if (not is_bull) and not (ap < bp < xp):
+                    continue
+                ab = abs(bp - ap)
+                if ab <= 1e-12:
                     continue
                 ab_ratio = ab / xa
+
                 for ci in range(bi + 1, min(bi + 4, max_idx)):
                     c_point = pivots[ci]
                     if c_point["type"] == b_point["type"]:
                         continue
-                    bc = abs(c_point["price"] - b_point["price"])
-                    if bc == 0:
+                    cp = c_point["price"]
+                    # C must move away from B in the XA direction
+                    if is_bull and cp <= bp:
+                        continue
+                    if (not is_bull) and cp >= bp:
+                        continue
+                    bc = abs(cp - bp)
+                    if bc <= 1e-12:
                         continue
                     bc_ratio = bc / ab
+
                     for di in range(ci + 1, min(ci + 4, max_idx)):
                         d_point = pivots[di]
                         if d_point["type"] == c_point["type"]:
                             continue
-                        cd = abs(d_point["price"] - c_point["price"])
-                        ad = abs(d_point["price"] - x_point["price"])
-                        cd_ratio = cd / bc if bc > 0 else 0
-                        xd_ratio = ad / xa if xa > 0 else 0
+                        dp = d_point["price"]
+                        # D must retrace/extend from C back toward/beyond X
+                        if is_bull and not (dp < cp and dp < ap):
+                            continue
+                        if (not is_bull) and not (dp > cp and dp > ap):
+                            continue
+
+                        cd = abs(dp - cp)
+                        cd_ratio = cd / bc
+                        # Standard Carney XA retracement/extension is measured FROM A: |A - D| / |A - X|
+                        ad_xa_ratio = abs(ap - dp) / xa
+                        xc = abs(cp - xp)
+                        cd_xc_ratio = abs(cp - dp) / xc if xc > 1e-12 else 0.0
+
                         for pattern_type, definition in HARMONIC_PATTERNS.items():
+                            # Enforce structural C-vs-A rule (C must not violate A for Gartley/Bat/Butterfly/Crab)
+                            if pattern_type in _C_INSIDE_A_HARMONICS:
+                                if is_bull and cp > ap:
+                                    continue
+                                if (not is_bull) and cp < ap:
+                                    continue
+                            # Enforce structural D-vs-X rule (Gartley/Bat D must stay inside X)
+                            if pattern_type in _RETRACEMENT_HARMONICS:
+                                if is_bull and dp <= xp:
+                                    continue
+                                if (not is_bull) and dp >= xp:
+                                    continue
+
                             if not _in_range(ab_ratio, definition["B"], fib_tolerance) or not _in_range(bc_ratio, definition["C"], fib_tolerance):
                                 continue
-                            d_xa_ok = _in_range(xd_ratio, definition["D_XA"], fib_tolerance)
+
+                            # Cypher measures D as 0.786 retracement of XC; all others measure D from A vs XA
+                            effective_xd = cd_xc_ratio if pattern_type == "CYPHER" else ad_xa_ratio
+                            d_xa_ok = _in_range(effective_xd, definition["D_XA"], fib_tolerance)
                             d_bc_ok = _in_range(cd_ratio, definition["D_BC"], fib_tolerance)
-                            if not d_xa_ok and not d_bc_ok:
+                            # Require primary XA (or XC for Cypher) structural ratio match
+                            if not d_xa_ok:
                                 continue
-                            scores = [_range_score(ab_ratio, definition["B"]), _range_score(bc_ratio, definition["C"])]
-                            if d_xa_ok:
-                                scores.append(_range_score(xd_ratio, definition["D_XA"]))
+
+                            scores = [
+                                _range_score(ab_ratio, definition["B"]),
+                                _range_score(bc_ratio, definition["C"]),
+                                _range_score(effective_xd, definition["D_XA"]),
+                            ]
                             if d_bc_ok:
                                 scores.append(_range_score(cd_ratio, definition["D_BC"]))
                             confidence = int(round(sum(scores) / len(scores)))
+                            # Small penalty if secondary BC projection doesn't align
+                            if not d_bc_ok:
+                                confidence = max(0, confidence - 6)
                             if confidence < min_confidence:
                                 continue
-                            direction = "BULLISH" if x_point["type"] == "low" else "BEARISH"
-                            ad_leg = abs(d_point["price"] - a_point["price"])
-                            target_price = d_point["price"] + ad_leg * 0.618 if direction == "BULLISH" else d_point["price"] - ad_leg * 0.618
-                            stop_loss = d_point["price"] - abs(d_point["price"] - x_point["price"]) * 0.1 if direction == "BULLISH" else d_point["price"] + abs(d_point["price"] - x_point["price"]) * 0.1
-                            patterns.append(_build_pattern(pattern_type, definition, timeframe, direction, confidence, "COMPLETED", _indices_between(x_point["index"], d_point["index"]), {"X": x_point, "A": a_point, "B": b_point, "C": c_point, "D": d_point}, target_price, stop_loss, {"ab": round(ab_ratio, 3), "bc": round(bc_ratio, 3), "cd": round(cd_ratio, 3), "xd": round(xd_ratio, 3)}))
-                    if ci >= max_idx - 10:
+
+                            ad_leg = abs(dp - ap)
+                            target_price = dp + ad_leg * 0.618 if is_bull else dp - ad_leg * 0.618
+                            if pattern_type in _RETRACEMENT_HARMONICS:
+                                # Structural invalidation for Gartley/Bat is just beyond X
+                                stop_loss = xp - xa * 0.05 if is_bull else xp + xa * 0.05
+                            else:
+                                # Extension harmonics (Butterfly/Crab/Shark/Cypher): stop beyond D + 10% of XA
+                                stop_loss = dp - xa * 0.10 if is_bull else dp + xa * 0.10
+
+                            patterns.append(
+                                _build_pattern(
+                                    pattern_type,
+                                    definition,
+                                    timeframe,
+                                    direction,
+                                    confidence,
+                                    "COMPLETED",
+                                    _indices_between(x_point["index"], d_point["index"]),
+                                    {"X": x_point, "A": a_point, "B": b_point, "C": c_point, "D": d_point},
+                                    target_price,
+                                    stop_loss,
+                                    {
+                                        "ab": round(ab_ratio, 3),
+                                        "bc": round(bc_ratio, 3),
+                                        "cd": round(cd_ratio, 3),
+                                        "xd": round(effective_xd, 3),
+                                    },
+                                    invalidation_price=stop_loss,
+                                )
+                            )
+
+                    # Forming pattern projection (only near the right edge of the chart)
+                    if ci >= max_idx - 6:
                         for pattern_type, definition in HARMONIC_PATTERNS.items():
+                            if pattern_type in _C_INSIDE_A_HARMONICS:
+                                if is_bull and cp > ap:
+                                    continue
+                                if (not is_bull) and cp < ap:
+                                    continue
                             if not _in_range(ab_ratio, definition["B"], fib_tolerance) or not _in_range(bc_ratio, definition["C"], fib_tolerance):
                                 continue
-                            confidence = int(round((_range_score(ab_ratio, definition["B"]) + _range_score(bc_ratio, definition["C"])) / 2 * 0.7))
+                            confidence = int(round((_range_score(ab_ratio, definition["B"]) + _range_score(bc_ratio, definition["C"])) / 2 * 0.72))
                             if confidence < min_confidence:
                                 continue
                             d_xa_ideal = definition["D_XA"]["ideal"]
-                            projected_price = a_point["price"] - xa * d_xa_ideal if a_point["price"] > x_point["price"] else a_point["price"] + xa * d_xa_ideal
+                            if pattern_type == "CYPHER":
+                                xc = abs(cp - xp)
+                                projected_price = cp - xc * d_xa_ideal if is_bull else cp + xc * d_xa_ideal
+                                d_xa_limit = definition["D_XA"]["max"] + fib_tolerance
+                                invalidation_price_val = cp - xc * d_xa_limit if is_bull else cp + xc * d_xa_limit
+                            else:
+                                projected_price = ap - xa * d_xa_ideal if is_bull else ap + xa * d_xa_ideal
+                                d_xa_limit = definition["D_XA"]["max"] + fib_tolerance
+                                invalidation_price_val = ap - xa * d_xa_limit if is_bull else ap + xa * d_xa_limit
+
+                            # Skip forming patterns already invalidated by bars after C
+                            post_c = candles[c_point["index"] + 1:]
+                            if post_c:
+                                if is_bull and min(b["close"] for b in post_c) < invalidation_price_val:
+                                    continue
+                                if (not is_bull) and max(b["close"] for b in post_c) > invalidation_price_val:
+                                    continue
+
                             duration = c_point["index"] - b_point["index"]
-                            projected_index = min(len(candles) - 1, c_point["index"] + max(duration, 1))
-                            synthetic_d = {"time": candles[projected_index]["time"], "price": projected_price, "high": projected_price, "low": projected_price, "type": "low" if c_point["type"] == "high" else "high", "index": projected_index}
-                            direction = "BULLISH" if x_point["type"] == "low" else "BEARISH"
-                            # Bozulma: fiyat D için izin verilen en uç XA uzantısını (max + tolerans)
-                            # aşarsa PRZ geçersiz olur → formasyon kesin bozulmuştur.
-                            d_xa_limit = definition["D_XA"]["max"] + fib_tolerance
-                            invalidation_price_val = a_point["price"] - xa * d_xa_limit if a_point["price"] > x_point["price"] else a_point["price"] + xa * d_xa_limit
-                            patterns.append(_build_pattern(pattern_type, definition, timeframe, direction, confidence, "FORMING", _indices_between(x_point["index"], c_point["index"]), {"X": x_point, "A": a_point, "B": b_point, "C": c_point, "D": synthetic_d}, None, None, {"ab": round(ab_ratio, 3), "bc": round(bc_ratio, 3), "cd": 0.0, "xd": round(d_xa_ideal, 3)}, {"price": round(projected_price, 2), "time": candles[projected_index]["time"]}, invalidation_price=invalidation_price_val))
-    patterns.sort(key=lambda item: item["confidence"], reverse=True)
+                            projected_index = min(n_candles - 1, c_point["index"] + max(duration, 1))
+                            dec = _price_decimals(projected_price)
+                            synthetic_d = {
+                                "time": candles[projected_index]["time"],
+                                "price": projected_price,
+                                "high": projected_price,
+                                "low": projected_price,
+                                "type": "low" if is_bull else "high",
+                                "index": projected_index,
+                            }
+                            patterns.append(
+                                _build_pattern(
+                                    pattern_type,
+                                    definition,
+                                    timeframe,
+                                    direction,
+                                    confidence,
+                                    "FORMING",
+                                    _indices_between(x_point["index"], c_point["index"]),
+                                    {"X": x_point, "A": a_point, "B": b_point, "C": c_point, "D": synthetic_d},
+                                    None,
+                                    None,
+                                    {"ab": round(ab_ratio, 3), "bc": round(bc_ratio, 3), "cd": 0.0, "xd": round(d_xa_ideal, 3)},
+                                    {"price": round(projected_price, dec), "time": candles[projected_index]["time"]},
+                                    invalidation_price=invalidation_price_val,
+                                )
+                            )
+
+    # Rank by recency-weighted confidence (so fresh active harmonics beat ancient patterns)
+    def _rank_key(item: Dict[str, Any]) -> float:
+        d_idx = int((item.get("points") or {}).get("D", {}).get("index", 0))
+        recency_ratio = d_idx / max(1, n_candles - 1)
+        status_bonus = 6.0 if item.get("status") == "COMPLETED" else 0.0
+        return float(item["confidence"]) + recency_ratio * 14.0 + status_bonus
+
+    patterns.sort(key=_rank_key, reverse=True)
     return _dedupe_harmonics(patterns)
 
 
@@ -460,9 +612,29 @@ def detect_chart_patterns_from_candles(candles: List[Dict[str, Any]], timeframe:
     for pattern in patterns:
         invalidation = pattern.get("invalidation_price")
         if invalidation is None or last_close <= 0:
+            pattern["invalidated"] = False
             continue
-        pattern["invalidated"] = last_close < invalidation if pattern.get("direction") == "BULLISH" else last_close > invalidation
-    summary = _summarize(patterns, normalized_timeframe)
+        indices = pattern.get("candle_indices") or []
+        end_idx = int(indices[-1]) if indices else len(normalized) - 1
+        post_bars = normalized[end_idx + 1:]
+        if pattern.get("direction") == "BULLISH":
+            broken_post = any(b["close"] < invalidation for b in post_bars)
+            pattern["invalidated"] = bool(last_close < invalidation or broken_post)
+        else:
+            broken_post = any(b["close"] > invalidation for b in post_bars)
+            pattern["invalidated"] = bool(last_close > invalidation or broken_post)
+    # Keep active (non-invalidated) patterns ahead of invalidated historical ones
+    patterns.sort(
+        key=lambda item: (
+            bool(item.get("invalidated")),
+            item.get("category") != "harmonic",
+            -item.get("confidence", 0),
+        )
+    )
+    active_patterns = [p for p in patterns if not p.get("invalidated")]
+    summary = _summarize(active_patterns, normalized_timeframe)
+    summary["patterns"] = patterns
+    summary["active_count"] = len(active_patterns)
     summary["timestamp"] = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
     return summary
 

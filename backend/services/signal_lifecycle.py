@@ -966,12 +966,12 @@ async def _process_signal(client, signal: dict) -> Optional[str]:
                         tp1_distance = abs(float(tp1_price) - float(entry_price))
                 except Exception:
                     pass
-            mfe_in_pips = abs(new_high) if new_high else 0.0
-            real_tp_reached = tp1_3_hit or (
-                tp1_distance > 0 and mfe_in_pips >= tp1_distance * 0.95
-            )
-
             favorable_vs_entry = _is_favorable_vs_entry(entry_price, last_c_close, direction)
+            mfe_in_pips = abs(new_high) if new_high else 0.0
+            # Never mark an exit as 'completed' (WIN) without an actual TP hit if final close is negative PnL
+            real_tp_reached = tp1_3_hit or (
+                favorable_vs_entry and tp1_distance > 0 and mfe_in_pips >= tp1_distance * 0.95
+            )
 
             if real_tp_reached:
                 new_status = "completed"

@@ -724,6 +724,7 @@ router_module_names = [
     "nom_router",
     "gex_drift_router",
     "veri_bekcisi_router",
+    "aether_studio_router",
 ]
 
 for module_name in router_module_names:
