@@ -1,254 +1,675 @@
 "use client";
 
 /**
- * ForexSAI ana panel — Neural tasarım.
- * Eski 30+ panelli dashboard'un yerini alan giriş ekranı: her sembol
- * kendi Neural sayfasına açılır (canlı fiyat + yön kartlarıyla),
- * altta hızlı erişim kartları (Gemi Haritası, Evrim Paneli).
- * Eski sürüm: .backup/legacy_panels_20260715/app/page.tsx
+ * ForexSAI Unified Chart-First Command Portal (19 Instruments · A + B + C + D + E)
+ * - Scene 1 (Default Landing): Pinned Favorite Live Strip + ⌘K Market Picker (19 symbols) ->
+ *   Embedded Aether Studio (Space Black Matte Chart + News Sidebar) -> Apple Bento Module Dock.
+ * - Scene 2 (Smooth Morph via Top Switch or `G` key): Categorized Command Center across all
+ *   19 live MT5 instruments (Indices, Forex, Crypto, Metals & Energy) + 4 quick-access modules.
+ * - Persists active symbol, view mode, and favorite watchlist in localStorage; 100% TR/EN.
  */
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
-import { ArrowRight, LineChart, Newspaper, Radar, Ship } from "lucide-react";
+import dynamic from "next/dynamic";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  CandlestickChart,
+  ChevronDown,
+  LineChart,
+  Maximize2,
+  Newspaper,
+  Radar,
+  Ship,
+  Star,
+} from "lucide-react";
 
 import AuthGuard from "@/components/AuthGuard";
-import NeuralNav from "@/components/neural/NeuralNav";
+import NeuralNav, { type HomeViewMode } from "@/components/neural/NeuralNav";
 import { useNeuralLocale } from "@/components/neural/i18n";
 import { buildApiUrl } from "@/lib/api/base";
+import { DEFAULT_SYMBOL_REGISTRY, formatPrice } from "@/components/aether/chartMath";
+import {
+  SymbolPickerPopover,
+  getAssetAccent,
+  matchSymbolCategory,
+  useFavoriteSymbols,
+  type LiveQuoteEntry,
+  type SymbolCategoryKey,
+} from "@/components/aether/SymbolPickerPopover";
+import type { CanonicalSymbol, SymbolRegistryItem } from "@/components/aether/types";
 
-// ── canlı fiyat çekimi (hafif — 4 sembol, 30sn) ───────────────────────────
+const AetherChartStudio = dynamic(
+  () => import("@/components/aether/AetherChartStudio").then((m) => m.AetherChartStudio),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="flex h-full w-full items-center justify-center bg-[#111113] text-[#9AA4B2]">
+        <div className="flex items-center gap-3 rounded-xl border border-white/[0.07] bg-[#17171A] px-5 py-3 text-xs font-medium tracking-wide">
+          <span className="h-2 w-2 rounded-full bg-[#4F8CFF] animate-pulse" />
+          <span>Aether Studio…</span>
+        </div>
+      </div>
+    ),
+  }
+);
 
-interface Quote { price?: string; changePct?: number; up?: boolean }
+const HOME_WORKSPACE_STORAGE_KEY = "forexsai_home_workspace_v1";
 
-const SYMBOLS = [
-  { slug: "ndx", code: "NDX.INDX", name: "NASDAQ 100", nameTr: "", accent: "#4f8cff" },
-  { slug: "dax", code: "GDAXI.INDX", name: "DAX 40", nameTr: "", accent: "#a855f7" },
-  { slug: "xauusd", code: "XAUUSD", name: "GOLD / USD", nameTr: "ALTIN / USD", accent: "#fbbf24" },
-  { slug: "usoil", code: "USOIL.FOREX", name: "WTI CRUDE", nameTr: "WTI PETROL", accent: "#14b8a6" },
-] as const;
+const NEURAL_SLUGS: Record<string, string> = {
+  "NDX.INDX": "ndx",
+  "GDAXI.INDX": "dax",
+  XAUUSD: "xauusd",
+  "USOIL.FOREX": "usoil",
+};
 
-function useQuotes(): Record<string, Quote> {
-  const [quotes, setQuotes] = useState<Record<string, Quote>>({});
+const TR_FULL_NAMES: Record<string, string> = {
+  XAUUSD: "ALTIN / USD",
+  "USOIL.FOREX": "WTI PETROL",
+  XAGUSD: "GÜMÜŞ / USD",
+  UKOIL: "BRENT PETROL",
+  BTCUSD: "BİTCOİN / USD",
+  ETHUSD: "ETHEREUM / USD",
+  SOLUSD: "SOLANA / USD",
+};
+
+function useMarketRegistryAndQuotes(): {
+  registry: SymbolRegistryItem[];
+  quotes: Record<string, LiveQuoteEntry>;
+} {
+  const [registry, setRegistry] = useState<SymbolRegistryItem[]>(DEFAULT_SYMBOL_REGISTRY);
+  const [quotes, setQuotes] = useState<Record<string, LiveQuoteEntry>>({});
+
   useEffect(() => {
     let alive = true;
-    const load = async () => {
-      const entries = await Promise.all(
-        SYMBOLS.map(async (s) => {
-          try {
-            const ctrl = new AbortController();
-            const t = setTimeout(() => ctrl.abort(), 8000);
-            const res = await fetch(buildApiUrl(`/api/data/cached/${encodeURIComponent(s.code)}`), {
-              signal: ctrl.signal,
-            });
-            clearTimeout(t);
-            if (!res.ok) return [s.code, {}] as const;
-            const j = await res.json();
-            const snap = j?.data?.ta_snapshot ?? j?.data ?? {};
-            const p = Number(snap?.current_price);
-            const chg = Number(snap?.change_pct ?? 0);
-            if (!Number.isFinite(p) || p <= 0) return [s.code, {}] as const;
-            return [
-              s.code,
-              {
-                price: p >= 1000 ? p.toLocaleString("en-US", { maximumFractionDigits: 1 }) : p.toFixed(2),
-                changePct: chg,
-                up: chg >= 0,
-              },
-            ] as const;
-          } catch {
-            return [s.code, {}] as const;
-          }
-        })
-      );
-      if (alive) setQuotes(Object.fromEntries(entries));
+    const loadSymbols = async () => {
+      try {
+        const res = await fetch(buildApiUrl("/api/aether/symbols"));
+        if (!res.ok) return;
+        const j = await res.json();
+        if (alive && Array.isArray(j?.symbols) && j.symbols.length > 0) {
+          setRegistry(j.symbols);
+        }
+      } catch {
+        // keep DEFAULT_SYMBOL_REGISTRY (19 instruments)
+      }
     };
-    load();
-    const t = setInterval(load, 30_000);
+    loadSymbols();
     return () => {
       alive = false;
-      clearInterval(t);
     };
   }, []);
-  return quotes;
+
+  useEffect(() => {
+    let alive = true;
+    const loadQuotes = async () => {
+      const merged: Record<string, LiveQuoteEntry> = {};
+      try {
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), 8000);
+        const res = await fetch(buildApiUrl("/api/aether/quotes"), { signal: ctrl.signal });
+        clearTimeout(t);
+        if (res.ok) {
+          const j = await res.json();
+          if (j?.quotes && typeof j.quotes === "object") {
+            Object.assign(merged, j.quotes);
+          }
+        }
+      } catch {
+        // fallback below for core 4
+      }
+
+      // Lightweight core-4 fallback if batch quotes didn't populate them
+      const missingCore = Object.keys(NEURAL_SLUGS).filter((code) => !merged[code]?.price);
+      if (missingCore.length > 0) {
+        await Promise.all(
+          missingCore.map(async (code) => {
+            try {
+              const ctrl = new AbortController();
+              const t = setTimeout(() => ctrl.abort(), 6000);
+              const res = await fetch(buildApiUrl(`/api/data/cached/${encodeURIComponent(code)}`), {
+                signal: ctrl.signal,
+              });
+              clearTimeout(t);
+              if (!res.ok) return;
+              const j = await res.json();
+              const snap = j?.data?.ta_snapshot ?? j?.data ?? {};
+              const p = Number(snap?.current_price);
+              const chg = Number(snap?.change_pct ?? 0);
+              if (Number.isFinite(p) && p > 0) {
+                merged[code] = { price: p, change_pct: chg, up: chg >= 0, decimals: 2 };
+              }
+            } catch {
+              // ignore
+            }
+          })
+        );
+      }
+
+      if (alive && Object.keys(merged).length > 0) {
+        setQuotes((prev) => ({ ...prev, ...merged }));
+      }
+    };
+
+    loadQuotes();
+    const timer = setInterval(loadQuotes, 25_000);
+    return () => {
+      alive = false;
+      clearInterval(timer);
+    };
+  }, []);
+
+  return { registry, quotes };
 }
 
-// ── sembol kartı ───────────────────────────────────────────────────────────
-
-function SymbolCard({ s, q, i }: { s: (typeof SYMBOLS)[number]; q: Quote; i: number }) {
+function CommandSymbolCard({
+  item,
+  q,
+  i,
+  isActive,
+  isFav,
+  onToggleFav,
+  onOpenInChart,
+}: {
+  item: SymbolRegistryItem;
+  q?: LiveQuoteEntry;
+  i: number;
+  isActive: boolean;
+  isFav: boolean;
+  onToggleFav: (code: CanonicalSymbol) => void;
+  onOpenInChart: (code: CanonicalSymbol) => void;
+}) {
   const { L } = useNeuralLocale();
-  const name = s.nameTr ? L(s.nameTr, s.name) : s.name;
+  const displayName = TR_FULL_NAMES[item.symbol] ? L(TR_FULL_NAMES[item.symbol], item.full_name) : item.full_name;
+  const accent = getAssetAccent(item.asset_class);
+  const neuralSlug = NEURAL_SLUGS[item.symbol];
+
   return (
     <motion.div
-      initial={{ opacity: 0, y: 30 }}
+      initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.15 + i * 0.1, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ delay: Math.min(0.24, i * 0.03), duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+      className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl border p-4 transition-all duration-150 ${
+        isActive
+          ? "border-[#4F8CFF]/45 bg-[#171B24] shadow-[0_0_8px_rgba(79,140,255,0.18)]"
+          : "border-white/[0.065] bg-[#141821] hover:border-white/[0.14] hover:bg-[#171C27]"
+      }`}
     >
-      <Link
-        href={`/neural/${s.slug}`}
-        className="group relative block overflow-hidden rounded-2xl border border-white/[0.07] bg-[#0a0f1c]/80 p-6 backdrop-blur-md transition-all duration-300 hover:border-cyan-400/30 hover:shadow-[0_0_40px_rgba(34,211,238,0.1)] hover:-translate-y-1"
-      >
-        {/* accent glow */}
-        <div
-          className="pointer-events-none absolute -top-16 -right-16 h-40 w-40 rounded-full blur-3xl opacity-20 group-hover:opacity-40 transition-opacity duration-500"
-          style={{ background: s.accent }}
-          aria-hidden
-        />
-        <div className="mb-6 flex items-start justify-between">
-          <div>
-            <div className="text-base font-bold tracking-wide text-white">{name}</div>
-            <div className="mt-1 font-mono text-[9px] tracking-[0.25em] text-gray-600">{s.code}</div>
+      <div className="mb-4 flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <div className="truncate text-[14.5px] font-semibold tracking-tight text-[#E6EDF3]">
+            {displayName}
           </div>
-          <motion.span
-            className="h-2 w-2 rounded-full"
-            style={{ background: s.accent, boxShadow: `0 0 10px ${s.accent}` }}
-            animate={{ opacity: [1, 0.35, 1] }}
-            transition={{ repeat: Infinity, duration: 2 + i * 0.3 }}
-          />
+          <div className="mt-0.5 flex items-center gap-1.5 font-mono text-[10px] tracking-[0.14em] text-[#6B7280]">
+            <span className="h-1.5 w-1.5 rounded-full" style={{ background: accent }} />
+            <span>{item.symbol}</span>
+          </div>
         </div>
+        <button
+          type="button"
+          onClick={() => onToggleFav(item.symbol)}
+          title={isFav ? L("Favorilerden çıkar", "Remove from favorites") : L("Üst şeride sabitle", "Pin to top bar")}
+          className={`rounded-lg p-1.5 transition cursor-pointer ${
+            isFav
+              ? "text-[#F5A623] hover:bg-[#F5A623]/10"
+              : "text-[#6B7280] hover:bg-white/[0.06] hover:text-[#E6EDF3]"
+          }`}
+        >
+          <Star size={14} fill={isFav ? "currentColor" : "none"} />
+        </button>
+      </div>
 
-        <div className="flex items-end justify-between">
-          <div>
-            <div className="font-mono text-2xl font-bold text-white">{q.price ?? "—"}</div>
-            {q.changePct !== undefined ? (
-              <div className={`mt-1 font-mono text-sm ${q.up ? "text-emerald-400" : "text-red-400"}`}>
-                {q.up ? "▲" : "▼"} {q.changePct >= 0 ? "+" : ""}
-                {q.changePct.toFixed(2)}%
-              </div>
-            ) : (
-              <div className="mt-1 font-mono text-[10px] tracking-[0.2em] text-gray-600">
-                {L("BAĞLANIYOR…", "CONNECTING…")}
-              </div>
-            )}
-          </div>
-          <span className="flex items-center gap-1.5 font-mono text-[9px] tracking-[0.25em] text-gray-600 transition-colors group-hover:text-cyan-400">
-            {L("PANELE GİT", "OPEN PANEL")}
-            <ArrowRight size={12} className="transition-transform duration-300 group-hover:translate-x-1" />
-          </span>
+      <div className="mb-4">
+        <div className="font-mono text-[23px] font-bold tracking-tight text-[#E6EDF3] tabular-nums">
+          {q && typeof q.price === "number" && q.price > 0 ? formatPrice(q.price, item.decimals) : "—"}
         </div>
-      </Link>
+        {q && typeof q.change_pct === "number" ? (
+          <div className={`mt-1 font-mono text-xs font-medium ${q.change_pct >= 0 ? "text-[#16C784]" : "text-[#EA3943]"}`}>
+            {q.change_pct >= 0 ? "▲ +" : "▼ "}
+            {Math.abs(q.change_pct).toFixed(2)}%
+          </div>
+        ) : (
+          <div className="mt-1 font-mono text-[10px] tracking-[0.14em] text-[#6B7280]">
+            {L("MT5 CANLI AKIŞ", "MT5 LIVE FEED")}
+          </div>
+        )}
+      </div>
+
+      <div className="flex items-center gap-2 border-t border-white/[0.06] pt-3">
+        <button
+          type="button"
+          onClick={() => onOpenInChart(item.symbol)}
+          className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#4F8CFF]/35 bg-[#4F8CFF]/12 px-3 py-1.5 text-[11.5px] font-medium text-[#E6EDF3] transition hover:bg-[#4F8CFF]/22 cursor-pointer"
+        >
+          <CandlestickChart size={13} className="text-[#4F8CFF]" />
+          <span>{L("Grafikte Aç", "Open Chart")}</span>
+        </button>
+        {neuralSlug && (
+          <Link
+            href={`/neural/${neuralSlug}`}
+            className="flex items-center gap-1 rounded-lg border border-white/[0.08] bg-white/[0.03] px-2.5 py-1.5 text-[11.5px] font-medium text-[#9AA4B2] transition hover:border-white/[0.16] hover:text-[#E6EDF3]"
+            title={L("Derin Sembol Paneli", "Deep Symbol Panel")}
+          >
+            <span>{L("Detay", "Details")}</span>
+            <ArrowRight size={12} />
+          </Link>
+        )}
+      </div>
     </motion.div>
   );
 }
 
-// ── sayfa ──────────────────────────────────────────────────────────────────
-
 function HomeInner() {
-  const { L } = useNeuralLocale();
-  const quotes = useQuotes();
+  const { locale, L } = useNeuralLocale();
+  const lang = locale === "en" ? "en" : "tr";
+  const { registry, quotes } = useMarketRegistryAndQuotes();
+  const { favorites, toggleFavorite, isFavorite } = useFavoriteSymbols();
+  const bentoRef = useRef<HTMLElement | null>(null);
 
-  const quick = [
+  const [viewMode, setViewMode] = useState<HomeViewMode>("chart");
+  const [activeSymbol, setActiveSymbol] = useState<CanonicalSymbol>("NDX.INDX");
+  const [cmdCategory, setCmdCategory] = useState<SymbolCategoryKey>("all");
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(HOME_WORKSPACE_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed.viewMode === "chart" || parsed.viewMode === "command") {
+          setViewMode(parsed.viewMode);
+        }
+        if (typeof parsed.activeSymbol === "string" && parsed.activeSymbol.trim()) {
+          setActiveSymbol(parsed.activeSymbol);
+        }
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        HOME_WORKSPACE_STORAGE_KEY,
+        JSON.stringify({ viewMode, activeSymbol })
+      );
+    } catch {
+      // ignore
+    }
+  }, [viewMode, activeSymbol]);
+
+  const stripSymbols = useMemo(() => {
+    const pinned = registry.filter((item) => favorites.includes(item.symbol)).slice(0, 6);
+    const hasActive = pinned.some((item) => item.symbol === activeSymbol);
+    const activeItem = registry.find((item) => item.symbol === activeSymbol);
+    if (hasActive || !activeItem) return pinned;
+    return [...pinned.slice(0, 5), activeItem];
+  }, [registry, favorites, activeSymbol]);
+
+  const commandSymbols = useMemo(
+    () => registry.filter((item) => matchSymbolCategory(item, cmdCategory, favorites)),
+    [registry, cmdCategory, favorites]
+  );
+
+  // Global keyboard shortcuts: G toggles Chart ↔ Command Center; 1-6 switches pinned strip symbols
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || e.metaKey || e.ctrlKey || e.altKey) {
+        return;
+      }
+      if (e.key === "g" || e.key === "G") {
+        e.preventDefault();
+        setViewMode((prev) => (prev === "chart" ? "command" : "chart"));
+      } else if (e.key >= "1" && e.key <= "6") {
+        const idx = Number(e.key) - 1;
+        if (stripSymbols[idx]) {
+          setActiveSymbol(stripSymbols[idx].symbol);
+        }
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [stripSymbols]);
+
+  const handleOpenInChart = useCallback((code: CanonicalSymbol) => {
+    setActiveSymbol(code);
+    setViewMode("chart");
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, []);
+
+  const scrollToModules = useCallback(() => {
+    bentoRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, []);
+
+  const quickModules = [
     {
       href: "/oil",
-      icon: <Ship size={18} />,
+      icon: <Ship size={17} />,
       title: L("Gemi Haritası", "Ship Map"),
       desc: L(
-        "Kanallardan geçen tankerler + fiziksel petrol piyasası istihbaratı.",
-        "Tankers passing the chokepoints + physical oil-market intelligence."
+        "Kanallardan geçen tankerler ve fiziksel petrol piyasası istihbaratı.",
+        "Tankers passing key chokepoints and physical oil-market intelligence."
       ),
-      accent: "text-teal-400",
+      accent: "text-[#16C784]",
     },
     {
       href: "/evolution",
-      icon: <Radar size={18} />,
+      icon: <Radar size={17} />,
       title: L("Evrim Paneli", "Evolution Panel"),
       desc: L(
         "Sistem haritası, model başarıları, değişiklik akışı ve bekleyen işler.",
-        "System map, model performance, change feed and pending work."
+        "System map, model performance, change feed and pending backlog."
       ),
-      accent: "text-purple-400",
+      accent: "text-[#9E86F0]",
     },
     {
       href: "/neural/ndx",
-      icon: <LineChart size={18} />,
+      icon: <LineChart size={17} />,
       title: L("Sinyal Haritası", "Signal Map"),
       desc: L(
-        "Sistemin mum mum ne dediğini gösteren canlı sinyal dalgası.",
-        "The live signal wave showing what the system said, candle by candle."
+        "7 modelin mum mum ürettiği canlı sinyal akışı ve konsensüs.",
+        "Candle-by-candle live signal stream and consensus across 7 models."
       ),
-      accent: "text-cyan-400",
+      accent: "text-[#4F8CFF]",
     },
     {
       href: "/news-correlation",
-      icon: <Newspaper size={18} />,
+      icon: <Newspaper size={17} />,
       title: L("Haber Radarı", "News Radar"),
       desc: L(
-        "Haberleri grafikteki fiyat hareketleriyle eşleştiren korelasyon paneli.",
-        "The correlation panel matching news to price moves on the chart."
+        "Makro haberleri grafikteki fiyat hareketleriyle eşleştiren korelasyon.",
+        "Correlation engine matching macro news directly to price moves."
       ),
-      accent: "text-amber-400",
+      accent: "text-[#F5A623]",
     },
   ];
 
+  const categoryTabs: { key: SymbolCategoryKey; label: string }[] = [
+    { key: "all", label: `${L("Tümü", "All")} (${registry.length})` },
+    { key: "favorites", label: `★ ${L("Favoriler", "Favorites")}` },
+    { key: "index", label: L("Endeksler", "Indices") },
+    { key: "fx", label: L("Döviz (FX)", "Forex (FX)") },
+    { key: "crypto", label: L("Kripto", "Crypto") },
+    { key: "commodity", label: L("Emtia & Metal", "Metals & Energy") },
+  ];
+
   return (
-    <div className="min-h-screen bg-[#05070d] font-sans text-white">
-      <div className="pointer-events-none fixed inset-0" aria-hidden>
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_50%_-10%,rgba(34,211,238,0.08),transparent)]" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_50%_40%_at_80%_110%,rgba(168,85,247,0.05),transparent)]" />
-      </div>
+    <div className="min-h-screen bg-[#111113] font-sans text-[#E6EDF3]">
+      {/* Unified Space Black Matte Command Bar */}
+      <NeuralNav viewMode={viewMode} onViewModeChange={setViewMode} />
 
-      <NeuralNav />
-
-      <main className="relative mx-auto max-w-[1200px] px-4 pb-16 md:px-8">
-        {/* başlık */}
-        <div className="pb-10 pt-12 text-center md:pt-16">
-          <motion.p
-            initial={{ opacity: 0, letterSpacing: "0.8em" }}
-            animate={{ opacity: 1, letterSpacing: "0.45em" }}
-            transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
-            className="font-mono text-[10px] uppercase text-cyan-500/70"
+      <AnimatePresence mode="wait">
+        {viewMode === "chart" ? (
+          <motion.div
+            key="scene-chart"
+            initial={{ opacity: 0, scale: 0.992 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.992 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            className="flex flex-col"
           >
-            {L("Komuta Merkezi", "Command Center")}
-          </motion.p>
-          <motion.h1
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.15, duration: 0.8 }}
-            className="mt-3 text-3xl font-light text-gray-300 md:text-4xl"
-          >
-            {L("Bir sembol seç — ", "Pick a symbol — the ")}
-            <span className="font-bold text-white">Core</span>
-            {L(" seni bekliyor", " is waiting")}
-          </motion.h1>
-        </div>
+            {/* Compact Pinned Favorites Live Ticker Strip + 19-Instrument ⌘K Picker */}
+            <div className="border-b border-white/[0.06] bg-[#141417]">
+              <div className="mx-auto flex max-w-[1680px] items-center justify-between gap-2 overflow-x-auto px-3.5 py-1.5 md:px-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                <div className="flex items-center gap-1.5">
+                  <SymbolPickerPopover
+                    registry={registry}
+                    activeSymbol={activeSymbol}
+                    onSelect={setActiveSymbol}
+                    quotes={quotes}
+                    lang={lang}
+                    compactTrigger
+                    enableShortcut
+                  />
 
-        {/* sembol kartları */}
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
-          {SYMBOLS.map((s, i) => (
-            <SymbolCard key={s.slug} s={s} q={quotes[s.code] ?? {}} i={i} />
-          ))}
-        </div>
+                  {stripSymbols.map((item, idx) => {
+                    const q = quotes[item.symbol];
+                    const isSelected = activeSymbol === item.symbol;
+                    const accent = getAssetAccent(item.asset_class);
+                    const neuralSlug = NEURAL_SLUGS[item.symbol];
+                    return (
+                      <div
+                        key={item.symbol}
+                        className={`flex shrink-0 items-center rounded-[9px] border transition-all duration-150 ${
+                          isSelected
+                            ? "border-[#4F8CFF]/40 bg-[#1E222B] shadow-[0_0_8px_rgba(79,140,255,0.16)]"
+                            : "border-white/[0.06] bg-[#18181C] hover:border-white/[0.12]"
+                        }`}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => setActiveSymbol(item.symbol)}
+                          title={`${item.full_name} (${L("Kısayol", "Shortcut")}: ${idx + 1})`}
+                          className="flex items-center gap-1.5 px-2.5 py-1 text-left cursor-pointer"
+                        >
+                          <span
+                            className="h-1.5 w-1.5 rounded-full shrink-0"
+                            style={{ background: accent }}
+                          />
+                          <span className="text-[11px] font-semibold tracking-tight text-[#E6EDF3]">
+                            {item.label}
+                          </span>
+                          <span className="font-mono text-[11px] font-semibold text-[#E6EDF3] tabular-nums">
+                            {q && typeof q.price === "number" && q.price > 0
+                              ? formatPrice(q.price, item.decimals)
+                              : "—"}
+                          </span>
+                          {q && typeof q.change_pct === "number" && (
+                            <span
+                              className={`font-mono text-[10px] font-medium tabular-nums ${
+                                q.change_pct >= 0 ? "text-[#16C784]" : "text-[#EA3943]"
+                              }`}
+                            >
+                              {q.change_pct >= 0 ? "▲+" : "▼"}
+                              {Math.abs(q.change_pct).toFixed(2)}%
+                            </span>
+                          )}
+                        </button>
+                        {neuralSlug && (
+                          <Link
+                            href={`/neural/${neuralSlug}`}
+                            title={L(`${item.full_name} Neural Paneli`, `Open ${item.full_name} Neural Panel`)}
+                            className="flex h-full items-center border-l border-white/[0.06] px-1.5 py-1 text-[#6B7280] transition hover:text-[#4F8CFF]"
+                          >
+                            <ArrowUpRight size={12} />
+                          </Link>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
 
-        {/* hızlı erişim */}
-        <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
-          {quick.map((qk, i) => (
-            <motion.div
-              key={qk.href + qk.title}
-              initial={{ opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.6 + i * 0.12, duration: 0.6 }}
+                {/* Right utility: Fullscreen Studio & Smooth scroll to Modules */}
+                <div className="hidden lg:flex shrink-0 items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={scrollToModules}
+                    className="flex items-center gap-1 rounded-[8px] border border-white/[0.065] bg-[#1A1A1E] px-2.5 py-1 text-[11px] font-medium text-[#9AA4B2] transition hover:border-white/[0.14] hover:text-[#E6EDF3] cursor-pointer"
+                  >
+                    <span>{L("Modüller", "Modules")}</span>
+                    <ChevronDown size={12} />
+                  </button>
+                  <Link
+                    href="/aether-studio"
+                    title={L("Tam Ekran Aether Studio", "Full-Screen Aether Studio")}
+                    className="flex items-center gap-1 rounded-[8px] border border-white/[0.065] bg-[#1A1A1E] px-2.5 py-1 text-[11px] font-medium text-[#9AA4B2] transition hover:border-[#4F8CFF]/35 hover:text-[#E6EDF3]"
+                  >
+                    <Maximize2 size={11} />
+                    <span>{L("Tam Ekran", "Full Screen")}</span>
+                  </Link>
+                </div>
+              </div>
+            </div>
+
+            {/* Primary Viewport: Embedded Aether Studio */}
+            <section
+              aria-label={L("Canlı Ana Grafik Çalışma Alanı", "Live Main Chart Workspace")}
+              className="w-full h-[calc(100vh-100px)] min-h-[540px] max-h-[1100px] border-b border-white/[0.065]"
             >
-              <Link
-                href={qk.href}
-                className="group flex items-start gap-4 rounded-2xl border border-white/[0.06] bg-white/[0.02] p-5 transition-all hover:border-white/[0.12] hover:bg-white/[0.04]"
-              >
-                <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.03] ${qk.accent}`}>
-                  {qk.icon}
-                </span>
-                <span>
-                  <span className="block text-sm font-medium text-white">{qk.title}</span>
-                  <span className="mt-1 block text-xs font-light leading-relaxed text-gray-500">{qk.desc}</span>
-                </span>
-              </Link>
-            </motion.div>
-          ))}
-        </div>
+              <AetherChartStudio
+                embedded
+                externalSymbol={activeSymbol}
+                onSymbolChange={setActiveSymbol}
+              />
+            </section>
 
-        <p className="mt-12 text-center font-mono text-[9px] tracking-[0.25em] text-gray-700">
-          {L("6 MODEL · 4 SEMBOL · TEK ÇEKİRDEK", "6 MODELS · 4 SYMBOLS · ONE CORE")}
-        </p>
-      </main>
+            {/* Apple Bento Module Dock */}
+            <section
+              ref={bentoRef}
+              aria-label={L("Hızlı Erişim Modülleri", "Quick Access Modules")}
+              className="mx-auto w-full max-w-[1680px] px-4 py-8 md:px-6"
+            >
+              <div className="mb-4 flex items-center justify-between">
+                <div>
+                  <p className="font-mono text-[10.5px] font-medium uppercase tracking-[0.14em] text-[#6B7280]">
+                    {L("MODÜLLER & İSTİHBARAT", "MODULES & INTELLIGENCE")}
+                  </p>
+                  <h2 className="mt-0.5 text-[16px] font-semibold text-[#E6EDF3]">
+                    {L("Komuta Araçları", "Command Tools")}
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setViewMode("command")}
+                  className="flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-[#18181C] px-3 py-1.5 text-[11.5px] font-medium text-[#9AA4B2] transition hover:border-[#4F8CFF]/35 hover:text-[#E6EDF3] cursor-pointer"
+                >
+                  <span>{L("Tüm Piyasalar & Komuta Merkezi", "All Markets & Command Center")}</span>
+                  <ArrowRight size={12} />
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                {quickModules.map((qk) => (
+                  <Link
+                    key={qk.href}
+                    href={qk.href}
+                    className="group flex h-full items-start gap-3.5 rounded-2xl border border-white/[0.065] bg-[#15171D] p-4 transition-all duration-150 hover:border-[#4F8CFF]/30 hover:bg-[#191C24]"
+                  >
+                    <span
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/[0.07] bg-[#1D2028] ${qk.accent}`}
+                    >
+                      {qk.icon}
+                    </span>
+                    <span className="min-w-0">
+                      <span className="flex items-center gap-1 text-[13.5px] font-semibold text-[#E6EDF3]">
+                        <span>{qk.title}</span>
+                        <ArrowUpRight
+                          size={12}
+                          className="text-[#6B7280] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#4F8CFF]"
+                        />
+                      </span>
+                      <span className="mt-1 block text-[12px] leading-relaxed text-[#9AA4B2]">
+                        {qk.desc}
+                      </span>
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </section>
+          </motion.div>
+        ) : (
+          /* Scene 2: Categorized 19-Instrument Command Center */
+          <motion.main
+            key="scene-command"
+            initial={{ opacity: 0, scale: 0.988, y: 10 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.988, y: -6 }}
+            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+            className="mx-auto max-w-[1360px] px-4 pb-16 md:px-8"
+          >
+            <div className="pb-7 pt-9 text-center md:pt-12">
+              <p className="font-mono text-[10.5px] font-medium uppercase tracking-[0.28em] text-[#4F8CFF]">
+                {L("Komuta Merkezi", "Command Center")}
+              </p>
+              <h1 className="mt-2 text-2xl font-medium tracking-tight text-[#E6EDF3] md:text-3xl">
+                {L("19 Küresel Enstrüman — ", "19 Global Instruments — ")}
+                <span className="font-semibold text-white">ForexSAI Core</span>
+              </h1>
+              <p className="mt-2 text-xs text-[#9AA4B2]">
+                {L(
+                  "Yıldız ile favorilerini üst şeride sabitle, 'Grafikte Aç' ile anında canlı Aether Studio'ya geç (Kısayol: G veya ⌘K).",
+                  "Star favorites to pin to the top strip, or click 'Open Chart' to morph into live Aether Studio (Shortcut: G or ⌘K)."
+                )}
+              </p>
+
+              {/* Category Filter Pills */}
+              <div className="mt-5 flex flex-wrap items-center justify-center gap-1.5">
+                {categoryTabs.map((c) => {
+                  const active = cmdCategory === c.key;
+                  return (
+                    <button
+                      key={c.key}
+                      type="button"
+                      onClick={() => setCmdCategory(c.key)}
+                      className={`rounded-xl border px-3 py-1.5 text-[11.5px] font-medium transition cursor-pointer ${
+                        active
+                          ? "border-[#4F8CFF]/45 bg-[#4F8CFF]/15 text-[#E6EDF3]"
+                          : "border-white/[0.07] bg-[#161820] text-[#9AA4B2] hover:border-white/[0.15] hover:text-[#E6EDF3]"
+                      }`}
+                    >
+                      {c.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Filtered Instrument Cards */}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              {commandSymbols.map((item, i) => (
+                <CommandSymbolCard
+                  key={item.symbol}
+                  item={item}
+                  q={quotes[item.symbol]}
+                  i={i}
+                  isActive={activeSymbol === item.symbol}
+                  isFav={isFavorite(item.symbol)}
+                  onToggleFav={toggleFavorite}
+                  onOpenInChart={handleOpenInChart}
+                />
+              ))}
+            </div>
+
+            {/* 4 Quick Access Cards */}
+            <div className="mt-9 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              {quickModules.map((qk, i) => (
+                <motion.div
+                  key={qk.href + qk.title}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.15 + i * 0.05, duration: 0.35 }}
+                >
+                  <Link
+                    href={qk.href}
+                    className="group flex h-full items-start gap-3.5 rounded-2xl border border-white/[0.065] bg-[#141821] p-5 transition-all duration-150 hover:border-[#4F8CFF]/30 hover:bg-[#171C27]"
+                  >
+                    <span
+                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/[0.07] bg-[#1C2029] ${qk.accent}`}
+                    >
+                      {qk.icon}
+                    </span>
+                    <span>
+                      <span className="block text-sm font-semibold text-[#E6EDF3]">{qk.title}</span>
+                      <span className="mt-1 block text-xs leading-relaxed text-[#9AA4B2]">
+                        {qk.desc}
+                      </span>
+                    </span>
+                  </Link>
+                </motion.div>
+              ))}
+            </div>
+
+            <p className="mt-12 text-center font-mono text-[10px] tracking-[0.22em] text-[#6B7280]">
+              {L("7 MODEL · 19 ENSTRÜMAN · TEK ÇEKİRDEK", "7 MODELS · 19 INSTRUMENTS · ONE CORE")}
+            </p>
+          </motion.main>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

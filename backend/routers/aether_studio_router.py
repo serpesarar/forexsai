@@ -125,22 +125,36 @@ def _quantile(sorted_vals: List[float], q: float) -> float:
 
 # ── Real Data & Candle-Driven Technical Engines ──────────────────────────────
 
-async def _fetch_live_candles(symbol: str, timeframe: str, limit: int) -> List[Dict[str, Any]]:
-    """Fetch real OHLCV candles from DataHub / data_fetcher across all 6 timeframes."""
+def _fetch_candle_cache_sync(symbol: str, timeframe: str, limit: int) -> List[Dict[str, Any]]:
+    """Direct synchronous Supabase candle_cache reader for all MT5-recorded symbols (19 instruments)."""
     try:
-        from services.data_fetcher import fetch_ohlc_data
-        raw = await fetch_ohlc_data(symbol, timeframe=timeframe, limit=limit)
-        if not raw:
+        from database.supabase_client import get_supabase_client, is_db_available
+        from utils.safe_supabase import safe_get_data
+
+        if not is_db_available():
             return []
+        client = get_supabase_client()
+        if client is None:
+            return []
+        res = (
+            client.table("candle_cache")
+            .select("candle_time,open,high,low,close,volume")
+            .eq("symbol", symbol)
+            .eq("timeframe", timeframe)
+            .order("candle_time", desc=True)
+            .limit(limit)
+            .execute()
+        )
+        rows = safe_get_data(res) or []
         out: List[Dict[str, Any]] = []
-        for item in raw[-limit:]:
+        for item in rows:
             o = float(item.get("open", 0) or 0)
             h = float(item.get("high", 0) or 0)
             l = float(item.get("low", 0) or 0)
             c = float(item.get("close", 0) or 0)
             if not (o > 0 and h > 0 and l > 0 and c > 0):
                 continue
-            ts_ms = _parse_ts_ms(item.get("timestamp") or item.get("date") or item.get("datetime") or item.get("time"))
+            ts_ms = _parse_ts_ms(item.get("candle_time"))
             out.append({
                 "timestamp": ts_ms,
                 "open": o,
@@ -152,8 +166,88 @@ async def _fetch_live_candles(symbol: str, timeframe: str, limit: int) -> List[D
         out.sort(key=lambda x: x["timestamp"])
         return out
     except Exception as exc:
-        logger.warning("[aether] live candle fetch failed for %s %s: %s", symbol, timeframe, exc)
+        logger.debug("[aether] candle_cache read skipped for %s %s: %s", symbol, timeframe, exc)
         return []
+
+
+def _resample_candles_causal(base_candles: List[Dict[str, Any]], target_minutes: int) -> List[Dict[str, Any]]:
+    """Causally aggregate lower-TF candles into target_minutes buckets (UTC-aligned)."""
+    if not base_candles or target_minutes <= 0:
+        return []
+    bucket_ms = target_minutes * 60_000
+    buckets: Dict[int, Dict[str, Any]] = {}
+    for c in base_candles:
+        ts = int(c["timestamp"])
+        b_ts = (ts // bucket_ms) * bucket_ms
+        cur = buckets.get(b_ts)
+        if cur is None:
+            buckets[b_ts] = {
+                "timestamp": b_ts,
+                "open": c["open"],
+                "high": c["high"],
+                "low": c["low"],
+                "close": c["close"],
+                "volume": c["volume"],
+            }
+        else:
+            cur["high"] = max(cur["high"], c["high"])
+            cur["low"] = min(cur["low"], c["low"])
+            cur["close"] = c["close"]
+            cur["volume"] += c["volume"]
+    return [buckets[k] for k in sorted(buckets.keys())]
+
+
+async def _fetch_live_candles(symbol: str, timeframe: str, limit: int) -> List[Dict[str, Any]]:
+    """Fetch real OHLCV candles from DataHub / data_fetcher or Supabase candle_cache (all 19 MT5 symbols)."""
+    tf = (timeframe or "1h").strip().lower()
+    core_symbols = {"NDX.INDX", "GDAXI.INDX", "XAUUSD", "USOIL.FOREX"}
+
+    # 1) Core symbols: prefer DataHub / data_fetcher (in-memory MT5 recorder feed)
+    if symbol in core_symbols:
+        try:
+            from services.data_fetcher import fetch_ohlc_data
+            raw = await fetch_ohlc_data(symbol, timeframe=tf, limit=limit)
+            if raw:
+                out: List[Dict[str, Any]] = []
+                for item in raw[-limit:]:
+                    o = float(item.get("open", 0) or 0)
+                    h = float(item.get("high", 0) or 0)
+                    l = float(item.get("low", 0) or 0)
+                    c = float(item.get("close", 0) or 0)
+                    if not (o > 0 and h > 0 and l > 0 and c > 0):
+                        continue
+                    ts_ms = _parse_ts_ms(item.get("timestamp") or item.get("date") or item.get("datetime") or item.get("time"))
+                    out.append({
+                        "timestamp": ts_ms,
+                        "open": o,
+                        "high": h,
+                        "low": l,
+                        "close": c,
+                        "volume": float(item.get("volume", 0) or 0),
+                    })
+                out.sort(key=lambda x: x["timestamp"])
+                if len(out) >= 20:
+                    return out
+        except Exception as exc:
+            logger.warning("[aether] DataHub candle fetch failed for %s %s: %s", symbol, tf, exc)
+
+    # 2) Direct Supabase candle_cache read (primary live path for the 15 MT5 chart instruments & 4h/1d fallback)
+    cached = await asyncio.to_thread(_fetch_candle_cache_sync, symbol, tf, limit)
+    if len(cached) >= 20:
+        return cached[-limit:]
+
+    # 3) Causal resampling fallback if higher TF not populated yet
+    tf_minutes = {"5m": 5, "15m": 15, "30m": 30, "1h": 60, "4h": 240, "1d": 1440}.get(tf, 60)
+    if tf_minutes > 5:
+        src_tf = "1h" if tf_minutes >= 240 else "5m"
+        src_lim = min(1000, limit * (tf_minutes // (60 if src_tf == "1h" else 5) + 1))
+        base = await asyncio.to_thread(_fetch_candle_cache_sync, symbol, src_tf, src_lim)
+        if base:
+            agg = _resample_candles_causal(base, tf_minutes)
+            if len(agg) >= 20:
+                return agg[-limit:]
+
+    return cached
 
 
 def _run_smc_and_sr_on_candles(
@@ -742,6 +836,76 @@ async def _fetch_news_items() -> List[Dict[str, Any]]:
 
 # ── Endpoints ────────────────────────────────────────────────────────────────
 
+_QUOTES_CACHE: Dict[str, Any] = {"ts": 0.0, "data": {}}
+_QUOTES_TTL_SEC = 15.0
+
+
+def _fetch_all_quotes_sync() -> Dict[str, Dict[str, Any]]:
+    """Collect latest live price + daily % change for all registered symbols in one lightweight pass."""
+    quotes: Dict[str, Dict[str, Any]] = {}
+    symbols = list_registered_symbols()
+
+    # 1) Try DataHub for core 4 symbols first (instant in-memory)
+    try:
+        from services import data_hub as hub
+        for item in symbols:
+            sym = item["symbol"]
+            p = hub.get_price(sym) if hasattr(hub, "get_price") else None
+            if p and float(p) > 0:
+                price_f = float(p)
+                c1d = hub.get_candles(sym, "1d", limit=3) if hasattr(hub, "get_candles") else []
+                prev_close = float(c1d[-2]["close"]) if len(c1d) >= 2 and c1d[-2].get("close") else (
+                    float(c1d[-1]["open"]) if c1d and c1d[-1].get("open") else price_f
+                )
+                chg = ((price_f - prev_close) / prev_close * 100.0) if prev_close > 0 else 0.0
+                quotes[sym] = {
+                    "price": round(price_f, item["decimals"]),
+                    "change_pct": round(chg, 2),
+                    "up": chg >= 0,
+                    "decimals": item["decimals"],
+                    "source": "data_hub",
+                }
+    except Exception:
+        pass
+
+    # 2) Fill remaining symbols from Supabase candle_cache (1m latest close vs 1d previous close)
+    missing = [item for item in symbols if item["symbol"] not in quotes]
+    if missing:
+        try:
+            from database.supabase_client import get_supabase_client, is_db_available
+            from utils.safe_supabase import safe_get_data
+
+            if is_db_available():
+                client = get_supabase_client()
+                if client is not None:
+                    for item in missing:
+                        sym = item["symbol"]
+                        c1m = _fetch_candle_cache_sync(sym, "1m", 2)
+                        c1d = _fetch_candle_cache_sync(sym, "1d", 2)
+                        latest_list = c1m or _fetch_candle_cache_sync(sym, "5m", 2) or c1d
+                        if not latest_list:
+                            continue
+                        price_f = float(latest_list[-1]["close"])
+                        if len(c1d) >= 2 and c1d[-2]["close"] > 0:
+                            ref_p = float(c1d[-2]["close"])
+                        elif len(c1d) == 1 and c1d[0]["open"] > 0:
+                            ref_p = float(c1d[0]["open"])
+                        else:
+                            ref_p = float(latest_list[0]["open"])
+                        chg = ((price_f - ref_p) / ref_p * 100.0) if ref_p > 0 else 0.0
+                        quotes[sym] = {
+                            "price": round(price_f, item["decimals"]),
+                            "change_pct": round(chg, 2),
+                            "up": chg >= 0,
+                            "decimals": item["decimals"],
+                            "source": "mt5_box",
+                        }
+        except Exception as exc:
+            logger.debug("[aether] batch quotes candle_cache fallback skipped: %s", exc)
+
+    return quotes
+
+
 @router.get("/symbols")
 async def get_aether_symbols() -> Dict[str, Any]:
     """Return all registered symbols + timeframe specs (single source of truth for UI)."""
@@ -749,6 +913,19 @@ async def get_aether_symbols() -> Dict[str, Any]:
         "symbols": list_registered_symbols(),
         "timeframes": ["5m", "15m", "30m", "1h", "4h", "1d"],
     }
+
+
+@router.get("/quotes")
+async def get_aether_quotes() -> Dict[str, Any]:
+    """Batch live price & % change for all registered instruments (15s cached)."""
+    import time as _time
+    now = _time.time()
+    if now - float(_QUOTES_CACHE["ts"]) < _QUOTES_TTL_SEC and _QUOTES_CACHE["data"]:
+        return {"quotes": _QUOTES_CACHE["data"], "cached": True}
+    data = await asyncio.to_thread(_fetch_all_quotes_sync)
+    _QUOTES_CACHE["ts"] = now
+    _QUOTES_CACHE["data"] = data
+    return {"quotes": data, "cached": False}
 
 
 @router.get("/bundle/{symbol}")

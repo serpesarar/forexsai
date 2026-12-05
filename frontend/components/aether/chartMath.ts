@@ -19,44 +19,27 @@ import type {
   TrendChannelOverlay,
 } from "./types";
 
-// Default fallback registry (overridden live by GET /api/aether/symbols)
+// Default fallback registry (all 19 instruments — synced live with GET /api/aether/symbols)
 export const DEFAULT_SYMBOL_REGISTRY: SymbolRegistryItem[] = [
-  {
-    symbol: "NDX.INDX",
-    label: "NDX",
-    full_name: "NASDAQ 100",
-    asset_class: "index",
-    decimals: 2,
-    threshold_pct: 0.25,
-    has_gex: true,
-  },
-  {
-    symbol: "GDAXI.INDX",
-    label: "DAX",
-    full_name: "DAX 40",
-    asset_class: "index",
-    decimals: 2,
-    threshold_pct: 0.25,
-    has_gex: false,
-  },
-  {
-    symbol: "XAUUSD",
-    label: "XAUUSD",
-    full_name: "GOLD / XAUUSD",
-    asset_class: "metal",
-    decimals: 2,
-    threshold_pct: 0.15,
-    has_gex: false,
-  },
-  {
-    symbol: "USOIL.FOREX",
-    label: "USOIL",
-    full_name: "WTI CRUDE OIL",
-    asset_class: "energy",
-    decimals: 2,
-    threshold_pct: 0.4,
-    has_gex: false,
-  },
+  { symbol: "NDX.INDX", label: "NDX", full_name: "NASDAQ 100", asset_class: "index", decimals: 2, threshold_pct: 0.25, has_gex: true, news_aliases: ["NDX", "NASDAQ", "NAS100", "QQQ"] },
+  { symbol: "GDAXI.INDX", label: "DAX", full_name: "DAX 40", asset_class: "index", decimals: 2, threshold_pct: 0.25, has_gex: false, news_aliases: ["DAX", "GDAXI", "GER40", "DE40"] },
+  { symbol: "XAUUSD", label: "XAUUSD", full_name: "GOLD / XAUUSD", asset_class: "metal", decimals: 2, threshold_pct: 0.15, has_gex: false, news_aliases: ["XAU", "GOLD", "ALTIN"] },
+  { symbol: "USOIL.FOREX", label: "USOIL", full_name: "WTI CRUDE OIL", asset_class: "energy", decimals: 2, threshold_pct: 0.4, has_gex: false, news_aliases: ["USOIL", "WTI", "OIL", "PETROL", "CRUDE"] },
+  { symbol: "US500", label: "US500", full_name: "S&P 500", asset_class: "index", decimals: 2, threshold_pct: 0.2, has_gex: false, news_aliases: ["US500", "SPX", "SP500", "S&P 500"] },
+  { symbol: "US30", label: "US30", full_name: "DOW JONES 30", asset_class: "index", decimals: 2, threshold_pct: 0.2, has_gex: false, news_aliases: ["US30", "DOW", "DJI"] },
+  { symbol: "XAGUSD", label: "XAGUSD", full_name: "SILVER / USD", asset_class: "metal", decimals: 3, threshold_pct: 0.28, has_gex: false, news_aliases: ["XAG", "SILVER", "GÜMÜŞ", "GUMUS"] },
+  { symbol: "UKOIL", label: "BRENT", full_name: "BRENT CRUDE OIL", asset_class: "energy", decimals: 2, threshold_pct: 0.4, has_gex: false, news_aliases: ["UKOIL", "BRENT", "PETROL", "OIL"] },
+  { symbol: "EURUSD", label: "EURUSD", full_name: "EUR / USD", asset_class: "fx", decimals: 5, threshold_pct: 0.12, has_gex: false, news_aliases: ["EURUSD", "EUR", "EURO", "DOLAR"] },
+  { symbol: "GBPUSD", label: "GBPUSD", full_name: "GBP / USD", asset_class: "fx", decimals: 5, threshold_pct: 0.14, has_gex: false, news_aliases: ["GBPUSD", "GBP", "STERLIN", "POUND"] },
+  { symbol: "USDJPY", label: "USDJPY", full_name: "USD / JPY", asset_class: "jpy_fx", decimals: 3, threshold_pct: 0.15, has_gex: false, news_aliases: ["USDJPY", "JPY", "YEN"] },
+  { symbol: "USDCHF", label: "USDCHF", full_name: "USD / CHF", asset_class: "fx", decimals: 5, threshold_pct: 0.12, has_gex: false, news_aliases: ["USDCHF", "CHF", "FRANC", "İSVİÇRE"] },
+  { symbol: "AUDUSD", label: "AUDUSD", full_name: "AUD / USD", asset_class: "fx", decimals: 5, threshold_pct: 0.15, has_gex: false, news_aliases: ["AUDUSD", "AUD", "AUSSIE"] },
+  { symbol: "USDCAD", label: "USDCAD", full_name: "USD / CAD", asset_class: "fx", decimals: 5, threshold_pct: 0.13, has_gex: false, news_aliases: ["USDCAD", "CAD", "KANADA"] },
+  { symbol: "GBPJPY", label: "GBPJPY", full_name: "GBP / JPY", asset_class: "jpy_fx", decimals: 3, threshold_pct: 0.18, has_gex: false, news_aliases: ["GBPJPY", "GBP", "JPY"] },
+  { symbol: "USDTRY", label: "USDTRY", full_name: "USD / TRY", asset_class: "fx", decimals: 4, threshold_pct: 0.18, has_gex: false, news_aliases: ["USDTRY", "TRY", "TL", "DOLAR", "LIRA"] },
+  { symbol: "BTCUSD", label: "BTCUSD", full_name: "BITCOIN / USD", asset_class: "crypto", decimals: 2, threshold_pct: 0.75, has_gex: false, news_aliases: ["BTC", "BITCOIN", "KRİPTO", "CRYPTO"] },
+  { symbol: "ETHUSD", label: "ETHUSD", full_name: "ETHEREUM / USD", asset_class: "crypto", decimals: 2, threshold_pct: 0.8, has_gex: false, news_aliases: ["ETH", "ETHEREUM", "KRİPTO", "CRYPTO"] },
+  { symbol: "SOLUSD", label: "SOLUSD", full_name: "SOLANA / USD", asset_class: "crypto", decimals: 2, threshold_pct: 1.0, has_gex: false, news_aliases: ["SOL", "SOLANA", "KRİPTO", "CRYPTO"] },
 ];
 
 export function resolveSymbolDisplay(

@@ -25,6 +25,7 @@ import { buildApiUrl } from "@/lib/api/base";
 import { useI18nStore } from "@/lib/i18n/store";
 import { AetherCanvas, type AetherCanvasHandle } from "./AetherCanvas";
 import { NewsIntelSidebar } from "./NewsIntelSidebar";
+import { SymbolPickerPopover, useFavoriteSymbols, type LiveQuoteEntry } from "./SymbolPickerPopover";
 import {
   DEFAULT_SYMBOL_REGISTRY,
   exportAnalysisPngCard,
@@ -113,14 +114,24 @@ const LAYER_META: { key: LayerKey; color: string }[] = [
 const TIMEFRAMES: AetherTimeframe[] = ["5m", "15m", "30m", "1h", "4h", "1d"];
 const CHART_TYPES: ChartType[] = ["candles", "heikin", "hollow", "area", "line", "bars", "baseline"];
 
-export function AetherChartStudio() {
+export interface AetherChartStudioProps {
+  embedded?: boolean;
+  externalSymbol?: CanonicalSymbol;
+  onSymbolChange?: (sym: CanonicalSymbol) => void;
+}
+
+export function AetherChartStudio({
+  embedded = false,
+  externalSymbol,
+  onSymbolChange,
+}: AetherChartStudioProps = {}) {
   const storeLocale = useI18nStore((s) => s.locale);
   const setStoreLocale = useI18nStore((s) => s.setLocale);
   const lang: AetherLang = storeLocale === "en" ? "en" : "tr";
   const dict = AETHER_I18N[lang];
 
   const [theme, setTheme] = useState<"dark" | "light">("dark");
-  const [symbol, setSymbol] = useState<CanonicalSymbol>("NDX.INDX");
+  const [symbol, setSymbol] = useState<CanonicalSymbol>(externalSymbol ?? "NDX.INDX");
   const [timeframe, setTimeframe] = useState<AetherTimeframe>("1h");
   const [chartType, setChartType] = useState<ChartType>("candles");
   const [layers, setLayers] = useState<LayerState>(DEFAULT_LAYERS);
@@ -150,6 +161,21 @@ export function AetherChartStudio() {
 
   const primaryCanvasRef = useRef<AetherCanvasHandle | null>(null);
   const isLight = theme === "light";
+  const { favorites } = useFavoriteSymbols();
+
+  const { data: batchQuotesPayload } = useQuery<{ quotes: Record<string, LiveQuoteEntry> } | null>({
+    queryKey: ["aether-batch-quotes"],
+    queryFn: async () => {
+      try {
+        return await fetcher<{ quotes: Record<string, LiveQuoteEntry> }>("/api/aether/quotes");
+      } catch {
+        return null;
+      }
+    },
+    staleTime: 20_000,
+    refetchInterval: 30_000,
+  });
+  const liveQuotes = batchQuotesPayload?.quotes ?? {};
 
   const showToast = useCallback((msg: string) => {
     setToastMsg(msg);
@@ -157,11 +183,25 @@ export function AetherChartStudio() {
   }, []);
 
   useEffect(() => {
+    if (externalSymbol && externalSymbol !== symbol) {
+      setSymbol(externalSymbol);
+      setSelectedNews(null);
+      setAiAutopsyText(null);
+    }
+  }, [externalSymbol]);
+
+  useEffect(() => {
     try {
+      if (typeof window !== "undefined" && window.innerWidth < 1024) {
+        setLayersOpen(false);
+        setNewsOpen(false);
+      }
       const rawPrefs = localStorage.getItem(STORAGE_PREFS_KEY);
       if (rawPrefs) {
         const parsed = JSON.parse(rawPrefs);
         if (parsed.theme === "dark" || parsed.theme === "light") setTheme(parsed.theme);
+        if (!externalSymbol && parsed.symbol) setSymbol(parsed.symbol);
+        if (parsed.timeframe && TIMEFRAMES.includes(parsed.timeframe)) setTimeframe(parsed.timeframe);
         if (parsed.chartType && CHART_TYPES.includes(parsed.chartType)) setChartType(parsed.chartType);
         if (parsed.layers) setLayers((prev) => ({ ...prev, ...parsed.layers }));
       }
@@ -174,11 +214,11 @@ export function AetherChartStudio() {
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_PREFS_KEY, JSON.stringify({ theme, chartType, layers }));
+      localStorage.setItem(STORAGE_PREFS_KEY, JSON.stringify({ theme, symbol, timeframe, chartType, layers }));
     } catch {
       // ignore
     }
-  }, [theme, chartType, layers]);
+  }, [theme, symbol, timeframe, chartType, layers]);
 
   // Dynamic Symbol Registry fetched live from backend (plug-and-play for any newly added symbol!)
   const { data: symbolsPayload } = useQuery<{ symbols: SymbolRegistryItem[] } | null>({
@@ -553,7 +593,9 @@ export function AetherChartStudio() {
       style={{
         fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', Inter, sans-serif",
       }}
-      className={`relative flex flex-col h-screen w-screen overflow-hidden transition-colors ${
+      className={`relative flex flex-col ${
+        embedded ? "h-full w-full" : "h-screen w-screen"
+      } overflow-hidden transition-colors ${
         isLight ? "bg-[#F5F5F7] text-[#1D1D1F]" : "bg-[#111113] text-[#F2F2F5]"
       }`}
     >
@@ -604,13 +646,15 @@ export function AetherChartStudio() {
       >
         {/* Left: Back + Dock Toggle + Symbol Segmented Control + Live KPI */}
         <div className="flex items-center gap-2.5 shrink-0">
-          <Link
-            href="/"
-            className={`h-7 px-2.5 rounded-[7px] text-[11.5px] font-medium flex items-center gap-1 transition ${iconBtn}`}
-          >
-            <ChevronLeft className="w-3.5 h-3.5" />
-            <span>{dict.backDashboard}</span>
-          </Link>
+          {!embedded && (
+            <Link
+              href="/"
+              className={`h-7 px-2.5 rounded-[7px] text-[11.5px] font-medium flex items-center gap-1 transition ${iconBtn}`}
+            >
+              <ChevronLeft className="w-3.5 h-3.5" />
+              <span>{dict.backDashboard}</span>
+            </Link>
+          )}
 
           <button
             onClick={() => setLayersOpen((v) => !v)}
@@ -622,22 +666,47 @@ export function AetherChartStudio() {
             <PanelLeft className="w-3.5 h-3.5" />
           </button>
 
-          <div className={`flex items-center gap-0.5 p-[3px] rounded-[9px] ${segTrack}`}>
-            {registry.map((item) => (
-              <button
-                key={item.symbol}
-                onClick={() => {
-                  setSymbol(item.symbol);
-                  setSelectedNews(null);
-                  setAiAutopsyText(null);
-                }}
-                className={`px-2.5 py-1 rounded-[6.5px] text-[11.5px] font-medium tracking-tight transition-all cursor-pointer ${
-                  symbol === item.symbol ? segActive : segIdle
-                }`}
-              >
-                {item.label}
-              </button>
-            ))}
+          <div className="flex items-center gap-1.5">
+            <div className={`flex items-center gap-0.5 p-[3px] rounded-[9px] ${segTrack}`}>
+              {(() => {
+                const pinned = registry.filter((item) => favorites.includes(item.symbol)).slice(0, 4);
+                const hasActive = pinned.some((item) => item.symbol === symbol);
+                const activeItem = registry.find((item) => item.symbol === symbol);
+                const quickItems = hasActive || !activeItem ? pinned : [...pinned.slice(0, 3), activeItem];
+                return quickItems.map((item) => (
+                  <button
+                    key={item.symbol}
+                    onClick={() => {
+                      setSymbol(item.symbol);
+                      onSymbolChange?.(item.symbol);
+                      setSelectedNews(null);
+                      setAiAutopsyText(null);
+                    }}
+                    className={`px-2.5 py-1 rounded-[6.5px] text-[11.5px] font-medium tracking-tight transition-all cursor-pointer ${
+                      symbol === item.symbol ? segActive : segIdle
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                ));
+              })()}
+            </div>
+
+            <SymbolPickerPopover
+              registry={registry}
+              activeSymbol={symbol}
+              onSelect={(sym) => {
+                setSymbol(sym);
+                onSymbolChange?.(sym);
+                setSelectedNews(null);
+                setAiAutopsyText(null);
+              }}
+              quotes={liveQuotes}
+              lang={lang}
+              isLight={isLight}
+              compactTrigger
+              enableShortcut={!embedded}
+            />
           </div>
 
           <div className="flex items-baseline gap-2 pl-1">
@@ -777,12 +846,14 @@ export function AetherChartStudio() {
             {theme === "dark" ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
           </button>
 
-          <button
-            onClick={() => setStoreLocale(lang === "tr" ? "en" : "tr")}
-            className={`h-7 px-2 rounded-[7px] text-[11px] font-semibold tracking-wide transition cursor-pointer ${iconBtn}`}
-          >
-            {lang.toUpperCase()}
-          </button>
+          {!embedded && (
+            <button
+              onClick={() => setStoreLocale(lang === "tr" ? "en" : "tr")}
+              className={`h-7 px-2 rounded-[7px] text-[11px] font-semibold tracking-wide transition cursor-pointer ${iconBtn}`}
+            >
+              {lang.toUpperCase()}
+            </button>
+          )}
         </div>
       </header>
 

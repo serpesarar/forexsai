@@ -42,6 +42,37 @@ log = logging.getLogger("recorder")
 
 TF_MAP = {"1m": mt5.TIMEFRAME_M1, "5m": mt5.TIMEFRAME_M5, "15m": mt5.TIMEFRAME_M15,
           "30m": mt5.TIMEFRAME_M30, "1h": mt5.TIMEFRAME_H1}
+CHART_TF_MAP = {
+    "1m": getattr(mt5, "TIMEFRAME_M1", None),
+    "5m": getattr(mt5, "TIMEFRAME_M5", None),
+    "15m": getattr(mt5, "TIMEFRAME_M15", None),
+    "30m": getattr(mt5, "TIMEFRAME_M30", None),
+    "1h": getattr(mt5, "TIMEFRAME_H1", None),
+    "4h": getattr(mt5, "TIMEFRAME_H4", None),
+    "1d": getattr(mt5, "TIMEFRAME_D1", None),
+}
+DEFAULT_CHART_EXTRA_SYMBOLS = {
+    "EURUSD": "EURUSD",
+    "GBPUSD": "GBPUSD",
+    "USDJPY": "USDJPY",
+    "USDCHF": "USDCHF",
+    "AUDUSD": "AUDUSD",
+    "USDCAD": "USDCAD",
+    "GBPJPY": "GBPJPY",
+    "USDTRY": "USDTRY",
+    "BTCUSD": "BTCUSD",
+    "ETHUSD": "ETHUSD",
+    "SOLUSD": "SOLUSD",
+    "XAGUSD": "XAGUSD",
+    "UKOIL": "SpotBrent",
+    "US500": "US500",
+    "US30": "US30",
+}
+CHART_EXTRA_ENABLED = bool(getattr(config, "CHART_EXTRA_ENABLED", True))
+CHART_EXTRA_SYMBOLS = dict(getattr(config, "CHART_EXTRA_SYMBOLS", DEFAULT_CHART_EXTRA_SYMBOLS))
+CHART_EXTRA_TIMEFRAMES = tuple(getattr(config, "CHART_EXTRA_TIMEFRAMES", ("1m", "5m", "15m", "30m", "1h", "4h", "1d")))
+CHART_EXTRA_INITIAL_BARS = {"1m": 120, "5m": 260, "15m": 260, "30m": 260, "1h": 260, "4h": 260, "1d": 260}
+CHART_EXTRA_POLL_BARS = {"1m": 6, "5m": 4, "15m": 4, "30m": 4, "1h": 4, "4h": 3, "1d": 3}
 HIST_BARS = 320           # steady-state pencere (ema200 + pay)
 CACHE_SOURCE = "mt5_box"  # candle_cache.source: gün-içi barların tek yazarı
 CC_CHUNK = 1000           # candle_cache upsert batch boyutu
@@ -477,6 +508,85 @@ def reconcile_all(client, resolved: dict, deep: bool) -> None:
                 log.exception("%s %s uzlaştırma hata: %s", fx, tf_name, e)
 
 
+def record_chart_symbols(client, chart_resolved: dict, chart_last_seen: dict) -> int:
+    """Lightweight OHLCV-only candle_cache feed for the 15 extra Aether Studio chart instruments
+    (plus 4h/1d for core symbols). Never touches indicator_snapshots or delays the live bot.
+    """
+    if not CHART_EXTRA_ENABLED or not chart_resolved:
+        return 0
+    now_s = time.time()
+    stamp = datetime.now(timezone.utc).isoformat()
+    use_source = _source_column_available(client)
+    batch_rows: list[dict] = []
+    pending_last_seen: dict[tuple[str, str], int] = {}
+
+    for fx_symbol, mt5_symbol in chart_resolved.items():
+        if not mt5_symbol:
+            continue
+        tfs = ("4h", "1d") if fx_symbol in config.RECORDER_SYMBOLS else CHART_EXTRA_TIMEFRAMES
+        for tf_name in tfs:
+            tf_const = CHART_TF_MAP.get(tf_name)
+            if tf_const is None:
+                continue
+            key = (fx_symbol, tf_name)
+            is_init = key not in chart_last_seen
+            count = CHART_EXTRA_INITIAL_BARS.get(tf_name, 260) if is_init else CHART_EXTRA_POLL_BARS.get(tf_name, 4)
+            try:
+                rates = mt5.copy_rates_from_pos(mt5_symbol, tf_const, 1, count)
+            except Exception as exc:
+                log.debug("%s %s chart copy_rates hata: %s", fx_symbol, tf_name, exc)
+                continue
+            if rates is None or len(rates) == 0:
+                continue
+            prev = chart_last_seen.get(key, 0)
+            tf_s = _TF_SEC.get(tf_name, 60)
+            latest_written = prev
+            for r in rates:
+                bar_t = int(r["time"])
+                if bar_t <= prev:
+                    continue
+                if _utc_epoch(bar_t) + tf_s > now_s + FUTURE_TOL_SEC:
+                    continue
+                row = {
+                    "symbol": fx_symbol,
+                    "timeframe": tf_name,
+                    "candle_time": _iso(bar_t),
+                    "open": float(r["open"]),
+                    "high": float(r["high"]),
+                    "low": float(r["low"]),
+                    "close": float(r["close"]),
+                    "volume": float(r["tick_volume"]),
+                    "fetched_at": stamp,
+                }
+                if use_source:
+                    row["source"] = CACHE_SOURCE
+                batch_rows.append(row)
+                if bar_t > latest_written:
+                    latest_written = bar_t
+            if latest_written > prev:
+                pending_last_seen[key] = latest_written
+
+    if not batch_rows:
+        return 0
+
+    written = 0
+    for j in range(0, len(batch_rows), CC_CHUNK):
+        chunk = batch_rows[j : j + CC_CHUNK]
+        try:
+            client.table("candle_cache").upsert(
+                chunk, on_conflict="symbol,timeframe,candle_time"
+            ).execute()
+            written += len(chunk)
+        except Exception as exc:
+            log.warning("chart_extra candle_cache upsert hata (%d satır): %s", len(chunk), exc)
+
+    if written > 0:
+        chart_last_seen.update(pending_last_seen)
+        log.info("  [chart-15] +%d bar candle_cache'e yazıldı (%d akış güncellendi)",
+                 written, len(pending_last_seen))
+    return written
+
+
 def resolve(mt5_symbol: str) -> str | None:
     if mt5.symbol_info(mt5_symbol) is not None:
         mt5.symbol_select(mt5_symbol, True)
@@ -494,7 +604,14 @@ def main():
         sys.exit(1)
     client = supa()
     last_seen: dict = {}
+    chart_last_seen: dict = {}
     resolved = {fx: resolve(m) for fx, m in config.RECORDER_SYMBOLS.items()}
+    chart_map = {**config.RECORDER_SYMBOLS, **CHART_EXTRA_SYMBOLS}
+    chart_resolved = {fx: resolve(m) for fx, m in chart_map.items()} if CHART_EXTRA_ENABLED else {}
+    if CHART_EXTRA_ENABLED:
+        ok_extra = [fx for fx, rs in chart_resolved.items() if rs and fx not in config.RECORDER_SYMBOLS]
+        log.info("chart_extra aktif: %d/%d sembol çözüldü (%s)",
+                 len(ok_extra), len(CHART_EXTRA_SYMBOLS), ", ".join(ok_extra))
 
     # Açılışta güvenilir offset ŞART — bilinen önceki değer yok, yanlış damga
     # tüm backfill'i zehirler. Ölçülemezse yaz(ma)dan çık (fail-closed).
@@ -566,6 +683,10 @@ def main():
                         record(client, fx, rs, tf_name, tf_const, last_seen)
                     except Exception as e:
                         log.exception("%s %s kayıt hata: %s", fx, tf_name, e)
+            try:
+                record_chart_symbols(client, chart_resolved, chart_last_seen)
+            except Exception as e:
+                log.exception("chart_extra kayıt hata: %s", e)
             if time.time() - last_reconcile >= RECONCILE_EVERY_S:
                 reconcile_all(client, resolved, deep=(last_reconcile == 0.0))
                 last_reconcile = time.time()

@@ -73,6 +73,17 @@ export interface AetherDictionary {
   exitFocusMode: string;
   themeMatteDark: string;
   themeMatteLight: string;
+  searchInstruments: string;
+  allMarketsBtn: string;
+  catAll: string;
+  catFavorites: string;
+  catIndices: string;
+  catFx: string;
+  catCrypto: string;
+  catCommodities: string;
+  pinFavorite: string;
+  unpinFavorite: string;
+  noInstrumentMatch: string;
   presets: {
     smc: string;
     harmonic: string;
@@ -155,6 +166,17 @@ export const AETHER_I18N: Record<AetherLang, AetherDictionary> = {
     exitFocusMode: "Odaktan Çık",
     themeMatteDark: "Space Black Mat",
     themeMatteLight: "Paper Mat Açık",
+    searchInstruments: "Enstrüman ara (BTC, EUR, Gümüş, US500…)",
+    allMarketsBtn: "Piyasalar",
+    catAll: "Tümü",
+    catFavorites: "Favoriler",
+    catIndices: "Endeksler",
+    catFx: "Döviz (FX)",
+    catCrypto: "Kripto",
+    catCommodities: "Emtia & Metal",
+    pinFavorite: "Üst şeride sabitle",
+    unpinFavorite: "Favorilerden çıkar",
+    noInstrumentMatch: "Aramanızla eşleşen enstrüman bulunamadı.",
     presets: {
       smc: "SMC Pro",
       harmonic: "Harmonik Lab",
@@ -276,6 +298,17 @@ export const AETHER_I18N: Record<AetherLang, AetherDictionary> = {
     exitFocusMode: "Exit Focus",
     themeMatteDark: "Space Black Matte",
     themeMatteLight: "Paper Matte Light",
+    searchInstruments: "Search instrument (BTC, EUR, Silver, US500…)",
+    allMarketsBtn: "Markets",
+    catAll: "All",
+    catFavorites: "Favorites",
+    catIndices: "Indices",
+    catFx: "Forex (FX)",
+    catCrypto: "Crypto",
+    catCommodities: "Metals & Energy",
+    pinFavorite: "Pin to top bar",
+    unpinFavorite: "Remove from favorites",
+    noInstrumentMatch: "No instruments match your search.",
     presets: {
       smc: "SMC Pro",
       harmonic: "Harmonic Lab",
