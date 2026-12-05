@@ -232,7 +232,16 @@ export function AetherChartStudio({
     },
     staleTime: 300_000,
   });
-  const registry = symbolsPayload?.symbols?.length ? symbolsPayload.symbols : DEFAULT_SYMBOL_REGISTRY;
+  const registry = useMemo(() => {
+    const bySym = new Map<string, SymbolRegistryItem>();
+    for (const item of DEFAULT_SYMBOL_REGISTRY) bySym.set(item.symbol.toUpperCase(), item);
+    if (symbolsPayload?.symbols?.length) {
+      for (const item of symbolsPayload.symbols) {
+        if (item?.symbol) bySym.set(item.symbol.toUpperCase(), item);
+      }
+    }
+    return Array.from(bySym.values());
+  }, [symbolsPayload]);
 
   const { data: primaryBundle } = useQuery<AetherBundleResponse | null>({
     queryKey: ["aether-bundle", symbol, timeframe],

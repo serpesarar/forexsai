@@ -90,7 +90,13 @@ function useMarketRegistryAndQuotes(): {
         if (!res.ok) return;
         const j = await res.json();
         if (alive && Array.isArray(j?.symbols) && j.symbols.length > 0) {
-          setRegistry(j.symbols);
+          // Merge live backend symbols with DEFAULT_SYMBOL_REGISTRY so rolling deploys never drop instruments
+          const bySym = new Map<string, SymbolRegistryItem>();
+          for (const item of DEFAULT_SYMBOL_REGISTRY) bySym.set(item.symbol.toUpperCase(), item);
+          for (const item of j.symbols as SymbolRegistryItem[]) {
+            if (item?.symbol) bySym.set(item.symbol.toUpperCase(), item);
+          }
+          setRegistry(Array.from(bySym.values()));
         }
       } catch {
         // keep DEFAULT_SYMBOL_REGISTRY (19 instruments)
