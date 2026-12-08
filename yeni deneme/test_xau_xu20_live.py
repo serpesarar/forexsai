@@ -272,12 +272,14 @@ def test_poll_end_to_end_mt5_structured_rates(tmp_path):
     old_ev = kk.EVENTS_JSONL
     old_lp = L._last_poll
     old_eb = L._last_ev_build
+    old_lr = L._logged_ready
     old_cb = dict(L._cached_ev_bars)
     old_fetch = L._fetch_yahoo_daily
     L.STATE_FILE = tmp_path / "state.json"
     kk.EVENTS_JSONL = tmp_path / "events.jsonl"
     L._last_poll = 0.0
     L._last_ev_build = 0.0
+    L._logged_ready = False
     L._cached_ev_bars = {"RB85": None, "VB4": None}
     L._fetch_yahoo_daily = lambda *a, **k: None
     try:
@@ -318,6 +320,7 @@ def test_poll_end_to_end_mt5_structured_rates(tmp_path):
             def copy_rates_from_pos(self, sym, tf, start, count):
                 if tf == self.TIMEFRAME_D1: return d1_arr
                 if tf == self.TIMEFRAME_H1: return h1_arr
+                if count > 80000: return None  # simulate broker cap fallback!
                 return m1_arr
 
             def positions_get(self, symbol=None): return []
@@ -325,18 +328,21 @@ def test_poll_end_to_end_mt5_structured_rates(tmp_path):
             def symbol_info(self, sym): return types.SimpleNamespace(digits=2, volume_step=0.01, volume_min=0.01, volume_max=100.0)
 
         cfg = types.SimpleNamespace(MAGIC_NUMBER=52890969, LIVE_TRADING=True, XAU_XU20_LIVE=True, DEVIATION_POINTS=20, KK_US_HOLIDAY_GUARD=False)
-        log = types.SimpleNamespace(info=lambda *a: None, warning=lambda *a: None, error=lambda *a: None)
+        info_logs = []
+        log = types.SimpleNamespace(info=lambda fmt, *a: info_logs.append(fmt % a if a else fmt), warning=lambda *a: None, error=lambda *a: None)
         sent = []
         L.poll(MockMT5(), cfg, log, lambda m: "XAUUSD", lambda: 18.0, lambda s: 7200,
                lambda req, s: (sent.append(req) or types.SimpleNamespace(retcode=10009, order=555)),
                lambda p, t: p + t, lambda: True, lambda *a: None, now=now)
-        # Must run cleanly with 0 errors and build event bars cache
+        # Must run cleanly with 0 errors, build event bars cache via fallback, and emit readiness line
         assert L._last_ev_build == now
+        assert any("XU-20 hazır:" in s for s in info_logs)
     finally:
         L.STATE_FILE = old_sf
         kk.EVENTS_JSONL = old_ev
         L._last_poll = old_lp
         L._last_ev_build = old_eb
+        L._logged_ready = old_lr
         L._cached_ev_bars = old_cb
         L._fetch_yahoo_daily = old_fetch
 

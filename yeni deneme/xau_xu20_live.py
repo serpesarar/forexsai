@@ -50,10 +50,11 @@ MAX_OPEN_DEFAULT = 12
 
 FETCH_D1 = 500
 FETCH_H1 = 2500
-FETCH_M1 = 60000
+FETCH_M1 = 99000
 
 _last_poll = 0.0
 _last_ev_build = 0.0
+_logged_ready = False
 _cached_ev_bars: dict[str, pd.DataFrame | None] = {"RB85": None, "VB4": None}
 _ext_cache: dict[str, tuple[float, pd.DataFrame | None]] = {}
 
@@ -723,9 +724,18 @@ def _rates_to_df_utc(rates, bar_sec: int, now_utc: float, day_offset_sec: int = 
     return df[df["t_close"] <= int(now_utc)].reset_index(drop=True)
 
 
+def _fetch_rates_fallback(mt5, sym: str, tf, counts: tuple[int, ...]):
+    """MT5 copy_rates_from_pos broker 'Max bars in chart' tavanını aşarsa otomatik daha küçük sayıyla düş."""
+    for n in counts:
+        r = mt5.copy_rates_from_pos(sym, tf, 0, int(n))
+        if r is not None and len(r) > 0:
+            return r
+    return None
+
+
 def poll(mt5, config, log, resolve_symbol, get_vix, offset_fn, send_order, mk_comment, autotrading_ok, log_trade,
          now: float | None = None) -> None:
-    global _last_poll, _last_ev_build
+    global _last_poll, _last_ev_build, _logged_ready
     now = time.time() if now is None else now
     if now - _last_poll < POLL_EVERY_S or not _master_enabled(config):
         return
@@ -740,8 +750,8 @@ def poll(mt5, config, log, resolve_symbol, get_vix, offset_fn, send_order, mk_co
         return
 
     # 1. D1 + H1 çubuklarını MT5'ten al (yalnız kapanmış barlar!)
-    r_d1 = mt5.copy_rates_from_pos(sym, mt5.TIMEFRAME_D1, 0, FETCH_D1)
-    r_h1 = mt5.copy_rates_from_pos(sym, mt5.TIMEFRAME_H1, 0, FETCH_H1)
+    r_d1 = _fetch_rates_fallback(mt5, sym, mt5.TIMEFRAME_D1, (FETCH_D1, 350, 260))
+    r_h1 = _fetch_rates_fallback(mt5, sym, mt5.TIMEFRAME_H1, (FETCH_H1, 1500, 800))
     d1_base = _rates_to_df_utc(r_d1, 86400, now, day_offset_sec=7200)
     h1_base = _rates_to_df_utc(r_h1, 3600, now)
     if len(d1_base) < 220 or len(h1_base) < 300:
@@ -773,7 +783,7 @@ def poll(mt5, config, log, resolve_symbol, get_vix, offset_fn, send_order, mk_co
     # 2. Olay-saati çubukları (RB85 & VB4 — 60 sn'de bir M1'den kesin nedensel inşa!)
     need_ev = any(r in enabled_rules for r in ("XU_PWH_RB85", "XU_ELDER_RB85", "XU_CHOP_VB4"))
     if need_ev and (now - _last_ev_build >= EVENT_BAR_REBUILD_S or _cached_ev_bars["RB85"] is None):
-        r_m1 = mt5.copy_rates_from_pos(sym, mt5.TIMEFRAME_M1, 0, FETCH_M1)
+        r_m1 = _fetch_rates_fallback(mt5, sym, mt5.TIMEFRAME_M1, (FETCH_M1, 80000, 60000, 30000))
         m1_df = _rates_to_df_utc(r_m1, 60, now)
         if len(m1_df) >= 2000:
             mt = m1_df["t"].to_numpy(np.int64); mo = m1_df["o"].to_numpy(np.float64)
@@ -781,8 +791,8 @@ def poll(mt5, config, log, resolve_symbol, get_vix, offset_fn, send_order, mk_co
             mc = m1_df["c"].to_numpy(np.float64); mv = m1_df["v"].to_numpy(np.float64)
             rb_raw = build_event_bars_py(mt, mo, mh, ml, mc, mv, d1, "range", 0.85)
             vb_raw = build_event_bars_py(mt, mo, mh, ml, mc, mv, d1, "volume", 4.0)
-            _cached_ev_bars["RB85"] = attach_d1_context(add_all_indicators(rb_raw, vol_win=40), d1) if len(rb_raw) >= 55 else None
-            _cached_ev_bars["VB4"] = attach_d1_context(add_all_indicators(vb_raw, vol_win=40), d1) if len(vb_raw) >= 55 else None
+            _cached_ev_bars["RB85"] = attach_d1_context(add_all_indicators(rb_raw, vol_win=40), d1) if len(rb_raw) >= 50 else None
+            _cached_ev_bars["VB4"] = attach_d1_context(add_all_indicators(vb_raw, vol_win=40), d1) if len(vb_raw) >= 50 else None
             _last_ev_build = now
 
     frames = {
@@ -797,6 +807,19 @@ def poll(mt5, config, log, resolve_symbol, get_vix, offset_fn, send_order, mk_co
 
     sigs = evaluate_signals_frame(frames, dxy_df=dxy_df, btc_df=btc_df)
     tele = xu06_telemetry(d1)
+    if not _logged_ready:
+        _logged_ready = True
+        rb_n = len(frames["RB85"]) if frames["RB85"] is not None else 0
+        vb_n = len(frames["VB4"]) if frames["VB4"] is not None else 0
+        log.info(
+            "[CANLI] XU-20 hazır: %d/20 aktif (%d/20 değerlendirildi) · D1=%d H1=%d RB85=%d VB4=%d · "
+            "DXY=%s BTC=%s · D1>EMA200=%d · ATR14=%.2f · XU06=%s",
+            len(enabled_rules), len(sigs), len(d1), len(h1), rb_n, vb_n,
+            f"OK({len(dxy_df)})" if dxy_df is not None else "YOK",
+            f"OK({len(btc_df)})" if btc_df is not None else "YOK",
+            int(d1["d1_bull200"].iloc[-1]), float(d1["atr14"].iloc[-1]),
+            "SARI" if tele.get("xu06_yellow") else "YESIL",
+        )
     st = _load_state()
     fired = st.setdefault("fired", {})
     dirty = False
