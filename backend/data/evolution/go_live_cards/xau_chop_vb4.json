@@ -1,0 +1,123 @@
+{
+  "scope_id": "EK5-CHOP-VB4",
+  "symbol": "XAUUSD",
+  "status": "LIVE",
+  "created_at": "2026-12-08T01:35:26.589257+00:00",
+  "research_ref": "XU-05 (research/xau_70wr_20261207)",
+  "timeframe": "VB4",
+  "description": "VB4 Adaptive Relative-Volume Bar (4 bars/day) Choppiness Trend Break + >EMA20/D1>EMA200",
+  "card_score": "6/6",
+  "checks": {
+    "1_sample_volume": {
+      "pass": true,
+      "test_n": 66,
+      "full16y_n": 150
+    },
+    "2_positive_ev_and_wr70": {
+      "pass": true,
+      "wr": 0.7879,
+      "avg_r": 0.1171,
+      "pf": 1.745,
+      "p_ev": 0.971
+    },
+    "3_chronological_halves": {
+      "pass": true,
+      "h1_r": 0.0142,
+      "h2_r": 0.2199
+    },
+    "4_spread_swap_1_5x_stress": {
+      "pass": true,
+      "stress_avg_r": 0.1109
+    },
+    "5_execution_next_m1_open": {
+      "pass": true,
+      "opt_diff_r": 0.0109
+    },
+    "6_one_position_at_a_time": {
+      "pass": true,
+      "sharpe": 0.9
+    }
+  },
+  "e169_placebo": {
+    "uncond_r": 0.034,
+    "regime_r": 0.0422,
+    "reg_pay": 0.0082,
+    "trig_pay": 0.0749
+  },
+  "kasa_2011_2017": {
+    "n": 42,
+    "per_yr": 6.4,
+    "wr": 0.7381,
+    "avg_r": 0.0303,
+    "sum_r": 1.27,
+    "avg_bp": 2.68,
+    "pf": 1.135,
+    "p_ev": 0.653,
+    "h1_r": 0.1441,
+    "h2_r": -0.0836,
+    "max_dd_r": 2.73,
+    "ex5_r": -0.0454,
+    "sharpe": 0.13,
+    "by_yr": {
+      "2011": 0.092,
+      "2012": 0.29,
+      "2014": 0.0534,
+      "2016": 0.0316,
+      "2017": -0.1608
+    },
+    "by_yr_n": {
+      "2011": 17,
+      "2012": 3,
+      "2014": 3,
+      "2016": 9,
+      "2017": 10
+    }
+  },
+  "bear_2026": {
+    "n": 3,
+    "wr": 0.6667,
+    "avg_r": 0.03
+  },
+  "plateau_3x3": {
+    "pos_cells": 9,
+    "total_cells": 9
+  },
+  "multi_source": {
+    "cme_gc": {
+      "n": 25,
+      "wr": 0.88,
+      "avg_r": 0.1952,
+      "sum_r": 4.879,
+      "pf": 2.61,
+      "p_ev": 0.973,
+      "by_yr": {
+        "2024": 1.029,
+        "2025": 2.088,
+        "2026": 1.764
+      }
+    },
+    "pepperstone_2026": {
+      "n": 0,
+      "wr": 0.0,
+      "avg_r": 0.0,
+      "avg_bp": 0.0,
+      "pf": 0.0,
+      "p_ev": 0.0
+    }
+  },
+  "max_corr_vs_others": 0.247,
+  "live_activation": {
+    "activated_at": "2026-12-08T02:18:44.709015+00:00",
+    "user_decision": "2026-12-07 direk canliya bagla (TP=0.90R fizik tavani + D1-ATR ozel SL/kilit)",
+    "rule_id": "XU_CHOP_VB4",
+    "live_module": "yeni deneme/xau_xu20_live.py",
+    "magic_offset": 38,
+    "default_lot": 0.02,
+    "sl_m_d1_atr": 1.2,
+    "tp_r": 0.9,
+    "lk_t": 0.35,
+    "lk_s": 0.3,
+    "max_hold_h": 96,
+    "stop_rule": "canli n=60 islemde ort R < 0 -> config.XU_CHOP_VB4_LIVE = False"
+  }
+}

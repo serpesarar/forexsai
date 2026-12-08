@@ -158,6 +158,10 @@ try:                                    # XAU TREND-DURAKLAMA AL (MG-4 G0, My AI
     import xau_trend_duraklama_live     # "Doğrudan canlıya al"; kart xau_trend_duraklama_al 6/6. Kapatma: config.XAU_TDA_LIVE = False.
 except Exception:                       # pragma: no cover
     xau_trend_duraklama_live = None
+try:                                    # XAU XU-20 (20 bağımsız ≥%70 WR 6/6 kart, TP=0,90R fizik tavanı) CANLI — kullanıcı kararı 2026-12-07.
+    import xau_xu20_live                # AYRI blok: import hatası diğer canlı kuralları etkilemesin. Kapatma: config.XAU_XU20_LIVE = False.
+except Exception:                       # pragma: no cover
+    xau_xu20_live = None
 from sr_zones import detect_zones, plan_sr_entry, momentum_stretch
 from channel_filter import is_channel_rejection, is_mean_reversion, adx_from_bars
 
@@ -2843,7 +2847,7 @@ def main():
                 except Exception as e:
                     log.warning("xau 1h çıkış hatası: %s", e)
             for _sn, _sm in (("soma e4x3", soma_e4x3_live), ("soma e2x3", soma_e2x3_live),
-                             ("xau tda", xau_trend_duraklama_live)):   # 480 dk / Cuma / kilit çıkışları (frenden önce)
+                             ("xau tda", xau_trend_duraklama_live), ("xau xu20", xau_xu20_live)):   # 480 dk / Cuma / kilit çıkışları (frenden önce)
                 if _sm is not None and config.LIVE_TRADING:
                     try:
                         _sm.manage_exits(mt5, config, log, _send_market_order, _daycombo_offset, resolve_symbol)
@@ -3065,7 +3069,7 @@ def main():
             for _name, _mod in (("c3b", c3b_live), ("orb×vix", orb_vix_live), ("çekiç", cekic_live), ("ksg", ksg_live),
                                 ("ay sonu", aysonu_live), ("xau 1h", xau_r0b_live), ("fx vixreg", fx_vixreg_live),
                                 ("korku", korku_live), ("soma e4x3", soma_e4x3_live), ("soma e2x3", soma_e2x3_live),
-                                ("xau tda", xau_trend_duraklama_live)):
+                                ("xau tda", xau_trend_duraklama_live), ("xau xu20", xau_xu20_live)):
                 if _mod is None:
                     continue
                 try:

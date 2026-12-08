@@ -1,0 +1,155 @@
+{
+  "scope_id": "EK5-ELDER-RB85",
+  "symbol": "XAUUSD",
+  "status": "LIVE",
+  "created_at": "2026-12-08T01:35:26.591606+00:00",
+  "research_ref": "XU-05 (research/xau_70wr_20261207)",
+  "timeframe": "RB85",
+  "description": "RB85 Adaptive Range Bar Elder Impulse Green Turn (EMA13↑ & MACD-Hist↑, IBS>0.60) + D1-ATR Lock",
+  "card_score": "6/6",
+  "checks": {
+    "1_sample_volume": {
+      "pass": true,
+      "test_n": 127,
+      "full16y_n": 307
+    },
+    "2_positive_ev_and_wr70": {
+      "pass": true,
+      "wr": 0.7638,
+      "avg_r": 0.0955,
+      "pf": 1.559,
+      "p_ev": 0.9843
+    },
+    "3_chronological_halves": {
+      "pass": true,
+      "h1_r": 0.1168,
+      "h2_r": 0.0745
+    },
+    "4_spread_swap_1_5x_stress": {
+      "pass": true,
+      "stress_avg_r": 0.0883
+    },
+    "5_execution_next_m1_open": {
+      "pass": true,
+      "opt_diff_r": 0.018
+    },
+    "6_one_position_at_a_time": {
+      "pass": true,
+      "sharpe": 0.99
+    }
+  },
+  "e169_placebo": {
+    "rule_r": 0.0955,
+    "all_rand_r": 0.0187,
+    "reg_rand_r": 0.0441,
+    "reg_pay": 0.0254,
+    "trig_pay": 0.0514
+  },
+  "kasa_2011_2017": {
+    "n": 98,
+    "per_yr": 14.7,
+    "wr": 0.6939,
+    "avg_r": -0.0069,
+    "sum_r": -0.67,
+    "avg_bp": -6.49,
+    "pf": 0.972,
+    "p_ev": 0.463,
+    "h1_r": 0.0386,
+    "h2_r": -0.0523,
+    "max_dd_r": 7.63,
+    "ex5_r": -0.0466,
+    "sharpe": -0.05,
+    "by_yr": {
+      "2011": 0.0498,
+      "2012": 0.0077,
+      "2014": -0.2348,
+      "2015": -0.7915,
+      "2016": -0.1125,
+      "2017": 0.1768
+    },
+    "by_yr_n": {
+      "2011": 36,
+      "2012": 13,
+      "2014": 5,
+      "2015": 2,
+      "2016": 25,
+      "2017": 17
+    }
+  },
+  "bear_2026": {
+    "n": 6,
+    "per_yr": 16.2,
+    "wr": 0.3333,
+    "avg_r": -0.3768,
+    "sum_r": -2.26,
+    "avg_bp": -127.55,
+    "pf": 0.207,
+    "p_ev": 0.04,
+    "h1_r": -0.1394,
+    "h2_r": -0.6142,
+    "max_dd_r": 2.56,
+    "ex5_r": -1.0113,
+    "sharpe": -2.34,
+    "by_yr": {
+      "2026": -0.3768
+    },
+    "by_yr_n": {
+      "2026": 6
+    }
+  },
+  "plateau_3x3": {
+    "pos_cells": 9,
+    "total_cells": 9
+  },
+  "multi_source": {
+    "cme_gc": {
+      "n": 57,
+      "wr": 0.8421,
+      "avg_r": 0.2014,
+      "sum_r": 11.479,
+      "pf": 2.35,
+      "p_ev": 0.996,
+      "by_yr": {
+        "2024": 2.17,
+        "2025": 8.888,
+        "2026": 0.421
+      }
+    },
+    "pepperstone_2026": {
+      "n": 4,
+      "per_yr": 16.0,
+      "wr": 0.25,
+      "avg_r": -0.395,
+      "sum_r": -1.58,
+      "avg_bp": -134.07,
+      "pf": 0.153,
+      "p_ev": 0.5,
+      "h1_r": -0.0583,
+      "h2_r": -0.7316,
+      "max_dd_r": 1.86,
+      "ex5_r": -0.395,
+      "sharpe": -2.62,
+      "by_yr": {
+        "2026": -0.395
+      },
+      "by_yr_n": {
+        "2026": 4
+      }
+    }
+  },
+  "max_corr_vs_others": 0.179,
+  "live_activation": {
+    "activated_at": "2026-12-08T02:18:44.709015+00:00",
+    "user_decision": "2026-12-07 direk canliya bagla (TP=0.90R fizik tavani + D1-ATR ozel SL/kilit)",
+    "rule_id": "XU_ELDER_RB85",
+    "live_module": "yeni deneme/xau_xu20_live.py",
+    "magic_offset": 41,
+    "default_lot": 0.01,
+    "sl_m_d1_atr": 1.4,
+    "tp_r": 0.9,
+    "lk_t": 0.35,
+    "lk_s": 0.3,
+    "max_hold_h": 120,
+    "stop_rule": "canli n=60 islemde ort R < 0 -> config.XU_ELDER_RB85_LIVE = False"
+  }
+}

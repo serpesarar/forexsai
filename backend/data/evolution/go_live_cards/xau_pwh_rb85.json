@@ -1,0 +1,196 @@
+{
+  "scope": "xau_pwh_rb85",
+  "id": "EK4-PWH-RB85",
+  "tarih": "2026-12-07",
+  "kaynak": "research/xau_70wr_20261207 (PROTOCOL.md §8 EK-4/4B/4C; KEŞİF 2018-21 -> tek atış TEST 2022-26 -> KASA 2011-17)",
+  "tanim": "XAUUSD Olay-Saati Uyarlamalı Aralık Çubuğu (Adaptive Range Bar = 0,85×önceki_D1_ATR14) Önceki Tamamlanmış Hafta Zirvesi (PWH) Kırılımı + D1-ATR Kâr Kilidi (gap<=300s): D1 c > EMA200, RB85 kapanışı > önceki hafta zirvesi (c[t-1] <= PWH) ∧ IBS > 0,55 → sonraki 1m açılışı AL; SL 1,4×ATR14(D1), TP 0,60×SL, kâr kilidi +0,35×SL → +0,30×SL, 120 sa, tek pozisyon.",
+  "veri_kurali": "Dukascopy XAU 1m (2011-2026, 2010 ρ=0,35 dışı; 16/16 yıl ρ=0,53-0,81, boş<=%0,5) + gerçek yıl×saat spread + $0,08 komisyon + 0,6 bp/gece swap; E97 max_gap_s=300s (gün-içi)",
+  "kesif_2018_2021": {
+    "n": 56,
+    "per_yr": 14.1,
+    "wr": 0.7679,
+    "avg_r": 0.0723,
+    "sum_r": 4.05,
+    "avg_bp": 7.57,
+    "pf": 1.385,
+    "p_ev": 0.853,
+    "h1_r": 0.0813,
+    "h2_r": 0.0633,
+    "max_dd_r": 2.26,
+    "ex5_r": 0.0217,
+    "sharpe": 0.52,
+    "by_yr": {
+      "2018": -0.0745,
+      "2019": 0.1103,
+      "2020": 0.1037,
+      "2021": 0.0431
+    },
+    "by_yr_n": {
+      "2018": 8,
+      "2019": 23,
+      "2020": 17,
+      "2021": 8
+    }
+  },
+  "test_2022_2026": {
+    "n": 95,
+    "per_yr": 20.7,
+    "wr": 0.7579,
+    "avg_r": 0.0709,
+    "sum_r": 6.74,
+    "avg_bp": 10.59,
+    "pf": 1.392,
+    "p_ev": 0.9185,
+    "h1_r": 0.0703,
+    "h2_r": 0.0715,
+    "max_dd_r": 3.53,
+    "ex5_r": 0.0416,
+    "sharpe": 0.64,
+    "by_yr": {
+      "2022": 0.0656,
+      "2023": 0.0924,
+      "2024": 0.0016,
+      "2025": 0.0968,
+      "2026": 0.1267
+    },
+    "by_yr_n": {
+      "2022": 9,
+      "2023": 22,
+      "2024": 25,
+      "2025": 29,
+      "2026": 10
+    }
+  },
+  "kasa_2011_2017": {
+    "n": 76,
+    "per_yr": 11.3,
+    "wr": 0.7763,
+    "avg_r": 0.0532,
+    "sum_r": 4.05,
+    "avg_bp": 9.01,
+    "pf": 1.268,
+    "p_ev": 0.8,
+    "h1_r": 0.0319,
+    "h2_r": 0.0746,
+    "max_dd_r": 4.01,
+    "ex5_r": 0.0114,
+    "sharpe": 0.33,
+    "by_yr": {
+      "2011": 0.072,
+      "2012": -0.0464,
+      "2014": 0.2328,
+      "2015": -0.4319,
+      "2016": 0.1648,
+      "2017": -0.0106
+    },
+    "by_yr_n": {
+      "2011": 25,
+      "2012": 16,
+      "2014": 4,
+      "2015": 1,
+      "2016": 16,
+      "2017": 14
+    }
+  },
+  "tum_16_yil": {
+    "n": 227,
+    "per_yr": 14.7,
+    "wr": 0.7665,
+    "avg_r": 0.0653,
+    "sum_r": 14.83,
+    "avg_bp": 9.32,
+    "pf": 1.347,
+    "p_ev": 0.965,
+    "h1_r": 0.0581,
+    "h2_r": 0.0725,
+    "max_dd_r": 4.01,
+    "ex5_r": 0.0523,
+    "sharpe": 0.48,
+    "by_yr": {
+      "2011": 0.072,
+      "2012": -0.0464,
+      "2014": 0.2328,
+      "2015": -0.4319,
+      "2016": 0.1648,
+      "2017": -0.0106,
+      "2018": -0.0745,
+      "2019": 0.1103,
+      "2020": 0.1037,
+      "2021": 0.0431,
+      "2022": 0.0656,
+      "2023": 0.0924,
+      "2024": 0.0016,
+      "2025": 0.0968,
+      "2026": 0.1267
+    },
+    "by_yr_n": {
+      "2011": 25,
+      "2012": 16,
+      "2014": 4,
+      "2015": 1,
+      "2016": 16,
+      "2017": 14,
+      "2018": 8,
+      "2019": 23,
+      "2020": 17,
+      "2021": 8,
+      "2022": 9,
+      "2023": 22,
+      "2024": 25,
+      "2025": 29,
+      "2026": 10
+    }
+  },
+  "e169_plasebo": {
+    "net": 0.0709,
+    "pl_u": 0.023,
+    "pl_r": 0.0415,
+    "reg_pay": 0.0185,
+    "trig_pay": 0.0294
+  },
+  "stres_1_5x_R": 0.0657,
+  "iyimser_R": 0.0886,
+  "icra_farki_R": 0.0177,
+  "plato": "9/9",
+  "korelasyon_mevcut11_max": 0.132,
+  "canli_bot_2026_ortusme": {
+    "overlap_days": 0,
+    "cand_days": 2,
+    "corr": -0.038
+  },
+  "ikinci_kaynak": {
+    "pepperstone_2026_bear": {
+      "n": 2,
+      "wr": 1.0,
+      "avg_r": 0.3491,
+      "pf": 99.0
+    }
+  },
+  "olcutler": {
+    "1_hacim": true,
+    "2_beklenti": true,
+    "3_kararlilik": true,
+    "4_surtunme": true,
+    "5_icra": true,
+    "6_tek_pozisyon": true
+  },
+  "kart_gecen": "6/6",
+  "son4_yil_arti": true,
+  "verdikt": "SHADOW",
+  "not": "Kart 6/6 geçti — ilk olay-saati (event-clock) strateji! (TEST n=95, WR %75,8, +0,071R, PF 1,39, P=0,918, H1/H2 +0,07/+0,07, Son 4/4 yıl +, 2026 ayı +0,29R, Pepperstone canlı 1m ayı 2/2 %100 +0,349R, KASA 2011-17 +0,053R, 9/9 RB×SL platosu WR %73-79!). Mevcut 11 kartla max|ρ|=0,132, canlı botla 0 örtüşme. Önce SHADOW.",
+  "status": "LIVE",
+  "live_activation": {
+    "activated_at": "2026-12-08T02:18:44.709015+00:00",
+    "user_decision": "2026-12-07 direk canliya bagla (TP=0.90R fizik tavani + D1-ATR ozel SL/kilit)",
+    "rule_id": "XU_PWH_RB85",
+    "live_module": "yeni deneme/xau_xu20_live.py",
+    "magic_offset": 35,
+    "default_lot": 0.01,
+    "sl_m_d1_atr": 1.4,
+    "tp_r": 0.9,
+    "lk_t": 0.35,
+    "lk_s": 0.3,
+    "max_hold_h": 120,
+    "stop_rule": "canli n=60 islemde ort R < 0 -> config.XU_PWH_RB85_LIVE = False"
+  }
+}

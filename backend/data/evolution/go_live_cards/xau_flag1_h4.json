@@ -1,0 +1,140 @@
+{
+  "scope_id": "EK5-FLAG1-H4",
+  "symbol": "XAUUSD",
+  "status": "LIVE",
+  "created_at": "2026-12-08T01:35:26.590751+00:00",
+  "research_ref": "XU-05 (research/xau_70wr_20261207)",
+  "timeframe": "H4",
+  "description": "H4 1-Bar Quiet Bull-Flag Rest (2+ green bars -> small red rest <=0.85ATR, >EMA20)",
+  "card_score": "6/6",
+  "checks": {
+    "1_sample_volume": {
+      "pass": true,
+      "test_n": 231,
+      "full16y_n": 560
+    },
+    "2_positive_ev_and_wr70": {
+      "pass": true,
+      "wr": 0.7229,
+      "avg_r": 0.0648,
+      "pf": 1.345,
+      "p_ev": 0.9745
+    },
+    "3_chronological_halves": {
+      "pass": true,
+      "h1_r": 0.0066,
+      "h2_r": 0.1225
+    },
+    "4_spread_swap_1_5x_stress": {
+      "pass": true,
+      "stress_avg_r": 0.0571
+    },
+    "5_execution_next_m1_open": {
+      "pass": true,
+      "opt_diff_r": 0.0167
+    },
+    "6_one_position_at_a_time": {
+      "pass": true,
+      "sharpe": 0.89
+    }
+  },
+  "e169_placebo": {
+    "uncond_r": 0.0267,
+    "regime_r": 0.0398,
+    "reg_pay": 0.0132,
+    "trig_pay": 0.025
+  },
+  "kasa_2011_2017": {
+    "n": 172,
+    "per_yr": 25.2,
+    "wr": 0.7093,
+    "avg_r": -0.0218,
+    "sum_r": -3.75,
+    "avg_bp": -3.75,
+    "pf": 0.915,
+    "p_ev": 0.327,
+    "h1_r": 0.0404,
+    "h2_r": -0.084,
+    "max_dd_r": 15.39,
+    "ex5_r": -0.0402,
+    "sharpe": -0.19,
+    "by_yr": {
+      "2011": 0.1392,
+      "2012": -0.0923,
+      "2013": -0.4826,
+      "2014": -0.1389,
+      "2015": -0.4345,
+      "2016": -0.0622,
+      "2017": -0.0084
+    },
+    "by_yr_n": {
+      "2011": 53,
+      "2012": 30,
+      "2013": 2,
+      "2014": 15,
+      "2015": 7,
+      "2016": 32,
+      "2017": 33
+    }
+  },
+  "bear_2026": {
+    "n": 11,
+    "wr": 0.3636,
+    "avg_r": -0.3143
+  },
+  "plateau_3x3": {
+    "pos_cells": 9,
+    "total_cells": 9
+  },
+  "multi_source": {
+    "cme_gc": {
+      "n": 104,
+      "wr": 0.7885,
+      "avg_r": 0.1608,
+      "sum_r": 16.722,
+      "pf": 2.03,
+      "p_ev": 0.9995,
+      "by_yr": {
+        "2024": 2.115,
+        "2025": 14.129,
+        "2026": 0.474
+      }
+    },
+    "pepperstone_2026": {
+      "n": 7,
+      "per_yr": 28.0,
+      "wr": 0.2857,
+      "avg_r": -0.3494,
+      "sum_r": -2.45,
+      "avg_bp": -95.57,
+      "pf": 0.267,
+      "p_ev": 0.058,
+      "h1_r": 0.1841,
+      "h2_r": -0.7494,
+      "max_dd_r": 3.0,
+      "ex5_r": -1.0065,
+      "sharpe": -2.81,
+      "by_yr": {
+        "2026": -0.3494
+      },
+      "by_yr_n": {
+        "2026": 7
+      }
+    }
+  },
+  "max_corr_vs_others": 0.186,
+  "live_activation": {
+    "activated_at": "2026-12-08T02:18:44.709015+00:00",
+    "user_decision": "2026-12-07 direk canliya bagla (TP=0.90R fizik tavani + D1-ATR ozel SL/kilit)",
+    "rule_id": "XU_FLAG1_H4",
+    "live_module": "yeni deneme/xau_xu20_live.py",
+    "magic_offset": 39,
+    "default_lot": 0.02,
+    "sl_m_d1_atr": 1.2,
+    "tp_r": 0.9,
+    "lk_t": 0.35,
+    "lk_s": 0.3,
+    "max_hold_h": 96,
+    "stop_rule": "canli n=60 islemde ort R < 0 -> config.XU_FLAG1_H4_LIVE = False"
+  }
+}
