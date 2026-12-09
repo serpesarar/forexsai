@@ -569,7 +569,8 @@ def _calc_kaufman_er(closes: List[float], period: int = 10) -> float:
     ER = |close[-1] - close[-1-period]| / sum(|diff(close[-period-1:])|).
     Values near 0 indicate choppy sideways noise; values >= 0.30 indicate directional trend.
     """
-    if not closes or len(closes) < period + 1:
+    # `closes` is a numpy array in Pulse 1: `not closes` raises ValueError (2026-12-09 audit).
+    if closes is None or len(closes) < period + 1:
         return 0.5
     window = [float(x) for x in closes[-(period + 1) :]]
     net_change = abs(window[-1] - window[0])
@@ -1346,7 +1347,9 @@ async def get_emel_analysis(symbol: str, timeframe: str = "1H"):
         # EMEL V3 Overextension Cap (OOS-verified on XAUUSD: WR 49.7%, +0.109R, P=0.97):
         # Penalize chasing stretched 1H moves > 1.6*ATR beyond EMA20 in the signal direction.
         import os as _os_emel
-        if _os_emel.getenv("EMEL_EXT_CAP_ENABLED", "1") != "0" and atr_14 and atr_14 > 0 and score != 0:
+        # atr_14 was never defined in this scope → NameError on every EMEL call (2026-12-09 audit).
+        atr_14 = float(ta.get("atr_14") or 0.0)
+        if _os_emel.getenv("EMEL_EXT_CAP_ENABLED", "1") != "0" and atr_14 > 0 and score != 0:
             dist_e20_atr = (current_price - ema_20) / float(atr_14)
             overextended_buy = score > 0 and dist_e20_atr > 1.6
             overextended_sell = score < 0 and dist_e20_atr < -1.6
