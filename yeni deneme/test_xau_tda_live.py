@@ -20,7 +20,7 @@ def _h1(n=400, egim=0.5, son4_duz=True):
 
 def test_katalog():
     r = kk.RULES["XAU_TDA"]
-    assert r["magic_offset"] == 21 and r["live_key"] == "XAU_TDA_LIVE" and r["lot"] == 0.05
+    assert r["magic_offset"] == 21 and r["live_key"] == "XAU_TDA_LIVE" and r["lot"] == 0.01
     offs = [v["magic_offset"] for v in kk.RULES.values()]
     assert len(offs) == len(set(offs))
     assert not set(offs) & kk.RESERVED_MAGIC_OFFSETS          # decider (+20) ve diğer kapsamlarla çakışma yok

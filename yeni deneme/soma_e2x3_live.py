@@ -37,6 +37,7 @@ import numpy as np
 import broker_time as bt
 import caprev_shadow as cs
 import kural_katalogu as kk
+import xau_v2_guards as vg
 
 HERE = Path(__file__).resolve().parent
 MODEL_FILE = HERE / "models" / "soma_e2_model.joblib"
@@ -55,8 +56,19 @@ FRIDAY_LAST_ENTRY_NY_MIN = 8 * 60 + 50
 BE_RULES = {"SOMA_E2_NDX": "SOMA_E2_NDX_BE_R"}   # kural → config anahtarı (varsayılan 1.0 R; 0 → kapalı)
 BE_R_DEFAULT = 1.0
 
+# V2 (yalnız SOMA_E2_XAU; SOMA_E2_NDX 100% dokunulmaz! XU-08 6/6: RR 4,24, +0,476R, PF 1,63)
+# Kapatma/geri-alma: config.SOMA_E2_XAU_V2 = False
+XAU_V2_ADX_MIN = 20.0
+XAU_V2_SL_K = 1.5
+XAU_V2_TP_R = 4.5
+XAU_V2_HOLD_S = 240 * 3600
+
 _last_poll: dict[str, float] = {}
 _model_cache: dict = {}
+
+
+def is_xau_v2(config, rule: str) -> bool:
+    return rule == "SOMA_E2_XAU" and bool(getattr(config, "SOMA_E2_XAU_V2", True))
 
 
 # ═════════════════════════ saf yardımcılar (test edilebilir) ═════════════════════════
@@ -155,7 +167,11 @@ def manage_exits(mt5, config, log, send_order, offset_fn, resolve_symbol, now: f
             st = st or _load_state()
             meta = st.get("pos", {}).get(str(pos.ticket))
             t_in = float(meta["entry_t"]) if meta else float(pos.time) - bt.rule_offset_sec(int(pos.time))
-            why = "480 dk zaman çıkışı" if now - t_in >= HOLD_S else ("Cuma kapanışı" if friday_close_due(now) else None)
+            if meta and meta.get("v2"):
+                max_hold_s = float(meta.get("max_hold_s", XAU_V2_HOLD_S))
+                why = "240 saat V2 zaman çıkışı" if now - t_in >= max_hold_s else None
+            else:
+                why = "480 dk zaman çıkışı" if now - t_in >= HOLD_S else ("Cuma kapanışı" if friday_close_due(now) else None)
             if why and kk.close(mt5, config, log, send_order, rule, pos, why):
                 st.get("pos", {}).pop(str(pos.ticket), None)
                 _save_state(st)
@@ -226,23 +242,42 @@ def _poll_one(mt5, config, log, resolve_symbol, offset_fn, send_order, mk_commen
     rh = mt5.copy_rates_from_pos(sym, mt5.TIMEFRAME_H1, 1, FETCH_H1)
     if rh is None or len(rh) < 500:
         return
+    h1_arr = _arr(rh)
     mdl = load_model()
-    s = scores(build_series(m1, _arr(rh)), mdl)
+    s = scores(build_series(m1, h1_arr), mdl)
     if not fires(s, mdl["esik"]):
         return
-    rec = {"market": market, "bar_t": s["bar_t"], "latency_s": round(late, 1), "skor": round(s["skor"], 4),
+    use_v2 = is_xau_v2(config, rule)
+    rec = {"market": market, "v2": use_v2, "bar_t": s["bar_t"], "latency_s": round(late, 1), "skor": round(s["skor"], 4),
            "skor_onceki": round(s["skor_onceki"], 4), "esik": round(mdl["esik"], 4), "atr_h1": round(s["atr_h1"], 3),
            "close": s["close"]}
+    if use_v2:
+        d1_ctx = vg.fetch_d1_context(mt5, sym)
+        if d1_ctx is None:
+            kk.append_event({"kind": "skip", "rule": rule, "reason": "V2: D1 makro verisi yok (fail-closed)", **rec})
+            return
+        if not d1_ctx.get("bull200"):
+            why = f"V2: D1 ayı rejimi ({d1_ctx['close']:.1f} <= EMA200 {d1_ctx['ema200']:.1f})"
+            kk.append_event({"kind": "skip", "rule": rule, "reason": why, **rec})
+            log.info("SOMA E2 XAU V2 atlandı: %s", why)
+            return
+        adx = vg.adx14_last(h1_arr["h"], h1_arr["l"], h1_arr["c"])
+        if adx is None or adx < XAU_V2_ADX_MIN:
+            why = f"V2: H1 ADX14={adx if adx is not None else -1:.1f} < {XAU_V2_ADX_MIN:.0f} (zayıf trend)"
+            kk.append_event({"kind": "skip", "rule": rule, "reason": why, **rec})
+            log.info("SOMA E2 XAU V2 atlandı: %s", why)
+            return
+        rec["adx14"] = round(adx, 2)
     _try_enter(mt5, config, log, sym, rule, market, s, rec, st, now, bt.rule_offset_sec(int(now) + 3 * 3600), send_order, mk_comment, autotrading_ok,
-               log_trade)
+               log_trade, use_v2=use_v2)
 
 
 def _try_enter(mt5, config, log, sym, rule, market, s, rec, st, now, off, send_order, mk_comment, autotrading_ok,
-               log_trade) -> None:
+               log_trade, use_v2: bool = False) -> None:
     skip = lambda r: kk.append_event({"kind": "skip", "rule": rule, "reason": r, **rec})
     if kk.open_positions(mt5, config, rule, sym):
         return skip("açık pozisyon var (kural başına tek pozisyon)")
-    if friday_no_entry(now):
+    if (not use_v2) and friday_no_entry(now):
         return skip("Cuma 08:50 NY sonrası (480 dk hafta sonuna taşar)")
     if not (np.isfinite(s["atr_h1"]) and s["atr_h1"] > 0):
         return skip("ATR_H1 yok")
@@ -259,15 +294,30 @@ def _try_enter(mt5, config, log, sym, rule, market, s, rec, st, now, off, send_o
     if not autotrading_ok():
         log.error("SOMA E2X3 AutoTrading KAPALI — emir gönderilmedi")
         return skip("autotrading kapalı")
-    sl = round(ask - SL_K * s["atr_h1"], info.digits)
-    ok, ticket, rc = kk.buy(mt5, config, log, send_order, mk_comment, rule, sym, lot, ask, sl, 0.0, "SOMA E2")
+    sl_k = XAU_V2_SL_K if use_v2 else SL_K
+    sl_dist = sl_k * float(s["atr_h1"])
+    sl = round(ask - sl_dist, info.digits)
+    tp = round(ask + sl_dist * XAU_V2_TP_R, info.digits) if use_v2 else 0.0
+    ok, ticket, rc = kk.buy(mt5, config, log, send_order, mk_comment, rule, sym, lot, ask, sl, tp, "SOMA E2")
     kk.append_event({"kind": "entry", "rule": rule, "ok": ok, "retcode": rc, "ticket": ticket, "ask": ask, "sl": sl,
-                     "lot": lot, **rec})
+                     "tp": tp, "lot": lot, **rec})
     if not ok:
         log.error("[CANLI] ❌ SOMA E2X3 %s emir reddedildi retcode=%s", market, rc)
         return
-    st.setdefault("pos", {})[str(ticket)] = {"entry_t": now, "ask": ask, "sl": sl, "rule": rule}
-    _save_state(st)
-    kk.announce_open(log, rule, f"{sym} BUY {lot} lot @ {ask} · SL {sl} (1×ATR_H1) · TP yok · 480 dk · ticket {ticket}",
-                     {"gecikme_s": rec["latency_s"], "skor": rec["skor"], "eşik": rec["esik"]})
-    log_trade("LIVE", f"{market}:BUY:{rule}", sym, "BUY", ask, 0.0, sl, ["soma_e2x3"], f"ticket={ticket}")
+    if use_v2:
+        st.setdefault("pos", {})[str(ticket)] = {
+            "v2": True, "entry_t": now, "ask": ask, "sl": sl, "tp": tp, "rule": rule, "max_hold_s": XAU_V2_HOLD_S,
+        }
+        _save_state(st)
+        kk.announce_open(
+            log, rule,
+            f"{sym} BUY {lot} lot @ {ask} · TP {tp} (+4,5R) · SL {sl} (−1,5×ATR_H1) · 240s · ticket {ticket}",
+            {"gecikme_s": rec["latency_s"], "skor": rec["skor"], "adx14": rec.get("adx14")},
+        )
+        log_trade("LIVE", f"{market}:BUY:{rule}", sym, "BUY", ask, tp, sl, ["soma_e2x3_v2"], f"ticket={ticket}")
+    else:
+        st.setdefault("pos", {})[str(ticket)] = {"v2": False, "entry_t": now, "ask": ask, "sl": sl, "rule": rule}
+        _save_state(st)
+        kk.announce_open(log, rule, f"{sym} BUY {lot} lot @ {ask} · SL {sl} (1×ATR_H1) · TP yok · 480 dk · ticket {ticket}",
+                         {"gecikme_s": rec["latency_s"], "skor": rec["skor"], "eşik": rec["esik"]})
+        log_trade("LIVE", f"{market}:BUY:{rule}", sym, "BUY", ask, 0.0, sl, ["soma_e2x3"], f"ticket={ticket}")

@@ -28,6 +28,7 @@ import numpy as np
 
 import broker_time as bt
 import kural_katalogu as kk
+import xau_v2_guards as vg
 
 RULE = "XAU_TDA"
 MARKET = "XAUUSD"
@@ -42,7 +43,20 @@ R12_MIN, R4_MAX, UZ_MIN, KZ_MIN, KZ_MAX = 1.0, 0.5, 1.0, 0.55, 0.95
 TP_BP, SL_BP, KILIT_TETIK_BP, KILIT_STOP_BP = 59.2, 94.7, 38.2, 37.9
 HOLD_S = 4000 * 60
 
+# V2 (XU-08 6/6, 7-aşamalı sıfır-kaçak denetimi: WR %73,7, PF 2,23, KASA −21R→+4,0R, CME %86,1 PF 2,16)
+# Kapatma/geri-alma: config.XAU_TDA_V2 = False
+V2_ATR_RATIO_MAX = 0.92
+V2_SL_D1_ATR = 1.20
+V2_TP_R = 0.90
+V2_LK_T = 0.35
+V2_LK_S = 0.30
+V2_MAX_H = 96
+
 _last_poll = 0.0
+
+
+def is_v2(config) -> bool:
+    return bool(getattr(config, "XAU_TDA_V2", True))
 
 
 # ═════════════════════════ saf yardımcılar (test edilebilir) ═════════════════════════
@@ -56,17 +70,19 @@ def ozellik(h1: dict) -> dict | None:
     pc = c.shift(1)
     tr = np.maximum(h - l, np.maximum((h - pc).abs(), (l - pc).abs()))
     atr = tr.ewm(alpha=1 / 14, adjust=False).mean().iloc[-1]
+    atr50 = tr.ewm(alpha=1 / 50, adjust=False).mean().iloc[-1]
     ema50 = c.ewm(span=50, adjust=False).mean().iloc[-1]
     if not (np.isfinite(atr) and atr > 0):
         return None
+    atr_ratio = float(atr / atr50) if (np.isfinite(atr50) and atr50 > 1e-12) else float("nan")
     cj = c.iloc[-1]
     hh, ll = h.iloc[-24:].max(), l.iloc[-24:].min()
-    return {"bar_t": float(h1["t"][-1]), "c": float(cj), "atr": float(atr), "ema50": float(ema50),
+    return {"bar_t": float(h1["t"][-1]), "c": float(cj), "atr": float(atr), "atr_ratio": atr_ratio, "ema50": float(ema50),
             "r12": float((cj - c.iloc[-13]) / atr), "r4": float((cj - c.iloc[-5]) / atr), "uz": float((cj - ema50) / atr),
             "konum24": float((cj - ll) / (hh - ll)) if hh > ll else float("nan")}
 
 
-def karar(f: dict | None, u_utc: float) -> bool:
+def karar(f: dict | None, u_utc: float, d1_ctx: dict | None = None, v2: bool = False) -> bool:
     """u_utc: karar saat başı (UTC epoch, j mumunun kapanışı)."""
     if f is None:
         return False
@@ -74,8 +90,25 @@ def karar(f: dict | None, u_utc: float) -> bool:
     z = dt.datetime.fromtimestamp(u_utc, dt.timezone.utc)
     if z.weekday() >= 5 or z.hour not in SAATLER:
         return False
-    return (f["r12"] >= R12_MIN and abs(f["r4"]) <= R4_MAX and f["uz"] >= UZ_MIN and np.isfinite(f["konum24"])
-            and KZ_MIN <= f["konum24"] <= KZ_MAX)
+    base_ok = (f["r12"] >= R12_MIN and abs(f["r4"]) <= R4_MAX and f["uz"] >= UZ_MIN and np.isfinite(f["konum24"])
+               and KZ_MIN <= f["konum24"] <= KZ_MAX)
+    if not base_ok:
+        return False
+    if v2:
+        if d1_ctx is None or not d1_ctx.get("bull200"):
+            return False
+        ar = f.get("atr_ratio", float("nan"))
+        if not (np.isfinite(ar) and ar <= V2_ATR_RATIO_MAX):
+            return False
+    return True
+
+
+def seviyeler_v2(giris: float, d1_atr: float, digits: int) -> dict:
+    """V2 volatilite-uyarlı D1_ATR braketi (1,2×D1_ATR SL, +0,90R TP, +0,35R→+0,30R kilit)."""
+    sl_d = V2_SL_D1_ATR * float(d1_atr)
+    lv = vg.v2_bracket_levels(giris, sl_d, V2_TP_R, V2_LK_T, V2_LK_S, digits)
+    return {"tp": lv["tp"], "sl": lv["sl"], "sl_dist": lv["sl_dist"],
+            "kilit_tetik": lv["lk_trig"], "kilit_sl": lv["lk_sl"]}
 
 
 def seviyeler(giris: float, digits: int) -> dict:
@@ -107,7 +140,7 @@ def _save_state(st: dict) -> None:
 # ═════════════════════════ MT5 ═════════════════════════
 
 def manage_exits(mt5, config, log, send_order, offset_fn, resolve_symbol, now: float | None = None) -> None:
-    """Kilit (SL'yi +37,9 bp'ye bir kez taşı) + 4.000 dk emniyet çıkışı. TP/SL broker tarafında."""
+    """V2: D1_ATR kilit (+0,35R→+0,30R) + 96s çıkış · V1: +37,9 bp kilit + 4.000 dk çıkış."""
     if not kk.is_enabled(config, RULE):
         return
     now = time.time() if now is None else now
@@ -117,6 +150,15 @@ def manage_exits(mt5, config, log, send_order, offset_fn, resolve_symbol, now: f
     st = _load_state()
     for pos in positions:
         meta = st.setdefault("pos", {}).setdefault(str(pos.ticket), {"entry_t": float(pos.time) - bt.rule_offset_sec(int(pos.time))})
+        if meta.get("v2"):
+            max_hold_s = float(meta.get("max_hold_s", V2_MAX_H * 3600))
+            if now - float(meta["entry_t"]) >= max_hold_s:
+                if kk.close(mt5, config, log, send_order, RULE, pos, f"{V2_MAX_H} saat V2 zaman çıkışı"):
+                    st["pos"].pop(str(pos.ticket), None)
+                    _save_state(st)
+                continue
+            vg.apply_profit_lock(mt5, config, log, kk, RULE, pos, meta, st, _save_state)
+            continue
         if now - float(meta["entry_t"]) >= HOLD_S:
             if kk.close(mt5, config, log, send_order, RULE, pos, "4.000 dk emniyet çıkışı"):
                 st["pos"].pop(str(pos.ticket), None)
@@ -174,13 +216,33 @@ def poll(mt5, config, log, resolve_symbol, get_vix, offset_fn, send_order, mk_co
     st["last_u"] = u
     _save_state(st)
     f = ozellik(h1)
-    if not karar(f, u):
+    if not karar(f, u, v2=False):
         return
-    rec = {"market": MARKET, "u": u, "gecikme_s": round(now - u, 1), **{k: round(v, 4) for k, v in f.items() if k != "bar_t"}}
-    _try_enter(mt5, config, log, sym, rec, st, now, send_order, mk_comment, autotrading_ok, log_trade)
+    use_v2 = is_v2(config)
+    d1_ctx = vg.fetch_d1_context(mt5, sym) if use_v2 else None
+    rec = {"market": MARKET, "v2": use_v2, "u": u, "gecikme_s": round(now - u, 1),
+           **{k: round(v, 4) for k, v in f.items() if k != "bar_t" and np.isfinite(v)}}
+    if use_v2:
+        if d1_ctx is None:
+            kk.append_event({"kind": "skip", "rule": RULE, "reason": "V2: D1 makro verisi yok (fail-closed)", **rec})
+            return
+        if not d1_ctx.get("bull200"):
+            why = f"V2: D1 ayı rejimi ({d1_ctx['close']:.1f} <= EMA200 {d1_ctx['ema200']:.1f})"
+            kk.append_event({"kind": "skip", "rule": RULE, "reason": why, **rec})
+            log.info("XAU TDA V2 atlandı: %s", why)
+            return
+        if not (np.isfinite(f.get("atr_ratio", float("nan"))) and f["atr_ratio"] <= V2_ATR_RATIO_MAX):
+            why = f"V2: H1 atr_ratio={f.get('atr_ratio', -1):.3f} > {V2_ATR_RATIO_MAX} (sıkışma yok)"
+            kk.append_event({"kind": "skip", "rule": RULE, "reason": why, **rec})
+            log.info("XAU TDA V2 atlandı: %s", why)
+            return
+        rec["d1_atr"] = round(float(d1_ctx["d1_atr14"]), 3)
+    _try_enter(mt5, config, log, sym, rec, st, now, send_order, mk_comment, autotrading_ok, log_trade,
+               d1_ctx=d1_ctx, use_v2=use_v2)
 
 
-def _try_enter(mt5, config, log, sym, rec, st, now, send_order, mk_comment, autotrading_ok, log_trade) -> None:
+def _try_enter(mt5, config, log, sym, rec, st, now, send_order, mk_comment, autotrading_ok, log_trade,
+               d1_ctx: dict | None = None, use_v2: bool = False) -> None:
     skip = lambda r: kk.append_event({"kind": "skip", "rule": RULE, "reason": r, **rec})
     if kk.open_positions(mt5, config, RULE, sym):
         return skip("açık XAU TDA pozisyonu var (tek pozisyon)")
@@ -197,15 +259,31 @@ def _try_enter(mt5, config, log, sym, rec, st, now, send_order, mk_comment, auto
     if not autotrading_ok():
         log.error("XAU TDA AutoTrading KAPALI — emir gönderilmedi")
         return skip("autotrading kapalı")
-    lv = seviyeler(ask, info.digits)
+    if use_v2 and d1_ctx is not None:
+        lv = seviyeler_v2(ask, float(d1_ctx["d1_atr14"]), info.digits)
+    else:
+        lv = seviyeler(ask, info.digits)
     ok, ticket, rc = kk.buy(mt5, config, log, send_order, mk_comment, RULE, sym, lot, ask, lv["sl"], lv["tp"], "XAU TDA")
     kk.append_event({"kind": "entry", "rule": RULE, "ok": ok, "retcode": rc, "ticket": ticket, "ask": ask, "sl": lv["sl"], "tp": lv["tp"],
                      "lot": lot, **rec})
     if not ok:
         log.error("[CANLI] ❌ XAU TDA emir reddedildi retcode=%s", rc)
         return
-    st.setdefault("pos", {})[str(ticket)] = {"entry_t": now, "ask": ask}
-    _save_state(st)
-    kk.announce_open(log, RULE, f"{sym} BUY {lot} lot @ {ask} · TP {lv['tp']} (+59 bp) · SL {lv['sl']} (−95 bp) · kilit +38→+38 bp · "
-                                f"ticket {ticket}", {"r12": rec["r12"], "r4": rec["r4"], "konum24": rec["konum24"]})
-    log_trade("LIVE", f"{MARKET}:BUY:{RULE}", sym, "BUY", ask, lv["tp"], lv["sl"], ["xau_tda"], f"ticket={ticket}")
+    if use_v2 and d1_ctx is not None:
+        st.setdefault("pos", {})[str(ticket)] = {
+            "v2": True, "entry_t": now, "ask": ask, "sl": lv["sl"], "tp": lv["tp"],
+            "lk_trig": lv["kilit_tetik"], "lk_sl": lv["kilit_sl"], "max_hold_s": V2_MAX_H * 3600, "locked": False,
+        }
+        _save_state(st)
+        kk.announce_open(
+            log, RULE,
+            f"{sym} BUY {lot} lot @ {ask} · TP {lv['tp']} (+0,90R) · SL {lv['sl']} (−1,2×D1_ATR) · kilit +0,35→+0,30R · 96s · ticket {ticket}",
+            {"r12": rec["r12"], "atr_ratio": rec.get("atr_ratio"), "d1_atr": rec.get("d1_atr")},
+        )
+        log_trade("LIVE", f"{MARKET}:BUY:{RULE}", sym, "BUY", ask, lv["tp"], lv["sl"], ["xau_tda_v2"], f"ticket={ticket}")
+    else:
+        st.setdefault("pos", {})[str(ticket)] = {"v2": False, "entry_t": now, "ask": ask}
+        _save_state(st)
+        kk.announce_open(log, RULE, f"{sym} BUY {lot} lot @ {ask} · TP {lv['tp']} (+59 bp) · SL {lv['sl']} (−95 bp) · kilit +38→+38 bp · "
+                                    f"ticket {ticket}", {"r12": rec["r12"], "r4": rec["r4"], "konum24": rec["konum24"]})
+        log_trade("LIVE", f"{MARKET}:BUY:{RULE}", sym, "BUY", ask, lv["tp"], lv["sl"], ["xau_tda"], f"ticket={ticket}")

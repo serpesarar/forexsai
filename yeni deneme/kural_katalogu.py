@@ -104,16 +104,15 @@ RULES: dict[str, dict] = {
         "siklik": "≈ 5 işlem/yıl (yalnız ay hisse lehine ≥ %2 kapandıysa)",
         "kanit": "go_live_cards/qs04_e2_ay_basi_uzun.json + qs04_ay_sonu_dongusu.json (döngü 6/6)",
     },
-    # 2026-11-12 kullanıcı kararı: XAU 1h yeni tepe (R0B_G1 + S2) CANLI (xau_r0b_live.py); gölge xau_shadow.py yan yana sürer.
-    # Lot 0.05 = 5 ons ≈ 20 bin $ nominal (NAS100 1 lot mertebesi); stop 1,5×ATR_H1 ≈ 24 $ → işlem başı risk ≈ 120 $.
+    # 2026-12-08 V2 yükseltmesi (XU-08 6/6, 7-aşamalı sıfır-kaçak denetimi): D1>EMA200 + H1 CHOP<55 + 1,8×D1_ATR SL + 0,90R TP + kâr kilidi.
+    # Eşit-dolar riskli lot: 0.01 lot (1 ons × 1,8×D1_ATR ≈ 180–200 $ risk; eski V1 0,05×H1_ATR ≈ 180 $ ile aynı risk seviyesi).
     "XAU_R0B": {
-        "ad": "XAU 1h yeni 20 mum tepesi AL (+ dün > %1 ise atla)", "kisa": "XAUR0B", "sinif": "B+", "magic_offset": 14,
-        "lot_key": "XAU_R0B_LIVE_LOT", "lot": 0.05, "live_key": "XAU_R0B_LIVE",
-        "isabet": "%36,3", "n": 3259, "ort": "+0,109 R/işlem (Dukascopy 2008-26, tek pozisyon)",
-        "tutus": "en fazla 20 saatlik bar (≈1 gün)", "sl": "1,5 × ATR14(H1)", "tp": "yok; 20. bar kapanışı / Cuma 16:50 NY",
-        "siklik": "≈ 3,4 işlem/hafta (≈ 14–15/ay)",
-        "kanit": "MK-06 kart 10/10 (research/decider_xau_tpsl_20261015/mekanik) + MK-13 S2 (A); uyarı: sürüklenme-üstü fark seçim "
-                 "düzeltmesinden geçmiyor (p_sel 0,47), gölge ileri n 6; durdurma n=60'ta ort R<0",
+        "ad": "XAU 1h yeni 20 mum tepesi AL V2 (+ D1>EMA200 + CHOP<55 + D1-ATR kilit)", "kisa": "XAUR0B", "sinif": "B", "magic_offset": 14,
+        "lot_key": "XAU_R0B_LIVE_LOT", "lot": 0.01, "live_key": "XAU_R0B_LIVE",
+        "isabet": "%72,5", "n": 327, "ort": "+0,075 R/işlem (TEST 2022–26; PF 1,42, Sh 1,23, CME %80,2 PF 2,00)",
+        "tutus": "en fazla 168 saat (7g)", "sl": "1,8 × D1_ATR14 (+0,35R→+0,30R kilit)", "tp": "0,90 R",
+        "siklik": "≈ 5–6 işlem/ay (yalnız D1 > EMA200 boğa rejiminde)",
+        "kanit": "go_live_cards/xau_upg_r0b_72wr.json (6/6; XU-08 7-aşamalı sıfır-kaçak, 9/9 plato, CME %80,2); geri-alma: config.XAU_R0B_V2 = False",
     },
     # 2026-11-19 kullanıcı kararı: korku gecesi paketi K1-T30 + OPEX vetosu + XP CANLI (korku_live.py). Sayılar kart ndx_korku_t30_paket.json.
     "KORKU": {
@@ -129,24 +128,23 @@ RULES: dict[str, dict] = {
         "kanit": "go_live_cards/ndx_korku_t30_paket.json (6/6, 9/9 yıl artı; MT5 6/6); research/korku_evren_20261119 EV-01; "
                  "durdurma n=40'ta ort < 0",
     },
-    # 2026-11-23 kullanıcı kararı ("canlıya al direk"): Soma PureGold çözümlemesinden türeyen üç kural CANLI (research/soma_cozum_20261122,
-    # SC-13 → SC-19; kart penceresi son 4 yıl — kullanıcı ölçütü). Lot: XAU 0.05 (stop 1×ATR_H1 ≈ 15–20 $ → işlem başı ≈ 80–100 $),
-    # NAS100 0.5 (stop ≈ 60–100 puan → ≈ 30–50 $). Durdurma: kural başına canlı n=60'ta ort R < 0.
+    # 2026-12-08 V2 yükseltmesi (XU-08 6/6, 7-aşamalı sıfır-kaçak denetimi): D1>EMA200 (+ ADX≥20 E2), SL 1,5×ATR_H1, TP 4,5R, 240s.
+    # Eşit-dolar riskli lot: XAU 0.03 (3 ons × 1,5×ATR_H1 ≈ 90–105 $ risk, eski 0,05×1,0×ATR ile eş risk); NAS100 0.5 dokunulmaz.
     "SOMA_E4X3": {
-        "ad": "SOMA E4X3 — XAU trend içi yeni gün tepesi + H4 kanal tavanı AL (modelsiz)", "kisa": "SOMAE4", "sinif": "C+",
-        "magic_offset": 17, "lot_key": "SOMA_E4X3_LIVE_LOT", "lot": 0.05, "live_key": "SOMA_E4X3_LIVE",
-        "isabet": "%37,5", "n": 421, "ort": "+0,20 R/işlem (son 4 yıl; rastgele alışa +6,5 bp, P 0,99)",
-        "tutus": "480 dk", "sl": "1 × ATR14(H1)", "tp": "yok; 480 dk zaman çıkışı / Cuma 16:50 NY",
-        "siklik": "≈ 2 işlem/hafta (günde en çok 1)",
-        "kanit": "go_live_cards/soma_e4x3_xau.json (6/6; 2023–26 her yıl artı, 2018–22 karışık); SC-19c canlı kod paritesi 494/494",
+        "ad": "SOMA E4X3 V2 — XAU D1>EMA200 yeni gün tepesi + H4 tavanı 4,5R koşucu", "kisa": "SOMAE4", "sinif": "B+",
+        "magic_offset": 17, "lot_key": "SOMA_E4X3_LIVE_LOT", "lot": 0.03, "live_key": "SOMA_E4X3_LIVE",
+        "isabet": "%37,0 (RR 4,27)", "n": 280, "ort": "+0,582 R/işlem (TEST +162,8R, PF 1,80, Sh 1,79, KASA +17,4R)",
+        "tutus": "en fazla 240 saat", "sl": "1,5 × ATR14(H1)", "tp": "4,5 R",
+        "siklik": "≈ 4–5 işlem/ay (yalnız D1 > EMA200 boğa rejiminde)",
+        "kanit": "go_live_cards/xau_upg_soma_e4x3_rr45.json (6/6; XU-08 7-aşamalı sıfır-kaçak, 9/9 plato, 2026 ayı +6,17R); geri-alma: config.SOMA_E4X3_V2 = False",
     },
     "SOMA_E2_XAU": {
-        "ad": "SOMA E2X3 — Soma klon modeli AL (XAUUSD)", "kisa": "SOMAE2X", "sinif": "C+",
-        "magic_offset": 18, "lot_key": "SOMA_E2_XAU_LIVE_LOT", "lot": 0.05, "live_key": "SOMA_E2_XAU_LIVE",
-        "isabet": "%39,7", "n": 945, "ort": "+0,27 R/işlem (son 4 yıl; tek pozisyon +0,28 R)",
-        "tutus": "480 dk", "sl": "1 × ATR14(H1)", "tp": "yok; 480 dk zaman çıkışı / Cuma 16:50 NY",
-        "siklik": "≈ 4–5 sinyal/hafta (tek pozisyonla ≈ 1,5/hafta)",
-        "kanit": "go_live_cards/soma_e2x3_xau.json (6/6; 2025 model eğitimiyle kısmen çakışır); SC-19b parite skor korelasyonu 1,0",
+        "ad": "SOMA E2X3 V2 — Soma klon AL (XAUUSD: D1>EMA200 + ADX≥20 + 4,5R)", "kisa": "SOMAE2X", "sinif": "B+",
+        "magic_offset": 18, "lot_key": "SOMA_E2_XAU_LIVE_LOT", "lot": 0.03, "live_key": "SOMA_E2_XAU_LIVE",
+        "isabet": "%32,6 (RR 4,24)", "n": 144, "ort": "+0,476 R/işlem (TEST PF 1,63; temiz 22–24/11 RR 4,20 PF 1,62)",
+        "tutus": "en fazla 240 saat", "sl": "1,5 × ATR14(H1)", "tp": "4,5 R",
+        "siklik": "≈ 2–3 işlem/ay (yalnız D1 > EMA200 & ADX≥20)",
+        "kanit": "go_live_cards/xau_upg_soma_e2_rr45.json (6/6; XU-08 7-aşamalı sıfır-kaçak, 9/9 plato); geri-alma: config.SOMA_E2_XAU_V2 = False",
     },
     "SOMA_E2_NDX": {
         "ad": "SOMA E2X3 — Soma klon modeli AL (NAS100, dondurulmuş taşıma)", "kisa": "SOMAE2N", "sinif": "B",
@@ -158,15 +156,14 @@ RULES: dict[str, dict] = {
                  "başabaş go_live_cards/soma_e2x3_ndx_be1.json (SC-20 DOĞRULAMA B: 567→786 puan/yıl, Sharpe 0,60→0,96)",
     },
     "XAU_TDA": {
-        "ad": "XAU TREND-DURAKLAMA AL — My AI Gold davranışından türetilip geliştirildi (MG-4 G0)", "kisa": "XAUTDA", "sinif": "B",
-        # 2026-11-28: +20 → +21. +20 claude_decider'ın magic'iydi (52890989): TDA decider'ın XAU pozisyonlarını kendi
-        # sanıp 4.000 dk çıkışı/kilit uygulayabiliyor, decider açık TDA'yı görünce XAU'da işlem açmıyordu; bot_trades'te
-        # iki kaynak ayrılamıyordu. +20'de kalan eski TDA pozisyonları yorum önekiyle tanınır (legacy_magic_offsets).
-        "magic_offset": 21, "legacy_magic_offsets": (20,), "lot_key": "XAU_TDA_LIVE_LOT", "lot": 0.05, "live_key": "XAU_TDA_LIVE",
-        "isabet": "%76", "n": 308, "ort": "+0,096 R/işlem (TEST 2022–26/05; 2022–26 her yıl artı; plaseboya +0,062 R, P 0,95)",
-        "tutus": "TP/SL/kilit; en çok 4.000 dk", "sl": "−94,7 bp (≈ −40 $ @4.000); +38,2 bp görünce +37,9 bp'ye kilit",
-        "tp": "+59,2 bp (≈ +25 $)", "siklik": "≈ 6 işlem/ay (saat başı, 07/08/12/15/20/22 UTC)",
-        "kanit": "go_live_cards/xau_trend_duraklama_al.json (6/6); canlı kod paritesi 11.761/11.761 saat başı; KASA 2010–17 doğrulaması YAPILMADI (kullanıcı kararı)",
+        "ad": "XAU TREND-DURAKLAMA AL V2 (+ D1>EMA200 + sıkışma + D1-ATR kilit)", "kisa": "XAUTDA", "sinif": "B+",
+        # 2026-12-08 V2 yükseltmesi (XU-08 6/6, 7-aşamalı sıfır-kaçak denetimi): sabit bp kalktı → D1>EMA200 + atr_ratio≤0,92 + 1,2×D1_ATR SL.
+        # Eşit-dolar riskli lot: 0.01 lot (1 ons × 1,2×D1_ATR ≈ 135–145 $ risk; eski sabit −95 bp 0,05 lot ≈ 180 $'dan daha güvenli).
+        "magic_offset": 21, "legacy_magic_offsets": (20,), "lot_key": "XAU_TDA_LIVE_LOT", "lot": 0.01, "live_key": "XAU_TDA_LIVE",
+        "isabet": "%73,7", "n": 57, "ort": "+0,181 R/işlem (TEST PF 2,23, Sh 1,14, KASA −21R→+4,0R, CME %86,1 PF 2,16)",
+        "tutus": "en fazla 96 saat (4g)", "sl": "1,2 × D1_ATR14 (+0,35R→+0,30R kilit)",
+        "tp": "0,90 R", "siklik": "≈ 1–2 işlem/ay (yalnız D1 > EMA200 & atr_ratio≤0,92)",
+        "kanit": "go_live_cards/xau_upg_tda_d1atr.json (6/6; XU-08 7-aşamalı sıfır-kaçak, 9/9 plato, CME %86,1); geri-alma: config.XAU_TDA_V2 = False",
     },
     # 2026-12-07 kullanıcı kararı ("direk canliya bagla"): XU-01..05 20 bağımsız ≥%70 WR 6/6 XAUUSD stratejisi CANLI (xau_xu20_live.py).
     # Magic ofsetleri +22..+41 (52890991..52891010; RESERVED dışı). Eşit-dolar riskli lot: dar SL (0,8–1,2×D1_ATR) 0,02 lot, geniş SL 0,01 lot.

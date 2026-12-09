@@ -165,8 +165,8 @@ def test_c3b_e16_pending_flow():
 def test_lots_distinct_and_overridable():
     cfg = types.SimpleNamespace(MAGIC_NUMBER=1000, LIVE_TRADING=True)
     lots = {k: kk.lot_of(cfg, k) for k in kk.RULES}
-    expected_core = {"C3B": 2.0, "CAPREV": 1.0, "ORBVIX": 0.75, "CEKIC": 0.5, "KSG": 0.5, "AYSONU_SON": 1.0, "AYSONU_E2": 0.75, "XAU_R0B": 0.05,
-                     "KORKU": 0.75, "SOMA_E4X3": 0.05, "SOMA_E2_XAU": 0.05, "SOMA_E2_NDX": 0.5, "XAU_TDA": 0.05}
+    expected_core = {"C3B": 2.0, "CAPREV": 1.0, "ORBVIX": 0.75, "CEKIC": 0.5, "KSG": 0.5, "AYSONU_SON": 1.0, "AYSONU_E2": 0.75, "XAU_R0B": 0.01,
+                     "KORKU": 0.75, "SOMA_E4X3": 0.03, "SOMA_E2_XAU": 0.03, "SOMA_E2_NDX": 0.5, "XAU_TDA": 0.01}
     for k, v in expected_core.items():
         assert lots[k] == v
     xu_keys = [k for k in kk.RULES if k.startswith("XU_")]

@@ -104,10 +104,11 @@ def _setup(tmp):
 def test_poll_opens_once_with_sl_and_no_tp():
     with tempfile.TemporaryDirectory() as tmp:
         mt5, cfg, log, send, args, now = _setup(tmp)
+        cfg.XAU_R0B_V2 = False
         xl.poll(*args(), now=now)
         assert len(mt5.sent) == 1
         r = mt5.sent[0]
-        assert r["type"] == 0 and r["tp"] == 0.0 and r["volume"] == 0.05 and r["magic"] == 1014
+        assert r["type"] == 0 and r["tp"] == 0.0 and r["volume"] == 0.01 and r["magic"] == 1014
         sig, _ = xl.evaluate(mt5.bars)
         assert abs(r["sl"] - round(4020.5 - sig["stop_dist"], 2)) < 1e-9
         xl._last_poll = 0.0
@@ -133,6 +134,7 @@ def test_disabled_flag_blocks():
 def test_manage_exits_after_20_bars():
     with tempfile.TemporaryDirectory() as tmp:
         mt5, cfg, log, send, args, now = _setup(tmp)
+        cfg.XAU_R0B_V2 = False
         xl.poll(*args(), now=now)
         assert len(mt5.positions) == 1
         entry_bar = mt5.bars[-1]["t"] + H
