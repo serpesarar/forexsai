@@ -836,6 +836,12 @@ NEWSFEED_RETENTION_DAYS=90        # news_stories/news_sightings saklama süresi
 NEWSFEED_DISABLED_SOURCES=        # virgüllü kaynak id'leri
 # FINNHUB_API_KEY= ALPACA_API_KEY= ALPACA_SECRET_KEY= BENZINGA_API_KEY=  (tanımlıysa ilgili kaynak açılır)
 
+# ─── 2026-12-09 CORTEX v2 Kurumsal İkinci Beyin (services/second_brain/, /api/brain/*, /brain, ANTIGRAVITY_ONLY) ───
+CORTEX_V2_ENABLED=1               # 7/24 olay-tetikli göz + 15 dk Meta-CIO (main.py lifespan; fail-open)
+CORTEX_V2_OBSERVER_INTERVAL_S=900
+CORTEX_V2_EXECUTION_MODE=SHADOW   # SHADOW (varsayılan sert kilit) | LIVE_GUARDRAILED (yalnız 6/6 mezuniyet + açık onay)
+CORTEX_V2_SUPABASE_MIRROR=0       # 1 → migration 20261209_cortex_v2_second_brain.sql sonrası Supabase'e de aynalar
+
 # ─── 2026-11-04 day-trader-skill uyarlaması (DTS-01…06, research/dts_uyarlama_20261104/) ───
 # Zaman Makinesi 60 dk %90 fiyat bandı = A (33/33 hücre kalibre); YÖN SÖYLEMEZ.
 RANGE_TP_GATE_ENABLED=1           # prediction_logger: factors.tm_band60/tp1_outside_p90/sl_inside_p50 etiketi

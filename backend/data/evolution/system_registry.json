@@ -1362,5 +1362,23 @@
       "open_shift_verdict"
     ],
     "added": "2026-11-30"
+  },
+  {
+    "id": "cortex_v2_second_brain",
+    "name": "CORTEX v2 — Kurumsal Trading İkinci Beyni (Faz A–E)",
+    "file": "backend/services/second_brain/memory_store.py",
+    "category": "learning",
+    "purpose": "5 katmanlı kurumsal trading beyni: (A) Zamansal bilgi grafı + SHA-256 sonuç-ağırlıklı hafıza (OWM) + Karpathy LLM Wiki + QMD yerel hibrit arama, (B) Haber/makro tepki hızı labı (T50/T80, oynaklık yarı ömrü, eşli plasebo), (C) Walk-forward 1m tarihsel eğitim + 6/6 Go-Live Gate otonom R&D hipotez sınavı, (D) Sert risk korkuluklu Meta-CIO & canlı gölge gözlemci (SHADOW varsayılan, 6/6 mezuniyet kilidi), (E) /brain kurumsal kokpit + /api/brain/*.",
+    "key_functions": [
+      "run_full_ingest",
+      "compute_news_reaction_profiles",
+      "evaluate_live_news_phase",
+      "run_walk_forward_replay",
+      "run_autonomous_rd_cycle",
+      "evaluate_all_symbols",
+      "hybrid_recall_search"
+    ],
+    "status_hint": "GET /api/brain/overview + /brain UI; env CORTEX_V2_ENABLED=1, CORTEX_V2_EXECUTION_MODE=SHADOW",
+    "added": "2026-12-09"
   }
 ]

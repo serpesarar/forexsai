@@ -148,3 +148,11 @@ research/tahmin_pazari_20261129/data/
 
 # ── Merkezi veri deposu (2026-11-29) — veriler git dışı, kod + MANIFEST commit'lenir ──
 veri_merkezi/data/
+
+# CORTEX v2 Second Brain runtime SQLite DB + event inbox (kod + wiki yeniden üretilir)
+backend/data/second_brain/*.db
+backend/data/second_brain/*.db-wal
+backend/data/second_brain/*.db-shm
+backend/data/second_brain/antigravity_inbox.json
+backend/data/second_brain/antigravity_reflection_latest.json
+yeni deneme/brain_shield_shadow.jsonl

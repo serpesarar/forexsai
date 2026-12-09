@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { Dna, Gauge, Layers, Newspaper, ScanSearch } from "lucide-react";
+import { Brain, Dna, Gauge, Layers, Newspaper, ScanSearch } from "lucide-react";
 
 import { DashboardIcon, TradingIcon, AnalysisIcon, SignalsIcon, ForexsAILogoIcon } from "./ui/CustomIcons";
 import { LanguageSwitcher } from "./LanguageSwitcher";
+import { useI18n } from "@/lib/i18n";
 
 interface SharedNavHeaderProps {
-  activePage: "dashboard" | "trading" | "analysis" | "signals" | "evolution" | "similarity" | "newsfeed" | "probability" | "aether";
+  activePage: "dashboard" | "trading" | "analysis" | "signals" | "evolution" | "similarity" | "newsfeed" | "probability" | "aether" | "brain";
   /** Content rendered in center of top row (e.g. market tickers) */
   centerContent?: React.ReactNode;
   /** Content rendered on right side of top row (e.g. theme toggle, auto-refresh, user menu) */
@@ -17,12 +18,14 @@ interface SharedNavHeaderProps {
 }
 
 export default function SharedNavHeader({ activePage, centerContent, rightContent, bottomRightContent }: SharedNavHeaderProps) {
+  const { t } = useI18n();
   const navItems = [
     { href: "/", key: "dashboard" as const, label: "Dashboard", icon: DashboardIcon, iconColor: "text-blue-400" },
     { href: "/trading", key: "trading" as const, label: "AI Trading", icon: TradingIcon, iconColor: "text-purple-400" },
     { href: "/analysis", key: "analysis" as const, label: "Analysis", icon: AnalysisIcon, iconColor: "text-amber-400" },
     { href: "/signals", key: "signals" as const, label: "Detailed Signals", icon: SignalsIcon, iconColor: "text-red-400" },
     { href: "/evolution", key: "evolution" as const, label: "Evrim", icon: Dna, iconColor: "text-emerald-400" },
+    { href: "/brain", key: "brain" as const, label: t("SecondBrain.navLabel") !== "SecondBrain.navLabel" ? t("SecondBrain.navLabel") : "Second Brain", icon: Brain, iconColor: "text-[#4F8CFF]" },
     { href: "/mum-eslestirme", key: "similarity" as const, label: "Mum Eşleştirme", icon: ScanSearch, iconColor: "text-teal-400" },
     { href: "/haber-akisi", key: "newsfeed" as const, label: "Haber Akışı", icon: Newspaper, iconColor: "text-sky-400" },
     { href: "/olasilik-motoru", key: "probability" as const, label: "Olasılık Motoru", icon: Gauge, iconColor: "text-orange-400" },

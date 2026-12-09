@@ -439,6 +439,17 @@ async def lifespan(app: FastAPI):
     except Exception as e:
         print(f"Failed to start newsfeed: {e}")
 
+    # CORTEX v2 Second Brain canlı gölge gözlemcisi (salt-okuma/gölge; kapatma CORTEX_V2_ENABLED=0)
+    try:
+        from services.second_brain.live_observer import ENABLED as _brain_enabled, observer_loop as _brain_loop
+        if _brain_enabled:
+            asyncio.create_task(_brain_loop())
+            print("✅ CORTEX v2 Second Brain gölge gözlemcisi başlatıldı (7/24 event + 15dk CIO, SHADOW)")
+        else:
+            print("⏸️ CORTEX v2 Second Brain kapalı (CORTEX_V2_ENABLED=0)")
+    except Exception as e:
+        print(f"❌ CORTEX v2 Second Brain başlatılamadı: {e}")
+
     # 6. Background scheduler (diğer görevler için)
     try:
         from services.background_scheduler import start_scheduler
@@ -548,7 +559,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=[origin.strip() for origin in os.getenv(
         "CORS_ALLOWED_ORIGINS",
-        "https://www.forexsai.com,https://forexsai.com,https://forexsai-production.up.railway.app,http://localhost:3000,http://127.0.0.1:3000,http://localhost:3001,http://127.0.0.1:3001",
+        "https://www.forexsai.com,https://forexsai.com,https://forexsai-production.up.railway.app,http://localhost:3000,http://127.0.0.1:3000,http://localhost:3001,http://127.0.0.1:3001,http://localhost:3002,http://127.0.0.1:3002",
     ).split(",") if origin.strip() and origin.strip() != "*"],
     allow_credentials=False,
     allow_methods=["*"],
@@ -725,6 +736,7 @@ router_module_names = [
     "gex_drift_router",
     "veri_bekcisi_router",
     "aether_studio_router",
+    "second_brain_router",
 ]
 
 for module_name in router_module_names:
