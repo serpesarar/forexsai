@@ -390,16 +390,31 @@ async def evaluate_symbol_cio(
     )
 
     if persist:
-        st.record_shadow_decision(decision)
-        sev = "warning" if action in ("PAUSE_DANGER_ZONE", "WAIT_NEWS_ABSORPTION", "REDUCE_HALF") else "info"
-        st.log_activity(
-            kind="CIO_DECISION",
-            severity=sev,
-            symbol=symbol,
-            title=f"Meta-CIO [{symbol}] → {action} ({lot_mult:.2f}×) [{execution_mode}]",
-            detail=decision.reasoning[:260],
-            audit_hash=decision.decision_hash[:16],
-        )
+        # Gate #6 independence guard: avoid overlapping 15-minute duplicate shadow records on the same 4h move.
+        # Persist only when >= 4h elapsed since last symbol decision OR action/lot-tier actually changed.
+        should_record = True
+        recent = st.list_shadow_decisions(symbol=symbol, limit=1)
+        if recent:
+            prev = recent[0]
+            try:
+                prev_dt = datetime.fromisoformat(str(prev["decided_at"]).replace("Z", "+00:00"))
+                age_s = (now - prev_dt).total_seconds()
+                same_action = prev.get("action") == action and abs(float(prev.get("lot_multiplier") or 0.0) - lot_mult) < 0.05
+                if 0 <= age_s < 4.0 * 3600.0 and same_action:
+                    should_record = False
+            except Exception:
+                pass
+        if should_record:
+            st.record_shadow_decision(decision)
+            sev = "warning" if action in ("PAUSE_DANGER_ZONE", "WAIT_NEWS_ABSORPTION", "REDUCE_HALF") else "info"
+            st.log_activity(
+                kind="CIO_DECISION",
+                severity=sev,
+                symbol=symbol,
+                title=f"Meta-CIO [{symbol}] → {action} ({lot_mult:.2f}×) [{execution_mode}]",
+                detail=decision.reasoning[:260],
+                audit_hash=decision.decision_hash[:16],
+            )
 
     return decision
 
@@ -459,7 +474,10 @@ async def resolve_pending_shadow_decisions(
     decisions = st.list_shadow_decisions(limit=100)
     pending = [
         d for d in decisions
-        if d.get("resolved_r") is None and d.get("entry_price") is not None and float(d["entry_price"]) > 0
+        if d.get("resolved_r") is None
+        and d.get("resolved_outcome") is None
+        and d.get("entry_price") is not None
+        and float(d["entry_price"]) > 0
     ]
     if not pending:
         return 0
@@ -489,6 +507,16 @@ async def resolve_pending_shadow_decisions(
             continue
 
         entry_p = float(d["entry_price"])
+        # Frozen-feed protection: exact 0.0000 price change after 4h indicates stale/disconnected feed — NEVER count as valid trade!
+        if abs(float(exit_p) - entry_p) < 1e-9:
+            with st._lock:
+                with st._connect() as conn:
+                    conn.execute(
+                        "UPDATE shadow_decisions SET resolved_outcome = 'FROZEN_FEED_SKIP', resolved_r = NULL, bot_baseline_r = NULL WHERE id = ?",
+                        (d["id"],),
+                    )
+            continue
+
         move_bp = (float(exit_p) - entry_p) / entry_p * 10000.0
         # Evaluate directional exposure relative to 1R unit (clamped to [-1.5, +1.5])
         base_r = max(-1.5, min(1.5, move_bp / unit_r_bp.get(sym, 50.0)))

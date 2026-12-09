@@ -487,4 +487,60 @@ def test_meta_cio_offline_daily_snapshot_d1_ema200_and_staleness(tmp_store: Seco
     assert stale_dec.guardrails["xau_bear_guard_d1_ema200"] is False
 
 
+def test_5m_candle_close_two_arg_datahub_contract_and_shock_detection(tmp_store: SecondBrainStore, monkeypatch):
+    import services.second_brain.live_observer as lo
+    import services.data_fetcher as df_mod
+
+    monkeypatch.setattr(lo, "get_brain_store", lambda: tmp_store)
+    # 24 calm 5m candles (range=10) + 1 giant 5m shock candle (range=60 -> 6.0x ATR >= 3.5x)
+    candles = [
+        {"timestamp": 1700000000 + i * 300, "open": 25000.0, "high": 25005.0, "low": 24995.0, "close": 25002.0}
+        for i in range(24)
+    ]
+    candles.append({"timestamp": 1700000000 + 24 * 300, "open": 25000.0, "high": 25060.0, "low": 25000.0, "close": 25055.0})
+
+    async def _fake_ohlc(sym: str, tf: str, limit: int = 30):
+        return candles
+
+    monkeypatch.setattr(df_mod, "fetch_ohlc_data", _fake_ohlc)
+
+    # Call with EXACT 2-arg DataHub contract (symbol, timeframe) — previously crashed with TypeError!
+    asyncio.run(lo.on_5m_candle_close("NDX.INDX", "5m"))
+    inbox = tmp_store.list_antigravity_inbox(unreviewed_only=True)
+    assert any(ev["event_kind"] == "PRICE_SHOCK" and ev["symbol"] == "NDX.INDX" for ev in inbox)
+
+
+def test_shadow_scoreboard_blocks_frozen_and_overlapping_inflation(tmp_store: SecondBrainStore, monkeypatch):
+    import services.second_brain.meta_cio as mc
+    import services.data_fetcher as df_mod
+
+    seed_foundational_nodes(tmp_store)
+    t0 = datetime(2026, 12, 9, 10, 0, tzinfo=timezone.utc)
+    t1 = datetime(2026, 12, 9, 10, 15, tzinfo=timezone.utc)
+
+    async def _frozen_price(sym: str):
+        return 26445.4
+
+    monkeypatch.setattr(df_mod, "fetch_latest_price", _frozen_price)
+
+    # Two evaluations 15m apart with identical action must persist ONLY ONCE (Gate #6 non-overlapping!)
+    asyncio.run(mc.evaluate_symbol_cio("NDX.INDX", store=tmp_store, now_utc=t0, persist=True))
+    asyncio.run(mc.evaluate_symbol_cio("NDX.INDX", store=tmp_store, now_utc=t1, persist=True))
+    decs = tmp_store.list_shadow_decisions(symbol="NDX.INDX", limit=10)
+    assert len(decs) == 1
+
+    # Manually backdate decision by 5h and resolve with IDENTICAL frozen price -> must mark FROZEN_FEED_SKIP (not fake 0.0R!)
+    with tmp_store._connect() as conn:
+        conn.execute("UPDATE shadow_decisions SET decided_at = '2026-12-09T01:00:00+00:00' WHERE id = ?", (decs[0]["id"],))
+    resolved_n = asyncio.run(mc.resolve_pending_shadow_decisions(store=tmp_store))
+    assert resolved_n == 0
+    row = tmp_store.list_shadow_decisions(symbol="NDX.INDX", limit=1)[0]
+    assert row["resolved_outcome"] == "FROZEN_FEED_SKIP"
+    assert row["resolved_r"] is None
+    sb = tmp_store.get_shadow_scoreboard()
+    assert sb["resolved_decisions"] == 0
+    assert sb["graduation_gates"]["volume_150"] is False
+
+
+
 

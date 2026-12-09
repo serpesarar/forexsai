@@ -776,21 +776,28 @@ class SecondBrainStore:
             with self._connect() as conn:
                 rows = conn.execute("SELECT * FROM shadow_decisions ORDER BY decided_at ASC").fetchall()
         total = len(rows)
-        resolved = [r for r in rows if r["resolved_r"] is not None]
+        # Exclude frozen-feed skips so disconnected/stale data NEVER inflates graduation volume
+        resolved = [
+            r for r in rows
+            if r["resolved_r"] is not None and r["resolved_outcome"] != "FROZEN_FEED_SKIP"
+        ]
         n_res = len(resolved)
-        wins = sum(1 for r in resolved if (r["resolved_r"] or 0.0) > 0)
+        distinct_days = len({str(r["decided_at"])[:10] for r in resolved})
+        # Active exposure WR excludes 0.0x protective pauses/holds (which are still credited in avg_r vs bot_baseline_r)
+        active_resolved = [r for r in resolved if float(r["lot_multiplier"] or 0.0) > 0 and abs(float(r["resolved_r"] or 0.0)) > 1e-9]
+        wins = sum(1 for r in active_resolved if float(r["resolved_r"]) > 0)
         avg_r = sum(float(r["resolved_r"]) for r in resolved) / n_res if n_res else None
         bot_vals = [float(r["bot_baseline_r"]) for r in resolved if r["bot_baseline_r"] is not None]
         bot_avg_r = sum(bot_vals) / len(bot_vals) if bot_vals else None
-        # Graduation readiness out of 6 criteria
+        # Graduation readiness out of 6 criteria (requires >= 150 independent events across >= 15 calendar days!)
         h1_ok = False
         h2_ok = False
-        if n_res >= 20:
+        if n_res >= 20 and distinct_days >= 4:
             mid = n_res // 2
             h1_ok = sum(float(r["resolved_r"]) for r in resolved[:mid]) > 0
             h2_ok = sum(float(r["resolved_r"]) for r in resolved[mid:]) > 0
         gates = {
-            "volume_150": n_res >= 150,
+            "volume_150": n_res >= 150 and distinct_days >= 15,
             "positive_ev": avg_r is not None and avg_r > 0,
             "chronological_halves": h1_ok and h2_ok,
             "beats_or_matches_bot": (avg_r is not None and bot_avg_r is not None and avg_r >= bot_avg_r),
@@ -801,7 +808,9 @@ class SecondBrainStore:
             "execution_mode": os.getenv("CORTEX_V2_EXECUTION_MODE", "SHADOW").upper(),
             "total_decisions": total,
             "resolved_decisions": n_res,
-            "shadow_wr": round(wins / n_res, 4) if n_res else None,
+            "active_resolved": len(active_resolved),
+            "distinct_days": distinct_days,
+            "shadow_wr": round(wins / len(active_resolved), 4) if active_resolved else None,
             "shadow_avg_r": round(avg_r, 4) if avg_r is not None else None,
             "bot_baseline_avg_r": round(bot_avg_r, 4) if bot_avg_r is not None else None,
             "graduation_gates": gates,

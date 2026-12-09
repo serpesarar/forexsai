@@ -37,7 +37,7 @@ logger = logging.getLogger(__name__)
 ENABLED: bool = os.getenv("CORTEX_V2_ENABLED", "1") == "1"
 RESOLVE_INTERVAL_S: int = int(os.getenv("CORTEX_V2_RESOLVE_INTERVAL_S", "300"))   # 5 min
 CIO_INTERVAL_S: int = int(os.getenv("CORTEX_V2_OBSERVER_INTERVAL_S", "900"))      # 15 min
-BREAKING_MIN_RELEVANCE: int = int(os.getenv("CORTEX_V2_NEWS_MIN_REL", "60"))
+BREAKING_MIN_RELEVANCE: int = int(os.getenv("CORTEX_V2_NEWS_MIN_REL", "75"))
 SHOCK_ATR_MULT: float = float(os.getenv("CORTEX_V2_SHOCK_ATR_MULT", "3.5"))
 
 _CALLBACK_REGISTERED = False
@@ -55,10 +55,11 @@ async def _fetch_live_price(symbol: str) -> Optional[float]:
 async def handle_breaking_news_event(story: dict[str, Any], store: Optional[SecondBrainStore] = None) -> int:
     """Process a single live breaking story in milliseconds: lock t0 price & enqueue for Antigravity."""
     st = store or get_brain_store()
-    if story.get("seeded"):
+    if story.get("seeded") or story.get("is_opinion"):
         return 0
     rel = int(story.get("relevance") or 0)
-    if rel < BREAKING_MIN_RELEVANCE:
+    urg = str(story.get("urgency") or "").lower()
+    if rel < BREAKING_MIN_RELEVANCE and not (urg in ("breaking", "high") and rel >= 70):
         return 0
 
     raw_syms = story.get("symbols") or []
@@ -80,20 +81,19 @@ async def handle_breaking_news_event(story: dict[str, Any], store: Optional[Seco
     tracked = 0
     for sym in syms:
         price_t0 = await _fetch_live_price(sym)
-        if price_t0 is None:
-            continue
-        st.record_live_news_sighting(
-            story_id=story_id,
-            symbol=sym,
-            headline=headline,
-            price_t0=price_t0,
-            event_type=event_type,
-            source=source,
-            relevance=rel,
-            seen_at=seen_at,
-        )
-        tracked += 1
-        if rel >= 75 or str(story.get("urgency") or "").lower() == "breaking":
+        if price_t0 is not None:
+            st.record_live_news_sighting(
+                story_id=story_id,
+                symbol=sym,
+                headline=headline,
+                price_t0=price_t0,
+                event_type=event_type,
+                source=source,
+                relevance=rel,
+                seen_at=seen_at,
+            )
+            tracked += 1
+        if rel >= 75 or str(story.get("urgency") or "").lower() in ("breaking", "high"):
             st.enqueue_antigravity_event(
                 event_kind="BREAKING_NEWS",
                 symbol=sym,
@@ -112,7 +112,7 @@ async def handle_breaking_news_event(story: dict[str, Any], store: Optional[Seco
                 kind="ALARM",
                 severity="warning",
                 symbol=sym,
-                title=f"Canlı Haber Kilidi [{event_type}] @ {price_t0:.2f}",
+                title=f"Canlı Haber Kilidi [{event_type}]" + (f" @ {price_t0:.2f}" if price_t0 else ""),
                 detail=headline[:200],
             )
     return tracked
@@ -179,10 +179,24 @@ async def resolve_live_news_reactions(store: Optional[SecondBrainStore] = None) 
     return updated_count
 
 
-async def on_5m_candle_close(symbol: str, timeframe: str, candles: list[dict[str, Any]]) -> None:
-    """Real-time 5m candle-close eye: detects >= 3.5x ATR unscheduled shocks instantaneously."""
+async def on_5m_candle_close(
+    symbol: str,
+    timeframe: str = "5m",
+    candles: Optional[list[dict[str, Any]]] = None,
+) -> None:
+    """Real-time 5m candle-close eye: detects >= 3.5x ATR unscheduled shocks instantaneously.
+    Matches DataHub's 2-arg callback contract `cb(symbol, timeframe)` AND accepts optional pre-fetched candles.
+    """
     canon = normalize_symbol(symbol)
-    if canon not in CANONICAL_SYMBOLS or not candles or len(candles) < 25:
+    if canon not in CANONICAL_SYMBOLS:
+        return
+    if not candles:
+        try:
+            from services.data_fetcher import fetch_ohlc_data
+            candles = await fetch_ohlc_data(canon, timeframe, limit=30)
+        except Exception:
+            candles = None
+    if not candles or len(candles) < 25:
         return
     try:
         highs = np.array([float(c.get("high") or c.get("h") or 0) for c in candles[-25:]], dtype=np.float64)
@@ -227,6 +241,47 @@ async def on_5m_candle_close(symbol: str, timeframe: str, candles: list[dict[str
         logger.debug("[second_brain] 5m candle shock check skipped: %s", exc)
 
 
+async def sync_breaking_stories_from_supabase(
+    store: Optional[SecondBrainStore] = None,
+    lookback_hours: int = 6,
+) -> int:
+    """Fail-open Supabase `news_stories` watcher so breaking Fed/CPI/macro stories written by
+    Railway's NewsEngine are also tracked locally and enqueued into the Antigravity Event Inbox.
+    """
+    st = store or get_brain_store()
+    try:
+        from datetime import timedelta
+        from database.supabase_client import get_supabase_client, is_db_available
+        if not is_db_available():
+            return 0
+        client = get_supabase_client()
+        if client is None:
+            return 0
+        since_iso = (datetime.now(timezone.utc) - timedelta(hours=lookback_hours)).isoformat()
+        res = (
+            client.table("news_stories")
+            .select("id,headline,first_seen_at,first_source,event_type,symbols,urgency,relevance,is_opinion,seeded")
+            .gte("first_seen_at", since_iso)
+            .gte("relevance", BREAKING_MIN_RELEVANCE)
+            .order("first_seen_at", desc=True)
+            .limit(40)
+            .execute()
+        )
+        rows = (res.get("data") if isinstance(res, dict) else getattr(res, "data", None)) or []
+    except Exception as exc:
+        logger.debug("[second_brain] Supabase breaking news poll skipped: %s", exc)
+        return 0
+
+    existing_ids = {r["story_id"] for r in st.list_live_news_tracking(limit=300)}
+    new_tracked = 0
+    for row in rows:
+        sid = str(row.get("id") or "")
+        if not sid or sid in existing_ids:
+            continue
+        new_tracked += await handle_breaking_news_event(row, store=st)
+    return new_tracked
+
+
 async def _newsfeed_subscriber_loop() -> None:
     """Listen continuously to NewsEngine push events (0ms latency, 0 LLM cost)."""
     await asyncio.sleep(15)
@@ -267,7 +322,10 @@ async def observer_loop() -> None:
     while True:
         try:
             store = get_brain_store()
-            # Every 5 min: resolve live breaking news returns & pending shadow decisions
+            # Every 5 min: poll Supabase breaking news delta, check 5m shocks, resolve news & shadow decisions
+            await sync_breaking_stories_from_supabase(store)
+            for sym in CANONICAL_SYMBOLS:
+                await on_5m_candle_close(sym, "5m")
             await resolve_live_news_reactions(store)
             await resolve_pending_shadow_decisions(store)
 

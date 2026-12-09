@@ -31,6 +31,10 @@ from services.second_brain.antigravity_bridge import (
     get_bridge_status,
 )
 from services.second_brain.ingestor import run_full_ingest
+from services.second_brain.live_observer import (
+    resolve_live_news_reactions,
+    sync_breaking_stories_from_supabase,
+)
 from services.second_brain.memory_store import get_brain_store
 from services.second_brain.meta_cio import evaluate_all_symbols, resolve_pending_shadow_decisions
 
@@ -58,8 +62,12 @@ def main() -> None:
 
     if args.prepare:
         run_full_ingest(store)
+        asyncio.run(sync_breaking_stories_from_supabase(store))
+        asyncio.run(resolve_live_news_reactions(store))
         asyncio.run(resolve_pending_shadow_decisions(store))
         asyncio.run(evaluate_all_symbols(store=store, persist=True))
+        if store.enable_supabase_mirror:
+            store.sync_all_to_supabase()
         packet = build_antigravity_review_packet(store=store, write_file=True)
         print(json.dumps({
             "ok": True,
