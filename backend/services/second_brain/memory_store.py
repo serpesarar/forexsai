@@ -1296,20 +1296,165 @@ class SecondBrainStore:
                 )
                 return cur.rowcount
 
-    # ── Optional Supabase Mirror (Fail-Open) ──────────────────────────────────
-    def _mirror_supabase(self, table: str, rows: list[dict[str, Any]]) -> None:
-        if not self.enable_supabase_mirror or not rows:
-            return
+    # ── Optional Supabase Mirror (Fail-Open, Batched 200/chunk) ───────────────
+    def _mirror_supabase(self, table: str, rows: list[dict[str, Any]], force: bool = False) -> int:
+        if (not self.enable_supabase_mirror and not force) or not rows:
+            return 0
+        synced = 0
         try:
             from database.supabase_client import get_supabase_client, is_db_available
             if not is_db_available():
-                return
+                return 0
             client = get_supabase_client()
             if client is None:
-                return
-            client.table(table).upsert(rows[:200], on_conflict="id")
+                return 0
+            for i in range(0, len(rows), 200):
+                chunk = rows[i : i + 200]
+                res = client.table(table).upsert(chunk, on_conflict="id")
+                if isinstance(res, dict) and res.get("error"):
+                    logger.warning("[second_brain] Supabase mirror error (%s): %s", table, res["error"])
+                    break
+                synced += len(chunk)
         except Exception as exc:
             logger.debug("[second_brain] Supabase mirror skipped (%s): %s", table, exc)
+        return synced
+
+    def sync_all_to_supabase(self) -> dict[str, int]:
+        """Push the full local SQLite CORTEX v2 state into all 9 Supabase tables (FK-safe order)."""
+        counts: dict[str, int] = {}
+        with self._lock:
+            with self._connect() as conn:
+                node_rows = [dict(r) for r in conn.execute("SELECT * FROM nodes").fetchall()]
+                edge_rows = [dict(r) for r in conn.execute("SELECT * FROM edges").fetchall()]
+                ep_rows = [dict(r) for r in conn.execute("SELECT * FROM episodes").fetchall()]
+                rx_rows = [dict(r) for r in conn.execute("SELECT * FROM news_reactions").fetchall()]
+                hyp_rows = [dict(r) for r in conn.execute("SELECT * FROM hypotheses").fetchall()]
+                dec_rows = [dict(r) for r in conn.execute("SELECT * FROM shadow_decisions").fetchall()]
+                act_rows = [dict(r) for r in conn.execute("SELECT * FROM activity").fetchall()]
+                ln_rows = [dict(r) for r in conn.execute("SELECT * FROM live_news_tracking").fetchall()]
+                inb_rows = [dict(r) for r in conn.execute("SELECT * FROM antigravity_inbox").fetchall()]
+
+        def _parse_json(val: Any, fallback: Any) -> Any:
+            if isinstance(val, (dict, list)):
+                return val
+            try:
+                return json.loads(val) if val else fallback
+            except Exception:
+                return fallback
+
+        node_ids = {r["id"] for r in node_rows}
+        counts["cortex_v2_nodes"] = self._mirror_supabase("cortex_v2_nodes", [
+            {
+                "id": r["id"], "node_type": r["node_type"], "label": r["label"], "symbol": r["symbol"],
+                "evidence_class": r["evidence_class"], "status": r["status"],
+                "valid_from": r["valid_from"], "valid_until": r["valid_until"],
+                "metrics_json": _parse_json(r["metrics_json"], {}), "summary": r["summary"],
+                "updated_at": r["updated_at"],
+            }
+            for r in node_rows
+        ], force=True)
+        counts["cortex_v2_edges"] = self._mirror_supabase("cortex_v2_edges", [
+            {
+                "id": r["id"], "source_id": r["source_id"], "target_id": r["target_id"],
+                "relation": r["relation"], "weight": r["weight"], "evidence_class": r["evidence_class"],
+                "sample_n": r["sample_n"], "avg_r": r["avg_r"], "win_rate": r["win_rate"],
+                "valid_from": r["valid_from"], "valid_until": r["valid_until"],
+                "metadata_json": _parse_json(r["metadata_json"], {}), "updated_at": r["updated_at"],
+            }
+            for r in edge_rows
+            if r["source_id"] in node_ids and r["target_id"] in node_ids
+        ], force=True)
+        counts["cortex_v2_episodes"] = self._mirror_supabase("cortex_v2_episodes", [
+            {
+                "id": r["id"], "episode_ts_utc": r["episode_ts_utc"], "symbol": r["symbol"],
+                "source": r["source"], "strategy_id": r["strategy_id"], "direction": r["direction"],
+                "regime": r["regime"], "vix_level": r["vix_level"], "news_context": r["news_context"],
+                "outcome": r["outcome"], "pnl_r": r["pnl_r"], "pnl_bp": r["pnl_bp"],
+                "mfe_r": r["mfe_r"], "mae_r": r["mae_r"], "autopsy_tag": r["autopsy_tag"],
+                "counterfactual_r": r["counterfactual_r"],
+                "payload_json": _parse_json(r["payload_json"], {}),
+                "prev_hash": r["prev_hash"], "entry_hash": r["entry_hash"],
+                "created_at": r["created_at"],
+            }
+            for r in ep_rows
+        ], force=True)
+        counts["cortex_v2_news_reactions"] = self._mirror_supabase("cortex_v2_news_reactions", [
+            {
+                "id": r["id"], "symbol": r["symbol"], "event_type": r["event_type"],
+                "vix_bucket": r["vix_bucket"], "sample_n": r["sample_n"],
+                "t50_median_min": r["t50_median_min"], "t80_median_min": r["t80_median_min"],
+                "vol_halflife_min": r["vol_halflife_min"], "impulse_5m_abs_bp": r["impulse_5m_abs_bp"],
+                "continuation_15m_rate": r["continuation_15m_rate"],
+                "continuation_60m_rate": r["continuation_60m_rate"],
+                "continuation_240m_rate": r["continuation_240m_rate"],
+                "drift_60m_bp": r["drift_60m_bp"], "drift_240m_bp": r["drift_240m_bp"],
+                "placebo_cont_60m_rate": r["placebo_cont_60m_rate"],
+                "placebo_drift_60m_bp": r["placebo_drift_60m_bp"],
+                "bootstrap_p_val": r["bootstrap_p_val"], "signature": r["signature"],
+                "evidence_class": r["evidence_class"],
+                "details_json": _parse_json(r["details_json"], {}), "computed_at": r["computed_at"],
+            }
+            for r in rx_rows
+        ], force=True)
+        counts["cortex_v2_hypotheses"] = self._mirror_supabase("cortex_v2_hypotheses", [
+            {
+                "id": r["id"], "title": r["title"], "symbol": r["symbol"], "category": r["category"],
+                "rule_spec": r["rule_spec"], "status": r["status"], "evidence_class": r["evidence_class"],
+                "gates_passed": r["gates_passed"], "gates_total": r["gates_total"],
+                "sample_n": r["sample_n"], "is_avg_r": r["is_avg_r"], "oos_avg_r": r["oos_avg_r"],
+                "oos_wr": r["oos_wr"], "h1_r": r["h1_r"], "h2_r": r["h2_r"],
+                "spread_stress_r": r["spread_stress_r"], "bootstrap_p_ev": r["bootstrap_p_ev"],
+                "placebo_diff_r": r["placebo_diff_r"], "causality_ok": bool(r["causality_ok"]),
+                "verdict_reason": r["verdict_reason"],
+                "metrics_json": _parse_json(r["metrics_json"], {}), "evaluated_at": r["evaluated_at"],
+            }
+            for r in hyp_rows
+        ], force=True)
+        counts["cortex_v2_shadow_decisions"] = self._mirror_supabase("cortex_v2_shadow_decisions", [
+            {
+                "id": r["id"], "decided_at": r["decided_at"], "symbol": r["symbol"],
+                "mode": r["mode"], "action": r["action"], "lot_multiplier": r["lot_multiplier"],
+                "confidence": r["confidence"], "regime": r["regime"], "news_phase": r["news_phase"],
+                "active_strategies_json": _parse_json(r["active_strategies_json"], []),
+                "guardrails_json": _parse_json(r["guardrails_json"], {}),
+                "reasoning": r["reasoning"], "entry_price": r["entry_price"],
+                "resolved_outcome": r["resolved_outcome"], "resolved_r": r["resolved_r"],
+                "bot_baseline_r": r["bot_baseline_r"], "prev_hash": r["prev_hash"],
+                "decision_hash": r["decision_hash"],
+            }
+            for r in dec_rows
+        ], force=True)
+        counts["cortex_v2_activity"] = self._mirror_supabase("cortex_v2_activity", [
+            {
+                "id": r["id"], "event_ts": r["event_ts"], "kind": r["kind"],
+                "severity": r["severity"], "symbol": r["symbol"],
+                "title": r["title"], "detail": r["detail"], "audit_hash": r["audit_hash"],
+            }
+            for r in act_rows
+        ], force=True)
+        counts["cortex_v2_live_news_tracking"] = self._mirror_supabase("cortex_v2_live_news_tracking", [
+            {
+                "id": r["id"], "story_id": r["story_id"], "symbol": r["symbol"],
+                "headline": r["headline"], "event_type": r["event_type"], "source": r["source"],
+                "relevance": r["relevance"], "seen_at": r["seen_at"], "price_t0": r["price_t0"],
+                "ret_5m_bp": r["ret_5m_bp"], "ret_15m_bp": r["ret_15m_bp"],
+                "ret_60m_bp": r["ret_60m_bp"], "ret_240m_bp": r["ret_240m_bp"],
+                "t50_observed_min": r["t50_observed_min"], "status": r["status"],
+                "updated_at": r["updated_at"],
+            }
+            for r in ln_rows
+        ], force=True)
+        counts["cortex_v2_antigravity_inbox"] = self._mirror_supabase("cortex_v2_antigravity_inbox", [
+            {
+                "id": r["id"], "created_at": r["created_at"], "event_kind": r["event_kind"],
+                "symbol": r["symbol"], "severity": r["severity"], "headline": r["headline"],
+                "payload_json": _parse_json(r["payload_json"], {}),
+                "reviewed": bool(r["reviewed"]), "reviewed_at": r["reviewed_at"],
+                "antigravity_verdict": r["antigravity_verdict"],
+            }
+            for r in inb_rows
+        ], force=True)
+        return counts
 
 
 _SINGLETON_STORE: Optional[SecondBrainStore] = None

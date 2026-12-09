@@ -29,11 +29,10 @@ _NY_TZ = ZoneInfo("America/New_York")
 from .memory_store import SecondBrainStore, get_brain_store
 from .news_reaction_lab import (
     CBOE_GVZ_PATH,
-    VERIFIED_M1_PATHS,
     VIX_STRESS_THRESHOLD,
-    audit_volume_quality,
     load_causal_vix_map,
     load_macro_calendar,
+    load_verified_m1_df,
 )
 from .schema import (
     BrainEdge,
@@ -219,11 +218,10 @@ def run_autonomous_rd_cycle(store: Optional[SecondBrainStore] = None) -> dict[st
     nodes: list[BrainNode] = []
     edges: list[BrainEdge] = []
 
-    # ── 1. NDX Hypotheses (MT5 NAS100 1m 2017-2026) ───────────────────────────
-    ndx_path = VERIFIED_M1_PATHS["NDX.INDX"]
-    if ndx_path.exists():
-        df = pd.read_parquet(ndx_path, columns=["t", "open", "high", "low", "close", "vol"])
-        if audit_volume_quality(df)["passed"]:
+    # ── 1. NDX Hypotheses (MT5 NAS100 1m 2017-2026 + live tail) ───────────────
+    df, ndx_aud = load_verified_m1_df("NDX.INDX", stitch_live_tail=True)
+    if df is not None and ndx_aud.get("passed"):
+        if True:
             ts = df["t"].to_numpy(dtype=np.int64)
             o, h, l, c = (
                 df["open"].to_numpy(dtype=np.float64),
@@ -385,11 +383,10 @@ def run_autonomous_rd_cycle(store: Optional[SecondBrainStore] = None) -> dict[st
                 rare_macro_event=True,
             ))
 
-    # ── 2. XAUUSD Hypotheses (Dukascopy verified 1m 2018-2026) ────────────────
-    xau_path = VERIFIED_M1_PATHS["XAUUSD"]
-    if xau_path.exists():
-        df = pd.read_parquet(xau_path, columns=["t", "open", "high", "low", "close", "vol"])
-        if audit_volume_quality(df)["passed"]:
+    # ── 2. XAUUSD Hypotheses (Dukascopy 17Y 2010-2026 + live tail to Dec 2026) ─
+    df, xau_aud = load_verified_m1_df("XAUUSD", stitch_live_tail=True)
+    if df is not None and xau_aud.get("passed"):
+        if True:
             ts = df["t"].to_numpy(dtype=np.int64)
             o, h, l, c = (
                 df["open"].to_numpy(dtype=np.float64),
@@ -488,11 +485,10 @@ def run_autonomous_rd_cycle(store: Optional[SecondBrainStore] = None) -> dict[st
                 rare_macro_event=False,
             ))
 
-    # ── 3. USOIL Negative Control / Honesty Audit (MT5 SpotCrude 1m) ──────────
-    oil_path = VERIFIED_M1_PATHS["USOIL.FOREX"]
-    if oil_path.exists():
-        df = pd.read_parquet(oil_path, columns=["t", "open", "high", "low", "close", "vol"])
-        if audit_volume_quality(df)["passed"]:
+    # ── 3. USOIL Negative Control / Honesty Audit (9Y 2018-2026 verified 1m) ──
+    df, oil_aud = load_verified_m1_df("USOIL.FOREX", stitch_live_tail=True)
+    if df is not None and oil_aud.get("passed"):
+        if True:
             ts = df["t"].to_numpy(dtype=np.int64)
             o, h, l, c = (
                 df["open"].to_numpy(dtype=np.float64),
@@ -540,11 +536,10 @@ def run_autonomous_rd_cycle(store: Optional[SecondBrainStore] = None) -> dict[st
                 rare_macro_event=False,
             ))
 
-    # ── 4. GDAXI Hypothesis (MT5 GER40 1m 2020-2025) ──────────────────────────
-    dax_path = VERIFIED_M1_PATHS["GDAXI.INDX"]
-    if dax_path.exists():
-        df = pd.read_parquet(dax_path, columns=["t", "open", "high", "low", "close", "vol"])
-        if audit_volume_quality(df)["passed"]:
+    # ── 4. GDAXI Hypothesis (9Y 2018-2026 verified 1m + live tail) ────────────
+    df, dax_aud = load_verified_m1_df("GDAXI.INDX", stitch_live_tail=True)
+    if df is not None and dax_aud.get("passed"):
+        if True:
             ts = df["t"].to_numpy(dtype=np.int64)
             o, h, l, c = (
                 df["open"].to_numpy(dtype=np.float64),

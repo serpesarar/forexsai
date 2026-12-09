@@ -40,9 +40,15 @@ def main() -> None:
     parser.add_argument("--prepare", action="store_true", help="Sync data, resolve shadow trades, and export inbox packet")
     parser.add_argument("--apply", type=str, default=None, help="Apply Antigravity reflection JSON file")
     parser.add_argument("--status", action="store_true", help="Print Antigravity bridge status")
+    parser.add_argument("--sync-supabase", action="store_true", help="Push full local SQLite CORTEX v2 state to all 9 Supabase tables")
     args = parser.parse_args()
 
     store = get_brain_store()
+
+    if args.sync_supabase:
+        res = store.sync_all_to_supabase()
+        print(json.dumps({"ok": True, "synced_rows": res}, indent=2, ensure_ascii=False))
+        return
 
     if args.apply:
         payload = json.loads(Path(args.apply).read_text(encoding="utf-8"))

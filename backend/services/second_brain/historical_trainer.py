@@ -19,12 +19,11 @@ from .ingestor import run_full_ingest
 from .memory_store import SecondBrainStore, get_brain_store
 from .news_reaction_lab import (
     CBOE_GVZ_PATH,
-    VERIFIED_M1_PATHS,
     VIX_STRESS_THRESHOLD,
-    audit_volume_quality,
     compute_news_reaction_profiles,
     load_causal_vix_map,
     load_macro_calendar,
+    load_verified_m1_df,
 )
 from .schema import (
     BrainEdge,
@@ -185,13 +184,8 @@ def run_walk_forward_replay(
 
         for s_idx, sym in enumerate(target_syms):
             _TRAINING_STATE["current_stage"] = f"replaying_{sym}"
-            path = VERIFIED_M1_PATHS.get(sym)
-            if not path or not path.exists():
-                continue
-
-            df_1m = pd.read_parquet(path, columns=["t", "open", "high", "low", "close", "vol"])
-            vol_audit = audit_volume_quality(df_1m)
-            if not vol_audit["passed"]:
+            df_1m, vol_audit = load_verified_m1_df(sym, stitch_live_tail=True)
+            if df_1m is None or not vol_audit.get("passed"):
                 continue
             total_bars += len(df_1m)
 

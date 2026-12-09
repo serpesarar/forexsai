@@ -34,13 +34,112 @@ logger = logging.getLogger(__name__)
 
 _PROJECT_ROOT = Path(__file__).resolve().parents[3]
 
-# Approved volume-verified 1m parquet paths from veri_merkezi/MANIFEST.md
-VERIFIED_M1_PATHS: dict[str, Path] = {
-    "NDX.INDX": _PROJECT_ROOT / "research" / "ndx_sl_derin_20261128" / "data" / "mt5_nas100_m1_2017_2026.parquet",
-    "GDAXI.INDX": _PROJECT_ROOT / "veri_merkezi" / "data" / "mt5_m1" / "GER40.parquet",
-    "USOIL.FOREX": _PROJECT_ROOT / "veri_merkezi" / "data" / "mt5_m1" / "SpotCrude.parquet",
-    "XAUUSD": _PROJECT_ROOT / "research" / "fibo_altin_bolge_20261116" / "cache" / "XAU_1m_raw.parquet",
+# Approved widest volume-verified 1m parquet paths (all UTC shift=0h CPI-verified & VERİ KURALI audited)
+VERIFIED_M1_CANDIDATES: dict[str, list[Path]] = {
+    "NDX.INDX": [
+        _PROJECT_ROOT / "research" / "ndx_sl_derin_20261128" / "data" / "mt5_nas100_m1_2017_2026.parquet",
+    ],
+    "GDAXI.INDX": [
+        _PROJECT_ROOT / "research" / "fibo_altin_bolge_20261116" / "cache" / "DAX_1m_raw.parquet",
+        _PROJECT_ROOT / "veri_merkezi" / "data" / "mt5_m1" / "GER40.parquet",
+    ],
+    "USOIL.FOREX": [
+        _PROJECT_ROOT / "research" / "diger_hesap_20261124" / "data" / "LIGHTCMDUSD_1m_5570.parquet",
+        _PROJECT_ROOT / "veri_merkezi" / "data" / "mt5_m1" / "SpotCrude.parquet",
+    ],
+    "XAUUSD": [
+        _PROJECT_ROOT / "research" / "soma_cozum_20261122" / "data" / "xau_1m.parquet",
+        _PROJECT_ROOT / "research" / "fibo_altin_bolge_20261116" / "cache" / "XAU_1m_raw.parquet",
+    ],
 }
+
+# Backwards-compatible primary path mapping
+VERIFIED_M1_PATHS: dict[str, Path] = {
+    sym: next((p for p in cands if p.exists()), cands[0])
+    for sym, cands in VERIFIED_M1_CANDIDATES.items()
+}
+
+# Live broker 1m tail caches (stitched strictly after primary max_t ONLY if volume passes & overlap basis <= 50bp)
+_LIVE_TAIL_CACHE: dict[str, Path] = {
+    "NDX.INDX": _PROJECT_ROOT / "output" / "islem_otopsi" / "_cache" / "NDX_INDX_1m_raw.parquet",
+    "GDAXI.INDX": _PROJECT_ROOT / "output" / "islem_otopsi" / "_cache" / "GDAXI_INDX_1m_raw.parquet",
+    "XAUUSD": _PROJECT_ROOT / "output" / "islem_otopsi" / "_cache" / "XAUUSD_1m_raw.parquet",
+    "USOIL.FOREX": _PROJECT_ROOT / "output" / "islem_otopsi" / "_cache" / "USOIL_FOREX_1m_raw.parquet",
+}
+_MAX_TAIL_OVERLAP_DIFF_BP = 50.0
+
+
+def _normalize_m1_frame(df: pd.DataFrame) -> pd.DataFrame:
+    """Normalize heterogeneous verified 1m parquet schemas into canonical [t, open, high, low, close, vol]."""
+    cols = set(df.columns)
+    rename_map: dict[str, str] = {}
+    if "open" not in cols and "o" in cols:
+        rename_map["o"] = "open"
+    if "high" not in cols and "h" in cols:
+        rename_map["h"] = "high"
+    if "low" not in cols and "l" in cols:
+        rename_map["l"] = "low"
+    if "close" not in cols and "c" in cols:
+        rename_map["c"] = "close"
+    if "vol" not in cols:
+        for vc in ("v", "volume", "tick_volume"):
+            if vc in cols:
+                rename_map[vc] = "vol"
+                break
+    out = df.rename(columns=rename_map)
+    if "t" not in out.columns and "candle_time" in out.columns:
+        out["t"] = (pd.to_datetime(out["candle_time"], utc=True).astype("int64") // 10**9).astype(np.int64)
+    out = out[["t", "open", "high", "low", "close", "vol"]].copy()
+    t_arr = out["t"].to_numpy(dtype=np.int64)
+    if len(t_arr) > 0 and t_arr[0] > 1_000_000_000_000:
+        out["t"] = (t_arr // 1000).astype(np.int64)
+    return out
+
+
+def load_verified_m1_df(symbol: str, stitch_live_tail: bool = True) -> tuple[Optional[pd.DataFrame], dict[str, Any]]:
+    """Load the widest VERİ KURALI-verified 1m DataFrame for *symbol* (UTC epoch seconds)."""
+    cands = VERIFIED_M1_CANDIDATES.get(symbol, [])
+    path = next((p for p in cands if p.exists()), None)
+    if path is None:
+        return None, {"available": False, "passed": False, "reason": "parquet_missing"}
+    try:
+        raw = pd.read_parquet(path)
+        df = _normalize_m1_frame(raw)
+    except Exception as exc:
+        return None, {"available": False, "passed": False, "reason": str(exc)}
+
+    vol_audit = audit_volume_quality(df)
+    vol_audit["source_file"] = str(path.relative_to(_PROJECT_ROOT))
+    vol_audit["stitched_tail_bars"] = 0
+    if not vol_audit["passed"]:
+        return None, vol_audit
+
+    # Optionally stitch live Pepperstone 1m tail strictly after primary max_t if clean & basis <= 50bp
+    if stitch_live_tail:
+        tail_path = _LIVE_TAIL_CACHE.get(symbol)
+        if tail_path and tail_path.exists():
+            try:
+                tail_df = _normalize_m1_frame(pd.read_parquet(tail_path))
+                tail_aud = audit_volume_quality(tail_df)
+                if tail_aud["passed"] and len(tail_df) > 100:
+                    max_t = int(df["t"].iloc[-1])
+                    last_c = float(df["close"].iloc[-1])
+                    t2 = tail_df["t"].to_numpy(dtype=np.int64)
+                    ov_idx = int(np.searchsorted(t2, max_t))
+                    ov_c = float(tail_df["close"].iloc[min(ov_idx, len(tail_df) - 1)])
+                    diff_bp = abs(ov_c - last_c) / max(1e-9, last_c) * 10000.0
+                    extra = tail_df[tail_df["t"] > max_t]
+                    if diff_bp <= _MAX_TAIL_OVERLAP_DIFF_BP and len(extra) > 0:
+                        df = pd.concat([df, extra], ignore_index=True)
+                        vol_audit["stitched_tail_bars"] = int(len(extra))
+                        vol_audit["tail_overlap_bp"] = round(diff_bp, 2)
+                        vol_audit["n"] = int(len(df))
+            except Exception:
+                pass
+
+    vol_audit["from_utc"] = datetime.fromtimestamp(int(df["t"].iloc[0]), timezone.utc).strftime("%Y-%m-%d")
+    vol_audit["to_utc"] = datetime.fromtimestamp(int(df["t"].iloc[-1]), timezone.utc).strftime("%Y-%m-%d")
+    return df, vol_audit
 
 MACRO_CALENDAR_PATH: Path = _PROJECT_ROOT / "research" / "xau_best_days_20261015" / "makro" / "out" / "calendar.csv"
 CBOE_VIX_PATH: Path = _PROJECT_ROOT / "veri_merkezi" / "data" / "gunluk" / "cboe" / "VIX.csv"
@@ -303,20 +402,10 @@ def compute_news_reaction_profiles(
     audits: dict[str, Any] = {}
 
     for sym in target_syms:
-        path = VERIFIED_M1_PATHS.get(sym)
-        if not path or not path.exists():
-            audits[sym] = {"available": False, "reason": "parquet_missing"}
-            continue
-        try:
-            df = pd.read_parquet(path, columns=["t", "open", "high", "low", "close", "vol"])
-        except Exception as exc:
-            audits[sym] = {"available": False, "reason": str(exc)}
-            continue
-
-        vol_audit = audit_volume_quality(df)
+        df, vol_audit = load_verified_m1_df(sym, stitch_live_tail=True)
         audits[sym] = vol_audit
-        if not vol_audit["passed"]:
-            logger.warning("[news_reaction_lab] %s failed volume audit: %s", sym, vol_audit)
+        if df is None or not vol_audit.get("passed"):
+            logger.warning("[news_reaction_lab] %s skipped: %s", sym, vol_audit)
             continue
 
         ts_arr = df["t"].to_numpy(dtype=np.int64)

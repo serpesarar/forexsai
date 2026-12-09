@@ -178,6 +178,9 @@ CREATE TABLE IF NOT EXISTS public.cortex_v2_live_news_tracking (
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+CREATE INDEX IF NOT EXISTS idx_cortex_v2_live_news_sym_seen
+    ON public.cortex_v2_live_news_tracking (symbol, seen_at DESC);
+
 CREATE TABLE IF NOT EXISTS public.cortex_v2_antigravity_inbox (
     id TEXT PRIMARY KEY,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
@@ -191,7 +194,10 @@ CREATE TABLE IF NOT EXISTS public.cortex_v2_antigravity_inbox (
     antigravity_verdict TEXT
 );
 
--- Row Level Security: locked down; service-role full access, no anonymous writes.
+CREATE INDEX IF NOT EXISTS idx_cortex_v2_inbox_reviewed_ts
+    ON public.cortex_v2_antigravity_inbox (reviewed, created_at DESC);
+
+-- Row Level Security: locked down; service_role bypasses RLS automatically, zero anonymous access.
 ALTER TABLE public.cortex_v2_nodes ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.cortex_v2_edges ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.cortex_v2_episodes ENABLE ROW LEVEL SECURITY;
