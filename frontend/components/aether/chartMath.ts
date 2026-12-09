@@ -436,8 +436,12 @@ export function hydrateChartModel(
   // 4) Real Fakeout Radar Verdict
   const fkDet = bundle?.fakeout?.detector;
   const fkVerdict = bundle?.fakeout?.verdict;
+  // Backend detector key is p_fake (fake_prob/prob never existed → label always showed 0%).
+  const pFake = fkDet?.p_fake ?? fkDet?.fake_prob ?? fkDet?.prob;
   const fakeoutLabel = fkDet?.call
-    ? `${String(fkDet.call).toUpperCase()} ${Math.round(Number(fkDet.fake_prob ?? fkDet.prob ?? 0))}%`
+    ? pFake != null && Number.isFinite(Number(pFake))
+      ? `${String(fkDet.call).toUpperCase()} · P(sahte) ${Math.round(Number(pFake))}%`
+      : String(fkDet.call).toUpperCase()
     : fkVerdict
     ? String(fkVerdict).toUpperCase()
     : "—";

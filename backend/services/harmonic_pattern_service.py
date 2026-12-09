@@ -448,9 +448,32 @@ def _detect_harmonic_patterns(candles: List[Dict[str, Any]], timeframe: str, dev
     return _dedupe_harmonics(patterns)
 
 
+_CLASSIC_TOL_ATR_MULT = 8.0
+_CLASSIC_TOL_BASE_PCT = 0.025
+
+
+def _classic_tolerance_scale(candles: List[Dict[str, Any]], period: int = 14) -> float:
+    """Factor in (0.1, 1] = min(1, 8×ATR%/2.5%) from the last *period* bars' true ranges."""
+    tail = candles[-(period + 1):]
+    trs = []
+    for prev, cur in zip(tail, tail[1:]):
+        hi, lo, pc = float(cur["high"]), float(cur["low"]), float(prev["close"])
+        trs.append(max(hi - lo, abs(hi - pc), abs(lo - pc)))
+    last = float(candles[-1]["close"]) or 1e-9
+    if not trs or last <= 0:
+        return 1.0
+    atr_pct = (sum(trs) / len(trs)) / last
+    return max(0.1, min(1.0, _CLASSIC_TOL_ATR_MULT * atr_pct / _CLASSIC_TOL_BASE_PCT))
+
+
 def _detect_classic_patterns(candles: List[Dict[str, Any]], timeframe: str, min_confidence: float) -> List[Dict[str, Any]]:
     if len(candles) < 20:
         return []
+    # Price tolerances below were fixed % (2.5/3.5/2.0) tuned for indices/gold. On FX a 1h bar
+    # moves ~0.1%, so almost any two swing highs scored ~100% "double top" (2026-12-09 audit).
+    # Scale tolerances by the instrument's own volatility; capped at the original values so
+    # higher-volatility charts (index/gold 4h) behave exactly as before.
+    tol = _classic_tolerance_scale(candles)
     highs: List[Dict[str, Any]] = []
     lows: List[Dict[str, Any]] = []
     for idx in range(2, len(candles) - 2):
@@ -464,7 +487,7 @@ def _detect_classic_patterns(candles: List[Dict[str, Any]], timeframe: str, min_
         h1, h2 = highs[idx], highs[idx + 1]
         price_diff = abs(h1["price"] - h2["price"]) / max(h1["price"], 1e-9)
         time_dist = h2["index"] - h1["index"]
-        confidence = int(round((1 - price_diff / 0.025) * 75 + 25)) if price_diff < 0.025 and 5 <= time_dist <= len(candles) * 0.8 else 0
+        confidence = int(round((1 - price_diff / (0.025 * tol)) * 75 + 25)) if price_diff < (0.025 * tol) and 5 <= time_dist <= len(candles) * 0.8 else 0
         if confidence >= min_confidence:
             between = candles[h1["index"]:h2["index"] + 1]
             neckline = min(item["low"] for item in between)
@@ -475,7 +498,7 @@ def _detect_classic_patterns(candles: List[Dict[str, Any]], timeframe: str, min_
         l1, l2 = lows[idx], lows[idx + 1]
         price_diff = abs(l1["price"] - l2["price"]) / max(l1["price"], 1e-9)
         time_dist = l2["index"] - l1["index"]
-        confidence = int(round((1 - price_diff / 0.025) * 75 + 25)) if price_diff < 0.025 and 5 <= time_dist <= len(candles) * 0.8 else 0
+        confidence = int(round((1 - price_diff / (0.025 * tol)) * 75 + 25)) if price_diff < (0.025 * tol) and 5 <= time_dist <= len(candles) * 0.8 else 0
         if confidence >= min_confidence:
             between = candles[l1["index"]:l2["index"] + 1]
             neckline = max(item["high"] for item in between)
@@ -486,8 +509,8 @@ def _detect_classic_patterns(candles: List[Dict[str, Any]], timeframe: str, min_
     for idx in range(len(highs) - 2):
         left_shoulder, head, right_shoulder = highs[idx], highs[idx + 1], highs[idx + 2]
         shoulder_diff = abs(left_shoulder["price"] - right_shoulder["price"]) / max(left_shoulder["price"], 1e-9)
-        if head["price"] > left_shoulder["price"] and head["price"] > right_shoulder["price"] and shoulder_diff < 0.035:
-            confidence = int(round((1 - shoulder_diff / 0.035) * 70 + 30))
+        if head["price"] > left_shoulder["price"] and head["price"] > right_shoulder["price"] and shoulder_diff < (0.035 * tol):
+            confidence = int(round((1 - shoulder_diff / (0.035 * tol)) * 70 + 30))
             if confidence >= min_confidence:
                 shoulder_avg = (left_shoulder["price"] + right_shoulder["price"]) / 2
                 head_height = head["price"] - shoulder_avg
@@ -496,8 +519,8 @@ def _detect_classic_patterns(candles: List[Dict[str, Any]], timeframe: str, min_
     for idx in range(len(lows) - 2):
         left_shoulder, head, right_shoulder = lows[idx], lows[idx + 1], lows[idx + 2]
         shoulder_diff = abs(left_shoulder["price"] - right_shoulder["price"]) / max(left_shoulder["price"], 1e-9)
-        if head["price"] < left_shoulder["price"] and head["price"] < right_shoulder["price"] and shoulder_diff < 0.035:
-            confidence = int(round((1 - shoulder_diff / 0.035) * 70 + 30))
+        if head["price"] < left_shoulder["price"] and head["price"] < right_shoulder["price"] and shoulder_diff < (0.035 * tol):
+            confidence = int(round((1 - shoulder_diff / (0.035 * tol)) * 70 + 30))
             if confidence >= min_confidence:
                 shoulder_avg = (left_shoulder["price"] + right_shoulder["price"]) / 2
                 head_depth = shoulder_avg - head["price"]
@@ -507,8 +530,8 @@ def _detect_classic_patterns(candles: List[Dict[str, Any]], timeframe: str, min_
         h1, h2, h3 = highs[idx], highs[idx + 1], highs[idx + 2]
         avg_high = (h1["price"] + h2["price"] + h3["price"]) / 3
         max_diff = max(abs(h1["price"] - avg_high), abs(h2["price"] - avg_high), abs(h3["price"] - avg_high)) / max(avg_high, 1e-9)
-        if max_diff < 0.02:
-            confidence = int(round((1 - max_diff / 0.02) * 75 + 25))
+        if max_diff < (0.02 * tol):
+            confidence = int(round((1 - max_diff / (0.02 * tol)) * 75 + 25))
             if confidence >= min_confidence:
                 between = candles[h1["index"]:h3["index"] + 1]
                 neckline = min(item["low"] for item in between)
@@ -519,8 +542,8 @@ def _detect_classic_patterns(candles: List[Dict[str, Any]], timeframe: str, min_
         l1, l2, l3 = lows[idx], lows[idx + 1], lows[idx + 2]
         avg_low = (l1["price"] + l2["price"] + l3["price"]) / 3
         max_diff = max(abs(l1["price"] - avg_low), abs(l2["price"] - avg_low), abs(l3["price"] - avg_low)) / max(avg_low, 1e-9)
-        if max_diff < 0.02:
-            confidence = int(round((1 - max_diff / 0.02) * 75 + 25))
+        if max_diff < (0.02 * tol):
+            confidence = int(round((1 - max_diff / (0.02 * tol)) * 75 + 25))
             if confidence >= min_confidence:
                 between = candles[l1["index"]:l3["index"] + 1]
                 neckline = max(item["high"] for item in between)

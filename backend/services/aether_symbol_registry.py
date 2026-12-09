@@ -270,11 +270,26 @@ SYMBOL_REGISTRY: List[SymbolProfile] = [
 ]
 
 _REGISTRY_BY_SYMBOL: Dict[str, SymbolProfile] = {p.symbol.upper(): p for p in SYMBOL_REGISTRY}
-_ALIAS_TO_SYMBOL: Dict[str, str] = {
-    alias.upper(): p.symbol
-    for p in SYMBOL_REGISTRY
-    for alias in (p.symbol, p.label, *p.news_aliases)
-}
+def _build_alias_map() -> Dict[str, str]:
+    """Map aliases to symbols. Topic words shared by several profiles ("OIL", "FED", "GBP",
+    "CRYPTO"...) used to resolve to whichever profile came LAST (OIL→USDCAD, FED→EURUSD); they
+    are news-matching hints, not symbol names, so only unambiguous aliases are kept here and a
+    profile's own symbol/label always wins (2026-12-09 audit)."""
+    claims: Dict[str, set] = {}
+    for p in SYMBOL_REGISTRY:
+        for alias in p.news_aliases:
+            claims.setdefault(alias.upper(), set()).add(p.symbol)
+    out: Dict[str, str] = {a: next(iter(syms)) for a, syms in claims.items() if len(syms) == 1}
+    # Bare "oil"/"crude" means the core WTI market in this project.
+    out.update({"OIL": "USOIL.FOREX", "CRUDE": "USOIL.FOREX"})
+    for p in SYMBOL_REGISTRY:
+        out[p.label.upper()] = p.symbol
+    for p in SYMBOL_REGISTRY:
+        out[p.symbol.upper()] = p.symbol
+    return out
+
+
+_ALIAS_TO_SYMBOL: Dict[str, str] = _build_alias_map()
 
 
 # ── TIMEFRAME CALIBRATION MATRIX (5m | 15m | 30m | 1h | 4h | 1d) ─────────────

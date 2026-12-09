@@ -38,8 +38,12 @@ from .schema import (
 logger = logging.getLogger(__name__)
 
 _PROJECT_ROOT = Path(__file__).resolve().parents[3]
-DEFAULT_DATA_DIR = _PROJECT_ROOT / "backend" / "data" / "second_brain"
-DEFAULT_DB_PATH = DEFAULT_DATA_DIR / "cortex_v2.db"
+DEFAULT_DATA_DIR = Path(__file__).resolve().parents[2] / "data" / "second_brain"  # backend-relative (Railway root = backend/)
+DEFAULT_DB_PATH = Path(os.getenv("CORTEX_V2_DB_PATH") or (DEFAULT_DATA_DIR / "cortex_v2.db"))
+# Which process wrote a shadow decision. Railway's disk is wiped on every deploy, so its decisions
+# are mirrored to Supabase and restored on start; the writer tag keeps the Mac's local experiments
+# out of production's graduation scoreboard (2026-12-09 audit).
+CORTEX_WRITER: str = os.getenv("CORTEX_V2_WRITER") or ("railway" if os.getenv("RAILWAY_ENVIRONMENT") else "local")
 DEFAULT_WIKI_DIR = DEFAULT_DATA_DIR / "wiki"
 
 _TR_FOLD = str.maketrans("çğıöşüÇĞİÖŞÜ", "cgiosucgiosu")
@@ -51,6 +55,15 @@ _STOPWORDS = frozenset({
     "son", "var", "yok", "bu", "su", "tum", "ise", "cok", "kac", "nasil", "neden",
     "hangi", "ne", "zaman", "sure", "surer", "dakika", "dk",
 })
+
+
+def _parse_json(val: Any, fallback: Any) -> Any:
+    if isinstance(val, (dict, list)):
+        return val
+    try:
+        return json.loads(val) if val else fallback
+    except Exception:
+        return fallback
 
 
 def _fold_tr(text: str) -> str:
@@ -724,6 +737,7 @@ class SecondBrainStore:
                     "SELECT decision_hash FROM shadow_decisions ORDER BY decided_at DESC, rowid DESC LIMIT 1"
                 ).fetchone()
                 prev_hash = row["decision_hash"] if row else None
+                decision.guardrails = {**(decision.guardrails or {}), "writer": CORTEX_WRITER}
                 if not decision.decision_hash:
                     decision.seal(prev_hash)
                 conn.execute(
@@ -746,7 +760,79 @@ class SecondBrainStore:
                         decision.prev_hash, decision.decision_hash,
                     ),
                 )
+        self.mirror_shadow_decision(decision.id)
         return decision
+
+    def _shadow_mirror_enabled(self) -> bool:
+        return self.enable_supabase_mirror or CORTEX_WRITER == "railway"
+
+    def mirror_shadow_decision(self, decision_id: str) -> int:
+        """Upsert one shadow decision to Supabase so the scoreboard survives redeploys."""
+        if not self._shadow_mirror_enabled():
+            return 0
+        with self._lock:
+            with self._connect() as conn:
+                r = conn.execute("SELECT * FROM shadow_decisions WHERE id = ?", (decision_id,)).fetchone()
+        if r is None:
+            return 0
+        return self._mirror_supabase("cortex_v2_shadow_decisions", [{
+            "id": r["id"], "decided_at": r["decided_at"], "symbol": r["symbol"],
+            "mode": r["mode"], "action": r["action"], "lot_multiplier": r["lot_multiplier"],
+            "confidence": r["confidence"], "regime": r["regime"], "news_phase": r["news_phase"],
+            "active_strategies_json": _parse_json(r["active_strategies_json"], []),
+            "guardrails_json": _parse_json(r["guardrails_json"], {}),
+            "reasoning": r["reasoning"], "entry_price": r["entry_price"],
+            "resolved_outcome": r["resolved_outcome"], "resolved_r": r["resolved_r"],
+            "bot_baseline_r": r["bot_baseline_r"], "prev_hash": r["prev_hash"],
+            "decision_hash": r["decision_hash"],
+        }], force=True)
+
+    def restore_shadow_decisions_from_supabase(self, limit: int = 5000) -> int:
+        """On an empty local DB, reload this writer's own decisions from Supabase (fail-open)."""
+        if not self._shadow_mirror_enabled():
+            return 0
+        with self._lock:
+            with self._connect() as conn:
+                if conn.execute("SELECT COUNT(*) FROM shadow_decisions").fetchone()[0] > 0:
+                    return 0
+        try:
+            from database.supabase_client import get_supabase_client, is_db_available
+            if not is_db_available():
+                return 0
+            client = get_supabase_client()
+            res = (
+                client.table("cortex_v2_shadow_decisions").select("*")
+                .eq("guardrails_json->>writer", CORTEX_WRITER)
+                .order("decided_at", desc=False).limit(limit).execute()
+            )
+            rows = (res.get("data") if isinstance(res, dict) else getattr(res, "data", None)) or []
+        except Exception as exc:
+            logger.warning("[second_brain] shadow decision restore skipped: %s", exc)
+            return 0
+        with self._lock:
+            with self._connect() as conn:
+                for r in rows:
+                    conn.execute(
+                        """
+                        INSERT OR IGNORE INTO shadow_decisions(
+                            id, decided_at, symbol, mode, action, lot_multiplier, confidence,
+                            regime, news_phase, active_strategies_json, guardrails_json,
+                            reasoning, entry_price, resolved_outcome, resolved_r,
+                            bot_baseline_r, prev_hash, decision_hash
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        """,
+                        (
+                            r["id"], r["decided_at"], r["symbol"], r.get("mode"), r.get("action"),
+                            r.get("lot_multiplier"), r.get("confidence"), r.get("regime"), r.get("news_phase"),
+                            json.dumps(r.get("active_strategies_json") or [], ensure_ascii=False),
+                            json.dumps(r.get("guardrails_json") or {}, ensure_ascii=False),
+                            r.get("reasoning"), r.get("entry_price"), r.get("resolved_outcome"),
+                            r.get("resolved_r"), r.get("bot_baseline_r"), r.get("prev_hash"), r.get("decision_hash"),
+                        ),
+                    )
+        if rows:
+            logger.info("[second_brain] restored %d shadow decisions (writer=%s) from Supabase", len(rows), CORTEX_WRITER)
+        return len(rows)
 
     def list_shadow_decisions(
         self, symbol: Optional[str] = None, limit: int = 50
@@ -801,7 +887,10 @@ class SecondBrainStore:
             "positive_ev": avg_r is not None and avg_r > 0,
             "chronological_halves": h1_ok and h2_ok,
             "beats_or_matches_bot": (avg_r is not None and bot_avg_r is not None and avg_r >= bot_avg_r),
-            "guardrails_verified": True,
+            # Was hard-coded True. No component verifies the guardrails against outcomes yet, and
+            # this scoreboard measures long-only 4h exposure × lot size, not strategy trades — so it
+            # can never by itself satisfy CLAUDE.md Rule 2 (2026-12-09 audit).
+            "guardrails_verified": False,
             "explicit_user_live_opt_in": os.getenv("CORTEX_V2_EXECUTION_MODE", "SHADOW").upper() == "LIVE_GUARDRAILED",
         }
         return {
@@ -817,6 +906,8 @@ class SecondBrainStore:
             "graduation_score": sum(1 for v in gates.values() if v),
             "graduation_total": len(gates),
             "eligible_for_live": all(gates.values()),
+            "writer": CORTEX_WRITER,
+            "measures": "long-only 4h price change × CIO lot multiplier vs 1.0× buy-and-hold (not bot or strategy trades)",
         }
 
     # ── Brain Activity Stream ─────────────────────────────────────────────────
@@ -1474,4 +1565,8 @@ def get_brain_store() -> SecondBrainStore:
     global _SINGLETON_STORE
     if _SINGLETON_STORE is None:
         _SINGLETON_STORE = SecondBrainStore()
+        try:
+            _SINGLETON_STORE.restore_shadow_decisions_from_supabase()
+        except Exception as exc:  # fail-open
+            logger.debug("[second_brain] restore on start skipped: %s", exc)
     return _SINGLETON_STORE

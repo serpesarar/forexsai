@@ -141,7 +141,8 @@ def load_verified_m1_df(symbol: str, stitch_live_tail: bool = True) -> tuple[Opt
     vol_audit["to_utc"] = datetime.fromtimestamp(int(df["t"].iloc[-1]), timezone.utc).strftime("%Y-%m-%d")
     return df, vol_audit
 
-MACRO_CALENDAR_PATH: Path = _PROJECT_ROOT / "research" / "xau_best_days_20261015" / "makro" / "out" / "calendar.csv"
+# backend-owned copy so the calendar also exists on Railway (deploy root = backend/); 2026-12-09 audit
+MACRO_CALENDAR_PATH: Path = Path(__file__).resolve().parents[2] / "data" / "macro_calendar.csv"
 CBOE_VIX_PATH: Path = _PROJECT_ROOT / "veri_merkezi" / "data" / "gunluk" / "cboe" / "VIX.csv"
 CBOE_GVZ_PATH: Path = _PROJECT_ROOT / "veri_merkezi" / "data" / "gunluk" / "cboe" / "GVZ.csv"
 

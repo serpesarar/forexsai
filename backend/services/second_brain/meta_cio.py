@@ -13,7 +13,7 @@ import calendar
 import logging
 import os
 import uuid
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Optional
 
@@ -74,6 +74,49 @@ def _load_yahoo_daily_snapshot(symbol: str) -> Optional[dict[str, Any]]:
         }
     except Exception:
         return None
+
+
+_MAX_VOL_CSV_STALE_DAYS = 4
+
+
+def _fresh_csv_value(series: dict[str, float], ref_date: date) -> Optional[float]:
+    """Latest value of a date-keyed CSV series, or None if older than _MAX_VOL_CSV_STALE_DAYS."""
+    if not series:
+        return None
+    latest_dt = max(series.keys())
+    try:
+        age = (ref_date - date.fromisoformat(str(latest_dt)[:10])).days
+    except ValueError:
+        return None
+    return round(float(series[latest_dt]), 2) if 0 <= age <= _MAX_VOL_CSV_STALE_DAYS else None
+
+
+async def _price_at_horizon(symbol: str, target: datetime) -> Optional[float]:
+    """Open of the first 5m bar at/after *target* (within 30 min), else None.
+
+    The old resolver used whatever the price was when the 5-minute loop next ran — after a
+    restart or over a weekend that could be days past the 4h horizon (2026-12-09 audit).
+    """
+    try:
+        from services.data_fetcher import fetch_ohlc_data
+        bars = await fetch_ohlc_data(symbol, "5m", limit=600)
+    except Exception:
+        return None
+    target_ms = int(target.timestamp() * 1000)
+    for b in bars or []:
+        ts = b.get("timestamp") or b.get("time")
+        try:
+            ts_ms = int(float(ts)) if not isinstance(ts, str) else int(datetime.fromisoformat(ts.replace("Z", "+00:00")).timestamp() * 1000)
+        except Exception:
+            continue
+        if ts_ms < 1e12:
+            ts_ms *= 1000
+        if ts_ms >= target_ms:
+            if ts_ms - target_ms > 30 * 60 * 1000:
+                return None
+            px = float(b.get("open") or b.get("o") or 0)
+            return px if px > 0 else None
+    return None
 
 
 def _third_friday(year: int, month: int) -> date:
@@ -156,16 +199,11 @@ async def _gather_live_symbol_context(
     except Exception:
         pass
 
+    # Local CBOE CSVs are only refreshed by hand (GVZ was 12 days old on 2026-12-09) and do not
+    # exist on Railway: use them only when recent, otherwise leave the value unknown.
     if ctx["vix"] is None:
-        vix_map = load_causal_vix_map()
-        if vix_map:
-            latest_dt = max(vix_map.keys())
-            ctx["vix"] = round(float(vix_map[latest_dt]), 2)
-
-    gvz_map = load_causal_vix_map(CBOE_GVZ_PATH)
-    if gvz_map:
-        latest_gvz_dt = max(gvz_map.keys())
-        ctx["gvz"] = round(float(gvz_map[latest_gvz_dt]), 2)
+        ctx["vix"] = _fresh_csv_value(load_causal_vix_map(), ref_date)
+    ctx["gvz"] = _fresh_csv_value(load_causal_vix_map(CBOE_GVZ_PATH), ref_date)
 
     # 3b. Fallback to fresher of (persisted 1m daily snapshot, local Yahoo 1D CSV) with staleness guard
     if ctx["d1_above_ema200"] is None or ctx["dd60_pct"] is None:
@@ -499,10 +537,25 @@ async def resolve_pending_shadow_decisions(
         if (now - dec_dt).total_seconds() < horizon_hours * 3600.0:
             continue
         sym = d["symbol"]
-        try:
-            exit_p = await fetch_latest_price(sym)
-        except Exception:
-            exit_p = None
+        target = dec_dt + timedelta(hours=horizon_hours)
+        exit_p = await _price_at_horizon(sym, target)
+        if exit_p is None:
+            # Within 15 min of the horizon the live price is an acceptable stand-in.
+            if (now - target).total_seconds() <= 15 * 60:
+                try:
+                    exit_p = await fetch_latest_price(sym)
+                except Exception:
+                    exit_p = None
+            elif (now - target).total_seconds() > 6 * 3600:
+                # No bar near the horizon (market closed / feed gap): never grade with a later price.
+                with st._lock:
+                    with st._connect() as conn:
+                        conn.execute(
+                            "UPDATE shadow_decisions SET resolved_outcome = 'NO_PRICE_AT_HORIZON', resolved_r = NULL, bot_baseline_r = NULL WHERE id = ?",
+                            (d["id"],),
+                        )
+                st.mirror_shadow_decision(d["id"])
+                continue
         if exit_p is None or float(exit_p) <= 0:
             continue
 
@@ -515,6 +568,7 @@ async def resolve_pending_shadow_decisions(
                         "UPDATE shadow_decisions SET resolved_outcome = 'FROZEN_FEED_SKIP', resolved_r = NULL, bot_baseline_r = NULL WHERE id = ?",
                         (d["id"],),
                     )
+            st.mirror_shadow_decision(d["id"])
             continue
 
         move_bp = (float(exit_p) - entry_p) / entry_p * 10000.0
@@ -535,6 +589,7 @@ async def resolve_pending_shadow_decisions(
                     """,
                     (outcome, shadow_r, bot_r, d["id"]),
                 )
+        st.mirror_shadow_decision(d["id"])
         resolved_n += 1
 
     if resolved_n:

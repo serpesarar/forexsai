@@ -163,15 +163,30 @@ class NewsImpactVerifier:
 
     def _get_live_price(self, symbol: str) -> Optional[float]:
         """Read latest cached price from DataHub (non-blocking, fail-open)."""
+        # 2026-12-09 audit: data_hub has no get_hub() → ImportError, entry_price was always None
+        # and every real event was dismissed. Use module-level get_price + candle_cache fallback.
+        panel_sym = canonical_panel_symbol(symbol)
         try:
-            from services.data_hub import get_hub
-            hub = get_hub()
-            panel_sym = canonical_panel_symbol(symbol)
-            price = hub.get_price(panel_sym)
-            if price and price > 0:
+            from services import data_hub
+            price = data_hub.get_price(panel_sym)
+            if price and float(price) > 0:
                 return float(price)
         except Exception as exc:
             logger.debug("DataHub price lookup skipped for %s: %s", symbol, exc)
+        try:
+            from database.supabase_client import get_supabase_client, is_db_available
+            if is_db_available():
+                client = get_supabase_client()
+                res = (
+                    client.table("candle_cache").select("close")
+                    .eq("symbol", panel_sym).eq("timeframe", "1m")
+                    .order("candle_time", desc=True).limit(1).execute()
+                )
+                rows = (res.get("data") if isinstance(res, dict) else getattr(res, "data", None)) or []
+                if rows and float(rows[0].get("close") or 0) > 0:
+                    return float(rows[0]["close"])
+        except Exception as exc:
+            logger.debug("candle_cache price fallback skipped for %s: %s", symbol, exc)
         return None
 
     async def broadcast(self, event_type: str, payload: Dict[str, Any]) -> None:
@@ -232,7 +247,7 @@ class NewsImpactVerifier:
         threshold = get_symbol_threshold_pct(panel_sym)
         fundamental = is_fundamental_headline(headline_en) or is_fundamental_headline(headline_tr or "")
         now_ms = int(datetime.now(timezone.utc).timestamp() * 1000)
-        entry_price = self._get_live_price(panel_sym)
+        entry_price = await asyncio.to_thread(self._get_live_price, panel_sym)
 
         initial_status = "permanent" if fundamental else "pending"
         marker = VerifiedImpactMarker(
@@ -248,12 +263,12 @@ class NewsImpactVerifier:
             threshold_pct=threshold,
             score=score,
             reasoning_tr=(
-                f"Fundamental makro başlık tespit edildi ({panel_sym} eşiği %{threshold:.2f}) — grafikte KALICI işaretlendi."
+                f"Makro başlık tespit edildi ({panel_sym} eşiği %{threshold:.2f}) — takvim bağlamı olarak işaretlendi, fiyat teyidi bekleniyor."
                 if fundamental
                 else f"5 dakikalık etki doğrulama başlatıldı ({panel_sym} eşiği %{threshold:.2f})."
             ),
             reasoning_en=(
-                f"Fundamental macro release detected ({panel_sym} threshold {threshold:.2f}%) — flagged PERMANENT."
+                f"Macro headline detected ({panel_sym} threshold {threshold:.2f}%) — pinned as calendar context, price check pending."
                 if fundamental
                 else f"5-minute impact verification started ({panel_sym} threshold {threshold:.2f}%)."
             ),
@@ -288,7 +303,7 @@ class NewsImpactVerifier:
                     else None
                 )
             else:
-                verified_price = self._get_live_price(marker.symbol)
+                verified_price = await asyncio.to_thread(self._get_live_price, marker.symbol)
                 if marker.entry_price and verified_price and marker.entry_price > 0:
                     move_pct = round(((verified_price - marker.entry_price) / marker.entry_price) * 100.0, 3)
                 else:
@@ -303,13 +318,14 @@ class NewsImpactVerifier:
 
             passed = abs(move_pct) >= marker.threshold_pct
             if marker.status == "permanent":
+                # Macro headlines stay pinned as calendar context, but only a real move is "verified".
+                verdict_tr = "fiyatla teyit edildi" if passed else "fiyat teyidi YOK (eşik altı) — yalnız takvim bağlamı"
+                verdict_en = "price-confirmed" if passed else "NOT price-confirmed (below threshold) — calendar context only"
                 marker.reasoning_tr = (
-                    f"Kalıcı makro olay doğrulandı: {move_pct:+.2f}% hareket "
-                    f"({marker.symbol} eşiği %{marker.threshold_pct:.2f})."
+                    f"Makro başlık: {move_pct:+.2f}% hareket ({marker.symbol} eşiği %{marker.threshold_pct:.2f}) — {verdict_tr}."
                 )
                 marker.reasoning_en = (
-                    f"Permanent macro event measured: {move_pct:+.2f}% move "
-                    f"({marker.symbol} threshold {marker.threshold_pct:.2f}%)."
+                    f"Macro headline: {move_pct:+.2f}% move ({marker.symbol} threshold {marker.threshold_pct:.2f}%) — {verdict_en}."
                 )
             elif passed:
                 marker.status = "confirmed"
@@ -350,8 +366,11 @@ def match_news_to_candles(
         (matched_markers_for_symbol, enriched_all_news_list)
     """
     panel_sym = canonical_panel_symbol(symbol)
-    threshold = get_symbol_threshold_pct(panel_sym)
     tf_ms = timeframe_to_ms(timeframe)
+    # The threshold is calibrated for a 5-minute move. A 1h/1d candle's body is naturally larger,
+    # so applying the 5m number there marked almost every headline "confirmed" (2026-12-09 audit).
+    # Scale by sqrt(time) like volatility; never below the 5m threshold.
+    threshold = get_symbol_threshold_pct(panel_sym) * max(1.0, math.sqrt(tf_ms / 300_000.0))
     max_snap_ms = max(tf_ms * 1.5, 30 * 60_000)
 
     # Pre-index candle timestamps

@@ -534,7 +534,7 @@ USOIL:      trend=20, mtf=15, regime=20, momentum=20, volume=20, sr=15, pattern=
 
 Her sinyal üretiminde bu kontrolleri sırasıyla uygula:
 
-0. **Merkezi Kapılar (2026-07-01):** `services/signal_gates.py::apply_signal_gates()` — panel endpoint'lerinde (pulse1/2/3) regime filtresinden hemen sonra + `prediction_logger.log_prediction`'da güvenlik ağı olarak. Kapsam: XAU trend-yönü SELL kapısı (pulse+smc), GDAXI pulse1 askısı, seans kapıları (XAU 20 & 01-02 UTC, GDAXI 07 UTC), takvim kapısı (±30dk, pulse+smc+emel). Hepsi fail-open, env ile kapatılabilir.
+0. **Merkezi Kapılar (2026-07-01):** `services/signal_gates.py::apply_signal_gates()` — panel endpoint'lerinde (pulse1/2/3) regime filtresinden hemen sonra + `prediction_logger.log_prediction`'da güvenlik ağı olarak. Kapsam: XAU trend-yönü SELL kapısı (pulse+smc), GDAXI pulse1 askısı, seans kapıları (XAU 20 & 01-02 UTC, GDAXI 07 UTC), takvim kapısı (±30dk, pulse+smc+emel). Hepsi fail-open, env ile kapatılabilir. ⚠️ 2026-12-09'a kadar takvim SENTETİKTİ (her Cuma uydurma ISM, sabit UTC NFP/EIA, CPI/FOMC yok); artık `backend/data/macro_calendar.csv` (NFP/CPI/FOMC/JH, gerçek UTC) + NY saatli EIA/ISM. Yeni yıl eklenirken bu dosya da güncellenir.
 1. **Regime Filter:** `filter_signal_by_regime()` — izin verilen yön kontrolü
 2. **Confidence Threshold:** Scope preset'e göre minimum confidence
 3. **Cooldown:** 15dk yön değişimi cooldown, sinyal bitişi 30dk bekleme

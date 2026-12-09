@@ -428,9 +428,9 @@ export function AetherChartStudio({
         method: "POST",
         body: JSON.stringify({
           symbol,
-          headline_en: `BREAKING: Institutional liquidity impulse detected on ${cfg.label}`,
-          headline_tr: `SON DAKİKA: ${cfg.label} üzerinde kurumsal likidite akışı tespit edildi`,
-          source: "Newsfeed SSE",
+          headline_en: `[TEST] Simulated liquidity impulse on ${cfg.label}`,
+          headline_tr: `[TEST] ${cfg.label} için simüle edilmiş hareket (gerçek haber değil)`,
+          source: "SIMULATION",
           score: 91,
           direction: "up",
           verify_delay_s: 3,

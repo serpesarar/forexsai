@@ -5,13 +5,49 @@ Fetches and tracks high-impact economic events and earnings reports.
 Integrates with news correlation to mark important events on charts.
 """
 
+import csv
 import json
 import asyncio
+import logging
 from datetime import datetime, timedelta, timezone
 from typing import List, Dict, Optional, Any
 from dataclasses import dataclass
+from pathlib import Path
+from zoneinfo import ZoneInfo
 import aiohttp
 from services.redis_client import cache_get, cache_set
+
+logger = logging.getLogger(__name__)
+
+_NY = ZoneInfo("America/New_York")
+_ALL_PANEL_SYMBOLS = ("XAUUSD", "NDX", "DAX", "USOIL", "VIX", "DXY")
+_DATED_EVENT_NAMES = {"NFP": "Non-Farm Payrolls", "CPI": "CPI", "FOMC": "FOMC Rate Decision", "JH": "Jackson Hole Speech"}
+_MACRO_CALENDAR_PATH = Path(__file__).resolve().parents[1] / "data" / "macro_calendar.csv"
+_DATED_CACHE: Dict[str, List[Any]] = {}
+
+
+def _load_dated_macro_calendar() -> Dict[str, List[Any]]:
+    """{ny_date_iso: [(event_code, utc_datetime), ...]} from the dated macro calendar (cached)."""
+    if _DATED_CACHE:
+        return _DATED_CACHE
+    try:
+        with open(_MACRO_CALENDAR_PATH, newline="", encoding="utf-8") as fh:
+            for row in csv.DictReader(fh):
+                ts = datetime.fromisoformat(row["ts_utc"].strip())
+                if ts.tzinfo is None:
+                    ts = ts.replace(tzinfo=timezone.utc)
+                _DATED_CACHE.setdefault(row["date"].strip(), []).append((row["event"].strip().upper(), ts))
+    except Exception as exc:  # fail-open: recurring events still work
+        logger.warning("[calendar] dated macro calendar unavailable (%s): %s", _MACRO_CALENDAR_PATH, exc)
+    return _DATED_CACHE
+
+
+def _is_first_business_day(d: Any) -> bool:
+    first = d.replace(day=1)
+    while first.weekday() >= 5:
+        first += timedelta(days=1)
+    return d == first
+
 
 # High-impact economic events (always affect markets)
 HIGH_IMPACT_EVENTS = {
@@ -161,91 +197,47 @@ class EconomicCalendarService:
         return events
     
     def _generate_today_events(self) -> List[EconomicEvent]:
-        """Generate today's known economic events (simplified)"""
-        events = []
+        """Today's scheduled US macro events.
+
+        2026-12-09 audit: this used to be fully synthetic — an "ISM Manufacturing" HIGH event every
+        Friday, NFP/EIA at fixed UTC hours (wrong half the year, no DST) and no CPI/FOMC at all,
+        while calendar_gate blocks signals from it. High-impact events now come from the dated
+        calendar (backend/data/macro_calendar.csv: NFP/CPI/FOMC/Jackson Hole, real UTC times);
+        recurring ones are placed in New York time so DST is handled.
+        """
+        events: List[EconomicEvent] = []
         now = datetime.now(timezone.utc)
-        weekday = now.weekday()
-        
-        # Weekly recurring events
-        if weekday == 0:  # Monday
+        today_ny = now.astimezone(_NY).date()
+        day_tag = today_ny.strftime("%Y%m%d")
+
+        def _ny(hour: int, minute: int) -> datetime:
+            return datetime(today_ny.year, today_ny.month, today_ny.day, hour, minute, tzinfo=_NY).astimezone(timezone.utc)
+
+        def _add(eid: str, ts: datetime, name: str, impact: str, affected: List[str]) -> None:
             events.append(EconomicEvent(
-                id=f"event_{now.strftime('%Y%m%d')}_001",
-                timestamp=now.replace(hour=14, minute=0, tzinfo=timezone.utc),
-                currency="USD",
-                event_name="New Home Sales",
-                impact="medium",
-                actual=None,
-                forecast=None,
-                previous=None,
-                affected_symbols=["DXY", "NDX"]
+                id=f"event_{day_tag}_{eid}", timestamp=ts, currency="USD", event_name=name,
+                impact=impact, actual=None, forecast=None, previous=None, affected_symbols=affected,
             ))
-        
-        if weekday == 1:  # Tuesday
-            events.append(EconomicEvent(
-                id=f"event_{now.strftime('%Y%m%d')}_002",
-                timestamp=now.replace(hour=14, minute=0, tzinfo=timezone.utc),
-                currency="USD",
-                event_name="Durable Goods Orders",
-                impact="medium",
-                actual=None,
-                forecast=None,
-                previous=None,
-                affected_symbols=["DXY", "NDX", "DAX"]
-            ))
-        
-        if weekday == 2:  # Wednesday
-            # EIA Oil Inventory (always Wednesday)
-            events.append(EconomicEvent(
-                id=f"event_{now.strftime('%Y%m%d')}_eia",
-                timestamp=now.replace(hour=14, minute=30, tzinfo=timezone.utc),
-                currency="USD",
-                event_name="EIA Crude Oil Inventories",
-                impact="high",
-                actual=None,
-                forecast=None,
-                previous=None,
-                affected_symbols=["USOIL", "XAUUSD"]
-            ))
-        
-        if weekday == 3:  # Thursday
-            events.append(EconomicEvent(
-                id=f"event_{now.strftime('%Y%m%d')}_003",
-                timestamp=now.replace(hour=12, minute=30, tzinfo=timezone.utc),
-                currency="USD",
-                event_name="Initial Jobless Claims",
-                impact="medium",
-                actual=None,
-                forecast=None,
-                previous=None,
-                affected_symbols=["DXY", "NDX"]
-            ))
-        
-        if weekday == 4:  # Friday
-            # NFP on first Friday of month
-            if now.day <= 7:
-                events.append(EconomicEvent(
-                    id=f"event_{now.strftime('%Y%m%d')}_nfp",
-                    timestamp=now.replace(hour=12, minute=30, tzinfo=timezone.utc),
-                    currency="USD",
-                    event_name="Non-Farm Payrolls",
-                    impact="high",
-                    actual=None,
-                    forecast=None,
-                    previous=None,
-                    affected_symbols=["XAUUSD", "NDX", "DAX", "USOIL", "VIX", "DXY"]
-                ))
-            events.append(EconomicEvent(
-                id=f"event_{now.strftime('%Y%m%d')}_004",
-                timestamp=now.replace(hour=14, minute=0, tzinfo=timezone.utc),
-                currency="USD",
-                event_name="ISM Manufacturing PMI",
-                impact="high",
-                actual=None,
-                forecast=None,
-                previous=None,
-                affected_symbols=["DXY", "NDX", "DAX"]
-            ))
-        
+
+        dated = _load_dated_macro_calendar()
+        for ev_code, ts in dated.get(today_ny.isoformat(), []):
+            _add(ev_code.lower(), ts, _DATED_EVENT_NAMES.get(ev_code, ev_code), "high", list(_ALL_PANEL_SYMBOLS))
+        if not dated and today_ny.weekday() == 4 and today_ny.day <= 7:
+            # Fallback only when the dated calendar file is missing: first-Friday NFP at 08:30 NY.
+            _add("nfp", _ny(8, 30), "Non-Farm Payrolls", "high", list(_ALL_PANEL_SYMBOLS))
+
+        weekday = today_ny.weekday()
+        if weekday == 0:
+            _add("001", _ny(10, 0), "New Home Sales", "medium", ["DXY", "NDX"])
+        if weekday == 1:
+            _add("002", _ny(8, 30), "Durable Goods Orders", "medium", ["DXY", "NDX", "DAX"])
+        if weekday == 2:
+            _add("eia", _ny(10, 30), "EIA Crude Oil Inventories", "high", ["USOIL"])
+        if weekday == 3:
+            _add("003", _ny(8, 30), "Initial Jobless Claims", "medium", ["DXY", "NDX"])
+        if _is_first_business_day(today_ny):
+            _add("ism", _ny(10, 0), "ISM Manufacturing PMI", "high", ["DXY", "NDX", "DAX"])
+
         # Daily events during market hours
         if 12 <= now.hour <= 16:  # US session
             events.append(EconomicEvent(

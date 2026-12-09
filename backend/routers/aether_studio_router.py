@@ -18,13 +18,16 @@ import asyncio
 import json
 import logging
 import math
+import time
 import uuid
 from datetime import datetime, timezone
 from typing import Any, AsyncIterator, Dict, List, Optional, Tuple
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Depends, Query
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
+
+from services.admin_auth import require_admin
 
 from services.aether_symbol_registry import (
     SymbolProfile,
@@ -840,10 +843,25 @@ _QUOTES_CACHE: Dict[str, Any] = {"ts": 0.0, "data": {}}
 _QUOTES_TTL_SEC = 15.0
 
 
+_DAY_MS = 86_400_000
+
+
+def _previous_daily_close(daily: List[Dict[str, Any]], now_ms: int) -> Optional[float]:
+    """Close of the last FULLY CLOSED daily bar (2026-12-09 audit: c1d[-2] was 2 days back
+    because the recorder only stores closed bars, so % change used the wrong reference)."""
+    closed = [
+        c for c in (daily or [])
+        if float(c.get("close") or 0) > 0
+        and _parse_ts_ms(c.get("timestamp") or c.get("time") or c.get("candle_time")) + _DAY_MS <= now_ms
+    ]
+    return float(closed[-1]["close"]) if closed else None
+
+
 def _fetch_all_quotes_sync() -> Dict[str, Dict[str, Any]]:
     """Collect latest live price + daily % change for all registered symbols in one lightweight pass."""
     quotes: Dict[str, Dict[str, Any]] = {}
     symbols = list_registered_symbols()
+    now_ms = int(time.time() * 1000)
 
     # 1) Try DataHub for core 4 symbols first (instant in-memory)
     try:
@@ -853,10 +871,8 @@ def _fetch_all_quotes_sync() -> Dict[str, Dict[str, Any]]:
             p = hub.get_price(sym) if hasattr(hub, "get_price") else None
             if p and float(p) > 0:
                 price_f = float(p)
-                c1d = hub.get_candles(sym, "1d", limit=3) if hasattr(hub, "get_candles") else []
-                prev_close = float(c1d[-2]["close"]) if len(c1d) >= 2 and c1d[-2].get("close") else (
-                    float(c1d[-1]["open"]) if c1d and c1d[-1].get("open") else price_f
-                )
+                c1d = hub.get_candles(sym, "1d", limit=5) if hasattr(hub, "get_candles") else []
+                prev_close = _previous_daily_close(c1d, now_ms) or price_f
                 chg = ((price_f - prev_close) / prev_close * 100.0) if prev_close > 0 else 0.0
                 quotes[sym] = {
                     "price": round(price_f, item["decimals"]),
@@ -881,17 +897,12 @@ def _fetch_all_quotes_sync() -> Dict[str, Dict[str, Any]]:
                     for item in missing:
                         sym = item["symbol"]
                         c1m = _fetch_candle_cache_sync(sym, "1m", 2)
-                        c1d = _fetch_candle_cache_sync(sym, "1d", 2)
+                        c1d = _fetch_candle_cache_sync(sym, "1d", 5)
                         latest_list = c1m or _fetch_candle_cache_sync(sym, "5m", 2) or c1d
                         if not latest_list:
                             continue
                         price_f = float(latest_list[-1]["close"])
-                        if len(c1d) >= 2 and c1d[-2]["close"] > 0:
-                            ref_p = float(c1d[-2]["close"])
-                        elif len(c1d) == 1 and c1d[0]["open"] > 0:
-                            ref_p = float(c1d[0]["open"])
-                        else:
-                            ref_p = float(latest_list[0]["open"])
+                        ref_p = _previous_daily_close(c1d, now_ms) or float(latest_list[0]["open"])
                         chg = ((price_f - ref_p) / ref_p * 100.0) if ref_p > 0 else 0.0
                         quotes[sym] = {
                             "price": round(price_f, item["decimals"]),
@@ -1068,21 +1079,32 @@ async def explain_candle_move(payload: ExplainCandleRequest) -> Dict[str, Any]:
             "symbol": profile.symbol,
             "change_pct": round(change_pct, 3),
             "explanation": explanation,
-            "confidence": 78 if headline_txt else 35,
+            # No model ran here: a fixed number would read as a measured confidence (2026-12-09 audit).
+            "confidence": None,
             "source": "heuristic_fallback",
         }
 
 
-@router.post("/verify-event")
+@router.post("/verify-event", dependencies=[Depends(require_admin)])
 async def trigger_verify_event(payload: VerifyEventRequest) -> Dict[str, Any]:
-    """Register a breaking news event in the 5-minute verification engine."""
+    """Register a breaking news event in the 5-minute verification engine.
+
+    Admin-only (2026-12-09 audit): anyone could broadcast a fake "BREAKING" marker to every
+    chart; with simulated_move_pct it was even shown as CONFIRMED. Simulated events are now
+    always labelled as tests so they can never pass for a real verified headline.
+    """
+    simulated = payload.simulated_move_pct is not None
+    headline_en = f"[TEST] {payload.headline_en}" if simulated and not payload.headline_en.startswith("[TEST]") else payload.headline_en
+    headline_tr = payload.headline_tr
+    if simulated and headline_tr and not headline_tr.startswith("[TEST]"):
+        headline_tr = f"[TEST] {headline_tr}"
     verifier = get_news_impact_verifier()
     marker = await verifier.register_event(
-        event_id=f"imp_{uuid.uuid4().hex[:10]}",
+        event_id=f"{'sim' if simulated else 'imp'}_{uuid.uuid4().hex[:10]}",
         symbol=payload.symbol,
-        headline_en=payload.headline_en,
-        headline_tr=payload.headline_tr,
-        source=payload.source,
+        headline_en=headline_en,
+        headline_tr=headline_tr,
+        source="SIMULATION" if simulated else payload.source,
         score=payload.score,
         direction=payload.direction,
         verify_delay_s=payload.verify_delay_s,

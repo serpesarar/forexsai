@@ -532,6 +532,13 @@ def test_shadow_scoreboard_blocks_frozen_and_overlapping_inflation(tmp_store: Se
     # Manually backdate decision by 5h and resolve with IDENTICAL frozen price -> must mark FROZEN_FEED_SKIP (not fake 0.0R!)
     with tmp_store._connect() as conn:
         conn.execute("UPDATE shadow_decisions SET decided_at = '2026-12-09T01:00:00+00:00' WHERE id = ?", (decs[0]["id"],))
+    # The resolver now prices the 4h horizon from the 5m bar at decided_at+4h (not "now").
+    horizon_ms = int(datetime(2026, 12, 9, 5, 0, tzinfo=timezone.utc).timestamp() * 1000)
+
+    async def _frozen_bars(sym: str, tf: str = "5m", limit: int = 600):
+        return [{"timestamp": horizon_ms, "open": 26445.4, "high": 26445.4, "low": 26445.4, "close": 26445.4}]
+
+    monkeypatch.setattr(df_mod, "fetch_ohlc_data", _frozen_bars)
     resolved_n = asyncio.run(mc.resolve_pending_shadow_decisions(store=tmp_store))
     assert resolved_n == 0
     row = tmp_store.list_shadow_decisions(symbol="NDX.INDX", limit=1)[0]
@@ -544,3 +551,31 @@ def test_shadow_scoreboard_blocks_frozen_and_overlapping_inflation(tmp_store: Se
 
 
 
+
+
+def test_shadow_resolver_never_grades_with_a_late_price(tmp_store: SecondBrainStore, monkeypatch):
+    """No bar near decided_at+4h (feed gap / weekend) → NO_PRICE_AT_HORIZON, never a later price."""
+    import services.second_brain.meta_cio as mc
+    import services.data_fetcher as df_mod
+
+    seed_foundational_nodes(tmp_store)
+
+    async def _price(sym: str):
+        return 26000.0
+
+    async def _no_bars(sym: str, tf: str = "5m", limit: int = 600):
+        return []
+
+    monkeypatch.setattr(df_mod, "fetch_latest_price", _price)
+    monkeypatch.setattr(df_mod, "fetch_ohlc_data", _no_bars)
+    t0 = datetime(2026, 12, 9, 10, 0, tzinfo=timezone.utc)
+    asyncio.run(mc.evaluate_symbol_cio("NDX.INDX", store=tmp_store, now_utc=t0, persist=True))
+    dec = tmp_store.list_shadow_decisions(symbol="NDX.INDX", limit=1)[0]
+    with tmp_store._connect() as conn:
+        conn.execute("UPDATE shadow_decisions SET decided_at = '2026-12-01T01:00:00+00:00', entry_price = 25000 WHERE id = ?", (dec["id"],))
+    assert asyncio.run(mc.resolve_pending_shadow_decisions(store=tmp_store)) == 0
+    row = tmp_store.list_shadow_decisions(symbol="NDX.INDX", limit=1)[0]
+    assert row["resolved_outcome"] == "NO_PRICE_AT_HORIZON"
+    assert row["resolved_r"] is None
+    assert row["guardrails"].get("writer") in ("local", "railway")
+    assert tmp_store.get_shadow_scoreboard()["graduation_gates"]["guardrails_verified"] is False

@@ -30,7 +30,10 @@ from .schema import (
 logger = logging.getLogger(__name__)
 
 _PROJECT_ROOT = Path(__file__).resolve().parents[3]
-_CARDS_DIR = _PROJECT_ROOT / "backend" / "data" / "evolution" / "go_live_cards"
+# Railway deploys only backend/ as /app, so parents[3] is "/" there: resolve backend-owned
+# data relative to the backend package itself (2026-12-09 audit: 0 cards were ingested in prod).
+_BACKEND_DIR = Path(__file__).resolve().parents[2]
+_CARDS_DIR = _BACKEND_DIR / "data" / "evolution" / "go_live_cards"
 _GATE_REGISTRY_PATH = _PROJECT_ROOT / "docs" / "KAPI_KAYIT_DEFTERI.md"
 _STRATEGY_LIB_PATH = _PROJECT_ROOT / "docs" / "STRATEJI_KUTUPHANESI.md"
 _DECIDER_JOURNAL_PATH = _PROJECT_ROOT / "claude_decider" / "memory" / "journal.jsonl"

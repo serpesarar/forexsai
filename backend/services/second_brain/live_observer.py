@@ -139,18 +139,17 @@ async def resolve_live_news_reactions(store: Optional[SecondBrainStore] = None) 
             continue
         bp = round((price_now - float(row["price_t0"])) / float(row["price_t0"]) * 10000.0, 2)
         patch: dict[str, Any] = {}
-        if row["ret_5m_bp"] is None and age_min >= 5.0:
-            patch["ret_5m_bp"] = bp
-        if row["ret_15m_bp"] is None and age_min >= 15.0:
-            patch["ret_15m_bp"] = bp
-        if row["ret_60m_bp"] is None and age_min >= 60.0:
-            patch["ret_60m_bp"] = bp
-            # Estimate observed T50 if 5m vs 60m move exist
-            r5 = abs(float(patch.get("ret_5m_bp") or row["ret_5m_bp"] or 0.0))
+        # Fill a horizon only near its time. Before, a late poll (restart, missed loop) wrote the
+        # same 70-minute price into the +5m, +15m and +60m columns (2026-12-09 audit).
+        for key, horizon in (("ret_5m_bp", 5.0), ("ret_15m_bp", 15.0), ("ret_60m_bp", 60.0)):
+            if row[key] is None and horizon <= age_min <= horizon + max(8.0, horizon * 0.25):
+                patch[key] = bp
+        if "ret_60m_bp" in patch:
+            r5 = patch.get("ret_5m_bp", row["ret_5m_bp"])
             r60 = abs(bp)
-            if r60 > 1.0:
-                patch["t50_observed_min"] = 5.0 if r5 >= 0.5 * r60 else 15.0
-        if row["ret_240m_bp"] is None and age_min >= 240.0:
+            if r5 is not None and r60 > 1.0:
+                patch["t50_observed_min"] = 5.0 if abs(float(r5)) >= 0.5 * r60 else 15.0
+        if row["ret_240m_bp"] is None and 240.0 <= age_min <= 300.0:
             patch["ret_240m_bp"] = bp
             patch["status"] = "RESOLVED"
         elif age_min >= 300.0:
@@ -165,14 +164,18 @@ async def resolve_live_news_reactions(store: Optional[SecondBrainStore] = None) 
                     event_kind="NEWS_REACTION_RESOLVED",
                     symbol=row["symbol"],
                     severity="info",
-                    headline=f"Haber Tepkisi Çözüldü ({bp:+.1f}bp / 4sa): {row['headline'][:120]}",
+                    headline=(
+                        f"Haber Tepkisi Çözüldü ({patch['ret_240m_bp']:+.1f}bp / 4sa): {row['headline'][:120]}"
+                        if patch.get("ret_240m_bp") is not None
+                        else f"Haber Tepkisi Çözüldü (4sa ölçümü kaçırıldı): {row['headline'][:120]}"
+                    ),
                     payload={
                         "story_id": row["story_id"],
                         "event_type": row["event_type"],
                         "ret_5m_bp": patch.get("ret_5m_bp", row["ret_5m_bp"]),
                         "ret_15m_bp": patch.get("ret_15m_bp", row["ret_15m_bp"]),
                         "ret_60m_bp": patch.get("ret_60m_bp", row["ret_60m_bp"]),
-                        "ret_240m_bp": bp,
+                        "ret_240m_bp": patch.get("ret_240m_bp", row["ret_240m_bp"]),
                     },
                     event_id=f"ag_newsres:{row['story_id']}:{row['symbol']}",
                 )
