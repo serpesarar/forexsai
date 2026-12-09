@@ -327,7 +327,7 @@ def test_poll_end_to_end_mt5_structured_rates(tmp_path):
             def symbol_info_tick(self, sym): return types.SimpleNamespace(bid=4000.0, ask=4000.4, time=now + 7200)
             def symbol_info(self, sym): return types.SimpleNamespace(digits=2, volume_step=0.01, volume_min=0.01, volume_max=100.0)
 
-        cfg = types.SimpleNamespace(MAGIC_NUMBER=52890969, LIVE_TRADING=True, XAU_XU20_LIVE=True, DEVIATION_POINTS=20, KK_US_HOLIDAY_GUARD=False)
+        cfg = types.SimpleNamespace(MAGIC_NUMBER=52890969, LIVE_TRADING=True, XAU_XU20_LIVE=True, DEVIATION_POINTS=20, KK_US_HOLIDAY_GUARD=False, XAU_XU20_CORE_ONLY=False)
         info_logs = []
         log = types.SimpleNamespace(info=lambda fmt, *a: info_logs.append(fmt % a if a else fmt), warning=lambda *a: None, error=lambda *a: None)
         sent = []
@@ -346,3 +346,14 @@ def test_poll_end_to_end_mt5_structured_rates(tmp_path):
         L._cached_ev_bars = old_cb
         L._fetch_yahoo_daily = old_fetch
 
+
+
+def test_core_only_default_limits_entries_to_five():
+    import types
+    import xau_xu20_live as m
+    cfg = types.SimpleNamespace(LIVE_TRADING=True)
+    rules = m.active_entry_rules(cfg)
+    assert set(rules) <= m.XU20_CORE_5 and len(rules) == 5
+    assert m.XU20_CORE_5 <= set(m.STRATEGIES)
+    cfg_all = types.SimpleNamespace(LIVE_TRADING=True, XAU_XU20_CORE_ONLY=False)
+    assert len(m.active_entry_rules(cfg_all)) == 20 == len([r for r in m.STRATEGIES if m.kk.is_enabled(cfg_all, r)])

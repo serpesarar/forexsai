@@ -90,6 +90,26 @@ STRATEGIES: dict[str, dict] = {
 }
 
 
+# XU-10 & XU-11 500x permütasyon plasebosundan (TEST + 16Y p<0.05) VE kilitsiz saf 1:1'den (p<0.05)
+# geçen 5 çekirdek kural. Kalan 15 kural (KASA 2011-17 ≈0/eksi, BH M=77'de 0/20) XAU_XU20_CORE_ONLY=True
+# (varsayılan) ile YENİ GİRİŞE kapalıdır; açık pozisyonları manage_exits yönetmeye devam eder.
+XU20_CORE_5: frozenset[str] = frozenset({
+    "XU_TTM_H8",     # EK2-TTM-H8 (16Y 1:1 p=0.003, KASA +0.247R)
+    "XU_CHOP_H6",    # EK2-CHOP-H6 (16Y 1:1 p=0.017)
+    "XU_ADXHGR_H8",  # EK5-ADXHGR-H8 (16Y 1:1 p=0.040)
+    "XU_DXY_H1",     # EK2-DXY-H1 (16Y 1:1 p=0.003)
+    "XU_H1_SQZ",     # EK1-H1-SQZ-D1ATR (16Y 1:1 p=0.003)
+})
+
+
+def active_entry_rules(config) -> list[str]:
+    """Yeni giriş açmasına izinli XU-20 kuralları (varsayılan: yalnız 5 çekirdek kural)."""
+    core_only = bool(getattr(config, "XAU_XU20_CORE_ONLY", True))
+    return [
+        rid for rid in STRATEGIES
+        if kk.is_enabled(config, rid) and ((not core_only) or (rid in XU20_CORE_5))
+    ]
+
 # ═════════════════════════ SAF YARDIMCILAR (ARAŞTIRMA PARİTESİ %100) ═════════════════════════
 
 def srv_to_utc(t_srv: np.ndarray) -> np.ndarray:
@@ -741,7 +761,7 @@ def poll(mt5, config, log, resolve_symbol, get_vix, offset_fn, send_order, mk_co
         return
     _last_poll = now
 
-    enabled_rules = [rid for rid in STRATEGIES if kk.is_enabled(config, rid)]
+    enabled_rules = active_entry_rules(config)
     if not enabled_rules:
         return
 
