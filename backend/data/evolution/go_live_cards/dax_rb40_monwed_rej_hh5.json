@@ -1,0 +1,184 @@
+{
+  "scope": "dax_rb40_monwed_rej_hh5",
+  "scope_id": "DX-11-RB40-MONWED-REJ-HH5",
+  "symbol": "GDAXI.INDX (GER40)",
+  "status": "SHADOW",
+  "verdikt": "SHADOW",
+  "sinif": "B+",
+  "created_at": "2026-12-08T06:08:00+00:00",
+  "research_ref": "DX-11 (research/dax_70wr_20261207/RAPOR.md)",
+  "timeframe": "RB40 (0,40xD1_ATR Adaptif Fiyat-Aralik Cubugu — 0 Dis Veri!)",
+  "description": "DAX RB40 0-Dis-Veri Pzt-Car Kurumsal Akis & BB Reddi (D1>EMA200 & Pzt-Car & bb_z<-0,90 & IBS>0,45) + Connors Close>=HH_C(5) (SL 1,8xD1_ATR)",
+  "kural": {
+    "yon": "BUY",
+    "zaman_dilimi": "RB40 (0,40 x D1_ATR(14) nedensel aralik cubugu — 0 dis veri, 0 hacim-bar!)",
+    "giris": "D1>EMA200 VE Berlin gunu Pzt-Car (dow<=2, Per/Cum disi) VE RB40 bb_z<-0,90 & IBS>0,45 -> sonraki 1m acilisinda AL [Opsiyonel v2 SL-azaltma: U3 dist_e50<=2,2 TEST WR %80,8->%85,6, +7,3->+7,7R, PF 1,74->1,99, DD 1,94->1,54R, Pep +0,094R!]",
+    "stop": "SL = 1,8 x D1_ATR(14)",
+    "cikis": "Dinamik Close >= max(Close[t-5..t-1]), maks 168s",
+    "maliyet_modeli": "Berlin saatlik spread + 1,50 bp/gece swap; 0 dis veri"
+  },
+  "card_score": "6/6",
+  "checks": {
+    "1_sample_volume": {
+      "pass": true,
+      "test_n": 104,
+      "all9y_n": 167,
+      "esik": "9y >= 120 & TEST >= 50"
+    },
+    "2_positive_ev_and_wr70": {
+      "pass": true,
+      "wr": 0.8077,
+      "avg_r": 0.0699,
+      "sum_r": 7.27,
+      "avg_bp": 18.36,
+      "pf": 1.742,
+      "p_ev": 0.986,
+      "esik": "WR >= %70, ortR > 0 ve P(EV>0) >= %90"
+    },
+    "3_chronological_halves": {
+      "pass": true,
+      "h1_r": 0.0835,
+      "h2_r": 0.0563,
+      "by_yr": {
+        "2022": -0.0813,
+        "2023": 0.0924,
+        "2024": 0.0928,
+        "2025": 0.1298,
+        "2026": -0.003
+      }
+    },
+    "4_spread_swap_1_5x_stress": {
+      "pass": true,
+      "stress_avg_r": 0.065,
+      "pepperstone_stress_avg_r": 0.0889
+    },
+    "5_execution_next_m1_open": {
+      "pass": true,
+      "opt_avg_r": 0.0794,
+      "exec_diff_r": 0.0095
+    },
+    "6_one_position_at_a_time": {
+      "pass": true,
+      "sharpe": 1.0,
+      "max_dd_r": 1.94,
+      "ex5_r": 0.0517
+    }
+  },
+  "kesif_2018_2021": {
+    "n": 63,
+    "wr": 0.8095,
+    "avg_r": 0.0706,
+    "sum_r": 4.45,
+    "pf": 1.765,
+    "p_ev": 0.947,
+    "sharpe": 0.81
+  },
+  "all9y_2018_2026": {
+    "n": 167,
+    "wr": 0.8084,
+    "avg_r": 0.0702,
+    "sum_r": 11.72,
+    "avg_bp": 16.34,
+    "pf": 1.751,
+    "p_ev": 0.997,
+    "sharpe": 0.92
+  },
+  "e169_placebo": {
+    "rule_r": 0.0699,
+    "reg_pay": -0.0019,
+    "trig_pay": 0.0604
+  },
+  "plateau_3x3": {
+    "rb_x_sl": "9/9 TEST+ (9/9 WR>=70%, min +0.0256R)",
+    "bbz_x_hh": "9/9 TEST+ (9/9 WR>=70%, min +0.0285R)",
+    "total_cells": 18
+  },
+  "multi_source": {
+    "pepperstone_mt5_ger40_2022_2025": {
+      "n": 82,
+      "wr": 0.7805,
+      "avg_r": 0.0934,
+      "sum_r": 7.66,
+      "pf": 2.093,
+      "stress_avg_r": 0.0889,
+      "by_yr": {
+        "2022": -0.0919,
+        "2023": 0.0982,
+        "2024": 0.1092,
+        "2025": 0.1164
+      }
+    },
+    "pepperstone_mt5_ger40_2021_2025": {
+      "n": 108,
+      "wr": 0.8056,
+      "avg_r": 0.1,
+      "sum_r": 10.8,
+      "pf": 2.271,
+      "p_ev": 1.0
+    },
+    "pepperstone_live_2026_h2": {
+      "n": 11,
+      "wr": 0.4545,
+      "avg_r": -0.1579,
+      "sum_r": -1.74,
+      "pf": 0.464,
+      "live_bot_day_overlap": "0/11"
+    },
+    "eustx50_2018_2025": {
+      "n": 125,
+      "wr": 0.68,
+      "avg_r": 0.0414,
+      "sum_r": 5.18,
+      "pf": 1.413,
+      "p_ev": 0.92
+    },
+    "fra40_clean_2018_2025": {
+      "n": 118,
+      "wr": 0.6949,
+      "avg_r": 0.0306,
+      "sum_r": 3.61,
+      "pf": 1.274,
+      "p_ev": 0.818
+    },
+    "uk100_2018_2025": {
+      "n": 131,
+      "wr": 0.6794,
+      "avg_r": 0.0308,
+      "pf": 1.274
+    },
+    "gdaxi_kasa_pre2018": {
+      "n": 98,
+      "wr": 0.6429,
+      "avg_r": 0.0898,
+      "sum_r": 8.8,
+      "pf": 1.269
+    }
+  },
+  "zero_leakage_audit_8stage": {
+    "prefix_cut_5_dates": "PASS (5/5 bit-bit esit, max|dR|=0.0)",
+    "per_trade_timestamp_proof": "PASS (167/167 islem, 0 ihlal)",
+    "pure_python_vs_c99": "PASS (RB40/1m sim max|dR|=0.0)",
+    "no_pos_tp_gap_and_samebar_pess": "+0.000R",
+    "entry_delay_plus_60s_test": "WR %80.7, +0.0714R",
+    "macro_extra_delay_plus_24h_test": null,
+    "macro_extra_delay_plus_72h_test": null,
+    "orthogonality_9y": "max|rho_9y| vs CORE-9 = 0.29, vs DX-10/12 = 0.094 / 0.263"
+  },
+  "upgrade_v2_note": {
+    "kesif_selected_v2": "U3_NO_OVEREXT_E50",
+    "v2_oos_pass": true,
+    "v1_vs_v2_test_avg_r": [
+      0.0699,
+      0.0852
+    ],
+    "v1_vs_v2_test_fsl": [
+      6,
+      6
+    ],
+    "v1_vs_v2_pep_avg_r": [
+      0.0934,
+      0.0937
+    ]
+  },
+  "gerekce": "EK-13 0-dis-veri 6/6 cift-broker sampiyonu (7. sifir-dis-veri 6/6 kart!). TEST n=104 %80.8 WR +7.27R PF 1.74 P=0.986, Pep +0.0934R (str +0.0889R), EUSTX50 +0.041R, FRA40 +0.031R, 28y KASA +8.80R PF 1.27, 18/18 plato (18/18 >=%70 WR!), Saf-Python RB40 0.0, +60sn %80.7 +0.071R. Opsiyonel v2 (dist_e50<=2.2) TEST WR %85.6, PF 1.99, DD 1.54R. Uyari: L26 n=11 -0.158R. Canli karari kullanicida."
+}

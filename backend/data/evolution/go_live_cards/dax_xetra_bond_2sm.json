@@ -1,0 +1,156 @@
+{
+  "scope": "dax_xetra_bond_2sm",
+  "scope_id": "DX-07-XETRA-BOND-2SM",
+  "symbol": "GDAXI.INDX (GER40)",
+  "status": "SHADOW",
+  "verdikt": "SHADOW",
+  "sinif": "B+",
+  "created_at": "2026-12-08T04:56:00+00:00",
+  "research_ref": "DX-07 (research/dax_70wr_20261207/RAPOR.md)",
+  "timeframe": "XETRA_D1 (09:00–17:30 Europe/Berlin Saf Nakit Kapanışı)",
+  "description": "DAX Xetra Nakit Kapanışı Tahvil Rallisi + Dip (D1>EMA200 ∧ [IBGL 5g>+0,2% ∨ TLT 5g>+0,4%] ∧ [RSI2<25 ∨ WR5<-80]) + 2-Aşamalı Orta Çıkış (TWOSTAGE_M, SL 1,6×D1_ATR)",
+  "kural": {
+    "yon": "BUY",
+    "zaman_dilimi": "XETRA_D1 — yalnız 09:00–17:30 Europe/Berlin nakit seansı kapanış çubuğu (100% broker-değişmez)",
+    "giris": "Son tamamlanmış D1 barında D1_Close > D1_EMA200 VE önceki NY kapanışından (avail_t = 22:00 UTC, katı nedensel) Euro Bund (IBGL) 5g > +%0,2 VEYA ABD 20y Tahvil (TLT) 5g > +%0,4 VE Xetra kapanışında Wilder RSI(2) < 25 VEYA Williams %R(5) < -80 → sonraki ilk 1m açılışında (17:30 Berlin, max_gap_s=300s) AL",
+    "stop": "Sert felaket SL = 1,6 × D1_ATR(14) (giriş fiyatından)",
+    "cikis": "2-Aşamalı (TWOSTAGE_M): +0,45R'de %50 kısmi kâr al ve kalan stopu +0,15R'ye çek (j+1); +0,80R'de kalan stopu +0,50R'ye çek; tam TP = 1,20R; maks tutuş 144 saat",
+    "maliyet_modeli": "Berlin saatlik spread + 1,50 bp/gece uzun CFD swap; tek pozisyon; dış veri yalnız önceki gün NY kapanışı IBGL/TLT (+24s ekstra gecikme testinde de pozitif!)"
+  },
+  "card_score": "6/6",
+  "checks": {
+    "1_sample_volume": {
+      "pass": true,
+      "test_n": 72,
+      "all9y_n": 137,
+      "esik": "9y ≥ 120 ∧ TEST ≥ 50 + bağımsız çift-broker & kardeş endeks teyidi"
+    },
+    "2_positive_ev_and_wr70": {
+      "pass": true,
+      "wr": 0.75,
+      "avg_r": 0.107,
+      "sum_r": 7.7,
+      "avg_bp": 24.61,
+      "pf": 1.501,
+      "p_ev": 0.9255,
+      "esik": "WR ≥ %70, ortR > 0 ve gün-blok bootstrap P(EV>0) ≥ %90"
+    },
+    "3_chronological_halves": {
+      "pass": true,
+      "h1_r": 0.1492,
+      "h2_r": 0.0648,
+      "last4_years_2023_2026": "4/5 TEST yılı artı (2022 ayı dahil +0.130, 2023 +0.230, 2024 +0.088, 2025 -0.020, 2026 +0.171)"
+    },
+    "4_spread_swap_1_5x_stress": {
+      "pass": true,
+      "stress_avg_r": 0.0915,
+      "pepperstone_stress_avg_r": 0.0708
+    },
+    "5_execution_next_m1_open": {
+      "pass": true,
+      "opt_avg_r": 0.1325,
+      "exec_diff_r": 0.0255
+    },
+    "6_one_position_at_a_time": {
+      "pass": true,
+      "sharpe": 0.66,
+      "max_dd_r": 3.64,
+      "ex5_r": 0.0542
+    }
+  },
+  "kesif_2018_2021": {
+    "n": 65,
+    "wr": 0.8,
+    "avg_r": 0.1664,
+    "sum_r": 10.81,
+    "pf": 1.944,
+    "p_ev": 0.9915,
+    "sharpe": 1.14
+  },
+  "all9y_2018_2026": {
+    "n": 137,
+    "wr": 0.7737,
+    "avg_r": 0.1352,
+    "sum_r": 18.52,
+    "avg_bp": 32.58,
+    "pf": 1.69,
+    "p_ev": 0.9955,
+    "sharpe": 0.88
+  },
+  "e169_placebo": {
+    "rule_r": 0.107,
+    "reg_pay": 0.0068,
+    "trig_pay": 0.0815
+  },
+  "plateau_3x3": {
+    "macro_x_sl": "9/9 TEST+ (9/9 WR>=70%), 9/9 9y+",
+    "rsi2_x_wr5": "9/9 TEST+ (9/9 WR>=70%), 9/9 9y+",
+    "total_cells": 18
+  },
+  "multi_source": {
+    "pepperstone_mt5_ger40_2022_2025": {
+      "n": 57,
+      "wr": 0.7544,
+      "avg_r": 0.0865,
+      "sum_r": 4.93,
+      "avg_bp": 16.07,
+      "pf": 1.4,
+      "stress_avg_r": 0.0708,
+      "by_yr": {"2022": 0.1297, "2023": 0.2384, "2024": 0.1017, "2025": -0.0444}
+    },
+    "pepperstone_mt5_ger40_2021_2025": {
+      "n": 77,
+      "wr": 0.7922,
+      "avg_r": 0.1431,
+      "sum_r": 11.02,
+      "pf": 1.767,
+      "p_ev": 0.9787
+    },
+    "pepperstone_live_2026_h2": {
+      "n": 6,
+      "wr": 1.0,
+      "avg_r": 0.5772,
+      "sum_r": 3.46,
+      "pf": 99.0,
+      "live_bot_day_overlap": "4/6"
+    },
+    "eustx50_2018_2025": {
+      "n": 123,
+      "wr": 0.7561,
+      "avg_r": 0.1074,
+      "sum_r": 13.21,
+      "pf": 1.518,
+      "p_ev": 0.9762
+    },
+    "fra40_clean_2018_2025": {
+      "n": 119,
+      "wr": 0.7059,
+      "avg_r": 0.0288,
+      "sum_r": 3.42,
+      "pf": 1.111
+    },
+    "uk100_2018_2025": {
+      "n": 97,
+      "wr": 0.6495,
+      "avg_r": -0.0112,
+      "pf": 0.959
+    },
+    "gdaxi_tlt_kasa_2003_2017": {
+      "n": 163,
+      "wr": 0.681,
+      "avg_r": 0.0261,
+      "sum_r": 4.25,
+      "pf": 1.082
+    }
+  },
+  "zero_leakage_audit_8stage": {
+    "prefix_cut_5_dates_m1_and_aux": "PASS (5/5 bit-bit eşit, max|dR|=0.0)",
+    "per_trade_timestamp_proof": "PASS (137/137 işlem, 0 ihlal: d1_tc<=bar_tc, aux_avail_t<=bar_tc<=entry_t<exit_t)",
+    "pure_python_vs_c99": "PASS (max|R_py-R_c|=0.0)",
+    "no_pos_tp_gap_and_samebar_pess": "-0.17R (+7.70R -> +7.53R)",
+    "entry_delay_plus_60s_test": "WR %75.0, +0.1003R (+7.22R)",
+    "macro_extra_delay_plus_24h_test": "WR %72.1, +0.0705R (sıfır makro yayın sızıntısı kanıtı!)",
+    "mean_and_max_rho_vs_dx01_06_s1_s2_9y": [0.125, 0.299]
+  },
+  "gerekce": "İlk günlük XETRA_D1 + makro tahvil rallisi 6/6 şampiyonu: 18/18 çift-eksen plato, 5/5 fiziksel kesim 0,0, 137/137 zaman damgası 0 ihlal, +60sn gecikme +0,100R, +24s ekstra makro gecikme +0,071R, Pepperstone GER40 +0,087R (2022 +0,130R!), Canlı 26H2 6/6 %100 WR (+3,46R), EUSTX50 +13,21R P=0,976, 2003-2017 TLT KASA +4,25R. Zayıf: 2025 hafif eksi (-0,020R), dış günlük IBGL/TLT kapanışı gerektirir. Canlı kararı kullanıcıda."
+}

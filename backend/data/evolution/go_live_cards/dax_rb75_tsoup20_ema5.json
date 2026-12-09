@@ -1,0 +1,158 @@
+{
+  "scope": "dax_rb75_tsoup20_ema5",
+  "scope_id": "DX-S1-RB75-TSOUP20-EMA5",
+  "symbol": "GDAXI.INDX (GER40)",
+  "status": "SHADOW",
+  "verdikt": "SHADOW",
+  "sinif": "B (Sniper — 5/6 Kart: yalnız 9y hacim n=89 < 120)",
+  "created_at": "2026-12-08T04:10:00+00:00",
+  "research_ref": "DX-S1 (research/dax_70wr_20261207/RAPOR.md)",
+  "timeframe": "RB75 (Adaptif 0,75×D1_ATR Aralık Çubuğu)",
+  "description": "DAX RB75 20-Bar Makro Turtle-Soup Likidite Süpürmesi (D1>EMA200 ∧ Low<LL20_prev ∧ Close>LL20_prev ∧ IBS>0,45) + Close>EMA(5) Çıkışı ve Sert 1,8×D1_ATR Stop [SNIPER 5/6]",
+  "kural": {
+    "yon": "BUY",
+    "zaman_dilimi": "RB75 — fiyat aralığı 0,75 × D1_ATR(14) olduğunda kapanan geniş salınım olay-saati (%100 broker-değişmez)",
+    "giris": "Son tamamlanmış D1 barında D1_Close > D1_EMA200 VE RB75 barında Low < LL20_prev (önceki 20 RB75 barının en düşüğü) VE Close > LL20_prev VE IBS > 0,45 → sonraki ilk 1m bar açılışında (max_gap_s=300s) AL",
+    "stop": "Sert felaket SL = 1,8 × D1_ATR(14) (giriş fiyatından)",
+    "cikis": "Dinamik: sonraki ilk RB75 kapanışında Close > EMA(5) → takip eden ilk 1m açılışında çık; maks tutuş 144 saat (medyan tutuş 17,2 saat)",
+    "maliyet_modeli": "Berlin saatlik spread + 1,50 bp/gece uzun CFD swap; tek pozisyon"
+  },
+  "card_score": "5/6",
+  "checks": {
+    "1_sample_volume": {
+      "pass": false,
+      "test_n": 55,
+      "all9y_n": 89,
+      "esik": "9y ≥ 120 ∧ TEST ≥ 50 — DÜRÜST NOT: TEST n=55 geçti ancak 9y n=89 < 120 (yılda ~12 işlem yapan yüksek seçici Sniper)"
+    },
+    "2_positive_ev_and_wr70": {
+      "pass": true,
+      "wr": 0.8364,
+      "avg_r": 0.1156,
+      "sum_r": 6.36,
+      "avg_bp": 26.28,
+      "pf": 2.453,
+      "p_ev": 0.9915,
+      "esik": "WR ≥ %70, ortR > 0 ve gün-blok bootstrap P(EV>0) ≥ %90"
+    },
+    "3_chronological_halves": {
+      "pass": true,
+      "h1_r": 0.025,
+      "h2_r": 0.203,
+      "last4_years_2023_2026": "4/4 son yıl kesintisiz artı (2023 +0.060, 2024 +0.127, 2025 +0.156, 2026 +0.234)"
+    },
+    "4_spread_swap_1_5x_stress": {
+      "pass": true,
+      "stress_avg_r": 0.1094,
+      "pepperstone_stress_avg_r": 0.1429
+    },
+    "5_execution_next_m1_open": {
+      "pass": true,
+      "opt_avg_r": 0.1282,
+      "exec_diff_r": 0.0126
+    },
+    "6_one_position_at_a_time": {
+      "pass": true,
+      "sharpe": 1.09,
+      "max_dd_r": 1.13,
+      "ex5_r": 0.0864
+    }
+  },
+  "kesif_2018_2021": {
+    "n": 34,
+    "wr": 0.8529,
+    "avg_r": 0.1626,
+    "sum_r": 5.53,
+    "pf": 3.183,
+    "p_ev": 0.994,
+    "sharpe": 1.34
+  },
+  "all9y_2018_2026": {
+    "n": 89,
+    "wr": 0.8427,
+    "avg_r": 0.1336,
+    "sum_r": 11.89,
+    "avg_bp": 33.87,
+    "pf": 2.721,
+    "p_ev": 0.999,
+    "sharpe": 1.19
+  },
+  "e169_placebo": {
+    "rule_r": 0.1156,
+    "reg_pay": 0.0129,
+    "trig_pay": 0.106
+  },
+  "plateau_3x3": {
+    "axes": ["rb_m (0.65/0.75/0.85)", "sl_m (1.5/1.8/2.1)"],
+    "pos_cells": 9,
+    "wr70_pos_cells": 9,
+    "total_cells": 9
+  },
+  "multi_source": {
+    "pepperstone_mt5_ger40_2022_2025": {
+      "n": 41,
+      "wr": 0.7805,
+      "avg_r": 0.1485,
+      "sum_r": 6.09,
+      "avg_bp": 31.68,
+      "pf": 3.531,
+      "p_ev": 0.9995,
+      "stress_avg_r": 0.1429,
+      "by_yr": {"2022": 0.1413, "2023": 0.1468, "2024": 0.1936, "2025": 0.0989}
+    },
+    "pepperstone_mt5_ger40_2021_2025": {
+      "n": 55,
+      "wr": 0.8182,
+      "avg_r": 0.1737,
+      "sum_r": 9.56,
+      "pf": 4.635,
+      "p_ev": 1.0
+    },
+    "pepperstone_live_2026_h2": {
+      "n": 6,
+      "wr": 1.0,
+      "avg_r": 0.2549,
+      "sum_r": 1.53,
+      "pf": 99.0,
+      "live_bot_day_overlap": "0/6"
+    },
+    "eustx50_2018_2025": {
+      "n": 68,
+      "wr": 0.8235,
+      "avg_r": 0.1084,
+      "sum_r": 7.37,
+      "pf": 2.096,
+      "p_ev": 0.985
+    },
+    "fra40_clean_2018_2025": {
+      "n": 67,
+      "wr": 0.7164,
+      "avg_r": 0.0343,
+      "sum_r": 2.3,
+      "pf": 1.224,
+      "p_ev": 0.716
+    },
+    "uk100_2018_2025": {
+      "n": 57,
+      "wr": 0.6842,
+      "avg_r": -0.0163,
+      "pf": 0.9
+    },
+    "gdaxi_d1_kasa_1990_2017": {
+      "n": 71,
+      "wr": 0.7746,
+      "avg_r": 0.1458,
+      "sum_r": 10.35,
+      "pf": 1.78,
+      "decades_all_pos": "3/3 onyıl artı (1990s +0.339, 2000s +0.096, 2010s +0.057)"
+    }
+  },
+  "forensic_audit": {
+    "prefix_cut_3_dates": "PASS (3/3 bit-bit eşit, max|dR|=0.0)",
+    "pure_python_vs_c99": "PASS (max|R_py-R_c|=0.0)",
+    "invariants": "0 E97 gap, 0 SL-önce, 0 tek-pozisyon ihlali, 0 pozitif TP boşluğu",
+    "max_rho_vs_dx01_06_9y": 0.246,
+    "multiple_testing_note": "TEST t=2.45 p=0.00882 (tüm 8 strateji içinde en güçlü tekil t-skoru!); DSR(M=73)=%48.6; Pepperstone GER40 4/4 yıl artı PF 3.53 P=0.9995 + EUSTX50 P=0.985 + 28y KASA 3/3 onyıl artı (+10.35R PF 1.78)"
+  },
+  "gerekce": "5/6 Sniper (yalnız 9y hacim n=89 < 120 olduğu için 6/6 listesine karıştırılmaz, ayrı Sniper sınıfındadır): Duka TEST WR %83,6 +0,1156R PF 2,45 P=0,992 MaxDD 1,13R; Pepperstone GER40 4/4 yıl artı (2022 dahil!) WR %78,0 +0,1485R PF 3,53 P=0,9995; Canlı 26H2 6/6 %100 WR; EUSTX50 P=0,985; 9/9 plato; 28y KASA 3/3 onyıl artı; 0 sızıntı. Canlı kararı kullanıcıda."
+}

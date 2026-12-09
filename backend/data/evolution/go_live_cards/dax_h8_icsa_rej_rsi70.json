@@ -1,0 +1,198 @@
+{
+  "scope": "dax_h8_icsa_rej_rsi70",
+  "scope_id": "DX-S3-H8-ICSA-REJ-RSI70",
+  "symbol": "GDAXI.INDX (GER40)",
+  "status": "SHADOW",
+  "verdikt": "SHADOW",
+  "sinif": "B Sniper (5/6)",
+  "created_at": "2026-12-08T05:40:00+00:00",
+  "research_ref": "DX-S3 (research/dax_70wr_20261207/RAPOR.md)",
+  "timeframe": "H8 (00:00 / 08:00 / 16:00 UTC)",
+  "description": "DAX H8 FRED Haftalik Issizlik Basvurulari (D1>EMA200 & ICSA<EMA10w [+7g gecikme] & bb_z<-0,90 & IBS>0,45) + Dinamik RSI(2)>70 Cikisi (SL 1,8xD1_ATR) — Sinif-B 5/6 Ultra-Sniper",
+  "kural": {
+    "yon": "BUY",
+    "zaman_dilimi": "H8 (00:00 / 08:00 / 16:00 UTC)",
+    "giris": "D1_Close > D1_EMA200 VE yerel haftalik FRED ICSA.csv serisinde ICSA < EMA(10 hafta) (kati +7g + 22:00 UTC yayin gecikmesi!) VE H8 kapanisinda bb_z(20) < -0,90 VE IBS > 0,45 -> sonraki 1m acilisinda AL",
+    "stop": "Sert felaket SL = 1,8 x D1_ATR(14)",
+    "cikis": "Dinamik Wilder RSI(2) > 70 (H8 kapanisinda teyit, sonraki 1m acilisinda cik; medyan 24s, maks 144s)",
+    "maliyet_modeli": "Berlin saatlik spread + 1,50 bp/gece uzun CFD swap; tek pozisyon; tek dis dosya FRED ICSA.csv (haftalik)"
+  },
+  "card_score": "5/6",
+  "checks": {
+    "1_sample_volume": {
+      "pass": false,
+      "test_n": 51,
+      "all9y_n": 105,
+      "esik": "9y >= 120 & TEST >= 50 (5/6 Sniper yalniz hacimden 105<120)"
+    },
+    "2_positive_ev_and_wr70": {
+      "pass": true,
+      "wr": 0.8431,
+      "avg_r": 0.1948,
+      "sum_r": 9.93,
+      "avg_bp": 46.66,
+      "pf": 5.01,
+      "p_ev": 1.0,
+      "esik": "WR >= %70, ortR > 0 ve gun-blok bootstrap P(EV>0) >= %90"
+    },
+    "3_chronological_halves": {
+      "pass": true,
+      "h1_r": 0.1787,
+      "h2_r": 0.2103,
+      "by_yr": {
+        "2022": 0.2848,
+        "2023": 0.1754,
+        "2024": 0.165,
+        "2025": 0.258,
+        "2026": 0.1853
+      }
+    },
+    "4_spread_swap_1_5x_stress": {
+      "pass": true,
+      "stress_avg_r": 0.1871,
+      "pepperstone_stress_avg_r": 0.1841
+    },
+    "5_execution_next_m1_open": {
+      "pass": true,
+      "opt_avg_r": 0.211,
+      "exec_diff_r": 0.0162
+    },
+    "6_one_position_at_a_time": {
+      "pass": true,
+      "sharpe": 1.8,
+      "max_dd_r": 1.01,
+      "ex5_r": 0.147
+    }
+  },
+  "kesif_2018_2021": {
+    "n": 54,
+    "wr": 0.7778,
+    "avg_r": 0.1081,
+    "sum_r": 5.84,
+    "pf": 1.769,
+    "p_ev": 0.962,
+    "sharpe": 0.92
+  },
+  "all9y_2018_2026": {
+    "n": 105,
+    "wr": 0.8095,
+    "avg_r": 0.1502,
+    "sum_r": 15.77,
+    "avg_bp": 41.32,
+    "pf": 2.566,
+    "p_ev": 1.0,
+    "sharpe": 1.31
+  },
+  "e169_placebo": {
+    "rule_r": 0.1948,
+    "reg_pay": 0.0158,
+    "trig_pay": 0.1731
+  },
+  "plateau_3x3": {
+    "icsa_emaW_x_sl": "9/9 TEST+ (9/9 WR>=70%, min +0.1251R), 9/9 9y+",
+    "bbz_x_rsiex": "9/9 TEST+ (9/9 WR>=70%, min +0.1156R), 9/9 9y+",
+    "total_cells": 18
+  },
+  "multi_source": {
+    "pepperstone_mt5_ger40_2022_2025": {
+      "n": 27,
+      "wr": 0.8148,
+      "avg_r": 0.191,
+      "sum_r": 5.16,
+      "avg_bp": 52.27,
+      "pf": 4.199,
+      "stress_avg_r": 0.1841,
+      "by_yr": {
+        "2022": 0.2869,
+        "2023": 0.0527,
+        "2024": 0.1576,
+        "2025": 0.3729
+      }
+    },
+    "pepperstone_mt5_ger40_2021_2025": {
+      "n": 48,
+      "wr": 0.875,
+      "avg_r": 0.2446,
+      "sum_r": 11.74,
+      "pf": 5.45,
+      "p_ev": 1.0
+    },
+    "pepperstone_live_2026_h2": {
+      "n": 6,
+      "wr": 1.0,
+      "avg_r": 0.345,
+      "sum_r": 2.07,
+      "pf": 99.0,
+      "live_bot_day_overlap": "3/6"
+    },
+    "eustx50_2018_2025": {
+      "n": 67,
+      "wr": 0.806,
+      "avg_r": 0.1024,
+      "sum_r": 6.86,
+      "pf": 1.717,
+      "p_ev": 0.958
+    },
+    "fra40_clean_2018_2025": {
+      "n": 60,
+      "wr": 0.7667,
+      "avg_r": 0.0875,
+      "sum_r": 5.25,
+      "pf": 1.739,
+      "p_ev": 0.945
+    },
+    "uk100_2018_2025": {
+      "n": 72,
+      "wr": 0.7361,
+      "avg_r": 0.0313,
+      "pf": 1.187
+    },
+    "gdaxi_fred_kasa_1990_2017": {
+      "n": 93,
+      "wr": 0.6559,
+      "avg_r": 0.0462,
+      "sum_r": 4.29,
+      "pf": 1.148,
+      "decades": {
+        "1990s": {
+          "n": 22,
+          "avg_r": -0.0679,
+          "sum_r": -1.49
+        },
+        "2000s": {
+          "n": 33,
+          "avg_r": 0.0335,
+          "sum_r": 1.1
+        },
+        "2010s": {
+          "n": 38,
+          "avg_r": 0.1232,
+          "sum_r": 4.68
+        }
+      }
+    }
+  },
+  "zero_leakage_audit_8stage": {
+    "prefix_cut_5_dates_m1_and_fred": "PASS (5/5 bit-bit esit, max|dR|=0.0)",
+    "per_trade_timestamp_proof": "PASS (105/105 islem, 0 ihlal: d1_tc<=bar_tc, fred_avail_t<=bar_tc<=entry_t<exit_t)",
+    "pure_python_vs_c99": "PASS (max|R_py-R_c|=0.0)",
+    "no_pos_tp_gap_and_samebar_pess": "+0.000R",
+    "entry_delay_plus_60s_test": "WR %85.0, +0.1577R (+9.46R)",
+    "fred_extra_delay_plus_24h_test": {
+      "n": 51,
+      "wr": 0.8431,
+      "avg_r": 0.1948,
+      "sum_r": 9.93,
+      "pf": 5.01
+    },
+    "fred_extra_delay_plus_72h_test": {
+      "n": 53,
+      "wr": 0.8302,
+      "avg_r": 0.1732,
+      "sum_r": 9.18,
+      "pf": 3.638
+    },
+    "orthogonality_9y": "DX-01 ile rho_9y = 0.318 (seffaf uyari: ikisi de H8 bb_z+IBS kullanir; diger 10 stratejiyle <= 0.176, ort |rho| = 0.102)"
+  },
+  "gerekce": "EK-12 Sinif-B 5/6 Ultra-Sniper (yalniz 9y n=105 < 120 hacimden 5/6; 6/6 listesine karistirilmaz!). TEST n=51 %84.3 WR +0.1948R (+9.93R, +46.8bp), PF 5.01, P=1.000, MaxDD 1.01R, 5/5 TUM TEST YILLARI ARTI! Pep GER40 22-25 4/4 yil + %81.5 +0.191R (21-25 5/5 yil + %87.5 +11.74R PF 5.45 P=1.000!), Canli 26H2 6/6 %100 WR (+0.345R), 3/3 Avrupa kardesi ARTI (EUSTX50 8/8 TUM YILLAR + %80.6 +6.86R, FRA40 +5.25R, UK100 +2.26R), 28y ICSA KASA +4.29R (2000s/2010s +), 18/18 plato (18/18 >=%70 WR, en kotu +0.116R!), 5/5 kesim 0.0, 105/105 zaman damgasi 0 ihlal, +60sn %85.0 WR +0.158R, +24s/+72s FRED gecikmesinde %84.3/%83.0 WR +0.195R/+0.173R! Seffaf uyari: 9y n=105 < 120 ve DX-01 ile rho=0.318. Canli karari kullanicida."
+}

@@ -1,0 +1,158 @@
+{
+  "scope": "dax_rb65_ult35_prevh",
+  "scope_id": "DX-S2-RB65-ULT35-PREVH",
+  "symbol": "GDAXI.INDX (GER40)",
+  "status": "SHADOW",
+  "verdikt": "SHADOW",
+  "sinif": "B (Sniper — 5/6 Kart: yalnız 9y hacim n=89 < 120)",
+  "created_at": "2026-12-08T04:10:00+00:00",
+  "research_ref": "DX-S2 (research/dax_70wr_20261207/RAPOR.md)",
+  "timeframe": "RB65 (Adaptif 0,65×D1_ATR Aralık Çubuğu)",
+  "description": "DAX RB65 Larry Williams Ultimate Oscillator(7,14,28) <35 Yukarı Dönüşü (D1>EMA200 ∧ UltOsc[t-1]<35 ∧ UltOsc>35) + Close>High[t-1] Çıkışı ve Sert 1,8×D1_ATR Stop [SNIPER 5/6]",
+  "kural": {
+    "yon": "BUY",
+    "zaman_dilimi": "RB65 — fiyat aralığı 0,65 × D1_ATR(14) olduğunda kapanan olay-saati (%100 broker-değişmez)",
+    "giris": "Son tamamlanmış D1 barında D1_Close > D1_EMA200 VE RB65 barında Ultimate Oscillator(7,14,28)[t-1] < 35 iken Ultimate Oscillator[t] > 35 → sonraki ilk 1m bar açılışında (max_gap_s=300s) AL",
+    "stop": "Sert felaket SL = 1,8 × D1_ATR(14) (giriş fiyatından)",
+    "cikis": "Dinamik: sonraki ilk RB65 kapanışında Close > High[t-1] → takip eden ilk 1m açılışında çık; maks tutuş 168 saat (medyan tutuş 21,4 saat)",
+    "maliyet_modeli": "Berlin saatlik spread + 1,50 bp/gece uzun CFD swap; tek pozisyon"
+  },
+  "card_score": "5/6",
+  "checks": {
+    "1_sample_volume": {
+      "pass": false,
+      "test_n": 53,
+      "all9y_n": 89,
+      "esik": "9y ≥ 120 ∧ TEST ≥ 50 — DÜRÜST NOT: TEST n=53 geçti ancak 9y n=89 < 120 (yılda ~11 işlem yapan seçici Sniper)"
+    },
+    "2_positive_ev_and_wr70": {
+      "pass": true,
+      "wr": 0.7925,
+      "avg_r": 0.0752,
+      "sum_r": 3.99,
+      "avg_bp": 13.91,
+      "pf": 1.893,
+      "p_ev": 0.9385,
+      "esik": "WR ≥ %70, ortR > 0 ve gün-blok bootstrap P(EV>0) ≥ %90"
+    },
+    "3_chronological_halves": {
+      "pass": true,
+      "h1_r": 0.099,
+      "h2_r": 0.0523,
+      "last4_years_2023_2026": "9/9 TÜM YILLAR (2018-2026) KESİNTİSİZ ARTI! (2022 +0.086, 2023 +0.118, 2024 +0.093, 2025 +0.074, 2026 +0.009)"
+    },
+    "4_spread_swap_1_5x_stress": {
+      "pass": true,
+      "stress_avg_r": 0.0671,
+      "pepperstone_stress_avg_r": 0.1147
+    },
+    "5_execution_next_m1_open": {
+      "pass": true,
+      "opt_avg_r": 0.0912,
+      "exec_diff_r": 0.016
+    },
+    "6_one_position_at_a_time": {
+      "pass": true,
+      "sharpe": 0.73,
+      "max_dd_r": 1.7,
+      "ex5_r": 0.0493
+    }
+  },
+  "kesif_2018_2021": {
+    "n": 36,
+    "wr": 0.8889,
+    "avg_r": 0.1209,
+    "sum_r": 4.35,
+    "pf": 2.401,
+    "p_ev": 0.9655,
+    "sharpe": 1.01
+  },
+  "all9y_2018_2026": {
+    "n": 89,
+    "wr": 0.8315,
+    "avg_r": 0.0937,
+    "sum_r": 8.34,
+    "avg_bp": 21.76,
+    "pf": 2.101,
+    "p_ev": 0.9895,
+    "sharpe": 0.85
+  },
+  "e169_placebo": {
+    "rule_r": 0.0752,
+    "reg_pay": -0.0088,
+    "trig_pay": 0.0894
+  },
+  "plateau_3x3": {
+    "axes": ["uo_th (32/35/38)", "sl_m (1.5/1.8/2.1)"],
+    "pos_cells": 9,
+    "wr70_pos_cells": 9,
+    "total_cells": 9
+  },
+  "multi_source": {
+    "pepperstone_mt5_ger40_2022_2025": {
+      "n": 48,
+      "wr": 0.8333,
+      "avg_r": 0.1206,
+      "sum_r": 5.79,
+      "avg_bp": 29.36,
+      "pf": 2.429,
+      "p_ev": 0.9855,
+      "stress_avg_r": 0.1147,
+      "by_yr": {"2022": 0.037, "2023": 0.262, "2024": 0.0923, "2025": 0.1126}
+    },
+    "pepperstone_mt5_ger40_2021_2025": {
+      "n": 63,
+      "wr": 0.8254,
+      "avg_r": 0.1032,
+      "sum_r": 6.5,
+      "pf": 2.059,
+      "p_ev": 0.9755
+    },
+    "pepperstone_live_2026_h2": {
+      "n": 6,
+      "wr": 0.8333,
+      "avg_r": 0.186,
+      "sum_r": 1.12,
+      "pf": 7.297,
+      "live_bot_day_overlap": "2/6"
+    },
+    "eustx50_2018_2025": {
+      "n": 75,
+      "wr": 0.8667,
+      "avg_r": 0.0803,
+      "sum_r": 6.02,
+      "pf": 1.651,
+      "p_ev": 0.944
+    },
+    "fra40_clean_2018_2025": {
+      "n": 68,
+      "wr": 0.7794,
+      "avg_r": 0.0421,
+      "sum_r": 2.86,
+      "pf": 1.26,
+      "p_ev": 0.748
+    },
+    "uk100_2018_2025": {
+      "n": 61,
+      "wr": 0.7705,
+      "avg_r": -0.0287,
+      "pf": 0.865
+    },
+    "gdaxi_d1_kasa_1990_2017": {
+      "n": 66,
+      "wr": 0.697,
+      "avg_r": 0.129,
+      "sum_r": 8.51,
+      "pf": 1.6
+    }
+  },
+  "forensic_audit": {
+    "prefix_cut_3_dates": "PASS (3/3 bit-bit eşit, max|dR|=0.0)",
+    "pure_python_vs_c99": "PASS (max|R_py-R_c|=0.0)",
+    "invariants": "0 E97 gap, 0 SL-önce, 0 tek-pozisyon ihlali, 0 pozitif TP boşluğu, 1 olumsuz SL kayması",
+    "max_rho_vs_dx01_06_9y": 0.225,
+    "rho_vs_dxs1_9y": 0.016,
+    "multiple_testing_note": "TEST t=1.61 p=0.0569; 9/9 yıl Duka kesintisiz artı + 4/4 yıl Pepperstone GER40 artı (%83.3 +0.121R PF 2.43 P=0.986) + EUSTX50 %86.7 P=0.944 + 28y KASA +8.51R PF 1.60"
+  },
+  "gerekce": "5/6 Sniper (yalnız 9y hacim n=89 < 120): Duka 9/9 TÜM YILLAR artı (2018-2026!) WR %83,2 PF 2,10; Pepperstone GER40 4/4 yıl artı (2022 dahil!) WR %83,3 +0,121R PF 2,43 P=0,986; Canlı 26H2 %83,3 +0,186R; EUSTX50 %86,7 P=0,944; 9/9 plato; 28y KASA +8,51R; 0 sızıntı. Canlı kararı kullanıcıda."
+}

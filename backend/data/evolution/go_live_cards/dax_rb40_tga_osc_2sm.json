@@ -1,0 +1,196 @@
+{
+  "scope": "dax_rb40_tga_osc_2sm",
+  "scope_id": "DX-R1-RB40-TGA-OSC-2SM",
+  "symbol": "GDAXI.INDX (GER40)",
+  "status": "SHADOW",
+  "verdikt": "SHADOW",
+  "sinif": "B- Yedek (5/6)",
+  "created_at": "2026-12-08T06:08:00+00:00",
+  "research_ref": "DX-R1 (research/dax_70wr_20261207/RAPOR.md)",
+  "timeframe": "RB40 (0,40xD1_ATR Adaptif Fiyat-Aralik Cubugu)",
+  "description": "DAX RB40 ABD Hazine TGA Nakit Bosalmasi (D1>EMA200 & FRED WTREGEN<EMA10h [+7g lag] & [Stoch<28 K>D | CCI20<-100 yukari]) + TWOSTAGE_M (SL 1,6x) — Seffaf 5/6 Yedek (P=0,863)",
+  "kural": {
+    "yon": "BUY",
+    "zaman_dilimi": "RB40 (0,40 x D1_ATR(14) aralik cubugu)",
+    "giris": "D1>EMA200 VE FRED haftalik WTREGEN < EMA(10 hafta) (+7g lag!) VE RB40 (Stoch<28 K>D | CCI20<-100 yukari) -> sonraki 1m acilisinda AL [Opsiyonel v2 P1_NO_FRIDAY: TEST WR %73,7->%75,4, PF 1,35->1,43, DD 3,64->3,18R, Pep +0,066->+0,123R!]",
+    "stop": "SL = 1,6 x D1_ATR(14)",
+    "cikis": "TWOSTAGE_M (+0,45R %50->+0,15R, +0,80R->+0,50R, TP 1,20R, maks 144s)",
+    "maliyet_modeli": "Berlin saatlik spread + 1,50 bp/gece swap; tek dis dosya FRED WTREGEN.csv"
+  },
+  "card_score": "5/6",
+  "checks": {
+    "1_sample_volume": {
+      "pass": true,
+      "test_n": 76,
+      "all9y_n": 128,
+      "esik": "9y >= 120 & TEST >= 50"
+    },
+    "2_positive_ev_and_wr70": {
+      "pass": false,
+      "wr": 0.7368,
+      "avg_r": 0.0803,
+      "sum_r": 6.1,
+      "avg_bp": 17.24,
+      "pf": 1.353,
+      "p_ev": 0.863,
+      "esik": "WR >= %70, ortR > 0 ve P(EV>0) >= %90"
+    },
+    "3_chronological_halves": {
+      "pass": true,
+      "h1_r": 0.097,
+      "h2_r": 0.0636,
+      "by_yr": {
+        "2022": -0.1942,
+        "2023": 0.1981,
+        "2024": 0.054,
+        "2025": 0.0564,
+        "2026": 0.0602
+      }
+    },
+    "4_spread_swap_1_5x_stress": {
+      "pass": true,
+      "stress_avg_r": 0.0681,
+      "pepperstone_stress_avg_r": 0.0518
+    },
+    "5_execution_next_m1_open": {
+      "pass": true,
+      "opt_avg_r": 0.1041,
+      "exec_diff_r": 0.0238
+    },
+    "6_one_position_at_a_time": {
+      "pass": true,
+      "sharpe": 0.54,
+      "max_dd_r": 3.64,
+      "ex5_r": 0.0289
+    }
+  },
+  "kesif_2018_2021": {
+    "n": 52,
+    "wr": 0.8462,
+    "avg_r": 0.2079,
+    "sum_r": 10.81,
+    "pf": 2.623,
+    "p_ev": 0.9995,
+    "sharpe": 1.58
+  },
+  "all9y_2018_2026": {
+    "n": 128,
+    "wr": 0.7812,
+    "avg_r": 0.1321,
+    "sum_r": 16.91,
+    "avg_bp": 28.16,
+    "pf": 1.706,
+    "p_ev": 0.9945,
+    "sharpe": 0.86
+  },
+  "e169_placebo": {
+    "rule_r": 0.0803,
+    "reg_pay": -0.0292,
+    "trig_pay": 0.091
+  },
+  "plateau_3x3": {
+    "rb_x_sl": "9/9 TEST+ (min +0.0116R)",
+    "tga_x_sl": "9/9 TEST+ (min +0.0284R)",
+    "total_cells": 18
+  },
+  "multi_source": {
+    "pepperstone_mt5_ger40_2022_2025": {
+      "n": 62,
+      "wr": 0.7419,
+      "avg_r": 0.0655,
+      "sum_r": 4.06,
+      "pf": 1.278,
+      "stress_avg_r": 0.0518,
+      "by_yr": {
+        "2022": -0.1938,
+        "2023": 0.1819,
+        "2024": 0.0563,
+        "2025": 0.0336
+      }
+    },
+    "pepperstone_mt5_ger40_2021_2025": {
+      "n": 95,
+      "wr": 0.7579,
+      "avg_r": 0.0966,
+      "sum_r": 9.17,
+      "pf": 1.44,
+      "p_ev": 0.934
+    },
+    "pepperstone_live_2026_h2": {
+      "n": 8,
+      "wr": 0.875,
+      "avg_r": 0.2687,
+      "sum_r": 2.15,
+      "pf": 3.131,
+      "live_bot_day_overlap": "3/8"
+    },
+    "eustx50_2018_2025": {
+      "n": 116,
+      "wr": 0.7241,
+      "avg_r": 0.0593,
+      "sum_r": 6.88,
+      "pf": 1.242,
+      "p_ev": 0.834
+    },
+    "fra40_clean_2018_2025": {
+      "n": 98,
+      "wr": 0.7551,
+      "avg_r": 0.0572,
+      "sum_r": 5.61,
+      "pf": 1.251,
+      "p_ev": 0.848
+    },
+    "uk100_2018_2025": {
+      "n": 108,
+      "wr": 0.6296,
+      "avg_r": -0.0263,
+      "pf": 0.909
+    },
+    "gdaxi_kasa_pre2018": {
+      "n": 42,
+      "wr": 0.8333,
+      "avg_r": 0.2128,
+      "sum_r": 8.94,
+      "pf": 2.432
+    }
+  },
+  "zero_leakage_audit_8stage": {
+    "prefix_cut_5_dates": "PASS (5/5 bit-bit esit, max|dR|=0.0)",
+    "per_trade_timestamp_proof": "PASS (128/128 islem, 0 ihlal)",
+    "pure_python_vs_c99": "PASS (RB40/1m sim max|dR|=0.0)",
+    "no_pos_tp_gap_and_samebar_pess": "-0.170R",
+    "entry_delay_plus_60s_test": "WR %72.0, +0.0690R",
+    "macro_extra_delay_plus_24h_test": {
+      "n": 76,
+      "wr": 0.75,
+      "avg_r": 0.0961,
+      "sum_r": 7.3,
+      "pf": 1.449
+    },
+    "macro_extra_delay_plus_72h_test": {
+      "n": 72,
+      "wr": 0.7361,
+      "avg_r": 0.0753,
+      "sum_r": 5.42,
+      "pf": 1.334
+    },
+    "orthogonality_9y": "max|rho_9y| vs CORE-9 = 0.29, vs DX-12 = 0.317"
+  },
+  "upgrade_v2_note": {
+    "kesif_selected_v2": "P1_NO_FRIDAY",
+    "v2_oos_pass": true,
+    "v1_vs_v2_test_avg_r": [
+      0.0803,
+      0.0892
+    ],
+    "v1_vs_v2_test_fsl": [
+      14,
+      13
+    ],
+    "v1_vs_v2_pep_avg_r": [
+      0.0655,
+      0.1226
+    ]
+  },
+  "gerekce": "EK-13 4. aday — seffaf 5/6 yedek (yalniz P=0.863 < 0.90 nedeniyle 6/6 degil, 6/6 listesine karistirilmaz!). TEST n=76 %73.7 +6.10R PF 1.35 TP=+0.091R, Pep +0.0655R (str +0.0518R), Canli 26H2 +0.269R (n=8), EU/FR +0.059/+0.057, 2003-17 TGA KASA %83.3 +8.94R PF 2.43!, 18/18 plato, 5/5 kesim 0.0, +24s/+72s +0.096/+0.075R! Cuma vetosuyla (v2) Pep +0.066->+0.123R. Canli karari kullanicida."
+}

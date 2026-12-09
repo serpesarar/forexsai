@@ -1,0 +1,433 @@
+{
+  "bot_trades": {
+    "total_n": 130,
+    "groups": [
+      {
+        "tag": "BOT_BASE",
+        "dir": "BUY",
+        "n": 48,
+        "w": 24,
+        "l": 24,
+        "wr": 50.0,
+        "be": 58.05,
+        "avg_r": -0.0473,
+        "pnl": -2410.68,
+        "med_hold_min": 39.9
+      },
+      {
+        "tag": "DECIDER",
+        "dir": "BUY",
+        "n": 33,
+        "w": 18,
+        "l": 15,
+        "wr": 54.55,
+        "be": 59.75,
+        "avg_r": -0.0934,
+        "pnl": -10.04,
+        "med_hold_min": 12.0
+      },
+      {
+        "tag": "CHREV",
+        "dir": "BUY",
+        "n": 26,
+        "w": 18,
+        "l": 8,
+        "wr": 69.23,
+        "be": 62.68,
+        "avg_r": 0.0801,
+        "pnl": 2274.54,
+        "med_hold_min": 138.2
+      },
+      {
+        "tag": "CHREV",
+        "dir": "SELL",
+        "n": 14,
+        "w": 9,
+        "l": 5,
+        "wr": 64.29,
+        "be": 59.68,
+        "avg_r": -0.0022,
+        "pnl": 733.9,
+        "med_hold_min": 145.0
+      },
+      {
+        "tag": "CEKIC",
+        "dir": "BUY",
+        "n": 7,
+        "w": 2,
+        "l": 5,
+        "wr": 28.57,
+        "be": 31.34,
+        "avg_r": -0.2774,
+        "pnl": -34.92,
+        "med_hold_min": 592.0
+      },
+      {
+        "tag": "CAPREV",
+        "dir": "BUY",
+        "n": 1,
+        "w": 0,
+        "l": 1,
+        "wr": 0.0,
+        "be": 100.0,
+        "avg_r": -0.6047,
+        "pnl": -223.31,
+        "med_hold_min": 239.3
+      },
+      {
+        "tag": "magic_0",
+        "dir": "BUY",
+        "n": 1,
+        "w": 1,
+        "l": 0,
+        "wr": 100.0,
+        "be": 0.0,
+        "avg_r": 0.3,
+        "pnl": 206.88,
+        "med_hold_min": 299.8
+      }
+    ],
+    "symbols": [
+      "GER40"
+    ],
+    "date_range": [
+      "2026-06-29T05:40:08+00:00",
+      "2026-12-04T17:49:27+00:00"
+    ]
+  },
+  "shadow_pattern": {
+    "total_n": 861,
+    "groups": [
+      {
+        "key": [
+          "fakeout",
+          "5m",
+          "BUY"
+        ],
+        "n": 67,
+        "w": 29,
+        "l": 38,
+        "wr": 43.28,
+        "be": 50.0,
+        "rr": 1.0,
+        "avg_r": -0.1343
+      },
+      {
+        "key": [
+          "fakeout",
+          "5m",
+          "SELL"
+        ],
+        "n": 82,
+        "w": 54,
+        "l": 28,
+        "wr": 65.85,
+        "be": 50.0,
+        "rr": 1.0,
+        "avg_r": 0.3171
+      },
+      {
+        "key": [
+          "meta",
+          "live",
+          "BUY"
+        ],
+        "n": 156,
+        "w": 101,
+        "l": 55,
+        "wr": 64.74,
+        "be": 41.02,
+        "rr": 1.438,
+        "avg_r": -0.0086
+      },
+      {
+        "key": [
+          "meta",
+          "live",
+          "SELL"
+        ],
+        "n": 25,
+        "w": 14,
+        "l": 11,
+        "wr": 56.0,
+        "be": 57.58,
+        "rr": 0.737,
+        "avg_r": -0.0797
+      },
+      {
+        "key": [
+          "pattern",
+          "1h",
+          "BUY"
+        ],
+        "n": 142,
+        "w": 53,
+        "l": 89,
+        "wr": 37.32,
+        "be": 12.0,
+        "rr": 7.336,
+        "avg_r": 0.4162
+      },
+      {
+        "key": [
+          "pattern",
+          "1h",
+          "SELL"
+        ],
+        "n": 173,
+        "w": 50,
+        "l": 123,
+        "wr": 28.9,
+        "be": 8.52,
+        "rr": 10.739,
+        "avg_r": 0.8964
+      },
+      {
+        "key": [
+          "pattern",
+          "4h",
+          "BUY"
+        ],
+        "n": 47,
+        "w": 18,
+        "l": 29,
+        "wr": 38.3,
+        "be": 20.76,
+        "rr": 3.816,
+        "avg_r": 0.3971
+      },
+      {
+        "key": [
+          "pattern",
+          "4h",
+          "SELL"
+        ],
+        "n": 59,
+        "w": 8,
+        "l": 51,
+        "wr": 13.56,
+        "be": 2.05,
+        "rr": 47.898,
+        "avg_r": -0.7032
+      }
+    ]
+  },
+  "bias_test": {
+    "total_n": 21,
+    "ret_60m": {
+      "n": 12,
+      "wr": 25.0,
+      "avg_pct": -0.0831
+    },
+    "ret_240m": {
+      "n": 12,
+      "wr": 25.0,
+      "avg_pct": -0.1973
+    }
+  },
+  "panel_1m": {
+    "total_logs": 6898,
+    "models": [
+      {
+        "model": "pulse3",
+        "dir": "BUY",
+        "epoch": "static_pips",
+        "rep_n": 747,
+        "rep_wr": 36.41,
+        "m1_n": 199,
+        "m1_wr": 34.67,
+        "m1_avg_r": -0.1647
+      },
+      {
+        "model": "pulse3",
+        "dir": "SELL",
+        "epoch": "static_pips",
+        "rep_n": 467,
+        "rep_wr": 45.18,
+        "m1_n": 162,
+        "m1_wr": 42.59,
+        "m1_avg_r": 0.0322
+      },
+      {
+        "model": "meta",
+        "dir": "BUY",
+        "epoch": "static_pips",
+        "rep_n": 396,
+        "rep_wr": 51.26,
+        "m1_n": 140,
+        "m1_wr": 64.29,
+        "m1_avg_r": -0.0687
+      },
+      {
+        "model": "pulse2",
+        "dir": "BUY",
+        "epoch": "static_pips",
+        "rep_n": 440,
+        "rep_wr": 37.73,
+        "m1_n": 139,
+        "m1_wr": 35.97,
+        "m1_avg_r": -0.1372
+      },
+      {
+        "model": "ml:main",
+        "dir": "BUY",
+        "epoch": "static_pips",
+        "rep_n": 209,
+        "rep_wr": 58.37,
+        "m1_n": 113,
+        "m1_wr": 32.74,
+        "m1_avg_r": -0.0311
+      },
+      {
+        "model": "ml:full_power",
+        "dir": "BUY",
+        "epoch": "static_pips",
+        "rep_n": 203,
+        "rep_wr": 59.11,
+        "m1_n": 109,
+        "m1_wr": 36.7,
+        "m1_avg_r": -0.0068
+      },
+      {
+        "model": "ml:balanced",
+        "dir": "BUY",
+        "epoch": "static_pips",
+        "rep_n": 197,
+        "rep_wr": 62.44,
+        "m1_n": 103,
+        "m1_wr": 38.83,
+        "m1_avg_r": 0.1003
+      },
+      {
+        "model": "ml:main",
+        "dir": "SELL",
+        "epoch": "static_pips",
+        "rep_n": 142,
+        "rep_wr": 60.56,
+        "m1_n": 82,
+        "m1_wr": 45.12,
+        "m1_avg_r": 0.3998
+      },
+      {
+        "model": "ml:full_power",
+        "dir": "SELL",
+        "epoch": "static_pips",
+        "rep_n": 142,
+        "rep_wr": 59.86,
+        "m1_n": 80,
+        "m1_wr": 48.75,
+        "m1_avg_r": 0.4283
+      },
+      {
+        "model": "ml:balanced",
+        "dir": "SELL",
+        "epoch": "static_pips",
+        "rep_n": 127,
+        "rep_wr": 62.99,
+        "m1_n": 72,
+        "m1_wr": 52.78,
+        "m1_avg_r": 0.5301
+      },
+      {
+        "model": "ai_panel",
+        "dir": "BUY",
+        "epoch": "static_pips",
+        "rep_n": 112,
+        "rep_wr": 59.82,
+        "m1_n": 71,
+        "m1_wr": 33.8,
+        "m1_avg_r": -0.1164
+      },
+      {
+        "model": "pulse2",
+        "dir": "SELL",
+        "epoch": "static_pips",
+        "rep_n": 160,
+        "rep_wr": 48.75,
+        "m1_n": 52,
+        "m1_wr": 48.08,
+        "m1_avg_r": 0.187
+      },
+      {
+        "model": "ai_panel",
+        "dir": "SELL",
+        "epoch": "static_pips",
+        "rep_n": 67,
+        "rep_wr": 68.66,
+        "m1_n": 48,
+        "m1_wr": 62.5,
+        "m1_avg_r": 0.8014
+      },
+      {
+        "model": "meta",
+        "dir": "SELL",
+        "epoch": "static_pips",
+        "rep_n": 97,
+        "rep_wr": 52.58,
+        "m1_n": 42,
+        "m1_wr": 66.67,
+        "m1_avg_r": 0.0641
+      },
+      {
+        "model": "pulse1",
+        "dir": "BUY",
+        "epoch": "static_pips",
+        "rep_n": 158,
+        "rep_wr": 26.58,
+        "m1_n": 35,
+        "m1_wr": 40.0,
+        "m1_avg_r": 0.0031
+      },
+      {
+        "model": "ml:aggressive",
+        "dir": "BUY",
+        "epoch": "static_pips",
+        "rep_n": 55,
+        "rep_wr": 58.18,
+        "m1_n": 31,
+        "m1_wr": 35.48,
+        "m1_avg_r": -0.0423
+      },
+      {
+        "model": "pulse1",
+        "dir": "SELL",
+        "epoch": "static_pips",
+        "rep_n": 112,
+        "rep_wr": 29.46,
+        "m1_n": 30,
+        "m1_wr": 46.67,
+        "m1_avg_r": 0.18
+      },
+      {
+        "model": "emel",
+        "dir": "BUY",
+        "epoch": "static_pips",
+        "rep_n": 80,
+        "rep_wr": 56.25,
+        "m1_n": 25,
+        "m1_wr": 12.0,
+        "m1_avg_r": -0.711
+      },
+      {
+        "model": "ml:ultra_safe",
+        "dir": "SELL",
+        "epoch": "static_pips",
+        "rep_n": 28,
+        "rep_wr": 71.43,
+        "m1_n": 18,
+        "m1_wr": 27.78,
+        "m1_avg_r": -0.1148
+      },
+      {
+        "model": "ml:nasdaq_precision",
+        "dir": "BUY",
+        "epoch": "static_pips",
+        "rep_n": 25,
+        "rep_wr": 64.0,
+        "m1_n": 11,
+        "m1_wr": 27.27,
+        "m1_avg_r": -0.0283
+      }
+    ]
+  }
+}

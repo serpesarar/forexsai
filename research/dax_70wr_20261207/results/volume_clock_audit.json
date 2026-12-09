@@ -1,0 +1,546 @@
+{
+  "dax_duka_1m": {
+    "name": "Dukascopy DAX 1m",
+    "rows": 2920775,
+    "yearly": {
+      "2018": {
+        "n": 282522,
+        "zero_pct": 0.0,
+        "rep_pct": 2.18,
+        "rho": 0.628,
+        "pass": true,
+        "spr_med": null
+      },
+      "2019": {
+        "n": 326527,
+        "zero_pct": 0.0,
+        "rep_pct": 0.97,
+        "rho": 0.7931,
+        "pass": true,
+        "spr_med": null
+      },
+      "2020": {
+        "n": 340062,
+        "zero_pct": 0.0,
+        "rep_pct": 0.23,
+        "rho": 0.6834,
+        "pass": true,
+        "spr_med": null
+      },
+      "2021": {
+        "n": 335089,
+        "zero_pct": 0.0,
+        "rep_pct": 0.72,
+        "rho": 0.767,
+        "pass": true,
+        "spr_med": null
+      },
+      "2022": {
+        "n": 339342,
+        "zero_pct": 0.0,
+        "rep_pct": 1.05,
+        "rho": 0.6581,
+        "pass": true,
+        "spr_med": null
+      },
+      "2023": {
+        "n": 332100,
+        "zero_pct": 0.0,
+        "rep_pct": 1.91,
+        "rho": 0.712,
+        "pass": true,
+        "spr_med": null
+      },
+      "2024": {
+        "n": 333039,
+        "zero_pct": 0.0,
+        "rep_pct": 4.51,
+        "rho": 0.6376,
+        "pass": true,
+        "spr_med": null
+      },
+      "2025": {
+        "n": 335949,
+        "zero_pct": 0.0,
+        "rep_pct": 4.32,
+        "rho": 0.7824,
+        "pass": true,
+        "spr_med": 23702.423
+      },
+      "2026": {
+        "n": 296145,
+        "zero_pct": 0.0,
+        "rep_pct": 2.5,
+        "rho": 0.6556,
+        "pass": true,
+        "spr_med": null
+      }
+    }
+  },
+  "ger40_mt5_1m": {
+    "name": "Pepperstone MT5 GER40 1m",
+    "rows": 1835071,
+    "yearly": {
+      "2020": {
+        "n": 194184,
+        "zero_pct": 0.0,
+        "rep_pct": 2.7,
+        "rho": 0.7429,
+        "pass": true,
+        "spr_med": 12.0
+      },
+      "2021": {
+        "n": 341635,
+        "zero_pct": 0.0,
+        "rep_pct": 5.14,
+        "rho": 0.8058,
+        "pass": true,
+        "spr_med": 20.0
+      },
+      "2022": {
+        "n": 341299,
+        "zero_pct": 0.01,
+        "rep_pct": 4.15,
+        "rho": 0.7778,
+        "pass": true,
+        "spr_med": 15.0
+      },
+      "2023": {
+        "n": 334440,
+        "zero_pct": 0.0,
+        "rep_pct": 5.27,
+        "rho": 0.8286,
+        "pass": true,
+        "spr_med": 15.0
+      },
+      "2024": {
+        "n": 318381,
+        "zero_pct": 0.0,
+        "rep_pct": 6.33,
+        "rho": 0.7647,
+        "pass": true,
+        "spr_med": 15.0
+      },
+      "2025": {
+        "n": 305132,
+        "zero_pct": 0.0,
+        "rep_pct": 4.88,
+        "rho": 0.7297,
+        "pass": true,
+        "spr_med": 15.0
+      }
+    }
+  },
+  "gdaxi_broker_2026_1m": {
+    "name": "Pepperstone Live Broker 2026 1m",
+    "rows": 141322,
+    "yearly": {
+      "2026": {
+        "n": 141322,
+        "zero_pct": 0.0,
+        "rep_pct": 2.64,
+        "rho": 0.6744,
+        "pass": true,
+        "spr_med": null
+      }
+    }
+  },
+  "eustx50_mt5_1m": {
+    "name": "Pepperstone MT5 EUSTX50 1m",
+    "rows": 2201058,
+    "yearly": {
+      "2017": {
+        "n": 38820,
+        "zero_pct": 0.0,
+        "rep_pct": 13.77,
+        "rho": 0.7479,
+        "pass": true,
+        "spr_med": 20.0
+      },
+      "2018": {
+        "n": 156118,
+        "zero_pct": 0.0,
+        "rep_pct": 11.21,
+        "rho": 0.718,
+        "pass": true,
+        "spr_med": 20.0
+      },
+      "2019": {
+        "n": 176291,
+        "zero_pct": 0.0,
+        "rep_pct": 16.4,
+        "rho": 0.7079,
+        "pass": true,
+        "spr_med": 20.0
+      },
+      "2020": {
+        "n": 295199,
+        "zero_pct": 0.0,
+        "rep_pct": 9.55,
+        "rho": 0.6888,
+        "pass": true,
+        "spr_med": 20.0
+      },
+      "2021": {
+        "n": 293718,
+        "zero_pct": 0.0,
+        "rep_pct": 9.78,
+        "rho": 0.6597,
+        "pass": true,
+        "spr_med": 15.0
+      },
+      "2022": {
+        "n": 314812,
+        "zero_pct": 0.0,
+        "rep_pct": 7.65,
+        "rho": 0.6448,
+        "pass": true,
+        "spr_med": 15.0
+      },
+      "2023": {
+        "n": 305513,
+        "zero_pct": 0.0,
+        "rep_pct": 20.22,
+        "rho": 0.7823,
+        "pass": true,
+        "spr_med": 16.0
+      },
+      "2024": {
+        "n": 314965,
+        "zero_pct": 0.0,
+        "rep_pct": 18.51,
+        "rho": 0.7852,
+        "pass": true,
+        "spr_med": 17.0
+      },
+      "2025": {
+        "n": 305622,
+        "zero_pct": 0.0,
+        "rep_pct": 13.01,
+        "rho": 0.7347,
+        "pass": true,
+        "spr_med": 17.0
+      }
+    }
+  },
+  "fra40_mt5_1m": {
+    "name": "Pepperstone MT5 FRA40 1m",
+    "rows": 1763186,
+    "yearly": {
+      "2017": {
+        "n": 69528,
+        "zero_pct": 0.0,
+        "rep_pct": 5.66,
+        "rho": 0.7673,
+        "pass": true,
+        "spr_med": 10.0
+      },
+      "2018": {
+        "n": 205936,
+        "zero_pct": 0.0,
+        "rep_pct": 4.28,
+        "rho": 0.7948,
+        "pass": true,
+        "spr_med": 10.0
+      },
+      "2019": {
+        "n": 208917,
+        "zero_pct": 0.0,
+        "rep_pct": 3.83,
+        "rho": 0.7443,
+        "pass": true,
+        "spr_med": 10.0
+      },
+      "2020": {
+        "n": 213563,
+        "zero_pct": 0.0,
+        "rep_pct": 3.67,
+        "rho": 0.746,
+        "pass": true,
+        "spr_med": 10.0
+      },
+      "2021": {
+        "n": 214469,
+        "zero_pct": 0.0,
+        "rep_pct": 3.9,
+        "rho": 0.7755,
+        "pass": true,
+        "spr_med": 10.0
+      },
+      "2022": {
+        "n": 213824,
+        "zero_pct": 0.02,
+        "rep_pct": 2.97,
+        "rho": 0.7063,
+        "pass": true,
+        "spr_med": 10.0
+      },
+      "2023": {
+        "n": 212338,
+        "zero_pct": 0.0,
+        "rep_pct": 3.98,
+        "rho": 0.7532,
+        "pass": true,
+        "spr_med": 10.0
+      },
+      "2024": {
+        "n": 212220,
+        "zero_pct": 0.0,
+        "rep_pct": 4.97,
+        "rho": 0.7112,
+        "pass": true,
+        "spr_med": 10.0
+      },
+      "2025": {
+        "n": 212391,
+        "zero_pct": 0.0,
+        "rep_pct": 4.17,
+        "rho": 0.6965,
+        "pass": true,
+        "spr_med": 10.0
+      }
+    }
+  },
+  "uk100_mt5_1m": {
+    "name": "Pepperstone MT5 UK100 1m",
+    "rows": 2688219,
+    "yearly": {
+      "2017": {
+        "n": 96590,
+        "zero_pct": 0.0,
+        "rep_pct": 7.58,
+        "rho": 0.8137,
+        "pass": true,
+        "spr_med": 10.0
+      },
+      "2018": {
+        "n": 298905,
+        "zero_pct": 0.0,
+        "rep_pct": 6.09,
+        "rho": 0.8131,
+        "pass": true,
+        "spr_med": 10.0
+      },
+      "2019": {
+        "n": 312129,
+        "zero_pct": 0.0,
+        "rep_pct": 5.77,
+        "rho": 0.8286,
+        "pass": true,
+        "spr_med": 10.0
+      },
+      "2020": {
+        "n": 342682,
+        "zero_pct": 0.0,
+        "rep_pct": 3.84,
+        "rho": 0.7979,
+        "pass": true,
+        "spr_med": 20.0
+      },
+      "2021": {
+        "n": 342936,
+        "zero_pct": 0.0,
+        "rep_pct": 4.9,
+        "rho": 0.8144,
+        "pass": true,
+        "spr_med": 20.0
+      },
+      "2022": {
+        "n": 341019,
+        "zero_pct": 0.0,
+        "rep_pct": 3.85,
+        "rho": 0.7865,
+        "pass": true,
+        "spr_med": 20.0
+      },
+      "2023": {
+        "n": 334049,
+        "zero_pct": 0.0,
+        "rep_pct": 5.29,
+        "rho": 0.8307,
+        "pass": true,
+        "spr_med": 20.0
+      },
+      "2024": {
+        "n": 318179,
+        "zero_pct": 0.0,
+        "rep_pct": 5.35,
+        "rho": 0.7952,
+        "pass": true,
+        "spr_med": 18.0
+      },
+      "2025": {
+        "n": 301730,
+        "zero_pct": 0.0,
+        "rep_pct": 4.29,
+        "rho": 0.7741,
+        "pass": true,
+        "spr_med": 18.0
+      }
+    }
+  },
+  "yahoo_gdaxi_1d": {
+    "2000": {
+      "n": 254,
+      "zero_pct": 0.0,
+      "rho": 0.4046,
+      "pass": true
+    },
+    "2001": {
+      "n": 253,
+      "zero_pct": 0.0,
+      "rho": 0.5537,
+      "pass": true
+    },
+    "2002": {
+      "n": 253,
+      "zero_pct": 0.0,
+      "rho": 0.5996,
+      "pass": true
+    },
+    "2003": {
+      "n": 253,
+      "zero_pct": 0.0,
+      "rho": 0.3725,
+      "pass": false
+    },
+    "2004": {
+      "n": 257,
+      "zero_pct": 0.0,
+      "rho": 0.4999,
+      "pass": true
+    },
+    "2005": {
+      "n": 257,
+      "zero_pct": 0.0,
+      "rho": 0.3871,
+      "pass": false
+    },
+    "2006": {
+      "n": 255,
+      "zero_pct": 0.0,
+      "rho": 0.3616,
+      "pass": false
+    },
+    "2007": {
+      "n": 252,
+      "zero_pct": 0.0,
+      "rho": 0.4686,
+      "pass": true
+    },
+    "2008": {
+      "n": 254,
+      "zero_pct": 0.0,
+      "rho": 0.6871,
+      "pass": true
+    },
+    "2009": {
+      "n": 254,
+      "zero_pct": 0.0,
+      "rho": 0.493,
+      "pass": true
+    },
+    "2010": {
+      "n": 256,
+      "zero_pct": 0.0,
+      "rho": 0.5392,
+      "pass": true
+    },
+    "2011": {
+      "n": 256,
+      "zero_pct": 0.0,
+      "rho": 0.6605,
+      "pass": true
+    },
+    "2012": {
+      "n": 253,
+      "zero_pct": 0.0,
+      "rho": 0.4269,
+      "pass": true
+    },
+    "2013": {
+      "n": 252,
+      "zero_pct": 0.0,
+      "rho": 0.3586,
+      "pass": false
+    },
+    "2014": {
+      "n": 252,
+      "zero_pct": 0.0,
+      "rho": 0.5658,
+      "pass": true
+    },
+    "2015": {
+      "n": 253,
+      "zero_pct": 0.0,
+      "rho": 0.5511,
+      "pass": true
+    },
+    "2016": {
+      "n": 255,
+      "zero_pct": 0.0,
+      "rho": 0.5163,
+      "pass": true
+    },
+    "2017": {
+      "n": 252,
+      "zero_pct": 0.0,
+      "rho": 0.2572,
+      "pass": false
+    },
+    "2018": {
+      "n": 251,
+      "zero_pct": 3.59,
+      "rho": 0.4318,
+      "pass": true
+    },
+    "2019": {
+      "n": 251,
+      "zero_pct": 0.0,
+      "rho": 0.4567,
+      "pass": true
+    },
+    "2020": {
+      "n": 254,
+      "zero_pct": 0.0,
+      "rho": 0.5887,
+      "pass": true
+    },
+    "2021": {
+      "n": 255,
+      "zero_pct": 0.0,
+      "rho": 0.4564,
+      "pass": true
+    },
+    "2022": {
+      "n": 257,
+      "zero_pct": 0.0,
+      "rho": 0.5882,
+      "pass": true
+    },
+    "2023": {
+      "n": 255,
+      "zero_pct": 0.0,
+      "rho": 0.3934,
+      "pass": false
+    },
+    "2024": {
+      "n": 254,
+      "zero_pct": 1.57,
+      "rho": 0.1504,
+      "pass": false
+    },
+    "2025": {
+      "n": 253,
+      "zero_pct": 0.0,
+      "rho": 0.4643,
+      "pass": true
+    },
+    "2026": {
+      "n": 233,
+      "zero_pct": 0.0,
+      "rho": 0.4394,
+      "pass": true
+    }
+  }
+}

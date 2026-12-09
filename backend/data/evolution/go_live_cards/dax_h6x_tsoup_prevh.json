@@ -1,0 +1,149 @@
+{
+  "scope": "dax_h6x_tsoup_prevh",
+  "scope_id": "DX-03-H6X-TSOUP-PREVH",
+  "symbol": "GDAXI.INDX (GER40)",
+  "status": "SHADOW",
+  "verdikt": "SHADOW",
+  "sinif": "B",
+  "created_at": "2026-12-08T03:40:00+00:00",
+  "research_ref": "DX-03 (research/dax_70wr_20261207/RAPOR.md)",
+  "timeframe": "H6X (04/10/16/22 UTC — Xetra Kapanışına Hizalı 6 Saat)",
+  "description": "DAX H6X 10-Bar Turtle-Soup Kurumsal Likidite Süpürmesi (D1>EMA200 ∧ L < LL10_prev ∧ C > LL10_prev ∧ IBS>0,45) + Dinamik Close>High[t-1] Çıkışı ve Sert 1,8×D1_ATR Stop",
+  "kural": {
+    "yon": "BUY",
+    "zaman_dilimi": "H6X (04:00 / 10:00 / 16:00 / 22:00 UTC kapanışlı 6 saatlik çubuklar; day_offset_sec=7200)",
+    "giris": "D1_Close > D1_EMA200 VE H6X barı önceki 10 barın en düşüğünün altına iğne atıp üstünde kapatır (Low < min(Low[t-10..t-1]) ∧ Close > min(Low[t-10..t-1])) VE IBS > 0,45 → sonraki ilk 1m bar açılışında (max_gap_s=300s) AL",
+    "stop": "Sert felaket SL = 1,8 × D1_ATR(14)",
+    "cikis": "Dinamik: sonraki ilk H6X kapanışında Close > High[t-1] → takip eden ilk 1m açılışında çık; maks tutuş 168 saat",
+    "maliyet_modeli": "Berlin saatlik spread (1,5–7,4p) + 1,50 bp/gece uzun CFD swap; tek pozisyon"
+  },
+  "card_score": "6/6",
+  "checks": {
+    "1_sample_volume": {
+      "pass": true,
+      "test_n": 140,
+      "all9y_n": 223,
+      "esik": "9y ≥ 120 ∧ TEST ≥ 50 + bağımsız çift-broker & 3 kardeş endeks teyidi"
+    },
+    "2_positive_ev_and_wr70": {
+      "pass": true,
+      "wr": 0.75,
+      "avg_r": 0.0375,
+      "sum_r": 5.26,
+      "avg_bp": 10.07,
+      "pf": 1.394,
+      "p_ev": 0.9135,
+      "esik": "WR ≥ %70, ortR > 0 ve gün-blok bootstrap P(EV>0) ≥ %90"
+    },
+    "3_chronological_halves": {
+      "pass": true,
+      "h1_r": 0.0746,
+      "h2_r": 0.0005,
+      "by_yr": "2022 +0.017 (ayıda artı!), 2023 +0.144, 2024 +0.019, 2025 +0.018, 2026 -0.018"
+    },
+    "4_spread_swap_1_5x_stress": {
+      "pass": true,
+      "stress_avg_r": 0.03,
+      "pepperstone_stress_avg_r": 0.0087
+    },
+    "5_execution_next_m1_open": {
+      "pass": true,
+      "opt_avg_r": 0.052,
+      "exec_diff_r": 0.0145
+    },
+    "6_one_position_at_a_time": {
+      "pass": true,
+      "sharpe": 0.62,
+      "max_dd_r": 3.99,
+      "ex5_r": 0.0182
+    }
+  },
+  "kesif_2018_2021": {
+    "n": 83,
+    "wr": 0.7952,
+    "avg_r": 0.0568,
+    "sum_r": 4.71,
+    "pf": 1.728,
+    "p_ev": 0.9425,
+    "sharpe": 0.84
+  },
+  "all9y_2018_2026": {
+    "n": 223,
+    "wr": 0.7668,
+    "avg_r": 0.0447,
+    "sum_r": 9.97,
+    "avg_bp": 13.78,
+    "pf": 1.503,
+    "p_ev": 0.9805,
+    "sharpe": 0.7
+  },
+  "e169_placebo": {
+    "rule_r": 0.0375,
+    "reg_pay": -0.0266,
+    "trig_pay": 0.0558
+  },
+  "plateau_3x3": {
+    "axes": ["lb (8/10/12)", "sl_m (1.5/1.8/2.1)"],
+    "pos_cells": 9,
+    "wr70_pos_cells": 9,
+    "total_cells": 9
+  },
+  "multi_source": {
+    "pepperstone_mt5_ger40_2022_2025": {
+      "n": 101,
+      "wr": 0.6931,
+      "avg_r": 0.016,
+      "sum_r": 1.62,
+      "avg_bp": 3.14,
+      "pf": 1.152,
+      "stress_avg_r": 0.0087
+    },
+    "pepperstone_live_2026_h2": {
+      "n": 13,
+      "wr": 0.6154,
+      "avg_r": -0.1158,
+      "sum_r": -1.51,
+      "pf": 0.495,
+      "not": "2026 H2'de 13 işlemde geri çekilme yaşadı (DX-01 +0,73R ve DX-02 +2,57R ile dengelendi)"
+    },
+    "eustx50_2018_2025": {
+      "n": 182,
+      "wr": 0.7473,
+      "avg_r": 0.0169,
+      "sum_r": 3.07,
+      "pf": 1.157
+    },
+    "fra40_clean_2018_2025": {
+      "n": 111,
+      "wr": 0.7477,
+      "avg_r": 0.083,
+      "sum_r": 9.22,
+      "pf": 1.824,
+      "p_ev": 0.989
+    },
+    "uk100_2018_2025": {
+      "n": 184,
+      "wr": 0.6739,
+      "avg_r": 0.0098,
+      "sum_r": 1.81,
+      "pf": 1.083
+    },
+    "gdaxi_d1_kasa_1990_2017": {
+      "n": 129,
+      "wr": 0.7442,
+      "avg_r": 0.1446,
+      "sum_r": 18.7,
+      "pf": 1.77,
+      "decades": "3/3 onyıl artı: 1990-99 (+0,157R), 2000-09 (+0,197R), 2010-17 (+0,096R)"
+    }
+  },
+  "forensic_audit": {
+    "prefix_cut_3_dates": "PASS (3/3 bit-bit eşit, max|dR|=0.0)",
+    "pure_python_vs_c99": "PASS (max|R_py-R_c|=0.0)",
+    "invariants": "0 E97 gap, 0 SL-önce, 0 tek-pozisyon ihlali, 0 pozitif TP boşluğu",
+    "corr_vs_dx01_test_9y": [0.056, 0.063],
+    "corr_vs_dx02_test_9y": [0.105, 0.129],
+    "multiple_testing_note": "TEST t=1.37 p=0.086; tek başına DSR(M=47)=%20.8; 3/3 Avrupa kardeş endeksi + 28y KASA 3/3 onyıl (+18,7R PF 1,77) en güçlü çok-piyasa/çağ dışı teyidini verir"
+  },
+  "gerekce": "6/6 kart, Duka TEST WR %75,0 (+0,038R, PF 1,39, 2022 ayı dahil 4/5 yıl artı), DX-01/DX-02 ile neredeyse sıfır korelasyon (ρ=0,056/0,105), 9/9 plato (%72,6-%75,0 WR), 3/3 Avrupa kardeş endeksinde artı (EUSTX50/FRA40/UK100) ve 28 yıllık ^GDAXI KASA'da 3/3 onyıl artı (+18,7R, PF 1,77). Zayıf: TEST H2 (+0,0005R) ve 2026 H2 canlı broker (-0,116R, n=13) zayıf, Pepperstone GER40 kenarı ince (+0,016R). Canlıya geçiş kararı kullanıcıda."
+}

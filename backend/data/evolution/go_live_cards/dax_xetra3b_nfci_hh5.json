@@ -1,0 +1,198 @@
+{
+  "scope": "dax_xetra3b_nfci_hh5",
+  "scope_id": "DX-09-XETRA3B-NFCI-HH5",
+  "symbol": "GDAXI.INDX (GER40)",
+  "status": "SHADOW",
+  "verdikt": "SHADOW",
+  "sinif": "B+",
+  "created_at": "2026-12-08T05:40:00+00:00",
+  "research_ref": "DX-09 (research/dax_70wr_20261207/RAPOR.md)",
+  "timeframe": "XETRA_3B (09:00-11:50 / 11:50-14:40 / 14:40-17:30 Europe/Berlin 3 Saf Nakit Cubugu/Gun)",
+  "description": "DAX Xetra-3B Chicago Fed Finansal Kosullar Gevsemesi (D1>EMA200 & FRED haftalik NFCI 4h<-0,015 [+7g gecikme] & [RSI2<25 | WR5<-80]) + Connors Close>=HH_C(5) Cikisi (SL 1,8xD1_ATR)",
+  "kural": {
+    "yon": "BUY",
+    "zaman_dilimi": "XETRA_3B — 3 saf Xetra nakit cubugu/gun (09:00-11:50, 11:50-14:40, 14:40-17:30 Berlin)",
+    "giris": "D1_Close > D1_EMA200 VE yerel haftalik FRED NFCI.csv serisinde 4-haftalik degisim < -0,015 (kati +7g + 22:00 UTC yayin gecikmesi!) VE XETRA_3B kapanisinda RSI(2)<25 VEYA WR(5)<-80 -> sonraki 1m acilisinda AL",
+    "stop": "Sert felaket SL = 1,8 x D1_ATR(14)",
+    "cikis": "Dinamik Close >= max(Close[t-5..t-1]) (Connors HH_C(5), maks 168s)",
+    "maliyet_modeli": "Berlin saatlik spread + 1,50 bp/gece uzun CFD swap; tek pozisyon; tek dis dosya FRED NFCI.csv (haftalik)"
+  },
+  "card_score": "6/6",
+  "checks": {
+    "1_sample_volume": {
+      "pass": true,
+      "test_n": 117,
+      "all9y_n": 190,
+      "esik": "9y >= 120 & TEST >= 50 + bagimsiz cift-broker & kardes endeks teyidi"
+    },
+    "2_positive_ev_and_wr70": {
+      "pass": true,
+      "wr": 0.7009,
+      "avg_r": 0.0786,
+      "sum_r": 9.19,
+      "avg_bp": 18.03,
+      "pf": 1.466,
+      "p_ev": 0.953,
+      "esik": "WR >= %70, ortR > 0 ve gun-blok bootstrap P(EV>0) >= %90"
+    },
+    "3_chronological_halves": {
+      "pass": true,
+      "h1_r": 0.0643,
+      "h2_r": 0.0927,
+      "by_yr": {
+        "2022": -0.0773,
+        "2023": 0.0748,
+        "2024": 0.1089,
+        "2025": 0.1299,
+        "2026": 0.0982
+      }
+    },
+    "4_spread_swap_1_5x_stress": {
+      "pass": true,
+      "stress_avg_r": 0.0665,
+      "pepperstone_stress_avg_r": 0.0503
+    },
+    "5_execution_next_m1_open": {
+      "pass": true,
+      "opt_avg_r": 0.1029,
+      "exec_diff_r": 0.0243
+    },
+    "6_one_position_at_a_time": {
+      "pass": true,
+      "sharpe": 0.76,
+      "max_dd_r": 2.29,
+      "ex5_r": 0.0427
+    }
+  },
+  "kesif_2018_2021": {
+    "n": 73,
+    "wr": 0.7534,
+    "avg_r": 0.1121,
+    "sum_r": 8.18,
+    "pf": 1.864,
+    "p_ev": 0.9845,
+    "sharpe": 1.21
+  },
+  "all9y_2018_2026": {
+    "n": 190,
+    "wr": 0.7211,
+    "avg_r": 0.0915,
+    "sum_r": 17.38,
+    "avg_bp": 25.9,
+    "pf": 1.596,
+    "p_ev": 0.9945,
+    "sharpe": 0.89
+  },
+  "e169_placebo": {
+    "rule_r": 0.0786,
+    "reg_pay": -0.0005,
+    "trig_pay": 0.0563
+  },
+  "plateau_3x3": {
+    "nfci_x_sl": "9/9 TEST+ (min +0.0486R), 9/9 9y+",
+    "rsi2_x_wr5": "9/9 TEST+ (7/9 WR>=70%, min +0.0522R), 9/9 9y+",
+    "total_cells": 18
+  },
+  "multi_source": {
+    "pepperstone_mt5_ger40_2022_2025": {
+      "n": 93,
+      "wr": 0.6882,
+      "avg_r": 0.0645,
+      "sum_r": 6.0,
+      "avg_bp": 13.61,
+      "pf": 1.362,
+      "stress_avg_r": 0.0503,
+      "by_yr": {
+        "2022": -0.0958,
+        "2023": 0.0793,
+        "2024": 0.0831,
+        "2025": 0.1209
+      }
+    },
+    "pepperstone_mt5_ger40_2021_2025": {
+      "n": 112,
+      "wr": 0.6786,
+      "avg_r": 0.0752,
+      "sum_r": 8.43,
+      "pf": 1.444,
+      "p_ev": 0.948
+    },
+    "pepperstone_live_2026_h2": {
+      "n": 6,
+      "wr": 0.8333,
+      "avg_r": 0.2085,
+      "sum_r": 1.25,
+      "pf": 3.247,
+      "live_bot_day_overlap": "4/6"
+    },
+    "eustx50_2018_2025": {
+      "n": 178,
+      "wr": 0.736,
+      "avg_r": 0.0516,
+      "sum_r": 9.18,
+      "pf": 1.282,
+      "p_ev": 0.906
+    },
+    "fra40_clean_2018_2025": {
+      "n": 172,
+      "wr": 0.7209,
+      "avg_r": 0.0639,
+      "sum_r": 11.0,
+      "pf": 1.339,
+      "p_ev": 0.934
+    },
+    "uk100_2018_2025": {
+      "n": 166,
+      "wr": 0.7289,
+      "avg_r": 0.0345,
+      "pf": 1.198
+    },
+    "gdaxi_fred_kasa_1990_2017": {
+      "n": 202,
+      "wr": 0.6485,
+      "avg_r": 0.1388,
+      "sum_r": 28.03,
+      "pf": 1.391,
+      "decades": {
+        "1990s": {
+          "n": 77,
+          "avg_r": 0.12,
+          "sum_r": 9.24
+        },
+        "2000s": {
+          "n": 45,
+          "avg_r": 0.176,
+          "sum_r": 7.92
+        },
+        "2010s": {
+          "n": 80,
+          "avg_r": 0.1359,
+          "sum_r": 10.87
+        }
+      }
+    }
+  },
+  "zero_leakage_audit_8stage": {
+    "prefix_cut_5_dates_m1_and_fred": "PASS (5/5 bit-bit esit, max|dR|=0.0)",
+    "per_trade_timestamp_proof": "PASS (190/190 islem, 0 ihlal: d1_tc<=bar_tc, fred_avail_t<=bar_tc<=entry_t<exit_t)",
+    "pure_python_vs_c99": "PASS (max|R_py-R_c|=0.0)",
+    "no_pos_tp_gap_and_samebar_pess": "+0.000R",
+    "entry_delay_plus_60s_test": "WR %69.0, +0.0721R (+8.36R)",
+    "fred_extra_delay_plus_24h_test": {
+      "n": 117,
+      "wr": 0.7009,
+      "avg_r": 0.0786,
+      "sum_r": 9.19,
+      "pf": 1.466
+    },
+    "fred_extra_delay_plus_72h_test": {
+      "n": 118,
+      "wr": 0.6864,
+      "avg_r": 0.0577,
+      "sum_r": 6.8,
+      "pf": 1.313
+    },
+    "orthogonality_9y": "mean |rho_9y| vs 11 strateji = 0.055, max vs CORE-8 = 0.169 (cephaneligin en bagimsiz stratejisi!)"
+  },
+  "gerekce": "En eksiksiz kurumsal 6/6 sampiyonu: FRED yerel haftalik NFCI (+7g gecikme) gevsemesi. TEST n=117 (9y=190) %70.1 +9.19R PF 1.47 P=0.953 (Son 4/4 yil +!), 9y +17.38R P=0.995, Pep GER40 +0.0645R (str +0.0503R), Canli 26H2 %83.3 +0.209R, 3/3 Avrupa kardesi ARTI (EUSTX50 +9.2R P=0.906, FRA40 +11.0R P=0.934, UK100 +0.035R), 28 YILLIK 1990-2017 NFCI KASA +28.03R (3/3 TUM ONYILLAR +: 1990s +9.2R, 2000s +7.9R, 2010s +10.9R!!), 18/18 plato, 5/5 kesim 0.0, 190/190 zaman damgasi 0 ihlal, +60sn +0.072R, +24s/+72s (+10 gun!) FRED gecikmesinde +0.079R/+0.058R. Zayif: 2022 ayi yili -0.077R, Pepperstone WR %68.8. Canli karari kullanicida."
+}

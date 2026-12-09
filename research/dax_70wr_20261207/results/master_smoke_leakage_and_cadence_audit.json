@@ -1,0 +1,4739 @@
+{
+  "smoke1_static_scan": {
+    "neg_shift": {
+      "count": 0,
+      "hits": []
+    },
+    "bfill": {
+      "count": 0,
+      "hits": []
+    },
+    "center_true": {
+      "count": 0,
+      "hits": []
+    },
+    "asof_forward_or_nearest": {
+      "count": 0,
+      "hits": []
+    },
+    "mt5_copy_rates_from": {
+      "count": 0,
+      "hits": []
+    }
+  },
+  "smoke2_prefix_cut": {
+    "passed": 160,
+    "total": 160,
+    "max_diff_r": 0.0,
+    "failures": []
+  },
+  "smoke3_timestamps_and_xetra": {
+    "total_trades_9y": 2369,
+    "total_violations": 0,
+    "per_strategy": {
+      "DX-01": {
+        "n_9y": 161,
+        "violations": 0,
+        "min_macro_buffer_h": null,
+        "early_xetra_close_trades": null
+      },
+      "DX-02": {
+        "n_9y": 229,
+        "violations": 0,
+        "min_macro_buffer_h": null,
+        "early_xetra_close_trades": null
+      },
+      "DX-03": {
+        "n_9y": 223,
+        "violations": 0,
+        "min_macro_buffer_h": null,
+        "early_xetra_close_trades": null
+      },
+      "DX-04": {
+        "n_9y": 133,
+        "violations": 0,
+        "min_macro_buffer_h": null,
+        "early_xetra_close_trades": null
+      },
+      "DX-05": {
+        "n_9y": 144,
+        "violations": 0,
+        "min_macro_buffer_h": null,
+        "early_xetra_close_trades": null
+      },
+      "DX-06": {
+        "n_9y": 136,
+        "violations": 0,
+        "min_macro_buffer_h": null,
+        "early_xetra_close_trades": null
+      },
+      "DX-07": {
+        "n_9y": 137,
+        "violations": 0,
+        "min_macro_buffer_h": 17.5,
+        "early_xetra_close_trades": 0
+      },
+      "DX-08": {
+        "n_9y": 138,
+        "violations": 0,
+        "min_macro_buffer_h": 13.25,
+        "early_xetra_close_trades": 0
+      },
+      "DX-09": {
+        "n_9y": 190,
+        "violations": 0,
+        "min_macro_buffer_h": 11.83,
+        "early_xetra_close_trades": 0
+      },
+      "DX-10": {
+        "n_9y": 128,
+        "violations": 0,
+        "min_macro_buffer_h": 1.0,
+        "early_xetra_close_trades": null
+      },
+      "DX-11": {
+        "n_9y": 167,
+        "violations": 0,
+        "min_macro_buffer_h": null,
+        "early_xetra_close_trades": null
+      },
+      "DX-12": {
+        "n_9y": 172,
+        "violations": 0,
+        "min_macro_buffer_h": 1.08,
+        "early_xetra_close_trades": null
+      },
+      "DX-S1": {
+        "n_9y": 89,
+        "violations": 0,
+        "min_macro_buffer_h": null,
+        "early_xetra_close_trades": null
+      },
+      "DX-S2": {
+        "n_9y": 89,
+        "violations": 0,
+        "min_macro_buffer_h": null,
+        "early_xetra_close_trades": null
+      },
+      "DX-S3": {
+        "n_9y": 105,
+        "violations": 0,
+        "min_macro_buffer_h": 2.0,
+        "early_xetra_close_trades": null
+      },
+      "RES-TGA": {
+        "n_9y": 128,
+        "violations": 0,
+        "min_macro_buffer_h": 1.38,
+        "early_xetra_close_trades": null
+      }
+    },
+    "xetra_strict_scheduled": {
+      "DX-07": {
+        "early_close_n_9y": 0,
+        "orig_test": {
+          "n": 72,
+          "wr": 0.75,
+          "sum_r": 7.7,
+          "pf": 1.501
+        },
+        "strict_sched_test": {
+          "n": 72,
+          "wr": 0.75,
+          "sum_r": 7.7,
+          "pf": 1.501
+        }
+      },
+      "DX-08": {
+        "early_close_n_9y": 0,
+        "orig_test": {
+          "n": 79,
+          "wr": 0.7215,
+          "sum_r": 6.11,
+          "pf": 1.495
+        },
+        "strict_sched_test": {
+          "n": 79,
+          "wr": 0.7215,
+          "sum_r": 6.11,
+          "pf": 1.495
+        }
+      },
+      "DX-09": {
+        "early_close_n_9y": 0,
+        "orig_test": {
+          "n": 117,
+          "wr": 0.7009,
+          "sum_r": 9.19,
+          "pf": 1.466
+        },
+        "strict_sched_test": {
+          "n": 117,
+          "wr": 0.7009,
+          "sum_r": 9.19,
+          "pf": 1.466
+        }
+      }
+    },
+    "u12_cuts_9y": 45,
+    "u12_violations": 0
+  },
+  "smoke4_parity_and_stress": {
+    "rb_parity": {
+      "RB35": {
+        "bars_2024": 4955,
+        "exact_match": true,
+        "max_diff": 0.0
+      },
+      "RB40": {
+        "bars_2024": 3874,
+        "exact_match": true,
+        "max_diff": 0.0
+      },
+      "RB50": {
+        "bars_2024": 2496,
+        "exact_match": true,
+        "max_diff": 0.0
+      },
+      "RB65": {
+        "bars_2024": 1517,
+        "exact_match": true,
+        "max_diff": 0.0
+      },
+      "RB75": {
+        "bars_2024": 1147,
+        "exact_match": true,
+        "max_diff": 0.0
+      }
+    },
+    "sim_parity_pass": 16,
+    "sim_parity_max_diff": 0.0,
+    "full15_stress": {
+      "base": {
+        "n": 1330,
+        "n_fsl": 123,
+        "fsl_rate": 0.0925,
+        "wr": 0.7534,
+        "avg_r": 0.0779,
+        "sum_r": 103.66,
+        "pf": 1.597,
+        "avg_bp": 18.38,
+        "sum_bp": 24450.0,
+        "pf_bp": 1.652,
+        "sharpe": 1.7,
+        "max_dd_r": 14.44,
+        "max_dd_cal_days": 377,
+        "worst_trade_r": -1.582,
+        "worst_day_r": -7.09,
+        "worst_month_r": -7.29,
+        "worst_month_lbl": "2024-12",
+        "pos_month_pct": 0.7,
+        "worst_qtr_r": -7.37,
+        "worst_qtr_lbl": "2025Q2",
+        "max_loss_streak": 11,
+        "t_stat": 6.54,
+        "p_val": 4.343958526220604e-11,
+        "by_yr": {
+          "2022": {
+            "n": 77,
+            "sum_r": -2.6,
+            "wr": 0.6494
+          },
+          "2023": {
+            "n": 293,
+            "sum_r": 29.28,
+            "wr": 0.7611
+          },
+          "2024": {
+            "n": 377,
+            "sum_r": 27.46,
+            "wr": 0.756
+          },
+          "2025": {
+            "n": 305,
+            "sum_r": 20.76,
+            "wr": 0.7672
+          },
+          "2026": {
+            "n": 278,
+            "sum_r": 28.76,
+            "wr": 0.7554
+          }
+        }
+      },
+      "ultra_pess": {
+        "n": 1330,
+        "n_fsl": 123,
+        "fsl_rate": 0.0925,
+        "wr": 0.7534,
+        "avg_r": 0.0776,
+        "sum_r": 103.16,
+        "pf": 1.594,
+        "avg_bp": 18.31,
+        "sum_bp": 24353.0,
+        "pf_bp": 1.649,
+        "sharpe": 1.69,
+        "max_dd_r": 14.44,
+        "max_dd_cal_days": 377,
+        "worst_trade_r": -1.582,
+        "worst_day_r": -7.09,
+        "worst_month_r": -7.29,
+        "worst_month_lbl": "2024-12",
+        "pos_month_pct": 0.7,
+        "worst_qtr_r": -7.37,
+        "worst_qtr_lbl": "2025Q2",
+        "max_loss_streak": 11,
+        "t_stat": 6.51,
+        "p_val": 5.2064241806704104e-11,
+        "by_yr": {
+          "2022": {
+            "n": 77,
+            "sum_r": -2.6,
+            "wr": 0.6494
+          },
+          "2023": {
+            "n": 293,
+            "sum_r": 28.94,
+            "wr": 0.7611
+          },
+          "2024": {
+            "n": 377,
+            "sum_r": 27.3,
+            "wr": 0.756
+          },
+          "2025": {
+            "n": 305,
+            "sum_r": 20.76,
+            "wr": 0.7672
+          },
+          "2026": {
+            "n": 278,
+            "sum_r": 28.76,
+            "wr": 0.7554
+          }
+        }
+      },
+      "delay_1m": {
+        "n": 1400,
+        "n_fsl": 124,
+        "fsl_rate": 0.0886,
+        "wr": 0.755,
+        "avg_r": 0.0749,
+        "sum_r": 104.9,
+        "pf": 1.591,
+        "avg_bp": 17.67,
+        "sum_bp": 24738.0,
+        "pf_bp": 1.644,
+        "sharpe": 1.7,
+        "max_dd_r": 14.83,
+        "max_dd_cal_days": 363,
+        "worst_trade_r": -1.612,
+        "worst_day_r": -6.59,
+        "worst_month_r": -7.46,
+        "worst_month_lbl": "2024-12",
+        "pos_month_pct": 0.74,
+        "worst_qtr_r": -7.41,
+        "worst_qtr_lbl": "2025Q2",
+        "max_loss_streak": 10,
+        "t_stat": 6.6,
+        "p_val": 2.872546644994145e-11,
+        "by_yr": {
+          "2022": {
+            "n": 78,
+            "sum_r": -2.68,
+            "wr": 0.6154
+          },
+          "2023": {
+            "n": 302,
+            "sum_r": 26.29,
+            "wr": 0.755
+          },
+          "2024": {
+            "n": 398,
+            "sum_r": 30.47,
+            "wr": 0.7638
+          },
+          "2025": {
+            "n": 328,
+            "sum_r": 21.51,
+            "wr": 0.7652
+          },
+          "2026": {
+            "n": 294,
+            "sum_r": 29.31,
+            "wr": 0.7687
+          }
+        }
+      },
+      "delay_2m": {
+        "n": 1404,
+        "n_fsl": 128,
+        "fsl_rate": 0.0912,
+        "wr": 0.7557,
+        "avg_r": 0.0745,
+        "sum_r": 104.65,
+        "pf": 1.581,
+        "avg_bp": 17.56,
+        "sum_bp": 24650.0,
+        "pf_bp": 1.632,
+        "sharpe": 1.68,
+        "max_dd_r": 14.55,
+        "max_dd_cal_days": 363,
+        "worst_trade_r": -1.598,
+        "worst_day_r": -7.09,
+        "worst_month_r": -8.62,
+        "worst_month_lbl": "2024-12",
+        "pos_month_pct": 0.74,
+        "worst_qtr_r": -7.53,
+        "worst_qtr_lbl": "2025Q2",
+        "max_loss_streak": 10,
+        "t_stat": 6.53,
+        "p_val": 4.7241544010034886e-11,
+        "by_yr": {
+          "2022": {
+            "n": 78,
+            "sum_r": -2.83,
+            "wr": 0.6154
+          },
+          "2023": {
+            "n": 304,
+            "sum_r": 26.34,
+            "wr": 0.7566
+          },
+          "2024": {
+            "n": 399,
+            "sum_r": 30.88,
+            "wr": 0.7594
+          },
+          "2025": {
+            "n": 328,
+            "sum_r": 20.45,
+            "wr": 0.7683
+          },
+          "2026": {
+            "n": 295,
+            "sum_r": 29.81,
+            "wr": 0.7729
+          }
+        }
+      },
+      "delay_5m": {
+        "n": 1403,
+        "n_fsl": 126,
+        "fsl_rate": 0.0898,
+        "wr": 0.7555,
+        "avg_r": 0.0767,
+        "sum_r": 107.61,
+        "pf": 1.603,
+        "avg_bp": 18.08,
+        "sum_bp": 25369.0,
+        "pf_bp": 1.657,
+        "sharpe": 1.72,
+        "max_dd_r": 14.77,
+        "max_dd_cal_days": 377,
+        "worst_trade_r": -1.504,
+        "worst_day_r": -7.09,
+        "worst_month_r": -8.01,
+        "worst_month_lbl": "2024-12",
+        "pos_month_pct": 0.74,
+        "worst_qtr_r": -7.26,
+        "worst_qtr_lbl": "2025Q2",
+        "max_loss_streak": 10,
+        "t_stat": 6.72,
+        "p_val": 1.3049228364536702e-11,
+        "by_yr": {
+          "2022": {
+            "n": 76,
+            "sum_r": -2.46,
+            "wr": 0.6053
+          },
+          "2023": {
+            "n": 305,
+            "sum_r": 27.49,
+            "wr": 0.7607
+          },
+          "2024": {
+            "n": 398,
+            "sum_r": 31.55,
+            "wr": 0.7613
+          },
+          "2025": {
+            "n": 328,
+            "sum_r": 21.26,
+            "wr": 0.7652
+          },
+          "2026": {
+            "n": 296,
+            "sum_r": 29.76,
+            "wr": 0.7703
+          }
+        }
+      },
+      "spread_1_5x": {
+        "n": 1331,
+        "n_fsl": 124,
+        "fsl_rate": 0.0932,
+        "wr": 0.7461,
+        "avg_r": 0.0688,
+        "sum_r": 91.57,
+        "pf": 1.512,
+        "avg_bp": 16.44,
+        "sum_bp": 21878.0,
+        "pf_bp": 1.568,
+        "sharpe": 1.5,
+        "max_dd_r": 14.79,
+        "max_dd_cal_days": 378,
+        "worst_trade_r": -1.592,
+        "worst_day_r": -7.13,
+        "worst_month_r": -7.63,
+        "worst_month_lbl": "2024-12",
+        "pos_month_pct": 0.7,
+        "worst_qtr_r": -7.8,
+        "worst_qtr_lbl": "2025Q2",
+        "max_loss_streak": 11,
+        "t_stat": 5.74,
+        "p_val": 5.7493656502316526e-09,
+        "by_yr": {
+          "2022": {
+            "n": 77,
+            "sum_r": -3.37,
+            "wr": 0.6104
+          },
+          "2023": {
+            "n": 294,
+            "sum_r": 25.97,
+            "wr": 0.7551
+          },
+          "2024": {
+            "n": 377,
+            "sum_r": 23.91,
+            "wr": 0.7507
+          },
+          "2025": {
+            "n": 305,
+            "sum_r": 18.27,
+            "wr": 0.7607
+          },
+          "2026": {
+            "n": 278,
+            "sum_r": 26.79,
+            "wr": 0.7518
+          }
+        }
+      },
+      "spread_2_0x": {
+        "n": 1331,
+        "n_fsl": 125,
+        "fsl_rate": 0.0939,
+        "wr": 0.7355,
+        "avg_r": 0.0591,
+        "sum_r": 78.64,
+        "pf": 1.429,
+        "avg_bp": 14.33,
+        "sum_bp": 19067.0,
+        "pf_bp": 1.483,
+        "sharpe": 1.28,
+        "max_dd_r": 15.13,
+        "max_dd_cal_days": 386,
+        "worst_trade_r": -1.602,
+        "worst_day_r": -7.18,
+        "worst_month_r": -7.96,
+        "worst_month_lbl": "2024-12",
+        "pos_month_pct": 0.66,
+        "worst_qtr_r": -8.24,
+        "worst_qtr_lbl": "2025Q2",
+        "max_loss_streak": 11,
+        "t_stat": 4.92,
+        "p_val": 4.920668753571888e-07,
+        "by_yr": {
+          "2022": {
+            "n": 77,
+            "sum_r": -4.14,
+            "wr": 0.5714
+          },
+          "2023": {
+            "n": 294,
+            "sum_r": 21.85,
+            "wr": 0.7347
+          },
+          "2024": {
+            "n": 377,
+            "sum_r": 20.33,
+            "wr": 0.7427
+          },
+          "2025": {
+            "n": 305,
+            "sum_r": 15.76,
+            "wr": 0.7607
+          },
+          "2026": {
+            "n": 278,
+            "sum_r": 24.84,
+            "wr": 0.7446
+          }
+        }
+      },
+      "spread_3_0x": {
+        "n": 1331,
+        "n_fsl": 125,
+        "fsl_rate": 0.0939,
+        "wr": 0.731,
+        "avg_r": 0.0534,
+        "sum_r": 71.08,
+        "pf": 1.384,
+        "avg_bp": 13.11,
+        "sum_bp": 17443.0,
+        "pf_bp": 1.437,
+        "sharpe": 1.17,
+        "max_dd_r": 15.31,
+        "max_dd_cal_days": 393,
+        "worst_trade_r": -1.609,
+        "worst_day_r": -7.19,
+        "worst_month_r": -8.27,
+        "worst_month_lbl": "2024-12",
+        "pos_month_pct": 0.66,
+        "worst_qtr_r": -8.48,
+        "worst_qtr_lbl": "2025Q2",
+        "max_loss_streak": 11,
+        "t_stat": 4.45,
+        "p_val": 4.650519175530832e-06,
+        "by_yr": {
+          "2022": {
+            "n": 77,
+            "sum_r": -4.61,
+            "wr": 0.5455
+          },
+          "2023": {
+            "n": 294,
+            "sum_r": 19.95,
+            "wr": 0.7279
+          },
+          "2024": {
+            "n": 377,
+            "sum_r": 17.58,
+            "wr": 0.7427
+          },
+          "2025": {
+            "n": 305,
+            "sum_r": 14.42,
+            "wr": 0.7541
+          },
+          "2026": {
+            "n": 278,
+            "sum_r": 23.74,
+            "wr": 0.7446
+          }
+        }
+      }
+    },
+    "per_strategy": {
+      "DX-01": {
+        "base_sum_r": 6.38,
+        "pess_sum_r": 6.38,
+        "d1m_sum_r": 7.29,
+        "d2m_sum_r": 6.82,
+        "d5m_sum_r": 7.3,
+        "sp2x_sum_r": 4.94,
+        "sp3x_sum_r": 4.33,
+        "mac_plus120h_sum_r": null
+      },
+      "DX-02": {
+        "base_sum_r": 8.89,
+        "pess_sum_r": 8.73,
+        "d1m_sum_r": 10.91,
+        "d2m_sum_r": 10.54,
+        "d5m_sum_r": 12.4,
+        "sp2x_sum_r": 5.88,
+        "sp3x_sum_r": 5.07,
+        "mac_plus120h_sum_r": null
+      },
+      "DX-03": {
+        "base_sum_r": 5.26,
+        "pess_sum_r": 5.26,
+        "d1m_sum_r": 2.94,
+        "d2m_sum_r": 3.09,
+        "d5m_sum_r": 3.41,
+        "sp2x_sum_r": 3.15,
+        "sp3x_sum_r": 2.25,
+        "mac_plus120h_sum_r": null
+      },
+      "DX-04": {
+        "base_sum_r": 8.78,
+        "pess_sum_r": 8.78,
+        "d1m_sum_r": 7.06,
+        "d2m_sum_r": 6.42,
+        "d5m_sum_r": 6.21,
+        "sp2x_sum_r": 7.25,
+        "sp3x_sum_r": 6.82,
+        "mac_plus120h_sum_r": null
+      },
+      "DX-05": {
+        "base_sum_r": 5.31,
+        "pess_sum_r": 5.31,
+        "d1m_sum_r": 7.16,
+        "d2m_sum_r": 7.25,
+        "d5m_sum_r": 7.15,
+        "sp2x_sum_r": 3.65,
+        "sp3x_sum_r": 3.06,
+        "mac_plus120h_sum_r": null
+      },
+      "DX-06": {
+        "base_sum_r": 4.16,
+        "pess_sum_r": 4.16,
+        "d1m_sum_r": 4.67,
+        "d2m_sum_r": 4.89,
+        "d5m_sum_r": 4.92,
+        "sp2x_sum_r": 2.94,
+        "sp3x_sum_r": 2.4,
+        "mac_plus120h_sum_r": null
+      },
+      "DX-07": {
+        "base_sum_r": 7.7,
+        "pess_sum_r": 7.53,
+        "d1m_sum_r": 7.22,
+        "d2m_sum_r": 7.05,
+        "d5m_sum_r": 7.49,
+        "sp2x_sum_r": 5.25,
+        "sp3x_sum_r": 5.0,
+        "mac_plus120h_sum_r": 3.37
+      },
+      "DX-08": {
+        "base_sum_r": 6.11,
+        "pess_sum_r": 6.11,
+        "d1m_sum_r": 6.02,
+        "d2m_sum_r": 5.86,
+        "d5m_sum_r": 7.0,
+        "sp2x_sum_r": 4.54,
+        "sp3x_sum_r": 4.2,
+        "mac_plus120h_sum_r": 0.29
+      },
+      "DX-09": {
+        "base_sum_r": 9.19,
+        "pess_sum_r": 9.19,
+        "d1m_sum_r": 8.36,
+        "d2m_sum_r": 9.27,
+        "d5m_sum_r": 8.43,
+        "sp2x_sum_r": 6.15,
+        "sp3x_sum_r": 5.65,
+        "mac_plus120h_sum_r": 6.0
+      },
+      "DX-10": {
+        "base_sum_r": 7.39,
+        "pess_sum_r": 7.23,
+        "d1m_sum_r": 7.63,
+        "d2m_sum_r": 7.87,
+        "d5m_sum_r": 8.13,
+        "sp2x_sum_r": 5.13,
+        "sp3x_sum_r": 4.5,
+        "mac_plus120h_sum_r": 5.19
+      },
+      "DX-11": {
+        "base_sum_r": 7.27,
+        "pess_sum_r": 7.27,
+        "d1m_sum_r": 7.78,
+        "d2m_sum_r": 7.8,
+        "d5m_sum_r": 7.34,
+        "sp2x_sum_r": 6.26,
+        "sp3x_sum_r": 5.74,
+        "mac_plus120h_sum_r": null
+      },
+      "DX-12": {
+        "base_sum_r": 6.94,
+        "pess_sum_r": 6.94,
+        "d1m_sum_r": 8.23,
+        "d2m_sum_r": 8.13,
+        "d5m_sum_r": 8.13,
+        "sp2x_sum_r": 5.55,
+        "sp3x_sum_r": 5.03,
+        "mac_plus120h_sum_r": 7.06
+      },
+      "DX-S1": {
+        "base_sum_r": 6.36,
+        "pess_sum_r": 6.36,
+        "d1m_sum_r": 6.56,
+        "d2m_sum_r": 6.54,
+        "d5m_sum_r": 6.55,
+        "sp2x_sum_r": 5.67,
+        "sp3x_sum_r": 5.41,
+        "mac_plus120h_sum_r": null
+      },
+      "DX-S2": {
+        "base_sum_r": 3.99,
+        "pess_sum_r": 3.99,
+        "d1m_sum_r": 3.61,
+        "d2m_sum_r": 3.43,
+        "d5m_sum_r": 3.54,
+        "sp2x_sum_r": 3.13,
+        "sp3x_sum_r": 2.84,
+        "mac_plus120h_sum_r": null
+      },
+      "DX-S3": {
+        "base_sum_r": 9.93,
+        "pess_sum_r": 9.93,
+        "d1m_sum_r": 9.46,
+        "d2m_sum_r": 9.69,
+        "d5m_sum_r": 9.63,
+        "sp2x_sum_r": 9.15,
+        "sp3x_sum_r": 8.77,
+        "mac_plus120h_sum_r": 7.12
+      },
+      "RES-TGA": {
+        "base_sum_r": 6.1,
+        "pess_sum_r": 5.93,
+        "d1m_sum_r": 5.18,
+        "d2m_sum_r": 4.34,
+        "d5m_sum_r": 7.77,
+        "sp2x_sum_r": 4.25,
+        "sp3x_sum_r": 3.96,
+        "mac_plus120h_sum_r": 5.7
+      }
+    }
+  },
+  "smoke5_placebo": {
+    "full15_pooled": {
+      "n_test": 1330,
+      "actual_avg_r": 0.0779,
+      "uncond_placebo_avg_r": 0.0109,
+      "p_vs_uncond": 0.0,
+      "bull_placebo_avg_r": 0.0117,
+      "alpha_vs_bull_r": 0.0663,
+      "p_vs_bull": 0.0,
+      "n_beat_bull_placebo": 16,
+      "n_beat_uncond_placebo": 16
+    },
+    "per_strategy": {
+      "DX-01": {
+        "n_test": 92,
+        "actual_wr": 0.7391,
+        "actual_avg_r": 0.0693,
+        "uncond_placebo_wr": 0.6881,
+        "uncond_placebo_avg_r": 0.0147,
+        "p_vs_uncond": 0.094,
+        "bull_placebo_wr": 0.6908,
+        "bull_placebo_avg_r": 0.0085,
+        "alpha_vs_bull_r": 0.0608,
+        "p_vs_bull": 0.06
+      },
+      "DX-02": {
+        "n_test": 134,
+        "actual_wr": 0.7388,
+        "actual_avg_r": 0.0663,
+        "uncond_placebo_wr": 0.687,
+        "uncond_placebo_avg_r": 0.0199,
+        "p_vs_uncond": 0.164,
+        "bull_placebo_wr": 0.6857,
+        "bull_placebo_avg_r": 0.0225,
+        "alpha_vs_bull_r": 0.0439,
+        "p_vs_bull": 0.184
+      },
+      "DX-03": {
+        "n_test": 140,
+        "actual_wr": 0.75,
+        "actual_avg_r": 0.0375,
+        "uncond_placebo_wr": 0.6769,
+        "uncond_placebo_avg_r": -0.0062,
+        "p_vs_uncond": 0.074,
+        "bull_placebo_wr": 0.6812,
+        "bull_placebo_avg_r": -0.0064,
+        "alpha_vs_bull_r": 0.0439,
+        "p_vs_bull": 0.08
+      },
+      "DX-04": {
+        "n_test": 83,
+        "actual_wr": 0.7711,
+        "actual_avg_r": 0.1057,
+        "uncond_placebo_wr": 0.7255,
+        "uncond_placebo_avg_r": 0.0201,
+        "p_vs_uncond": 0.024,
+        "bull_placebo_wr": 0.7311,
+        "bull_placebo_avg_r": 0.0228,
+        "alpha_vs_bull_r": 0.083,
+        "p_vs_bull": 0.02
+      },
+      "DX-05": {
+        "n_test": 96,
+        "actual_wr": 0.7292,
+        "actual_avg_r": 0.0553,
+        "uncond_placebo_wr": 0.6811,
+        "uncond_placebo_avg_r": -0.0003,
+        "p_vs_uncond": 0.088,
+        "bull_placebo_wr": 0.6812,
+        "bull_placebo_avg_r": -0.0089,
+        "alpha_vs_bull_r": 0.0642,
+        "p_vs_bull": 0.058
+      },
+      "DX-06": {
+        "n_test": 81,
+        "actual_wr": 0.7407,
+        "actual_avg_r": 0.0513,
+        "uncond_placebo_wr": 0.6612,
+        "uncond_placebo_avg_r": -0.005,
+        "p_vs_uncond": 0.064,
+        "bull_placebo_wr": 0.6659,
+        "bull_placebo_avg_r": -0.0097,
+        "alpha_vs_bull_r": 0.061,
+        "p_vs_bull": 0.058
+      },
+      "DX-07": {
+        "n_test": 72,
+        "actual_wr": 0.75,
+        "actual_avg_r": 0.107,
+        "uncond_placebo_wr": 0.6534,
+        "uncond_placebo_avg_r": 0.023,
+        "p_vs_uncond": 0.114,
+        "bull_placebo_wr": 0.6562,
+        "bull_placebo_avg_r": 0.0315,
+        "alpha_vs_bull_r": 0.0755,
+        "p_vs_bull": 0.152
+      },
+      "DX-08": {
+        "n_test": 79,
+        "actual_wr": 0.7215,
+        "actual_avg_r": 0.0774,
+        "uncond_placebo_wr": 0.6976,
+        "uncond_placebo_avg_r": 0.0156,
+        "p_vs_uncond": 0.108,
+        "bull_placebo_wr": 0.7107,
+        "bull_placebo_avg_r": 0.0148,
+        "alpha_vs_bull_r": 0.0626,
+        "p_vs_bull": 0.114
+      },
+      "DX-09": {
+        "n_test": 117,
+        "actual_wr": 0.7009,
+        "actual_avg_r": 0.0786,
+        "uncond_placebo_wr": 0.7448,
+        "uncond_placebo_avg_r": 0.026,
+        "p_vs_uncond": 0.072,
+        "bull_placebo_wr": 0.746,
+        "bull_placebo_avg_r": 0.0278,
+        "alpha_vs_bull_r": 0.0508,
+        "p_vs_bull": 0.104
+      },
+      "DX-10": {
+        "n_test": 75,
+        "actual_wr": 0.7333,
+        "actual_avg_r": 0.0986,
+        "uncond_placebo_wr": 0.6816,
+        "uncond_placebo_avg_r": 0.008,
+        "p_vs_uncond": 0.07,
+        "bull_placebo_wr": 0.6843,
+        "bull_placebo_avg_r": 0.0105,
+        "alpha_vs_bull_r": 0.088,
+        "p_vs_bull": 0.082
+      },
+      "DX-11": {
+        "n_test": 104,
+        "actual_wr": 0.8077,
+        "actual_avg_r": 0.0699,
+        "uncond_placebo_wr": 0.7145,
+        "uncond_placebo_avg_r": 0.0021,
+        "p_vs_uncond": 0.012,
+        "bull_placebo_wr": 0.7214,
+        "bull_placebo_avg_r": 0.0047,
+        "alpha_vs_bull_r": 0.0652,
+        "p_vs_bull": 0.028
+      },
+      "DX-12": {
+        "n_test": 98,
+        "actual_wr": 0.7449,
+        "actual_avg_r": 0.0709,
+        "uncond_placebo_wr": 0.7298,
+        "uncond_placebo_avg_r": 0.0121,
+        "p_vs_uncond": 0.062,
+        "bull_placebo_wr": 0.7343,
+        "bull_placebo_avg_r": 0.0148,
+        "alpha_vs_bull_r": 0.056,
+        "p_vs_bull": 0.058
+      },
+      "DX-S1": {
+        "n_test": 55,
+        "actual_wr": 0.8364,
+        "actual_avg_r": 0.1156,
+        "uncond_placebo_wr": 0.6212,
+        "uncond_placebo_avg_r": 0.0091,
+        "p_vs_uncond": 0.026,
+        "bull_placebo_wr": 0.629,
+        "bull_placebo_avg_r": 0.0196,
+        "alpha_vs_bull_r": 0.0961,
+        "p_vs_bull": 0.042
+      },
+      "DX-S2": {
+        "n_test": 53,
+        "actual_wr": 0.7925,
+        "actual_avg_r": 0.0752,
+        "uncond_placebo_wr": 0.6934,
+        "uncond_placebo_avg_r": 0.0221,
+        "p_vs_uncond": 0.204,
+        "bull_placebo_wr": 0.694,
+        "bull_placebo_avg_r": 0.0206,
+        "alpha_vs_bull_r": 0.0545,
+        "p_vs_bull": 0.186
+      },
+      "DX-S3": {
+        "n_test": 51,
+        "actual_wr": 0.8431,
+        "actual_avg_r": 0.1948,
+        "uncond_placebo_wr": 0.6811,
+        "uncond_placebo_avg_r": 0.0104,
+        "p_vs_uncond": 0.0,
+        "bull_placebo_wr": 0.6831,
+        "bull_placebo_avg_r": 0.0148,
+        "alpha_vs_bull_r": 0.18,
+        "p_vs_bull": 0.0
+      },
+      "RES-TGA": {
+        "n_test": 76,
+        "actual_wr": 0.7368,
+        "actual_avg_r": 0.0803,
+        "uncond_placebo_wr": 0.6627,
+        "uncond_placebo_avg_r": 0.0175,
+        "p_vs_uncond": 0.19,
+        "bull_placebo_wr": 0.6623,
+        "bull_placebo_avg_r": 0.0196,
+        "alpha_vs_bull_r": 0.0607,
+        "p_vs_bull": 0.208
+      }
+    }
+  },
+  "smoke6_v2_verification": {
+    "v1_BASE": {
+      "test": {
+        "n": 1330,
+        "n_fsl": 123,
+        "fsl_rate": 0.0925,
+        "wr": 0.7534,
+        "avg_r": 0.0779,
+        "sum_r": 103.66,
+        "pf": 1.597,
+        "avg_bp": 18.38,
+        "sum_bp": 24450.0,
+        "pf_bp": 1.652,
+        "sharpe": 1.7,
+        "max_dd_r": 14.44,
+        "max_dd_cal_days": 377,
+        "worst_trade_r": -1.582,
+        "worst_day_r": -7.09,
+        "worst_month_r": -7.29,
+        "worst_month_lbl": "2024-12",
+        "pos_month_pct": 0.7,
+        "worst_qtr_r": -7.37,
+        "worst_qtr_lbl": "2025Q2",
+        "max_loss_streak": 11,
+        "t_stat": 6.54,
+        "p_val": 4.343958526220604e-11,
+        "by_yr": {
+          "2022": {
+            "n": 77,
+            "sum_r": -2.6,
+            "wr": 0.6494
+          },
+          "2023": {
+            "n": 293,
+            "sum_r": 29.28,
+            "wr": 0.7611
+          },
+          "2024": {
+            "n": 377,
+            "sum_r": 27.46,
+            "wr": 0.756
+          },
+          "2025": {
+            "n": 305,
+            "sum_r": 20.76,
+            "wr": 0.7672
+          },
+          "2026": {
+            "n": 278,
+            "sum_r": 28.76,
+            "wr": 0.7554
+          }
+        }
+      },
+      "test_60s": {
+        "n": 1400,
+        "n_fsl": 124,
+        "fsl_rate": 0.0886,
+        "wr": 0.755,
+        "avg_r": 0.0749,
+        "sum_r": 104.9,
+        "pf": 1.591,
+        "avg_bp": 17.67,
+        "sum_bp": 24738.0,
+        "pf_bp": 1.644,
+        "sharpe": 1.7,
+        "max_dd_r": 14.83,
+        "max_dd_cal_days": 363,
+        "worst_trade_r": -1.612,
+        "worst_day_r": -6.59,
+        "worst_month_r": -7.46,
+        "worst_month_lbl": "2024-12",
+        "pos_month_pct": 0.74,
+        "worst_qtr_r": -7.41,
+        "worst_qtr_lbl": "2025Q2",
+        "max_loss_streak": 10,
+        "t_stat": 6.6,
+        "p_val": 2.872546644994145e-11,
+        "by_yr": {
+          "2022": {
+            "n": 78,
+            "sum_r": -2.68,
+            "wr": 0.6154
+          },
+          "2023": {
+            "n": 302,
+            "sum_r": 26.29,
+            "wr": 0.755
+          },
+          "2024": {
+            "n": 398,
+            "sum_r": 30.47,
+            "wr": 0.7638
+          },
+          "2025": {
+            "n": 328,
+            "sum_r": 21.51,
+            "wr": 0.7652
+          },
+          "2026": {
+            "n": 294,
+            "sum_r": 29.31,
+            "wr": 0.7687
+          }
+        }
+      },
+      "pep_22_25": {
+        "n": 1020,
+        "n_fsl": 100,
+        "fsl_rate": 0.098,
+        "wr": 0.7431,
+        "avg_r": 0.0746,
+        "sum_r": 76.05,
+        "pf": 1.551,
+        "avg_bp": 16.57,
+        "sum_bp": 16901.0,
+        "pf_bp": 1.544,
+        "sharpe": 1.59,
+        "max_dd_r": 12.61,
+        "max_dd_cal_days": 399,
+        "worst_trade_r": -1.562,
+        "worst_day_r": -6.55,
+        "worst_month_r": -8.12,
+        "worst_month_lbl": "2022-01",
+        "pos_month_pct": 0.7949,
+        "worst_qtr_r": -7.95,
+        "worst_qtr_lbl": "2022Q1",
+        "max_loss_streak": 9,
+        "t_stat": 5.29,
+        "p_val": 7.568423887605036e-08,
+        "by_yr": {
+          "2022": {
+            "n": 77,
+            "sum_r": -4.23,
+            "wr": 0.5974
+          },
+          "2023": {
+            "n": 270,
+            "sum_r": 31.85,
+            "wr": 0.7778
+          },
+          "2024": {
+            "n": 366,
+            "sum_r": 29.96,
+            "wr": 0.7596
+          },
+          "2025": {
+            "n": 307,
+            "sum_r": 18.47,
+            "wr": 0.7296
+          }
+        }
+      },
+      "eu_18_25": {
+        "n": 1823,
+        "n_fsl": 210,
+        "fsl_rate": 0.1152,
+        "wr": 0.7543,
+        "avg_r": 0.0626,
+        "sum_r": 114.17,
+        "pf": 1.433,
+        "avg_bp": 14.74,
+        "sum_bp": 26870.0,
+        "pf_bp": 1.453,
+        "sharpe": 1.17,
+        "max_dd_r": 20.07,
+        "max_dd_cal_days": 707,
+        "worst_trade_r": -1.309,
+        "worst_day_r": -8.65,
+        "worst_month_r": -10.9,
+        "worst_month_lbl": "2025-04",
+        "pos_month_pct": 0.7051,
+        "worst_qtr_r": -11.33,
+        "worst_qtr_lbl": "2025Q2",
+        "max_loss_streak": 15,
+        "t_stat": 5.84,
+        "p_val": 3.0250216775939975e-09,
+        "by_yr": {
+          "2018": {
+            "n": 59,
+            "sum_r": -14.56,
+            "wr": 0.5085
+          },
+          "2019": {
+            "n": 223,
+            "sum_r": 16.93,
+            "wr": 0.7534
+          },
+          "2020": {
+            "n": 189,
+            "sum_r": 9.79,
+            "wr": 0.7354
+          },
+          "2021": {
+            "n": 365,
+            "sum_r": 43.34,
+            "wr": 0.7973
+          },
+          "2022": {
+            "n": 94,
+            "sum_r": -3.04,
+            "wr": 0.6596
+          },
+          "2023": {
+            "n": 287,
+            "sum_r": 27.55,
+            "wr": 0.7735
+          },
+          "2024": {
+            "n": 330,
+            "sum_r": 16.81,
+            "wr": 0.7697
+          },
+          "2025": {
+            "n": 276,
+            "sum_r": 17.34,
+            "wr": 0.7572
+          }
+        }
+      },
+      "fr_18_25": {
+        "n": 1532,
+        "n_fsl": 202,
+        "fsl_rate": 0.1319,
+        "wr": 0.7369,
+        "avg_r": 0.0537,
+        "sum_r": 82.34,
+        "pf": 1.328,
+        "avg_bp": 12.35,
+        "sum_bp": 18914.0,
+        "pf_bp": 1.369,
+        "sharpe": 0.92,
+        "max_dd_r": 30.07,
+        "max_dd_cal_days": 1187,
+        "worst_trade_r": -1.708,
+        "worst_day_r": -6.05,
+        "worst_month_r": -12.56,
+        "worst_month_lbl": "2018-02",
+        "pos_month_pct": 0.6282,
+        "worst_qtr_r": -13.63,
+        "worst_qtr_lbl": "2018Q1",
+        "max_loss_streak": 17,
+        "t_stat": 4.29,
+        "p_val": 9.533957522234182e-06,
+        "by_yr": {
+          "2018": {
+            "n": 148,
+            "sum_r": -20.15,
+            "wr": 0.6149
+          },
+          "2019": {
+            "n": 192,
+            "sum_r": 12.05,
+            "wr": 0.7656
+          },
+          "2020": {
+            "n": 92,
+            "sum_r": -0.21,
+            "wr": 0.6739
+          },
+          "2021": {
+            "n": 303,
+            "sum_r": 41.23,
+            "wr": 0.7987
+          },
+          "2022": {
+            "n": 117,
+            "sum_r": 0.59,
+            "wr": 0.6581
+          },
+          "2023": {
+            "n": 271,
+            "sum_r": 23.92,
+            "wr": 0.7491
+          },
+          "2024": {
+            "n": 201,
+            "sum_r": 18.77,
+            "wr": 0.7761
+          },
+          "2025": {
+            "n": 208,
+            "sum_r": 6.15,
+            "wr": 0.726
+          }
+        }
+      },
+      "l26": {
+        "n": 129,
+        "n_fsl": 8,
+        "fsl_rate": 0.062,
+        "wr": 0.7132,
+        "avg_r": 0.105,
+        "sum_r": 13.54,
+        "pf": 1.888,
+        "avg_bp": 22.66,
+        "sum_bp": 2923.0,
+        "pf_bp": 1.84,
+        "sharpe": 2.57,
+        "max_dd_r": 4.45,
+        "max_dd_cal_days": 37,
+        "worst_trade_r": -1.324,
+        "worst_day_r": -2.43,
+        "worst_month_r": -0.89,
+        "worst_month_lbl": "2026-08",
+        "pos_month_pct": 0.8,
+        "worst_qtr_r": 3.47,
+        "worst_qtr_lbl": "2026Q3",
+        "max_loss_streak": 7,
+        "t_stat": 2.83,
+        "p_val": 0.002714307316850184,
+        "by_yr": {
+          "2026": {
+            "n": 129,
+            "sum_r": 13.54,
+            "wr": 0.7132
+          }
+        }
+      }
+    },
+    "v2_U12": {
+      "test": {
+        "n": 1330,
+        "n_fsl": 117,
+        "fsl_rate": 0.088,
+        "wr": 0.7496,
+        "avg_r": 0.0785,
+        "sum_r": 104.35,
+        "pf": 1.606,
+        "avg_bp": 18.27,
+        "sum_bp": 24298.0,
+        "pf_bp": 1.65,
+        "sharpe": 1.73,
+        "max_dd_r": 14.44,
+        "max_dd_cal_days": 377,
+        "worst_trade_r": -1.582,
+        "worst_day_r": -7.09,
+        "worst_month_r": -7.29,
+        "worst_month_lbl": "2024-12",
+        "pos_month_pct": 0.7,
+        "worst_qtr_r": -7.37,
+        "worst_qtr_lbl": "2025Q2",
+        "max_loss_streak": 11,
+        "t_stat": 6.64,
+        "p_val": 2.26118013202381e-11,
+        "by_yr": {
+          "2022": {
+            "n": 77,
+            "sum_r": -2.6,
+            "wr": 0.6494
+          },
+          "2023": {
+            "n": 293,
+            "sum_r": 33.08,
+            "wr": 0.7611
+          },
+          "2024": {
+            "n": 377,
+            "sum_r": 27.46,
+            "wr": 0.756
+          },
+          "2025": {
+            "n": 305,
+            "sum_r": 19.56,
+            "wr": 0.7639
+          },
+          "2026": {
+            "n": 278,
+            "sum_r": 26.86,
+            "wr": 0.741
+          }
+        }
+      },
+      "test_60s": {
+        "n": 1400,
+        "n_fsl": 116,
+        "fsl_rate": 0.0829,
+        "wr": 0.7514,
+        "avg_r": 0.0758,
+        "sum_r": 106.14,
+        "pf": 1.606,
+        "avg_bp": 17.64,
+        "sum_bp": 24692.0,
+        "pf_bp": 1.647,
+        "sharpe": 1.75,
+        "max_dd_r": 14.83,
+        "max_dd_cal_days": 363,
+        "worst_trade_r": -1.612,
+        "worst_day_r": -6.59,
+        "worst_month_r": -7.46,
+        "worst_month_lbl": "2024-12",
+        "pos_month_pct": 0.7,
+        "worst_qtr_r": -7.41,
+        "worst_qtr_lbl": "2025Q2",
+        "max_loss_streak": 10,
+        "t_stat": 6.76,
+        "p_val": 1.0344058942735046e-11,
+        "by_yr": {
+          "2022": {
+            "n": 78,
+            "sum_r": -2.68,
+            "wr": 0.6154
+          },
+          "2023": {
+            "n": 302,
+            "sum_r": 31.31,
+            "wr": 0.755
+          },
+          "2024": {
+            "n": 398,
+            "sum_r": 30.47,
+            "wr": 0.7638
+          },
+          "2025": {
+            "n": 328,
+            "sum_r": 19.62,
+            "wr": 0.7622
+          },
+          "2026": {
+            "n": 294,
+            "sum_r": 27.42,
+            "wr": 0.7551
+          }
+        }
+      },
+      "pep_22_25": {
+        "n": 1020,
+        "n_fsl": 97,
+        "fsl_rate": 0.0951,
+        "wr": 0.7412,
+        "avg_r": 0.0742,
+        "sum_r": 75.69,
+        "pf": 1.548,
+        "avg_bp": 16.34,
+        "sum_bp": 16668.0,
+        "pf_bp": 1.534,
+        "sharpe": 1.58,
+        "max_dd_r": 12.61,
+        "max_dd_cal_days": 400,
+        "worst_trade_r": -1.562,
+        "worst_day_r": -6.55,
+        "worst_month_r": -8.12,
+        "worst_month_lbl": "2022-01",
+        "pos_month_pct": 0.7692,
+        "worst_qtr_r": -8.7,
+        "worst_qtr_lbl": "2022Q1",
+        "max_loss_streak": 9,
+        "t_stat": 5.28,
+        "p_val": 7.953904535007439e-08,
+        "by_yr": {
+          "2022": {
+            "n": 77,
+            "sum_r": -4.99,
+            "wr": 0.5844
+          },
+          "2023": {
+            "n": 270,
+            "sum_r": 33.88,
+            "wr": 0.7778
+          },
+          "2024": {
+            "n": 366,
+            "sum_r": 29.96,
+            "wr": 0.7596
+          },
+          "2025": {
+            "n": 307,
+            "sum_r": 16.84,
+            "wr": 0.7264
+          }
+        }
+      },
+      "eu_18_25": {
+        "n": 1824,
+        "n_fsl": 194,
+        "fsl_rate": 0.1064,
+        "wr": 0.7368,
+        "avg_r": 0.058,
+        "sum_r": 105.72,
+        "pf": 1.403,
+        "avg_bp": 12.68,
+        "sum_bp": 23126.0,
+        "pf_bp": 1.387,
+        "sharpe": 1.1,
+        "max_dd_r": 16.83,
+        "max_dd_cal_days": 684,
+        "worst_trade_r": -1.309,
+        "worst_day_r": -8.65,
+        "worst_month_r": -11.62,
+        "worst_month_lbl": "2024-09",
+        "pos_month_pct": 0.7051,
+        "worst_qtr_r": -11.17,
+        "worst_qtr_lbl": "2025Q2",
+        "max_loss_streak": 19,
+        "t_stat": 5.51,
+        "p_val": 2.0311749615586905e-08,
+        "by_yr": {
+          "2018": {
+            "n": 59,
+            "sum_r": -13.16,
+            "wr": 0.4746
+          },
+          "2019": {
+            "n": 223,
+            "sum_r": 17.17,
+            "wr": 0.7489
+          },
+          "2020": {
+            "n": 189,
+            "sum_r": 2.18,
+            "wr": 0.6508
+          },
+          "2021": {
+            "n": 365,
+            "sum_r": 43.34,
+            "wr": 0.7973
+          },
+          "2022": {
+            "n": 94,
+            "sum_r": -5.09,
+            "wr": 0.5957
+          },
+          "2023": {
+            "n": 287,
+            "sum_r": 28.31,
+            "wr": 0.7735
+          },
+          "2024": {
+            "n": 331,
+            "sum_r": 16.39,
+            "wr": 0.7553
+          },
+          "2025": {
+            "n": 276,
+            "sum_r": 16.59,
+            "wr": 0.75
+          }
+        }
+      },
+      "fr_18_25": {
+        "n": 1533,
+        "n_fsl": 177,
+        "fsl_rate": 0.1155,
+        "wr": 0.7234,
+        "avg_r": 0.0563,
+        "sum_r": 86.29,
+        "pf": 1.355,
+        "avg_bp": 12.96,
+        "sum_bp": 19862.0,
+        "pf_bp": 1.401,
+        "sharpe": 0.99,
+        "max_dd_r": 25.8,
+        "max_dd_cal_days": 1187,
+        "worst_trade_r": -1.708,
+        "worst_day_r": -5.4,
+        "worst_month_r": -12.56,
+        "worst_month_lbl": "2018-02",
+        "pos_month_pct": 0.6154,
+        "worst_qtr_r": -11.35,
+        "worst_qtr_lbl": "2018Q1",
+        "max_loss_streak": 17,
+        "t_stat": 4.61,
+        "p_val": 2.1680798136802792e-06,
+        "by_yr": {
+          "2018": {
+            "n": 148,
+            "sum_r": -15.88,
+            "wr": 0.6081
+          },
+          "2019": {
+            "n": 192,
+            "sum_r": 7.54,
+            "wr": 0.7135
+          },
+          "2020": {
+            "n": 92,
+            "sum_r": 1.65,
+            "wr": 0.6739
+          },
+          "2021": {
+            "n": 303,
+            "sum_r": 41.23,
+            "wr": 0.7987
+          },
+          "2022": {
+            "n": 118,
+            "sum_r": 0.04,
+            "wr": 0.6525
+          },
+          "2023": {
+            "n": 271,
+            "sum_r": 25.51,
+            "wr": 0.7491
+          },
+          "2024": {
+            "n": 201,
+            "sum_r": 18.54,
+            "wr": 0.7562
+          },
+          "2025": {
+            "n": 208,
+            "sum_r": 7.66,
+            "wr": 0.7019
+          }
+        }
+      },
+      "l26": {
+        "n": 129,
+        "n_fsl": 8,
+        "fsl_rate": 0.062,
+        "wr": 0.6977,
+        "avg_r": 0.0964,
+        "sum_r": 12.43,
+        "pf": 1.788,
+        "avg_bp": 20.05,
+        "sum_bp": 2587.0,
+        "pf_bp": 1.71,
+        "sharpe": 2.34,
+        "max_dd_r": 5.33,
+        "max_dd_cal_days": 37,
+        "worst_trade_r": -1.324,
+        "worst_day_r": -2.43,
+        "worst_month_r": -0.89,
+        "worst_month_lbl": "2026-08",
+        "pos_month_pct": 0.8,
+        "worst_qtr_r": 3.47,
+        "worst_qtr_lbl": "2026Q3",
+        "max_loss_streak": 8,
+        "t_stat": 2.58,
+        "p_val": 0.005478955246798756,
+        "by_yr": {
+          "2026": {
+            "n": 129,
+            "sum_r": 12.43,
+            "wr": 0.6977
+          }
+        }
+      }
+    },
+    "v2_U12_MULTIDAY": {
+      "test": {
+        "n": 1330,
+        "n_fsl": 117,
+        "fsl_rate": 0.088,
+        "wr": 0.7481,
+        "avg_r": 0.0767,
+        "sum_r": 102.06,
+        "pf": 1.589,
+        "avg_bp": 17.83,
+        "sum_bp": 23709.0,
+        "pf_bp": 1.629,
+        "sharpe": 1.68,
+        "max_dd_r": 14.44,
+        "max_dd_cal_days": 386,
+        "worst_trade_r": -1.582,
+        "worst_day_r": -7.09,
+        "worst_month_r": -7.29,
+        "worst_month_lbl": "2024-12",
+        "pos_month_pct": 0.68,
+        "worst_qtr_r": -7.37,
+        "worst_qtr_lbl": "2025Q2",
+        "max_loss_streak": 11,
+        "t_stat": 6.49,
+        "p_val": 5.914979617216432e-11,
+        "by_yr": {
+          "2022": {
+            "n": 77,
+            "sum_r": -4.27,
+            "wr": 0.6234
+          },
+          "2023": {
+            "n": 293,
+            "sum_r": 32.47,
+            "wr": 0.7611
+          },
+          "2024": {
+            "n": 377,
+            "sum_r": 27.46,
+            "wr": 0.756
+          },
+          "2025": {
+            "n": 305,
+            "sum_r": 19.56,
+            "wr": 0.7639
+          },
+          "2026": {
+            "n": 278,
+            "sum_r": 26.86,
+            "wr": 0.741
+          }
+        }
+      },
+      "test_60s": {
+        "n": 1400,
+        "n_fsl": 116,
+        "fsl_rate": 0.0829,
+        "wr": 0.75,
+        "avg_r": 0.0745,
+        "sum_r": 104.25,
+        "pf": 1.593,
+        "avg_bp": 17.28,
+        "sum_bp": 24187.0,
+        "pf_bp": 1.63,
+        "sharpe": 1.71,
+        "max_dd_r": 14.83,
+        "max_dd_cal_days": 371,
+        "worst_trade_r": -1.612,
+        "worst_day_r": -6.59,
+        "worst_month_r": -7.46,
+        "worst_month_lbl": "2024-12",
+        "pos_month_pct": 0.68,
+        "worst_qtr_r": -7.41,
+        "worst_qtr_lbl": "2025Q2",
+        "max_loss_streak": 10,
+        "t_stat": 6.64,
+        "p_val": 2.2468915616968843e-11,
+        "by_yr": {
+          "2022": {
+            "n": 78,
+            "sum_r": -4.36,
+            "wr": 0.5897
+          },
+          "2023": {
+            "n": 302,
+            "sum_r": 31.11,
+            "wr": 0.755
+          },
+          "2024": {
+            "n": 398,
+            "sum_r": 30.47,
+            "wr": 0.7638
+          },
+          "2025": {
+            "n": 328,
+            "sum_r": 19.62,
+            "wr": 0.7622
+          },
+          "2026": {
+            "n": 294,
+            "sum_r": 27.42,
+            "wr": 0.7551
+          }
+        }
+      },
+      "pep_22_25": {
+        "n": 1020,
+        "n_fsl": 97,
+        "fsl_rate": 0.0951,
+        "wr": 0.7382,
+        "avg_r": 0.0682,
+        "sum_r": 69.6,
+        "pf": 1.502,
+        "avg_bp": 13.93,
+        "sum_bp": 14210.0,
+        "pf_bp": 1.453,
+        "sharpe": 1.44,
+        "max_dd_r": 15.75,
+        "max_dd_cal_days": 406,
+        "worst_trade_r": -1.562,
+        "worst_day_r": -6.55,
+        "worst_month_r": -9.13,
+        "worst_month_lbl": "2022-01",
+        "pos_month_pct": 0.7692,
+        "worst_qtr_r": -10.68,
+        "worst_qtr_lbl": "2025Q2",
+        "max_loss_streak": 9,
+        "t_stat": 4.97,
+        "p_val": 4.009692335937842e-07,
+        "by_yr": {
+          "2022": {
+            "n": 77,
+            "sum_r": -5.99,
+            "wr": 0.5714
+          },
+          "2023": {
+            "n": 270,
+            "sum_r": 33.34,
+            "wr": 0.7778
+          },
+          "2024": {
+            "n": 366,
+            "sum_r": 29.96,
+            "wr": 0.7596
+          },
+          "2025": {
+            "n": 307,
+            "sum_r": 12.3,
+            "wr": 0.7199
+          }
+        }
+      },
+      "eu_18_25": {
+        "n": 1824,
+        "n_fsl": 194,
+        "fsl_rate": 0.1064,
+        "wr": 0.7363,
+        "avg_r": 0.0577,
+        "sum_r": 105.16,
+        "pf": 1.401,
+        "avg_bp": 12.61,
+        "sum_bp": 23004.0,
+        "pf_bp": 1.384,
+        "sharpe": 1.09,
+        "max_dd_r": 16.83,
+        "max_dd_cal_days": 693,
+        "worst_trade_r": -1.309,
+        "worst_day_r": -8.65,
+        "worst_month_r": -11.62,
+        "worst_month_lbl": "2024-09",
+        "pos_month_pct": 0.7051,
+        "worst_qtr_r": -11.17,
+        "worst_qtr_lbl": "2025Q2",
+        "max_loss_streak": 19,
+        "t_stat": 5.48,
+        "p_val": 2.3747988131539444e-08,
+        "by_yr": {
+          "2018": {
+            "n": 59,
+            "sum_r": -13.16,
+            "wr": 0.4746
+          },
+          "2019": {
+            "n": 223,
+            "sum_r": 16.61,
+            "wr": 0.7444
+          },
+          "2020": {
+            "n": 189,
+            "sum_r": 2.18,
+            "wr": 0.6508
+          },
+          "2021": {
+            "n": 365,
+            "sum_r": 43.34,
+            "wr": 0.7973
+          },
+          "2022": {
+            "n": 94,
+            "sum_r": -5.09,
+            "wr": 0.5957
+          },
+          "2023": {
+            "n": 287,
+            "sum_r": 28.31,
+            "wr": 0.7735
+          },
+          "2024": {
+            "n": 331,
+            "sum_r": 16.39,
+            "wr": 0.7553
+          },
+          "2025": {
+            "n": 276,
+            "sum_r": 16.59,
+            "wr": 0.75
+          }
+        }
+      },
+      "fr_18_25": {
+        "n": 1533,
+        "n_fsl": 174,
+        "fsl_rate": 0.1135,
+        "wr": 0.7202,
+        "avg_r": 0.0552,
+        "sum_r": 84.61,
+        "pf": 1.348,
+        "avg_bp": 12.78,
+        "sum_bp": 19585.0,
+        "pf_bp": 1.396,
+        "sharpe": 0.97,
+        "max_dd_r": 26.89,
+        "max_dd_cal_days": 1187,
+        "worst_trade_r": -1.708,
+        "worst_day_r": -5.4,
+        "worst_month_r": -12.56,
+        "worst_month_lbl": "2018-02",
+        "pos_month_pct": 0.6026,
+        "worst_qtr_r": -10.31,
+        "worst_qtr_lbl": "2018Q1",
+        "max_loss_streak": 17,
+        "t_stat": 4.53,
+        "p_val": 3.138660353729783e-06,
+        "by_yr": {
+          "2018": {
+            "n": 148,
+            "sum_r": -15.79,
+            "wr": 0.5946
+          },
+          "2019": {
+            "n": 192,
+            "sum_r": 6.19,
+            "wr": 0.7083
+          },
+          "2020": {
+            "n": 92,
+            "sum_r": 2.04,
+            "wr": 0.663
+          },
+          "2021": {
+            "n": 303,
+            "sum_r": 41.23,
+            "wr": 0.7987
+          },
+          "2022": {
+            "n": 118,
+            "sum_r": -0.34,
+            "wr": 0.6525
+          },
+          "2023": {
+            "n": 271,
+            "sum_r": 25.51,
+            "wr": 0.7491
+          },
+          "2024": {
+            "n": 201,
+            "sum_r": 18.33,
+            "wr": 0.7512
+          },
+          "2025": {
+            "n": 208,
+            "sum_r": 7.45,
+            "wr": 0.7019
+          }
+        }
+      },
+      "l26": {
+        "n": 129,
+        "n_fsl": 8,
+        "fsl_rate": 0.062,
+        "wr": 0.6977,
+        "avg_r": 0.0964,
+        "sum_r": 12.43,
+        "pf": 1.788,
+        "avg_bp": 20.05,
+        "sum_bp": 2587.0,
+        "pf_bp": 1.71,
+        "sharpe": 2.34,
+        "max_dd_r": 5.33,
+        "max_dd_cal_days": 37,
+        "worst_trade_r": -1.324,
+        "worst_day_r": -2.43,
+        "worst_month_r": -0.89,
+        "worst_month_lbl": "2026-08",
+        "pos_month_pct": 0.8,
+        "worst_qtr_r": 3.47,
+        "worst_qtr_lbl": "2026Q3",
+        "max_loss_streak": 8,
+        "t_stat": 2.58,
+        "p_val": 0.005478955246798756,
+        "by_yr": {
+          "2026": {
+            "n": 129,
+            "sum_r": 12.43,
+            "wr": 0.6977
+          }
+        }
+      }
+    },
+    "v2_U3": {
+      "test": {
+        "n": 1143,
+        "n_fsl": 103,
+        "fsl_rate": 0.0901,
+        "wr": 0.7542,
+        "avg_r": 0.0836,
+        "sum_r": 95.54,
+        "pf": 1.656,
+        "avg_bp": 19.74,
+        "sum_bp": 22561.0,
+        "pf_bp": 1.7,
+        "sharpe": 1.73,
+        "max_dd_r": 12.8,
+        "max_dd_cal_days": 411,
+        "worst_trade_r": -1.582,
+        "worst_day_r": -5.13,
+        "worst_month_r": -6.85,
+        "worst_month_lbl": "2025-04",
+        "pos_month_pct": 0.7111,
+        "worst_qtr_r": -8.92,
+        "worst_qtr_lbl": "2025Q2",
+        "max_loss_streak": 10,
+        "t_stat": 6.55,
+        "p_val": 4.359823613242497e-11,
+        "by_yr": {
+          "2022": {
+            "n": 58,
+            "sum_r": -2.92,
+            "wr": 0.6552
+          },
+          "2023": {
+            "n": 246,
+            "sum_r": 20.43,
+            "wr": 0.7276
+          },
+          "2024": {
+            "n": 310,
+            "sum_r": 31.19,
+            "wr": 0.7774
+          },
+          "2025": {
+            "n": 264,
+            "sum_r": 11.75,
+            "wr": 0.7538
+          },
+          "2026": {
+            "n": 265,
+            "sum_r": 35.1,
+            "wr": 0.7736
+          }
+        }
+      },
+      "test_60s": {
+        "n": 1202,
+        "n_fsl": 104,
+        "fsl_rate": 0.0865,
+        "wr": 0.7604,
+        "avg_r": 0.0813,
+        "sum_r": 97.74,
+        "pf": 1.659,
+        "avg_bp": 19.16,
+        "sum_bp": 23031.0,
+        "pf_bp": 1.699,
+        "sharpe": 1.74,
+        "max_dd_r": 13.4,
+        "max_dd_cal_days": 396,
+        "worst_trade_r": -1.612,
+        "worst_day_r": -5.14,
+        "worst_month_r": -6.9,
+        "worst_month_lbl": "2025-04",
+        "pos_month_pct": 0.7556,
+        "worst_qtr_r": -8.99,
+        "worst_qtr_lbl": "2025Q2",
+        "max_loss_streak": 10,
+        "t_stat": 6.68,
+        "p_val": 1.810362970644519e-11,
+        "by_yr": {
+          "2022": {
+            "n": 59,
+            "sum_r": -2.83,
+            "wr": 0.661
+          },
+          "2023": {
+            "n": 251,
+            "sum_r": 17.17,
+            "wr": 0.7211
+          },
+          "2024": {
+            "n": 326,
+            "sum_r": 35.41,
+            "wr": 0.7945
+          },
+          "2025": {
+            "n": 284,
+            "sum_r": 12.45,
+            "wr": 0.75
+          },
+          "2026": {
+            "n": 282,
+            "sum_r": 35.53,
+            "wr": 0.7872
+          }
+        }
+      },
+      "pep_22_25": {
+        "n": 851,
+        "n_fsl": 85,
+        "fsl_rate": 0.0999,
+        "wr": 0.7438,
+        "avg_r": 0.0766,
+        "sum_r": 65.21,
+        "pf": 1.556,
+        "avg_bp": 17.4,
+        "sum_bp": 14807.0,
+        "pf_bp": 1.55,
+        "sharpe": 1.45,
+        "max_dd_r": 11.35,
+        "max_dd_cal_days": 414,
+        "worst_trade_r": -1.562,
+        "worst_day_r": -6.55,
+        "worst_month_r": -8.12,
+        "worst_month_lbl": "2022-01",
+        "pos_month_pct": 0.7647,
+        "worst_qtr_r": -7.95,
+        "worst_qtr_lbl": "2022Q1",
+        "max_loss_streak": 9,
+        "t_stat": 4.9,
+        "p_val": 5.810614904788736e-07,
+        "by_yr": {
+          "2022": {
+            "n": 60,
+            "sum_r": -5.5,
+            "wr": 0.6167
+          },
+          "2023": {
+            "n": 226,
+            "sum_r": 24.1,
+            "wr": 0.7522
+          },
+          "2024": {
+            "n": 300,
+            "sum_r": 36.09,
+            "wr": 0.79
+          },
+          "2025": {
+            "n": 265,
+            "sum_r": 10.52,
+            "wr": 0.7132
+          }
+        }
+      },
+      "eu_18_25": {
+        "n": 1568,
+        "n_fsl": 186,
+        "fsl_rate": 0.1186,
+        "wr": 0.764,
+        "avg_r": 0.0685,
+        "sum_r": 107.4,
+        "pf": 1.466,
+        "avg_bp": 15.97,
+        "sum_bp": 25036.0,
+        "pf_bp": 1.47,
+        "sharpe": 1.14,
+        "max_dd_r": 19.87,
+        "max_dd_cal_days": 704,
+        "worst_trade_r": -1.309,
+        "worst_day_r": -8.65,
+        "worst_month_r": -10.9,
+        "worst_month_lbl": "2025-04",
+        "pos_month_pct": 0.6857,
+        "worst_qtr_r": -11.33,
+        "worst_qtr_lbl": "2025Q2",
+        "max_loss_streak": 15,
+        "t_stat": 5.82,
+        "p_val": 3.5959555333420212e-09,
+        "by_yr": {
+          "2018": {
+            "n": 55,
+            "sum_r": -15.61,
+            "wr": 0.4727
+          },
+          "2019": {
+            "n": 177,
+            "sum_r": 18.11,
+            "wr": 0.791
+          },
+          "2020": {
+            "n": 169,
+            "sum_r": 11.52,
+            "wr": 0.7515
+          },
+          "2021": {
+            "n": 322,
+            "sum_r": 48.6,
+            "wr": 0.8385
+          },
+          "2022": {
+            "n": 73,
+            "sum_r": -2.97,
+            "wr": 0.6986
+          },
+          "2023": {
+            "n": 236,
+            "sum_r": 20.7,
+            "wr": 0.7585
+          },
+          "2024": {
+            "n": 291,
+            "sum_r": 17.05,
+            "wr": 0.7698
+          },
+          "2025": {
+            "n": 245,
+            "sum_r": 9.99,
+            "wr": 0.7388
+          }
+        }
+      },
+      "fr_18_25": {
+        "n": 1251,
+        "n_fsl": 165,
+        "fsl_rate": 0.1319,
+        "wr": 0.741,
+        "avg_r": 0.0591,
+        "sum_r": 73.93,
+        "pf": 1.363,
+        "avg_bp": 13.77,
+        "sum_bp": 17231.0,
+        "pf_bp": 1.404,
+        "sharpe": 0.88,
+        "max_dd_r": 27.05,
+        "max_dd_cal_days": 1195,
+        "worst_trade_r": -1.708,
+        "worst_day_r": -6.05,
+        "worst_month_r": -12.56,
+        "worst_month_lbl": "2018-02",
+        "pos_month_pct": 0.6377,
+        "worst_qtr_r": -13.63,
+        "worst_qtr_lbl": "2018Q1",
+        "max_loss_streak": 17,
+        "t_stat": 4.24,
+        "p_val": 1.1789676277906835e-05,
+        "by_yr": {
+          "2018": {
+            "n": 141,
+            "sum_r": -20.05,
+            "wr": 0.6099
+          },
+          "2019": {
+            "n": 140,
+            "sum_r": 9.71,
+            "wr": 0.7786
+          },
+          "2020": {
+            "n": 65,
+            "sum_r": 1.23,
+            "wr": 0.7077
+          },
+          "2021": {
+            "n": 241,
+            "sum_r": 45.64,
+            "wr": 0.8589
+          },
+          "2022": {
+            "n": 97,
+            "sum_r": 0.46,
+            "wr": 0.6598
+          },
+          "2023": {
+            "n": 221,
+            "sum_r": 18.81,
+            "wr": 0.724
+          },
+          "2024": {
+            "n": 163,
+            "sum_r": 17.66,
+            "wr": 0.7791
+          },
+          "2025": {
+            "n": 183,
+            "sum_r": 0.48,
+            "wr": 0.6995
+          }
+        }
+      },
+      "l26": {
+        "n": 123,
+        "n_fsl": 8,
+        "fsl_rate": 0.065,
+        "wr": 0.7398,
+        "avg_r": 0.1242,
+        "sum_r": 15.28,
+        "pf": 2.227,
+        "avg_bp": 26.21,
+        "sum_bp": 3224.0,
+        "pf_bp": 2.099,
+        "sharpe": 3.05,
+        "max_dd_r": 4.45,
+        "max_dd_cal_days": 20,
+        "worst_trade_r": -1.324,
+        "worst_day_r": -2.43,
+        "worst_month_r": 0.43,
+        "worst_month_lbl": "2026-07",
+        "pos_month_pct": 1.0,
+        "worst_qtr_r": 5.21,
+        "worst_qtr_lbl": "2026Q3",
+        "max_loss_streak": 6,
+        "t_stat": 3.37,
+        "p_val": 0.0005117161898781086,
+        "by_yr": {
+          "2026": {
+            "n": 123,
+            "sum_r": 15.28,
+            "wr": 0.7398
+          }
+        }
+      }
+    },
+    "v2_U12_PLUS_U3": {
+      "test": {
+        "n": 1143,
+        "n_fsl": 97,
+        "fsl_rate": 0.0849,
+        "wr": 0.7498,
+        "avg_r": 0.0842,
+        "sum_r": 96.24,
+        "pf": 1.667,
+        "avg_bp": 19.6,
+        "sum_bp": 22408.0,
+        "pf_bp": 1.697,
+        "sharpe": 1.77,
+        "max_dd_r": 12.8,
+        "max_dd_cal_days": 411,
+        "worst_trade_r": -1.582,
+        "worst_day_r": -5.13,
+        "worst_month_r": -6.85,
+        "worst_month_lbl": "2025-04",
+        "pos_month_pct": 0.7111,
+        "worst_qtr_r": -8.92,
+        "worst_qtr_lbl": "2025Q2",
+        "max_loss_streak": 10,
+        "t_stat": 6.66,
+        "p_val": 2.071931515246206e-11,
+        "by_yr": {
+          "2022": {
+            "n": 58,
+            "sum_r": -2.92,
+            "wr": 0.6552
+          },
+          "2023": {
+            "n": 246,
+            "sum_r": 24.23,
+            "wr": 0.7276
+          },
+          "2024": {
+            "n": 310,
+            "sum_r": 31.19,
+            "wr": 0.7774
+          },
+          "2025": {
+            "n": 264,
+            "sum_r": 10.54,
+            "wr": 0.75
+          },
+          "2026": {
+            "n": 265,
+            "sum_r": 33.2,
+            "wr": 0.7585
+          }
+        }
+      },
+      "test_60s": {
+        "n": 1202,
+        "n_fsl": 96,
+        "fsl_rate": 0.0799,
+        "wr": 0.7562,
+        "avg_r": 0.0823,
+        "sum_r": 98.97,
+        "pf": 1.678,
+        "avg_bp": 19.12,
+        "sum_bp": 22984.0,
+        "pf_bp": 1.703,
+        "sharpe": 1.8,
+        "max_dd_r": 13.4,
+        "max_dd_cal_days": 396,
+        "worst_trade_r": -1.612,
+        "worst_day_r": -5.14,
+        "worst_month_r": -6.9,
+        "worst_month_lbl": "2025-04",
+        "pos_month_pct": 0.7111,
+        "worst_qtr_r": -8.99,
+        "worst_qtr_lbl": "2025Q2",
+        "max_loss_streak": 10,
+        "t_stat": 6.86,
+        "p_val": 5.583866702352225e-12,
+        "by_yr": {
+          "2022": {
+            "n": 59,
+            "sum_r": -2.83,
+            "wr": 0.661
+          },
+          "2023": {
+            "n": 251,
+            "sum_r": 22.19,
+            "wr": 0.7211
+          },
+          "2024": {
+            "n": 326,
+            "sum_r": 35.41,
+            "wr": 0.7945
+          },
+          "2025": {
+            "n": 284,
+            "sum_r": 10.56,
+            "wr": 0.7465
+          },
+          "2026": {
+            "n": 282,
+            "sum_r": 33.64,
+            "wr": 0.773
+          }
+        }
+      },
+      "pep_22_25": {
+        "n": 851,
+        "n_fsl": 82,
+        "fsl_rate": 0.0964,
+        "wr": 0.7415,
+        "avg_r": 0.0762,
+        "sum_r": 64.86,
+        "pf": 1.553,
+        "avg_bp": 17.13,
+        "sum_bp": 14575.0,
+        "pf_bp": 1.538,
+        "sharpe": 1.45,
+        "max_dd_r": 11.35,
+        "max_dd_cal_days": 418,
+        "worst_trade_r": -1.562,
+        "worst_day_r": -6.55,
+        "worst_month_r": -8.12,
+        "worst_month_lbl": "2022-01",
+        "pos_month_pct": 0.7353,
+        "worst_qtr_r": -8.7,
+        "worst_qtr_lbl": "2022Q1",
+        "max_loss_streak": 9,
+        "t_stat": 4.89,
+        "p_val": 6.108294856588259e-07,
+        "by_yr": {
+          "2022": {
+            "n": 60,
+            "sum_r": -6.26,
+            "wr": 0.6
+          },
+          "2023": {
+            "n": 226,
+            "sum_r": 26.14,
+            "wr": 0.7522
+          },
+          "2024": {
+            "n": 300,
+            "sum_r": 36.09,
+            "wr": 0.79
+          },
+          "2025": {
+            "n": 265,
+            "sum_r": 8.88,
+            "wr": 0.7094
+          }
+        }
+      },
+      "eu_18_25": {
+        "n": 1569,
+        "n_fsl": 168,
+        "fsl_rate": 0.1071,
+        "wr": 0.7444,
+        "avg_r": 0.0638,
+        "sum_r": 100.12,
+        "pf": 1.439,
+        "avg_bp": 13.92,
+        "sum_bp": 21839.0,
+        "pf_bp": 1.409,
+        "sharpe": 1.09,
+        "max_dd_r": 16.83,
+        "max_dd_cal_days": 683,
+        "worst_trade_r": -1.309,
+        "worst_day_r": -8.65,
+        "worst_month_r": -11.03,
+        "worst_month_lbl": "2024-09",
+        "pos_month_pct": 0.6857,
+        "worst_qtr_r": -11.17,
+        "worst_qtr_lbl": "2025Q2",
+        "max_loss_streak": 17,
+        "t_stat": 5.55,
+        "p_val": 1.71805301096839e-08,
+        "by_yr": {
+          "2018": {
+            "n": 55,
+            "sum_r": -14.21,
+            "wr": 0.4364
+          },
+          "2019": {
+            "n": 177,
+            "sum_r": 18.34,
+            "wr": 0.7853
+          },
+          "2020": {
+            "n": 169,
+            "sum_r": 5.09,
+            "wr": 0.6627
+          },
+          "2021": {
+            "n": 322,
+            "sum_r": 48.6,
+            "wr": 0.8385
+          },
+          "2022": {
+            "n": 73,
+            "sum_r": -5.02,
+            "wr": 0.6164
+          },
+          "2023": {
+            "n": 236,
+            "sum_r": 21.46,
+            "wr": 0.7585
+          },
+          "2024": {
+            "n": 292,
+            "sum_r": 16.62,
+            "wr": 0.7534
+          },
+          "2025": {
+            "n": 245,
+            "sum_r": 9.23,
+            "wr": 0.7306
+          }
+        }
+      },
+      "fr_18_25": {
+        "n": 1252,
+        "n_fsl": 140,
+        "fsl_rate": 0.1118,
+        "wr": 0.7236,
+        "avg_r": 0.0622,
+        "sum_r": 77.88,
+        "pf": 1.397,
+        "avg_bp": 14.52,
+        "sum_bp": 18179.0,
+        "pf_bp": 1.445,
+        "sharpe": 0.96,
+        "max_dd_r": 22.79,
+        "max_dd_cal_days": 1146,
+        "worst_trade_r": -1.708,
+        "worst_day_r": -5.4,
+        "worst_month_r": -12.56,
+        "worst_month_lbl": "2018-02",
+        "pos_month_pct": 0.6087,
+        "worst_qtr_r": -11.35,
+        "worst_qtr_lbl": "2018Q1",
+        "max_loss_streak": 17,
+        "t_stat": 4.61,
+        "p_val": 2.1825831051369704e-06,
+        "by_yr": {
+          "2018": {
+            "n": 141,
+            "sum_r": -15.79,
+            "wr": 0.6028
+          },
+          "2019": {
+            "n": 140,
+            "sum_r": 5.2,
+            "wr": 0.7071
+          },
+          "2020": {
+            "n": 65,
+            "sum_r": 3.09,
+            "wr": 0.7077
+          },
+          "2021": {
+            "n": 241,
+            "sum_r": 45.64,
+            "wr": 0.8589
+          },
+          "2022": {
+            "n": 98,
+            "sum_r": -0.08,
+            "wr": 0.6429
+          },
+          "2023": {
+            "n": 221,
+            "sum_r": 20.4,
+            "wr": 0.724
+          },
+          "2024": {
+            "n": 163,
+            "sum_r": 17.44,
+            "wr": 0.7546
+          },
+          "2025": {
+            "n": 183,
+            "sum_r": 1.99,
+            "wr": 0.6721
+          }
+        }
+      },
+      "l26": {
+        "n": 123,
+        "n_fsl": 8,
+        "fsl_rate": 0.065,
+        "wr": 0.7236,
+        "avg_r": 0.1152,
+        "sum_r": 14.17,
+        "pf": 2.091,
+        "avg_bp": 23.48,
+        "sum_bp": 2888.0,
+        "pf_bp": 1.933,
+        "sharpe": 2.8,
+        "max_dd_r": 5.33,
+        "max_dd_cal_days": 20,
+        "worst_trade_r": -1.324,
+        "worst_day_r": -2.43,
+        "worst_month_r": 0.43,
+        "worst_month_lbl": "2026-07",
+        "pos_month_pct": 1.0,
+        "worst_qtr_r": 5.21,
+        "worst_qtr_lbl": "2026Q3",
+        "max_loss_streak": 8,
+        "t_stat": 3.1,
+        "p_val": 0.0012117295205915646,
+        "by_yr": {
+          "2026": {
+            "n": 123,
+            "sum_r": 14.17,
+            "wr": 0.7236
+          }
+        }
+      }
+    }
+  },
+  "smoke7_cards_and_risk": {
+    "mismatches": 0,
+    "cards": {
+      "DX-01": {
+        "file": "dax_h8_bbz_prevh.json",
+        "shadow_ok": true,
+        "card_9y_n": 161,
+        "recalc_9y_n": 161,
+        "card_9y_sum_r": 14.11,
+        "recalc_9y_sum_r": 14.11,
+        "card_k_n": 69,
+        "recalc_k_n": 69,
+        "recalc_test_n": 92,
+        "recalc_test_wr": 0.7391,
+        "recalc_test_sum_r": 6.38,
+        "match": true
+      },
+      "DX-02": {
+        "file": "dax_rb35_cci_2s.json",
+        "shadow_ok": true,
+        "card_9y_n": 229,
+        "recalc_9y_n": 229,
+        "card_9y_sum_r": 18.5,
+        "recalc_9y_sum_r": 18.5,
+        "card_k_n": 95,
+        "recalc_k_n": 95,
+        "recalc_test_n": 134,
+        "recalc_test_wr": 0.7388,
+        "recalc_test_sum_r": 8.89,
+        "match": true
+      },
+      "DX-03": {
+        "file": "dax_h6x_tsoup_prevh.json",
+        "shadow_ok": true,
+        "card_9y_n": 223,
+        "recalc_9y_n": 223,
+        "card_9y_sum_r": 9.97,
+        "recalc_9y_sum_r": 9.97,
+        "card_k_n": 83,
+        "recalc_k_n": 83,
+        "recalc_test_n": 140,
+        "recalc_test_wr": 0.75,
+        "recalc_test_sum_r": 5.26,
+        "match": true
+      },
+      "DX-04": {
+        "file": "dax_rb50_pwl_hh7.json",
+        "shadow_ok": true,
+        "card_9y_n": 133,
+        "recalc_9y_n": 133,
+        "card_9y_sum_r": 13.56,
+        "recalc_9y_sum_r": 13.56,
+        "card_k_n": 50,
+        "recalc_k_n": 50,
+        "recalc_test_n": 83,
+        "recalc_test_wr": 0.7711,
+        "recalc_test_sum_r": 8.78,
+        "match": true
+      },
+      "DX-05": {
+        "file": "dax_h6x_stoch_h2.json",
+        "shadow_ok": true,
+        "card_9y_n": 144,
+        "recalc_9y_n": 144,
+        "card_9y_sum_r": 9.19,
+        "recalc_9y_sum_r": 9.19,
+        "card_k_n": 48,
+        "recalc_k_n": 48,
+        "recalc_test_n": 96,
+        "recalc_test_wr": 0.7292,
+        "recalc_test_sum_r": 5.31,
+        "match": true
+      },
+      "DX-06": {
+        "file": "dax_h6x_bbre_rsi70.json",
+        "shadow_ok": true,
+        "card_9y_n": 136,
+        "recalc_9y_n": 136,
+        "card_9y_sum_r": 10.62,
+        "recalc_9y_sum_r": 10.62,
+        "card_k_n": 55,
+        "recalc_k_n": 55,
+        "recalc_test_n": 81,
+        "recalc_test_wr": 0.7407,
+        "recalc_test_sum_r": 4.16,
+        "match": true
+      },
+      "DX-07": {
+        "file": "dax_xetra_bond_2sm.json",
+        "shadow_ok": true,
+        "card_9y_n": 137,
+        "recalc_9y_n": 137,
+        "card_9y_sum_r": 18.52,
+        "recalc_9y_sum_r": 18.52,
+        "card_k_n": 65,
+        "recalc_k_n": 65,
+        "recalc_test_n": 72,
+        "recalc_test_wr": 0.75,
+        "recalc_test_sum_r": 7.7,
+        "match": true
+      },
+      "DX-08": {
+        "file": "dax_xetra2b_curve_prevh.json",
+        "shadow_ok": true,
+        "card_9y_n": 138,
+        "recalc_9y_n": 138,
+        "card_9y_sum_r": 12.11,
+        "recalc_9y_sum_r": 12.11,
+        "card_k_n": 59,
+        "recalc_k_n": 59,
+        "recalc_test_n": 79,
+        "recalc_test_wr": 0.7215,
+        "recalc_test_sum_r": 6.11,
+        "match": true
+      },
+      "DX-09": {
+        "file": "dax_xetra3b_nfci_hh5.json",
+        "shadow_ok": true,
+        "card_9y_n": 190,
+        "recalc_9y_n": 190,
+        "card_9y_sum_r": 17.38,
+        "recalc_9y_sum_r": 17.38,
+        "card_k_n": 73,
+        "recalc_k_n": 73,
+        "recalc_test_n": 117,
+        "recalc_test_wr": 0.7009,
+        "recalc_test_sum_r": 9.19,
+        "match": true
+      },
+      "DX-10": {
+        "file": "dax_h4x_c30y5y_rej_2s.json",
+        "shadow_ok": true,
+        "card_9y_n": 128,
+        "recalc_9y_n": 128,
+        "card_9y_sum_r": 14.41,
+        "recalc_9y_sum_r": 14.41,
+        "card_k_n": 53,
+        "recalc_k_n": 53,
+        "recalc_test_n": 75,
+        "recalc_test_wr": 0.7333,
+        "recalc_test_sum_r": 7.39,
+        "match": true
+      },
+      "DX-11": {
+        "file": "dax_rb40_monwed_rej_hh5.json",
+        "shadow_ok": true,
+        "card_9y_n": 167,
+        "recalc_9y_n": 167,
+        "card_9y_sum_r": 11.72,
+        "recalc_9y_sum_r": 11.72,
+        "card_k_n": 63,
+        "recalc_k_n": 63,
+        "recalc_test_n": 104,
+        "recalc_test_wr": 0.8077,
+        "recalc_test_sum_r": 7.27,
+        "match": true
+      },
+      "DX-12": {
+        "file": "dax_rb40_cftc_osc_hh7.json",
+        "shadow_ok": true,
+        "card_9y_n": 172,
+        "recalc_9y_n": 172,
+        "card_9y_sum_r": 13.22,
+        "recalc_9y_sum_r": 13.22,
+        "card_k_n": 74,
+        "recalc_k_n": 74,
+        "recalc_test_n": 98,
+        "recalc_test_wr": 0.7449,
+        "recalc_test_sum_r": 6.94,
+        "match": true
+      },
+      "DX-S1": {
+        "file": "dax_rb75_tsoup20_ema5.json",
+        "shadow_ok": true,
+        "card_9y_n": 89,
+        "recalc_9y_n": 89,
+        "card_9y_sum_r": 11.89,
+        "recalc_9y_sum_r": 11.89,
+        "card_k_n": 34,
+        "recalc_k_n": 34,
+        "recalc_test_n": 55,
+        "recalc_test_wr": 0.8364,
+        "recalc_test_sum_r": 6.36,
+        "match": true
+      },
+      "DX-S2": {
+        "file": "dax_rb65_ult35_prevh.json",
+        "shadow_ok": true,
+        "card_9y_n": 89,
+        "recalc_9y_n": 89,
+        "card_9y_sum_r": 8.34,
+        "recalc_9y_sum_r": 8.34,
+        "card_k_n": 36,
+        "recalc_k_n": 36,
+        "recalc_test_n": 53,
+        "recalc_test_wr": 0.7925,
+        "recalc_test_sum_r": 3.99,
+        "match": true
+      },
+      "DX-S3": {
+        "file": "dax_h8_icsa_rej_rsi70.json",
+        "shadow_ok": true,
+        "card_9y_n": 105,
+        "recalc_9y_n": 105,
+        "card_9y_sum_r": 15.77,
+        "recalc_9y_sum_r": 15.77,
+        "card_k_n": 54,
+        "recalc_k_n": 54,
+        "recalc_test_n": 51,
+        "recalc_test_wr": 0.8431,
+        "recalc_test_sum_r": 9.93,
+        "match": true
+      },
+      "RES-TGA": {
+        "file": "dax_rb40_tga_osc_2sm.json",
+        "shadow_ok": true,
+        "card_9y_n": 128,
+        "recalc_9y_n": 128,
+        "card_9y_sum_r": 16.91,
+        "recalc_9y_sum_r": 16.91,
+        "card_k_n": 52,
+        "recalc_k_n": 52,
+        "recalc_test_n": 76,
+        "recalc_test_wr": 0.7368,
+        "recalc_test_sum_r": 6.1,
+        "match": true
+      }
+    },
+    "portfolios": {
+      "CORE-12": {
+        "test": {
+          "n": 1171,
+          "n_fsl": 115,
+          "fsl_rate": 0.0982,
+          "wr": 0.7438,
+          "avg_r": 0.0712,
+          "sum_r": 83.38,
+          "pf": 1.513,
+          "avg_bp": 16.98,
+          "sum_bp": 19888.0,
+          "pf_bp": 1.572,
+          "sharpe": 1.5,
+          "max_dd_r": 14.41,
+          "max_dd_cal_days": 377,
+          "worst_trade_r": -1.582,
+          "worst_day_r": -5.13,
+          "worst_month_r": -6.91,
+          "worst_month_lbl": "2024-08",
+          "pos_month_pct": 0.68,
+          "worst_qtr_r": -5.67,
+          "worst_qtr_lbl": "2025Q2",
+          "max_loss_streak": 10,
+          "t_stat": 5.46,
+          "p_val": 2.8999673218343958e-08,
+          "by_yr": {
+            "2022": {
+              "n": 69,
+              "sum_r": -2.38,
+              "wr": 0.6522
+            },
+            "2023": {
+              "n": 264,
+              "sum_r": 26.1,
+              "wr": 0.7614
+            },
+            "2024": {
+              "n": 330,
+              "sum_r": 21.41,
+              "wr": 0.7485
+            },
+            "2025": {
+              "n": 264,
+              "sum_r": 14.73,
+              "wr": 0.7462
+            },
+            "2026": {
+              "n": 244,
+              "sum_r": 23.51,
+              "wr": 0.7418
+            }
+          }
+        },
+        "y9": {
+          "n": 1958,
+          "n_fsl": 190,
+          "fsl_rate": 0.097,
+          "wr": 0.762,
+          "avg_r": 0.0834,
+          "sum_r": 163.3,
+          "pf": 1.638,
+          "avg_bp": 21.14,
+          "sum_bp": 41399.0,
+          "pf_bp": 1.731,
+          "sharpe": 1.71,
+          "max_dd_r": 14.41,
+          "max_dd_cal_days": 516,
+          "worst_trade_r": -1.582,
+          "worst_day_r": -5.39,
+          "worst_month_r": -6.91,
+          "worst_month_lbl": "2024-08",
+          "pos_month_pct": 0.6932,
+          "worst_qtr_r": -5.67,
+          "worst_qtr_lbl": "2025Q2",
+          "max_loss_streak": 10,
+          "t_stat": 8.38,
+          "p_val": 0.0,
+          "by_yr": {
+            "2018": {
+              "n": 66,
+              "sum_r": -7.11,
+              "wr": 0.6212
+            },
+            "2019": {
+              "n": 187,
+              "sum_r": 27.56,
+              "wr": 0.8182
+            },
+            "2020": {
+              "n": 231,
+              "sum_r": 16.52,
+              "wr": 0.7706
+            },
+            "2021": {
+              "n": 303,
+              "sum_r": 42.96,
+              "wr": 0.8218
+            },
+            "2022": {
+              "n": 69,
+              "sum_r": -2.38,
+              "wr": 0.6522
+            },
+            "2023": {
+              "n": 264,
+              "sum_r": 26.1,
+              "wr": 0.7614
+            },
+            "2024": {
+              "n": 330,
+              "sum_r": 21.41,
+              "wr": 0.7485
+            },
+            "2025": {
+              "n": 264,
+              "sum_r": 14.73,
+              "wr": 0.7462
+            },
+            "2026": {
+              "n": 244,
+              "sum_r": 23.51,
+              "wr": 0.7418
+            }
+          }
+        },
+        "test_cap6": {
+          "n": 1021,
+          "n_fsl": 107,
+          "fsl_rate": 0.1048,
+          "wr": 0.7414,
+          "avg_r": 0.0701,
+          "sum_r": 71.58,
+          "pf": 1.485,
+          "avg_bp": 16.61,
+          "sum_bp": 16961.0,
+          "pf_bp": 1.534,
+          "sharpe": 1.39,
+          "max_dd_r": 12.81,
+          "max_dd_cal_days": 378,
+          "worst_trade_r": -1.582,
+          "worst_day_r": -5.13,
+          "worst_month_r": -6.91,
+          "worst_month_lbl": "2024-08",
+          "pos_month_pct": 0.64,
+          "worst_qtr_r": -5.9,
+          "worst_qtr_lbl": "2022Q1",
+          "max_loss_streak": 10,
+          "t_stat": 4.89,
+          "p_val": 5.990925497911803e-07,
+          "by_yr": {
+            "2022": {
+              "n": 59,
+              "sum_r": -3.14,
+              "wr": 0.661
+            },
+            "2023": {
+              "n": 229,
+              "sum_r": 22.42,
+              "wr": 0.7598
+            },
+            "2024": {
+              "n": 280,
+              "sum_r": 18.22,
+              "wr": 0.7429
+            },
+            "2025": {
+              "n": 235,
+              "sum_r": 14.19,
+              "wr": 0.7489
+            },
+            "2026": {
+              "n": 218,
+              "sum_r": 19.89,
+              "wr": 0.7339
+            }
+          }
+        },
+        "test_cap4": {
+          "n": 810,
+          "n_fsl": 89,
+          "fsl_rate": 0.1099,
+          "wr": 0.7321,
+          "avg_r": 0.0698,
+          "sum_r": 56.57,
+          "pf": 1.463,
+          "avg_bp": 16.33,
+          "sum_bp": 13225.0,
+          "pf_bp": 1.496,
+          "sharpe": 1.33,
+          "max_dd_r": 10.4,
+          "max_dd_cal_days": 377,
+          "worst_trade_r": -1.582,
+          "worst_day_r": -4.11,
+          "worst_month_r": -6.57,
+          "worst_month_lbl": "2024-08",
+          "pos_month_pct": 0.66,
+          "worst_qtr_r": -4.29,
+          "worst_qtr_lbl": "2022Q1",
+          "max_loss_streak": 9,
+          "t_stat": 4.22,
+          "p_val": 1.3869680665745676e-05,
+          "by_yr": {
+            "2022": {
+              "n": 49,
+              "sum_r": -2.08,
+              "wr": 0.6327
+            },
+            "2023": {
+              "n": 180,
+              "sum_r": 21.57,
+              "wr": 0.7667
+            },
+            "2024": {
+              "n": 218,
+              "sum_r": 11.66,
+              "wr": 0.7156
+            },
+            "2025": {
+              "n": 190,
+              "sum_r": 10.96,
+              "wr": 0.7579
+            },
+            "2026": {
+              "n": 173,
+              "sum_r": 14.47,
+              "wr": 0.7168
+            }
+          }
+        }
+      },
+      "FULL-15": {
+        "test": {
+          "n": 1330,
+          "n_fsl": 123,
+          "fsl_rate": 0.0925,
+          "wr": 0.7534,
+          "avg_r": 0.0779,
+          "sum_r": 103.66,
+          "pf": 1.597,
+          "avg_bp": 18.38,
+          "sum_bp": 24450.0,
+          "pf_bp": 1.652,
+          "sharpe": 1.7,
+          "max_dd_r": 14.44,
+          "max_dd_cal_days": 377,
+          "worst_trade_r": -1.582,
+          "worst_day_r": -7.09,
+          "worst_month_r": -7.29,
+          "worst_month_lbl": "2024-12",
+          "pos_month_pct": 0.7,
+          "worst_qtr_r": -7.37,
+          "worst_qtr_lbl": "2025Q2",
+          "max_loss_streak": 11,
+          "t_stat": 6.54,
+          "p_val": 4.343958526220604e-11,
+          "by_yr": {
+            "2022": {
+              "n": 77,
+              "sum_r": -2.6,
+              "wr": 0.6494
+            },
+            "2023": {
+              "n": 293,
+              "sum_r": 29.28,
+              "wr": 0.7611
+            },
+            "2024": {
+              "n": 377,
+              "sum_r": 27.46,
+              "wr": 0.756
+            },
+            "2025": {
+              "n": 305,
+              "sum_r": 20.76,
+              "wr": 0.7672
+            },
+            "2026": {
+              "n": 278,
+              "sum_r": 28.76,
+              "wr": 0.7554
+            }
+          }
+        },
+        "y9": {
+          "n": 2241,
+          "n_fsl": 209,
+          "fsl_rate": 0.0933,
+          "wr": 0.7702,
+          "avg_r": 0.0889,
+          "sum_r": 199.3,
+          "pf": 1.71,
+          "avg_bp": 22.62,
+          "sum_bp": 50689.0,
+          "pf_bp": 1.81,
+          "sharpe": 1.88,
+          "max_dd_r": 14.44,
+          "max_dd_cal_days": 509,
+          "worst_trade_r": -1.582,
+          "worst_day_r": -7.09,
+          "worst_month_r": -7.29,
+          "worst_month_lbl": "2024-12",
+          "pos_month_pct": 0.7045,
+          "worst_qtr_r": -7.37,
+          "worst_qtr_lbl": "2025Q2",
+          "max_loss_streak": 11,
+          "t_stat": 9.75,
+          "p_val": 0.0,
+          "by_yr": {
+            "2018": {
+              "n": 74,
+              "sum_r": -7.55,
+              "wr": 0.6216
+            },
+            "2019": {
+              "n": 207,
+              "sum_r": 30.53,
+              "wr": 0.8261
+            },
+            "2020": {
+              "n": 272,
+              "sum_r": 19.69,
+              "wr": 0.7757
+            },
+            "2021": {
+              "n": 358,
+              "sum_r": 52.97,
+              "wr": 0.8268
+            },
+            "2022": {
+              "n": 77,
+              "sum_r": -2.6,
+              "wr": 0.6494
+            },
+            "2023": {
+              "n": 293,
+              "sum_r": 29.28,
+              "wr": 0.7611
+            },
+            "2024": {
+              "n": 377,
+              "sum_r": 27.46,
+              "wr": 0.756
+            },
+            "2025": {
+              "n": 305,
+              "sum_r": 20.76,
+              "wr": 0.7672
+            },
+            "2026": {
+              "n": 278,
+              "sum_r": 28.76,
+              "wr": 0.7554
+            }
+          }
+        },
+        "test_cap6": {
+          "n": 1089,
+          "n_fsl": 110,
+          "fsl_rate": 0.101,
+          "wr": 0.7438,
+          "avg_r": 0.0714,
+          "sum_r": 77.72,
+          "pf": 1.511,
+          "avg_bp": 16.69,
+          "sum_bp": 18176.0,
+          "pf_bp": 1.548,
+          "sharpe": 1.46,
+          "max_dd_r": 12.0,
+          "max_dd_cal_days": 386,
+          "worst_trade_r": -1.582,
+          "worst_day_r": -5.13,
+          "worst_month_r": -7.21,
+          "worst_month_lbl": "2024-08",
+          "pos_month_pct": 0.7,
+          "worst_qtr_r": -6.65,
+          "worst_qtr_lbl": "2022Q1",
+          "max_loss_streak": 10,
+          "t_stat": 5.23,
+          "p_val": 1.0407766271036678e-07,
+          "by_yr": {
+            "2022": {
+              "n": 63,
+              "sum_r": -4.17,
+              "wr": 0.6349
+            },
+            "2023": {
+              "n": 239,
+              "sum_r": 25.82,
+              "wr": 0.7699
+            },
+            "2024": {
+              "n": 297,
+              "sum_r": 17.94,
+              "wr": 0.7374
+            },
+            "2025": {
+              "n": 258,
+              "sum_r": 16.39,
+              "wr": 0.7597
+            },
+            "2026": {
+              "n": 232,
+              "sum_r": 21.74,
+              "wr": 0.7371
+            }
+          }
+        },
+        "test_cap4": {
+          "n": 844,
+          "n_fsl": 91,
+          "fsl_rate": 0.1078,
+          "wr": 0.7358,
+          "avg_r": 0.0703,
+          "sum_r": 59.35,
+          "pf": 1.475,
+          "avg_bp": 16.3,
+          "sum_bp": 13761.0,
+          "pf_bp": 1.5,
+          "sharpe": 1.37,
+          "max_dd_r": 10.88,
+          "max_dd_cal_days": 383,
+          "worst_trade_r": -1.582,
+          "worst_day_r": -4.11,
+          "worst_month_r": -7.05,
+          "worst_month_lbl": "2024-08",
+          "pos_month_pct": 0.68,
+          "worst_qtr_r": -4.99,
+          "worst_qtr_lbl": "2022Q1",
+          "max_loss_streak": 9,
+          "t_stat": 4.37,
+          "p_val": 6.922468398617987e-06,
+          "by_yr": {
+            "2022": {
+              "n": 51,
+              "sum_r": -2.81,
+              "wr": 0.6275
+            },
+            "2023": {
+              "n": 185,
+              "sum_r": 22.42,
+              "wr": 0.7784
+            },
+            "2024": {
+              "n": 224,
+              "sum_r": 11.48,
+              "wr": 0.7143
+            },
+            "2025": {
+              "n": 206,
+              "sum_r": 12.07,
+              "wr": 0.767
+            },
+            "2026": {
+              "n": 178,
+              "sum_r": 16.19,
+              "wr": 0.7135
+            }
+          }
+        }
+      },
+      "FULL-16": {
+        "test": {
+          "n": 1406,
+          "n_fsl": 137,
+          "fsl_rate": 0.0974,
+          "wr": 0.7525,
+          "avg_r": 0.0781,
+          "sum_r": 109.76,
+          "pf": 1.575,
+          "avg_bp": 18.32,
+          "sum_bp": 25760.0,
+          "pf_bp": 1.622,
+          "sharpe": 1.62,
+          "max_dd_r": 14.89,
+          "max_dd_cal_days": 377,
+          "worst_trade_r": -1.874,
+          "worst_day_r": -8.1,
+          "worst_month_r": -9.33,
+          "worst_month_lbl": "2025-04",
+          "pos_month_pct": 0.74,
+          "worst_qtr_r": -9.89,
+          "worst_qtr_lbl": "2025Q2",
+          "max_loss_streak": 11,
+          "t_stat": 6.55,
+          "p_val": 4.028144484635732e-11,
+          "by_yr": {
+            "2022": {
+              "n": 80,
+              "sum_r": -3.18,
+              "wr": 0.6375
+            },
+            "2023": {
+              "n": 311,
+              "sum_r": 32.84,
+              "wr": 0.7685
+            },
+            "2024": {
+              "n": 395,
+              "sum_r": 28.43,
+              "wr": 0.7519
+            },
+            "2025": {
+              "n": 326,
+              "sum_r": 21.95,
+              "wr": 0.7669
+            },
+            "2026": {
+              "n": 294,
+              "sum_r": 29.72,
+              "wr": 0.7517
+            }
+          }
+        },
+        "y9": {
+          "n": 2369,
+          "n_fsl": 228,
+          "fsl_rate": 0.0962,
+          "wr": 0.7708,
+          "avg_r": 0.0913,
+          "sum_r": 216.21,
+          "pf": 1.71,
+          "avg_bp": 22.92,
+          "sum_bp": 54293.0,
+          "pf_bp": 1.8,
+          "sharpe": 1.87,
+          "max_dd_r": 14.89,
+          "max_dd_cal_days": 516,
+          "worst_trade_r": -1.874,
+          "worst_day_r": -8.1,
+          "worst_month_r": -9.33,
+          "worst_month_lbl": "2025-04",
+          "pos_month_pct": 0.7273,
+          "worst_qtr_r": -9.89,
+          "worst_qtr_lbl": "2025Q2",
+          "max_loss_streak": 11,
+          "t_stat": 10.07,
+          "p_val": 0.0,
+          "by_yr": {
+            "2018": {
+              "n": 75,
+              "sum_r": -8.31,
+              "wr": 0.6133
+            },
+            "2019": {
+              "n": 218,
+              "sum_r": 32.11,
+              "wr": 0.8211
+            },
+            "2020": {
+              "n": 279,
+              "sum_r": 22.17,
+              "wr": 0.7814
+            },
+            "2021": {
+              "n": 391,
+              "sum_r": 60.49,
+              "wr": 0.8312
+            },
+            "2022": {
+              "n": 80,
+              "sum_r": -3.18,
+              "wr": 0.6375
+            },
+            "2023": {
+              "n": 311,
+              "sum_r": 32.84,
+              "wr": 0.7685
+            },
+            "2024": {
+              "n": 395,
+              "sum_r": 28.43,
+              "wr": 0.7519
+            },
+            "2025": {
+              "n": 326,
+              "sum_r": 21.95,
+              "wr": 0.7669
+            },
+            "2026": {
+              "n": 294,
+              "sum_r": 29.72,
+              "wr": 0.7517
+            }
+          }
+        },
+        "test_cap6": {
+          "n": 1114,
+          "n_fsl": 119,
+          "fsl_rate": 0.1068,
+          "wr": 0.7415,
+          "avg_r": 0.0706,
+          "sum_r": 78.59,
+          "pf": 1.481,
+          "avg_bp": 16.37,
+          "sum_bp": 18240.0,
+          "pf_bp": 1.508,
+          "sharpe": 1.36,
+          "max_dd_r": 13.79,
+          "max_dd_cal_days": 393,
+          "worst_trade_r": -1.874,
+          "worst_day_r": -5.79,
+          "worst_month_r": -8.33,
+          "worst_month_lbl": "2025-04",
+          "pos_month_pct": 0.68,
+          "worst_qtr_r": -7.62,
+          "worst_qtr_lbl": "2025Q2",
+          "max_loss_streak": 10,
+          "t_stat": 5.05,
+          "p_val": 2.5356302724155455e-07,
+          "by_yr": {
+            "2022": {
+              "n": 64,
+              "sum_r": -5.33,
+              "wr": 0.625
+            },
+            "2023": {
+              "n": 247,
+              "sum_r": 28.62,
+              "wr": 0.7773
+            },
+            "2024": {
+              "n": 299,
+              "sum_r": 17.55,
+              "wr": 0.7324
+            },
+            "2025": {
+              "n": 267,
+              "sum_r": 16.4,
+              "wr": 0.7603
+            },
+            "2026": {
+              "n": 237,
+              "sum_r": 21.36,
+              "wr": 0.7257
+            }
+          }
+        },
+        "test_cap4": {
+          "n": 861,
+          "n_fsl": 100,
+          "fsl_rate": 0.1161,
+          "wr": 0.734,
+          "avg_r": 0.0647,
+          "sum_r": 55.71,
+          "pf": 1.413,
+          "avg_bp": 15.04,
+          "sum_bp": 12950.0,
+          "pf_bp": 1.435,
+          "sharpe": 1.2,
+          "max_dd_r": 11.91,
+          "max_dd_cal_days": 393,
+          "worst_trade_r": -1.874,
+          "worst_day_r": -4.24,
+          "worst_month_r": -7.05,
+          "worst_month_lbl": "2024-08",
+          "pos_month_pct": 0.66,
+          "worst_qtr_r": -5.46,
+          "worst_qtr_lbl": "2025Q2",
+          "max_loss_streak": 9,
+          "t_stat": 3.93,
+          "p_val": 4.553029601905845e-05,
+          "by_yr": {
+            "2022": {
+              "n": 52,
+              "sum_r": -3.91,
+              "wr": 0.6154
+            },
+            "2023": {
+              "n": 190,
+              "sum_r": 23.69,
+              "wr": 0.7842
+            },
+            "2024": {
+              "n": 226,
+              "sum_r": 10.45,
+              "wr": 0.7124
+            },
+            "2025": {
+              "n": 212,
+              "sum_r": 10.55,
+              "wr": 0.7642
+            },
+            "2026": {
+              "n": 181,
+              "sum_r": 14.92,
+              "wr": 0.7072
+            }
+          }
+        }
+      }
+    }
+  },
+  "check8_weekly_cadence": {
+    "per_strategy": {
+      "DX-01": {
+        "test_wk_all": 0.36,
+        "test_wk_bull": 0.45,
+        "y9_wk_all": 0.35,
+        "y9_wk_bull": 0.46,
+        "recent25_26_wk": 0.42,
+        "hold_h_med": 24.0,
+        "pct_in_mkt": 0.0762
+      },
+      "DX-02": {
+        "test_wk_all": 0.53,
+        "test_wk_bull": 0.66,
+        "y9_wk_all": 0.49,
+        "y9_wk_bull": 0.66,
+        "recent25_26_wk": 0.63,
+        "hold_h_med": 47.0,
+        "pct_in_mkt": 0.1623
+      },
+      "DX-03": {
+        "test_wk_all": 0.55,
+        "test_wk_bull": 0.68,
+        "y9_wk_all": 0.48,
+        "y9_wk_bull": 0.65,
+        "recent25_26_wk": 0.68,
+        "hold_h_med": 18.0,
+        "pct_in_mkt": 0.0922
+      },
+      "DX-04": {
+        "test_wk_all": 0.33,
+        "test_wk_bull": 0.4,
+        "y9_wk_all": 0.29,
+        "y9_wk_bull": 0.38,
+        "recent25_26_wk": 0.34,
+        "hold_h_med": 34.2,
+        "pct_in_mkt": 0.0985
+      },
+      "DX-05": {
+        "test_wk_all": 0.38,
+        "test_wk_bull": 0.47,
+        "y9_wk_all": 0.31,
+        "y9_wk_bull": 0.41,
+        "recent25_26_wk": 0.46,
+        "hold_h_med": 30.0,
+        "pct_in_mkt": 0.0923
+      },
+      "DX-06": {
+        "test_wk_all": 0.32,
+        "test_wk_bull": 0.4,
+        "y9_wk_all": 0.29,
+        "y9_wk_bull": 0.39,
+        "recent25_26_wk": 0.38,
+        "hold_h_med": 18.0,
+        "pct_in_mkt": 0.0569
+      },
+      "DX-07": {
+        "test_wk_all": 0.28,
+        "test_wk_bull": 0.35,
+        "y9_wk_all": 0.3,
+        "y9_wk_bull": 0.39,
+        "recent25_26_wk": 0.37,
+        "hold_h_med": 69.8,
+        "pct_in_mkt": 0.1369
+      },
+      "DX-08": {
+        "test_wk_all": 0.31,
+        "test_wk_bull": 0.38,
+        "y9_wk_all": 0.3,
+        "y9_wk_bull": 0.4,
+        "recent25_26_wk": 0.35,
+        "hold_h_med": 48.0,
+        "pct_in_mkt": 0.1041
+      },
+      "DX-09": {
+        "test_wk_all": 0.46,
+        "test_wk_bull": 0.57,
+        "y9_wk_all": 0.41,
+        "y9_wk_bull": 0.55,
+        "recent25_26_wk": 0.4,
+        "hold_h_med": 53.7,
+        "pct_in_mkt": 0.1894
+      },
+      "DX-10": {
+        "test_wk_all": 0.3,
+        "test_wk_bull": 0.37,
+        "y9_wk_all": 0.28,
+        "y9_wk_bull": 0.37,
+        "recent25_26_wk": 0.33,
+        "hold_h_med": 62.9,
+        "pct_in_mkt": 0.1198
+      },
+      "DX-11": {
+        "test_wk_all": 0.41,
+        "test_wk_bull": 0.49,
+        "y9_wk_all": 0.36,
+        "y9_wk_bull": 0.46,
+        "recent25_26_wk": 0.44,
+        "hold_h_med": 11.2,
+        "pct_in_mkt": 0.0419
+      },
+      "DX-12": {
+        "test_wk_all": 0.39,
+        "test_wk_bull": 0.49,
+        "y9_wk_all": 0.37,
+        "y9_wk_bull": 0.5,
+        "recent25_26_wk": 0.4,
+        "hold_h_med": 21.7,
+        "pct_in_mkt": 0.08
+      },
+      "DX-S1": {
+        "test_wk_all": 0.22,
+        "test_wk_bull": 0.26,
+        "y9_wk_all": 0.19,
+        "y9_wk_bull": 0.25,
+        "recent25_26_wk": 0.23,
+        "hold_h_med": 17.2,
+        "pct_in_mkt": 0.0357
+      },
+      "DX-S2": {
+        "test_wk_all": 0.21,
+        "test_wk_bull": 0.25,
+        "y9_wk_all": 0.19,
+        "y9_wk_bull": 0.25,
+        "recent25_26_wk": 0.28,
+        "hold_h_med": 21.4,
+        "pct_in_mkt": 0.0444
+      },
+      "DX-S3": {
+        "test_wk_all": 0.2,
+        "test_wk_bull": 0.25,
+        "y9_wk_all": 0.23,
+        "y9_wk_bull": 0.3,
+        "recent25_26_wk": 0.26,
+        "hold_h_med": 24.0,
+        "pct_in_mkt": 0.038
+      },
+      "RES-TGA": {
+        "test_wk_all": 0.3,
+        "test_wk_bull": 0.38,
+        "y9_wk_all": 0.28,
+        "y9_wk_bull": 0.37,
+        "recent25_26_wk": 0.38,
+        "hold_h_med": 70.9,
+        "pct_in_mkt": 0.1408
+      }
+    },
+    "portfolios": {
+      "CORE-12": {
+        "test_22_26": {
+          "n_trades": 1171,
+          "n_weeks_total": 254,
+          "n_weeks_bull": 202,
+          "n_weeks_bear": 52,
+          "pct_weeks_bull": 0.7953,
+          "avg_per_week_all": 4.61,
+          "avg_per_week_bull": 5.7,
+          "avg_per_week_bear": 0.38,
+          "avg_per_month_all": 20.0,
+          "pct_zero_weeks_all": 0.3071,
+          "pct_zero_weeks_bull": 0.1436,
+          "wk_quantiles_all": {
+            "p10": 0,
+            "p25": 0,
+            "p50": 3,
+            "p75": 8,
+            "p90": 12,
+            "max": 21
+          },
+          "wk_quantiles_bull": {
+            "p10": 0,
+            "p25": 1,
+            "p50": 5,
+            "p75": 9,
+            "p90": 12,
+            "max": 21
+          },
+          "exp_r_per_week_all": 0.328,
+          "exp_r_per_week_bull": 0.415,
+          "exp_r_per_month_all": 1.43,
+          "pct_pos_weeks_active": 0.7841,
+          "hold_h_median": 30.0,
+          "hold_h_mean": 45.6,
+          "hold_h_p90": 109.2,
+          "max_concurrent": 12,
+          "p90_conc_at_entry": 7,
+          "p95_conc_at_entry": 8,
+          "avg_conc_calendar": 1.25,
+          "avg_conc_when_open": 2.86,
+          "pct_time_in_market": 0.4377,
+          "pct_time_4plus_open": 0.1256,
+          "pct_time_7plus_open": 0.0375
+        },
+        "y9_18_26": {
+          "n_trades": 1958,
+          "n_weeks_total": 463,
+          "n_weeks_bull": 340,
+          "n_weeks_bear": 123,
+          "pct_weeks_bull": 0.7343,
+          "avg_per_week_all": 4.23,
+          "avg_per_week_bull": 5.62,
+          "avg_per_week_bear": 0.38,
+          "avg_per_month_all": 18.4,
+          "pct_zero_weeks_all": 0.3564,
+          "pct_zero_weeks_bull": 0.1471,
+          "wk_quantiles_all": {
+            "p10": 0,
+            "p25": 0,
+            "p50": 2,
+            "p75": 7,
+            "p90": 11,
+            "max": 23
+          },
+          "wk_quantiles_bull": {
+            "p10": 0,
+            "p25": 1,
+            "p50": 5,
+            "p75": 9,
+            "p90": 12,
+            "max": 23
+          },
+          "exp_r_per_week_all": 0.353,
+          "exp_r_per_week_bull": 0.509,
+          "exp_r_per_month_all": 1.53,
+          "pct_pos_weeks_active": 0.7752,
+          "hold_h_median": 26.9,
+          "hold_h_mean": 43.3,
+          "hold_h_p90": 102.0,
+          "max_concurrent": 12,
+          "p90_conc_at_entry": 7,
+          "p95_conc_at_entry": 8,
+          "avg_conc_calendar": 1.09,
+          "avg_conc_when_open": 2.74,
+          "pct_time_in_market": 0.3984,
+          "pct_time_4plus_open": 0.1083,
+          "pct_time_7plus_open": 0.0265
+        },
+        "recent_25_26": {
+          "n_trades": 508,
+          "n_weeks_total": 98,
+          "n_weeks_bull": 94,
+          "n_weeks_bear": 4,
+          "pct_weeks_bull": 0.9592,
+          "avg_per_week_all": 5.18,
+          "avg_per_week_bull": 5.4,
+          "avg_per_week_bear": 0.0,
+          "avg_per_month_all": 22.5,
+          "pct_zero_weeks_all": 0.1939,
+          "pct_zero_weeks_bull": 0.1596,
+          "wk_quantiles_all": {
+            "p10": 0,
+            "p25": 1,
+            "p50": 4,
+            "p75": 8,
+            "p90": 12,
+            "max": 18
+          },
+          "wk_quantiles_bull": {
+            "p10": 0,
+            "p25": 1,
+            "p50": 4,
+            "p75": 9,
+            "p90": 12,
+            "max": 18
+          },
+          "exp_r_per_week_all": 0.39,
+          "exp_r_per_week_bull": 0.407,
+          "exp_r_per_month_all": 1.7,
+          "pct_pos_weeks_active": 0.7975,
+          "hold_h_median": 28.6,
+          "hold_h_mean": 44.4,
+          "hold_h_p90": 106.0,
+          "max_concurrent": 10,
+          "p90_conc_at_entry": 7,
+          "p95_conc_at_entry": 8,
+          "avg_conc_calendar": 1.38,
+          "avg_conc_when_open": 2.73,
+          "pct_time_in_market": 0.5037,
+          "pct_time_4plus_open": 0.1429,
+          "pct_time_7plus_open": 0.032
+        }
+      },
+      "FULL-15_v1": {
+        "test_22_26": {
+          "n_trades": 1330,
+          "n_weeks_total": 254,
+          "n_weeks_bull": 202,
+          "n_weeks_bear": 52,
+          "pct_weeks_bull": 0.7953,
+          "avg_per_week_all": 5.24,
+          "avg_per_week_bull": 6.46,
+          "avg_per_week_bear": 0.48,
+          "avg_per_month_all": 22.8,
+          "pct_zero_weeks_all": 0.3071,
+          "pct_zero_weeks_bull": 0.1436,
+          "wk_quantiles_all": {
+            "p10": 0,
+            "p25": 0,
+            "p50": 3,
+            "p75": 9,
+            "p90": 13,
+            "max": 24
+          },
+          "wk_quantiles_bull": {
+            "p10": 0,
+            "p25": 2,
+            "p50": 5,
+            "p75": 10,
+            "p90": 14,
+            "max": 24
+          },
+          "exp_r_per_week_all": 0.408,
+          "exp_r_per_week_bull": 0.517,
+          "exp_r_per_month_all": 1.77,
+          "pct_pos_weeks_active": 0.7955,
+          "hold_h_median": 28.7,
+          "hold_h_mean": 43.9,
+          "hold_h_p90": 103.2,
+          "max_concurrent": 12,
+          "p90_conc_at_entry": 8,
+          "p95_conc_at_entry": 9,
+          "avg_conc_calendar": 1.37,
+          "avg_conc_when_open": 3.11,
+          "pct_time_in_market": 0.4403,
+          "pct_time_4plus_open": 0.1392,
+          "pct_time_7plus_open": 0.0555
+        },
+        "y9_18_26": {
+          "n_trades": 2241,
+          "n_weeks_total": 463,
+          "n_weeks_bull": 340,
+          "n_weeks_bear": 123,
+          "pct_weeks_bull": 0.7343,
+          "avg_per_week_all": 4.84,
+          "avg_per_week_bull": 6.42,
+          "avg_per_week_bear": 0.48,
+          "avg_per_month_all": 21.0,
+          "pct_zero_weeks_all": 0.3564,
+          "pct_zero_weeks_bull": 0.1471,
+          "wk_quantiles_all": {
+            "p10": 0,
+            "p25": 0,
+            "p50": 2,
+            "p75": 8,
+            "p90": 13,
+            "max": 28
+          },
+          "wk_quantiles_bull": {
+            "p10": 0,
+            "p25": 1,
+            "p50": 5,
+            "p75": 10,
+            "p90": 15,
+            "max": 28
+          },
+          "exp_r_per_week_all": 0.43,
+          "exp_r_per_week_bull": 0.624,
+          "exp_r_per_month_all": 1.87,
+          "pct_pos_weeks_active": 0.7886,
+          "hold_h_median": 24.2,
+          "hold_h_mean": 41.8,
+          "hold_h_p90": 98.8,
+          "max_concurrent": 12,
+          "p90_conc_at_entry": 8,
+          "p95_conc_at_entry": 9,
+          "avg_conc_calendar": 1.21,
+          "avg_conc_when_open": 3.0,
+          "pct_time_in_market": 0.4013,
+          "pct_time_4plus_open": 0.1245,
+          "pct_time_7plus_open": 0.0434
+        },
+        "recent_25_26": {
+          "n_trades": 583,
+          "n_weeks_total": 98,
+          "n_weeks_bull": 94,
+          "n_weeks_bear": 4,
+          "pct_weeks_bull": 0.9592,
+          "avg_per_week_all": 5.95,
+          "avg_per_week_bull": 6.2,
+          "avg_per_week_bear": 0.0,
+          "avg_per_month_all": 25.8,
+          "pct_zero_weeks_all": 0.1939,
+          "pct_zero_weeks_bull": 0.1596,
+          "wk_quantiles_all": {
+            "p10": 0,
+            "p25": 1,
+            "p50": 4,
+            "p75": 9,
+            "p90": 14,
+            "max": 23
+          },
+          "wk_quantiles_bull": {
+            "p10": 0,
+            "p25": 2,
+            "p50": 5,
+            "p75": 10,
+            "p90": 14,
+            "max": 23
+          },
+          "exp_r_per_week_all": 0.505,
+          "exp_r_per_week_bull": 0.527,
+          "exp_r_per_month_all": 2.2,
+          "pct_pos_weeks_active": 0.7975,
+          "hold_h_median": 25.4,
+          "hold_h_mean": 42.4,
+          "hold_h_p90": 100.5,
+          "max_concurrent": 11,
+          "p90_conc_at_entry": 8,
+          "p95_conc_at_entry": 9,
+          "avg_conc_calendar": 1.51,
+          "avg_conc_when_open": 2.99,
+          "pct_time_in_market": 0.5049,
+          "pct_time_4plus_open": 0.156,
+          "pct_time_7plus_open": 0.0508
+        }
+      },
+      "FULL-15_CAP6": {
+        "test_22_26": {
+          "n_trades": 1089,
+          "n_weeks_total": 254,
+          "n_weeks_bull": 202,
+          "n_weeks_bear": 52,
+          "pct_weeks_bull": 0.7953,
+          "avg_per_week_all": 4.29,
+          "avg_per_week_bull": 5.28,
+          "avg_per_week_bear": 0.42,
+          "avg_per_month_all": 18.6,
+          "pct_zero_weeks_all": 0.311,
+          "pct_zero_weeks_bull": 0.1485,
+          "wk_quantiles_all": {
+            "p10": 0,
+            "p25": 0,
+            "p50": 3,
+            "p75": 7,
+            "p90": 10,
+            "max": 23
+          },
+          "wk_quantiles_bull": {
+            "p10": 0,
+            "p25": 2,
+            "p50": 5,
+            "p75": 8,
+            "p90": 11,
+            "max": 23
+          },
+          "exp_r_per_week_all": 0.306,
+          "exp_r_per_week_bull": 0.39,
+          "exp_r_per_month_all": 1.33,
+          "pct_pos_weeks_active": 0.76,
+          "hold_h_median": 30.0,
+          "hold_h_mean": 45.1,
+          "hold_h_p90": 108.1,
+          "max_concurrent": 6,
+          "p90_conc_at_entry": 6,
+          "p95_conc_at_entry": 6,
+          "avg_conc_calendar": 1.15,
+          "avg_conc_when_open": 2.67,
+          "pct_time_in_market": 0.4314,
+          "pct_time_4plus_open": 0.1213,
+          "pct_time_7plus_open": 0.0
+        },
+        "y9_18_26": {
+          "n_trades": 1868,
+          "n_weeks_total": 463,
+          "n_weeks_bull": 340,
+          "n_weeks_bear": 123,
+          "pct_weeks_bull": 0.7343,
+          "avg_per_week_all": 4.03,
+          "avg_per_week_bull": 5.34,
+          "avg_per_week_bear": 0.44,
+          "avg_per_month_all": 17.5,
+          "pct_zero_weeks_all": 0.3585,
+          "pct_zero_weeks_bull": 0.15,
+          "wk_quantiles_all": {
+            "p10": 0,
+            "p25": 0,
+            "p50": 2,
+            "p75": 7,
+            "p90": 10,
+            "max": 26
+          },
+          "wk_quantiles_bull": {
+            "p10": 0,
+            "p25": 1,
+            "p50": 5,
+            "p75": 8,
+            "p90": 12,
+            "max": 26
+          },
+          "exp_r_per_week_all": 0.317,
+          "exp_r_per_week_bull": 0.464,
+          "exp_r_per_month_all": 1.38,
+          "pct_pos_weeks_active": 0.771,
+          "hold_h_median": 27.6,
+          "hold_h_mean": 42.9,
+          "hold_h_p90": 100.1,
+          "max_concurrent": 6,
+          "p90_conc_at_entry": 6,
+          "p95_conc_at_entry": 6,
+          "avg_conc_calendar": 1.03,
+          "avg_conc_when_open": 2.61,
+          "pct_time_in_market": 0.3951,
+          "pct_time_4plus_open": 0.1087,
+          "pct_time_7plus_open": 0.0
+        },
+        "recent_25_26": {
+          "n_trades": 490,
+          "n_weeks_total": 98,
+          "n_weeks_bull": 94,
+          "n_weeks_bear": 4,
+          "pct_weeks_bull": 0.9592,
+          "avg_per_week_all": 5.0,
+          "avg_per_week_bull": 5.21,
+          "avg_per_week_bear": 0.0,
+          "avg_per_month_all": 21.7,
+          "pct_zero_weeks_all": 0.1939,
+          "pct_zero_weeks_bull": 0.1596,
+          "wk_quantiles_all": {
+            "p10": 0,
+            "p25": 1,
+            "p50": 4,
+            "p75": 8,
+            "p90": 12,
+            "max": 15
+          },
+          "wk_quantiles_bull": {
+            "p10": 0,
+            "p25": 2,
+            "p50": 4,
+            "p75": 8,
+            "p90": 12,
+            "max": 15
+          },
+          "exp_r_per_week_all": 0.389,
+          "exp_r_per_week_bull": 0.406,
+          "exp_r_per_month_all": 1.69,
+          "pct_pos_weeks_active": 0.7848,
+          "hold_h_median": 28.7,
+          "hold_h_mean": 43.1,
+          "hold_h_p90": 101.0,
+          "max_concurrent": 6,
+          "p90_conc_at_entry": 6,
+          "p95_conc_at_entry": 6,
+          "avg_conc_calendar": 1.29,
+          "avg_conc_when_open": 2.6,
+          "pct_time_in_market": 0.497,
+          "pct_time_4plus_open": 0.1344,
+          "pct_time_7plus_open": 0.0
+        }
+      },
+      "FULL-15_CAP4": {
+        "test_22_26": {
+          "n_trades": 844,
+          "n_weeks_total": 254,
+          "n_weeks_bull": 202,
+          "n_weeks_bear": 52,
+          "pct_weeks_bull": 0.7953,
+          "avg_per_week_all": 3.32,
+          "avg_per_week_bull": 4.1,
+          "avg_per_week_bear": 0.29,
+          "avg_per_month_all": 14.4,
+          "pct_zero_weeks_all": 0.315,
+          "pct_zero_weeks_bull": 0.1535,
+          "wk_quantiles_all": {
+            "p10": 0,
+            "p25": 0,
+            "p50": 3,
+            "p75": 6,
+            "p90": 8,
+            "max": 17
+          },
+          "wk_quantiles_bull": {
+            "p10": 0,
+            "p25": 1,
+            "p50": 4,
+            "p75": 6,
+            "p90": 8,
+            "max": 17
+          },
+          "exp_r_per_week_all": 0.234,
+          "exp_r_per_week_bull": 0.293,
+          "exp_r_per_month_all": 1.02,
+          "pct_pos_weeks_active": 0.7529,
+          "hold_h_median": 32.0,
+          "hold_h_mean": 47.3,
+          "hold_h_p90": 112.0,
+          "max_concurrent": 4,
+          "p90_conc_at_entry": 4,
+          "p95_conc_at_entry": 4,
+          "avg_conc_calendar": 0.94,
+          "avg_conc_when_open": 2.25,
+          "pct_time_in_market": 0.4159,
+          "pct_time_4plus_open": 0.0934,
+          "pct_time_7plus_open": 0.0
+        },
+        "y9_18_26": {
+          "n_trades": 1466,
+          "n_weeks_total": 463,
+          "n_weeks_bull": 340,
+          "n_weeks_bear": 123,
+          "pct_weeks_bull": 0.7343,
+          "avg_per_week_all": 3.17,
+          "avg_per_week_bull": 4.19,
+          "avg_per_week_bear": 0.33,
+          "avg_per_month_all": 13.8,
+          "pct_zero_weeks_all": 0.3629,
+          "pct_zero_weeks_bull": 0.1559,
+          "wk_quantiles_all": {
+            "p10": 0,
+            "p25": 0,
+            "p50": 2,
+            "p75": 5,
+            "p90": 8,
+            "max": 20
+          },
+          "wk_quantiles_bull": {
+            "p10": 0,
+            "p25": 1,
+            "p50": 4,
+            "p75": 6,
+            "p90": 9,
+            "max": 20
+          },
+          "exp_r_per_week_all": 0.232,
+          "exp_r_per_week_bull": 0.34,
+          "exp_r_per_month_all": 1.01,
+          "pct_pos_weeks_active": 0.7661,
+          "hold_h_median": 29.7,
+          "hold_h_mean": 45.0,
+          "hold_h_p90": 105.7,
+          "max_concurrent": 4,
+          "p90_conc_at_entry": 4,
+          "p95_conc_at_entry": 4,
+          "avg_conc_calendar": 0.85,
+          "avg_conc_when_open": 2.21,
+          "pct_time_in_market": 0.3837,
+          "pct_time_4plus_open": 0.0819,
+          "pct_time_7plus_open": 0.0
+        },
+        "recent_25_26": {
+          "n_trades": 384,
+          "n_weeks_total": 98,
+          "n_weeks_bull": 94,
+          "n_weeks_bear": 4,
+          "pct_weeks_bull": 0.9592,
+          "avg_per_week_all": 3.92,
+          "avg_per_week_bull": 4.09,
+          "avg_per_week_bear": 0.0,
+          "avg_per_month_all": 17.0,
+          "pct_zero_weeks_all": 0.2041,
+          "pct_zero_weeks_bull": 0.1702,
+          "wk_quantiles_all": {
+            "p10": 0,
+            "p25": 1,
+            "p50": 4,
+            "p75": 6,
+            "p90": 8,
+            "max": 13
+          },
+          "wk_quantiles_bull": {
+            "p10": 0,
+            "p25": 1,
+            "p50": 4,
+            "p75": 6,
+            "p90": 8,
+            "max": 13
+          },
+          "exp_r_per_week_all": 0.288,
+          "exp_r_per_week_bull": 0.301,
+          "exp_r_per_month_all": 1.25,
+          "pct_pos_weeks_active": 0.7564,
+          "hold_h_median": 30.0,
+          "hold_h_mean": 45.4,
+          "hold_h_p90": 104.8,
+          "max_concurrent": 4,
+          "p90_conc_at_entry": 4,
+          "p95_conc_at_entry": 4,
+          "avg_conc_calendar": 1.07,
+          "avg_conc_when_open": 2.2,
+          "pct_time_in_market": 0.4833,
+          "pct_time_4plus_open": 0.106,
+          "pct_time_7plus_open": 0.0
+        }
+      },
+      "FULL-15+U12": {
+        "test_22_26": {
+          "n_trades": 1330,
+          "n_weeks_total": 254,
+          "n_weeks_bull": 202,
+          "n_weeks_bear": 52,
+          "pct_weeks_bull": 0.7953,
+          "avg_per_week_all": 5.24,
+          "avg_per_week_bull": 6.46,
+          "avg_per_week_bear": 0.48,
+          "avg_per_month_all": 22.8,
+          "pct_zero_weeks_all": 0.3071,
+          "pct_zero_weeks_bull": 0.1436,
+          "wk_quantiles_all": {
+            "p10": 0,
+            "p25": 0,
+            "p50": 3,
+            "p75": 9,
+            "p90": 13,
+            "max": 24
+          },
+          "wk_quantiles_bull": {
+            "p10": 0,
+            "p25": 2,
+            "p50": 5,
+            "p75": 10,
+            "p90": 14,
+            "max": 24
+          },
+          "exp_r_per_week_all": 0.411,
+          "exp_r_per_week_bull": 0.516,
+          "exp_r_per_month_all": 1.79,
+          "pct_pos_weeks_active": 0.7898,
+          "hold_h_median": 28.4,
+          "hold_h_mean": 43.6,
+          "hold_h_p90": 102.1,
+          "max_concurrent": 12,
+          "p90_conc_at_entry": 8,
+          "p95_conc_at_entry": 9,
+          "avg_conc_calendar": 1.36,
+          "avg_conc_when_open": 3.11,
+          "pct_time_in_market": 0.437,
+          "pct_time_4plus_open": 0.138,
+          "pct_time_7plus_open": 0.0552
+        },
+        "y9_18_26": {
+          "n_trades": 2241,
+          "n_weeks_total": 463,
+          "n_weeks_bull": 340,
+          "n_weeks_bear": 123,
+          "pct_weeks_bull": 0.7343,
+          "avg_per_week_all": 4.84,
+          "avg_per_week_bull": 6.42,
+          "avg_per_week_bear": 0.48,
+          "avg_per_month_all": 21.0,
+          "pct_zero_weeks_all": 0.3564,
+          "pct_zero_weeks_bull": 0.1471,
+          "wk_quantiles_all": {
+            "p10": 0,
+            "p25": 0,
+            "p50": 2,
+            "p75": 8,
+            "p90": 13,
+            "max": 28
+          },
+          "wk_quantiles_bull": {
+            "p10": 0,
+            "p25": 1,
+            "p50": 5,
+            "p75": 10,
+            "p90": 15,
+            "max": 28
+          },
+          "exp_r_per_week_all": 0.439,
+          "exp_r_per_week_bull": 0.617,
+          "exp_r_per_month_all": 1.91,
+          "pct_pos_weeks_active": 0.7785,
+          "hold_h_median": 24.0,
+          "hold_h_mean": 41.3,
+          "hold_h_p90": 96.0,
+          "max_concurrent": 12,
+          "p90_conc_at_entry": 8,
+          "p95_conc_at_entry": 9,
+          "avg_conc_calendar": 1.19,
+          "avg_conc_when_open": 3.01,
+          "pct_time_in_market": 0.3958,
+          "pct_time_4plus_open": 0.1227,
+          "pct_time_7plus_open": 0.0432
+        },
+        "recent_25_26": {
+          "n_trades": 583,
+          "n_weeks_total": 98,
+          "n_weeks_bull": 94,
+          "n_weeks_bear": 4,
+          "pct_weeks_bull": 0.9592,
+          "avg_per_week_all": 5.95,
+          "avg_per_week_bull": 6.2,
+          "avg_per_week_bear": 0.0,
+          "avg_per_month_all": 25.8,
+          "pct_zero_weeks_all": 0.1939,
+          "pct_zero_weeks_bull": 0.1596,
+          "wk_quantiles_all": {
+            "p10": 0,
+            "p25": 1,
+            "p50": 4,
+            "p75": 9,
+            "p90": 14,
+            "max": 23
+          },
+          "wk_quantiles_bull": {
+            "p10": 0,
+            "p25": 2,
+            "p50": 5,
+            "p75": 10,
+            "p90": 14,
+            "max": 23
+          },
+          "exp_r_per_week_all": 0.474,
+          "exp_r_per_week_bull": 0.494,
+          "exp_r_per_month_all": 2.06,
+          "pct_pos_weeks_active": 0.7848,
+          "hold_h_median": 24.7,
+          "hold_h_mean": 42.0,
+          "hold_h_p90": 99.0,
+          "max_concurrent": 11,
+          "p90_conc_at_entry": 8,
+          "p95_conc_at_entry": 9,
+          "avg_conc_calendar": 1.5,
+          "avg_conc_when_open": 3.02,
+          "pct_time_in_market": 0.4963,
+          "pct_time_4plus_open": 0.1553,
+          "pct_time_7plus_open": 0.0508
+        }
+      },
+      "FULL-15+U3": {
+        "test_22_26": {
+          "n_trades": 1143,
+          "n_weeks_total": 254,
+          "n_weeks_bull": 202,
+          "n_weeks_bear": 52,
+          "pct_weeks_bull": 0.7953,
+          "avg_per_week_all": 4.5,
+          "avg_per_week_bull": 5.53,
+          "avg_per_week_bear": 0.48,
+          "avg_per_month_all": 19.6,
+          "pct_zero_weeks_all": 0.4252,
+          "pct_zero_weeks_bull": 0.2921,
+          "wk_quantiles_all": {
+            "p10": 0,
+            "p25": 0,
+            "p50": 2,
+            "p75": 8,
+            "p90": 13,
+            "max": 24
+          },
+          "wk_quantiles_bull": {
+            "p10": 0,
+            "p25": 0,
+            "p50": 3,
+            "p75": 10,
+            "p90": 13,
+            "max": 24
+          },
+          "exp_r_per_week_all": 0.376,
+          "exp_r_per_week_bull": 0.477,
+          "exp_r_per_month_all": 1.63,
+          "pct_pos_weeks_active": 0.8014,
+          "hold_h_median": 26.0,
+          "hold_h_mean": 43.1,
+          "hold_h_p90": 103.0,
+          "max_concurrent": 12,
+          "p90_conc_at_entry": 8,
+          "p95_conc_at_entry": 9,
+          "avg_conc_calendar": 1.16,
+          "avg_conc_when_open": 3.25,
+          "pct_time_in_market": 0.3561,
+          "pct_time_4plus_open": 0.1192,
+          "pct_time_7plus_open": 0.048
+        },
+        "y9_18_26": {
+          "n_trades": 1954,
+          "n_weeks_total": 463,
+          "n_weeks_bull": 340,
+          "n_weeks_bear": 123,
+          "pct_weeks_bull": 0.7343,
+          "avg_per_week_all": 4.22,
+          "avg_per_week_bull": 5.57,
+          "avg_per_week_bear": 0.48,
+          "avg_per_month_all": 18.3,
+          "pct_zero_weeks_all": 0.4557,
+          "pct_zero_weeks_bull": 0.2824,
+          "wk_quantiles_all": {
+            "p10": 0,
+            "p25": 0,
+            "p50": 1,
+            "p75": 8,
+            "p90": 13,
+            "max": 24
+          },
+          "wk_quantiles_bull": {
+            "p10": 0,
+            "p25": 0,
+            "p50": 4,
+            "p75": 10,
+            "p90": 14,
+            "max": 24
+          },
+          "exp_r_per_week_all": 0.414,
+          "exp_r_per_week_bull": 0.601,
+          "exp_r_per_month_all": 1.8,
+          "pct_pos_weeks_active": 0.7976,
+          "hold_h_median": 24.0,
+          "hold_h_mean": 41.3,
+          "hold_h_p90": 96.0,
+          "max_concurrent": 12,
+          "p90_conc_at_entry": 8,
+          "p95_conc_at_entry": 9,
+          "avg_conc_calendar": 1.04,
+          "avg_conc_when_open": 3.15,
+          "pct_time_in_market": 0.3289,
+          "pct_time_4plus_open": 0.1104,
+          "pct_time_7plus_open": 0.0391
+        },
+        "recent_25_26": {
+          "n_trades": 529,
+          "n_weeks_total": 98,
+          "n_weeks_bull": 94,
+          "n_weeks_bear": 4,
+          "pct_weeks_bull": 0.9592,
+          "avg_per_week_all": 5.4,
+          "avg_per_week_bull": 5.63,
+          "avg_per_week_bear": 0.0,
+          "avg_per_month_all": 23.5,
+          "pct_zero_weeks_all": 0.3061,
+          "pct_zero_weeks_bull": 0.2766,
+          "wk_quantiles_all": {
+            "p10": 0,
+            "p25": 0,
+            "p50": 3,
+            "p75": 9,
+            "p90": 14,
+            "max": 19
+          },
+          "wk_quantiles_bull": {
+            "p10": 0,
+            "p25": 0,
+            "p50": 4,
+            "p75": 9,
+            "p90": 14,
+            "max": 19
+          },
+          "exp_r_per_week_all": 0.478,
+          "exp_r_per_week_bull": 0.498,
+          "exp_r_per_month_all": 2.08,
+          "pct_pos_weeks_active": 0.8088,
+          "hold_h_median": 24.7,
+          "hold_h_mean": 42.5,
+          "hold_h_p90": 102.0,
+          "max_concurrent": 11,
+          "p90_conc_at_entry": 8,
+          "p95_conc_at_entry": 9,
+          "avg_conc_calendar": 1.37,
+          "avg_conc_when_open": 3.13,
+          "pct_time_in_market": 0.4393,
+          "pct_time_4plus_open": 0.1419,
+          "pct_time_7plus_open": 0.0475
+        }
+      },
+      "FULL-15+U12+U3": {
+        "test_22_26": {
+          "n_trades": 1143,
+          "n_weeks_total": 254,
+          "n_weeks_bull": 202,
+          "n_weeks_bear": 52,
+          "pct_weeks_bull": 0.7953,
+          "avg_per_week_all": 4.5,
+          "avg_per_week_bull": 5.53,
+          "avg_per_week_bear": 0.48,
+          "avg_per_month_all": 19.6,
+          "pct_zero_weeks_all": 0.4252,
+          "pct_zero_weeks_bull": 0.2921,
+          "wk_quantiles_all": {
+            "p10": 0,
+            "p25": 0,
+            "p50": 2,
+            "p75": 8,
+            "p90": 13,
+            "max": 24
+          },
+          "wk_quantiles_bull": {
+            "p10": 0,
+            "p25": 0,
+            "p50": 3,
+            "p75": 10,
+            "p90": 13,
+            "max": 24
+          },
+          "exp_r_per_week_all": 0.379,
+          "exp_r_per_week_bull": 0.476,
+          "exp_r_per_month_all": 1.65,
+          "pct_pos_weeks_active": 0.7945,
+          "hold_h_median": 25.4,
+          "hold_h_mean": 42.8,
+          "hold_h_p90": 102.0,
+          "max_concurrent": 12,
+          "p90_conc_at_entry": 8,
+          "p95_conc_at_entry": 9,
+          "avg_conc_calendar": 1.15,
+          "avg_conc_when_open": 3.25,
+          "pct_time_in_market": 0.3528,
+          "pct_time_4plus_open": 0.1179,
+          "pct_time_7plus_open": 0.0476
+        },
+        "y9_18_26": {
+          "n_trades": 1954,
+          "n_weeks_total": 463,
+          "n_weeks_bull": 340,
+          "n_weeks_bear": 123,
+          "pct_weeks_bull": 0.7343,
+          "avg_per_week_all": 4.22,
+          "avg_per_week_bull": 5.57,
+          "avg_per_week_bear": 0.48,
+          "avg_per_month_all": 18.3,
+          "pct_zero_weeks_all": 0.4557,
+          "pct_zero_weeks_bull": 0.2824,
+          "wk_quantiles_all": {
+            "p10": 0,
+            "p25": 0,
+            "p50": 1,
+            "p75": 8,
+            "p90": 13,
+            "max": 24
+          },
+          "wk_quantiles_bull": {
+            "p10": 0,
+            "p25": 0,
+            "p50": 4,
+            "p75": 10,
+            "p90": 14,
+            "max": 24
+          },
+          "exp_r_per_week_all": 0.423,
+          "exp_r_per_week_bull": 0.594,
+          "exp_r_per_month_all": 1.84,
+          "pct_pos_weeks_active": 0.7857,
+          "hold_h_median": 24.0,
+          "hold_h_mean": 40.7,
+          "hold_h_p90": 96.0,
+          "max_concurrent": 12,
+          "p90_conc_at_entry": 8,
+          "p95_conc_at_entry": 9,
+          "avg_conc_calendar": 1.02,
+          "avg_conc_when_open": 3.16,
+          "pct_time_in_market": 0.3235,
+          "pct_time_4plus_open": 0.1086,
+          "pct_time_7plus_open": 0.0389
+        },
+        "recent_25_26": {
+          "n_trades": 529,
+          "n_weeks_total": 98,
+          "n_weeks_bull": 94,
+          "n_weeks_bear": 4,
+          "pct_weeks_bull": 0.9592,
+          "avg_per_week_all": 5.4,
+          "avg_per_week_bull": 5.63,
+          "avg_per_week_bear": 0.0,
+          "avg_per_month_all": 23.5,
+          "pct_zero_weeks_all": 0.3061,
+          "pct_zero_weeks_bull": 0.2766,
+          "wk_quantiles_all": {
+            "p10": 0,
+            "p25": 0,
+            "p50": 3,
+            "p75": 9,
+            "p90": 14,
+            "max": 19
+          },
+          "wk_quantiles_bull": {
+            "p10": 0,
+            "p25": 0,
+            "p50": 4,
+            "p75": 9,
+            "p90": 14,
+            "max": 19
+          },
+          "exp_r_per_week_all": 0.446,
+          "exp_r_per_week_bull": 0.465,
+          "exp_r_per_month_all": 1.94,
+          "pct_pos_weeks_active": 0.7941,
+          "hold_h_median": 24.6,
+          "hold_h_mean": 42.1,
+          "hold_h_p90": 101.6,
+          "max_concurrent": 11,
+          "p90_conc_at_entry": 8,
+          "p95_conc_at_entry": 9,
+          "avg_conc_calendar": 1.36,
+          "avg_conc_when_open": 3.16,
+          "pct_time_in_market": 0.4306,
+          "pct_time_4plus_open": 0.1412,
+          "pct_time_7plus_open": 0.0475
+        }
+      },
+      "FULL-16_v1": {
+        "test_22_26": {
+          "n_trades": 1406,
+          "n_weeks_total": 254,
+          "n_weeks_bull": 202,
+          "n_weeks_bear": 52,
+          "pct_weeks_bull": 0.7953,
+          "avg_per_week_all": 5.54,
+          "avg_per_week_bull": 6.84,
+          "avg_per_week_bear": 0.48,
+          "avg_per_month_all": 24.1,
+          "pct_zero_weeks_all": 0.3031,
+          "pct_zero_weeks_bull": 0.1386,
+          "wk_quantiles_all": {
+            "p10": 0,
+            "p25": 0,
+            "p50": 3,
+            "p75": 9,
+            "p90": 14,
+            "max": 28
+          },
+          "wk_quantiles_bull": {
+            "p10": 0,
+            "p25": 2,
+            "p50": 5,
+            "p75": 10,
+            "p90": 15,
+            "max": 28
+          },
+          "exp_r_per_week_all": 0.432,
+          "exp_r_per_week_bull": 0.547,
+          "exp_r_per_month_all": 1.88,
+          "pct_pos_weeks_active": 0.8023,
+          "hold_h_median": 30.0,
+          "hold_h_mean": 45.8,
+          "hold_h_p90": 111.5,
+          "max_concurrent": 12,
+          "p90_conc_at_entry": 9,
+          "p95_conc_at_entry": 10,
+          "avg_conc_calendar": 1.51,
+          "avg_conc_when_open": 3.27,
+          "pct_time_in_market": 0.4613,
+          "pct_time_4plus_open": 0.158,
+          "pct_time_7plus_open": 0.0628
+        },
+        "y9_18_26": {
+          "n_trades": 2369,
+          "n_weeks_total": 463,
+          "n_weeks_bull": 340,
+          "n_weeks_bear": 123,
+          "pct_weeks_bull": 0.7343,
+          "avg_per_week_all": 5.12,
+          "avg_per_week_bull": 6.79,
+          "avg_per_week_bear": 0.5,
+          "avg_per_month_all": 22.2,
+          "pct_zero_weeks_all": 0.3542,
+          "pct_zero_weeks_bull": 0.1441,
+          "wk_quantiles_all": {
+            "p10": 0,
+            "p25": 0,
+            "p50": 3,
+            "p75": 9,
+            "p90": 14,
+            "max": 31
+          },
+          "wk_quantiles_bull": {
+            "p10": 0,
+            "p25": 1,
+            "p50": 5,
+            "p75": 11,
+            "p90": 15,
+            "max": 31
+          },
+          "exp_r_per_week_all": 0.467,
+          "exp_r_per_week_bull": 0.675,
+          "exp_r_per_month_all": 2.03,
+          "pct_pos_weeks_active": 0.7926,
+          "hold_h_median": 26.9,
+          "hold_h_mean": 43.8,
+          "hold_h_p90": 105.6,
+          "max_concurrent": 12,
+          "p90_conc_at_entry": 8,
+          "p95_conc_at_entry": 9,
+          "avg_conc_calendar": 1.33,
+          "avg_conc_when_open": 3.16,
+          "pct_time_in_market": 0.4217,
+          "pct_time_4plus_open": 0.1411,
+          "pct_time_7plus_open": 0.0501
+        },
+        "recent_25_26": {
+          "n_trades": 620,
+          "n_weeks_total": 98,
+          "n_weeks_bull": 94,
+          "n_weeks_bear": 4,
+          "pct_weeks_bull": 0.9592,
+          "avg_per_week_all": 6.33,
+          "avg_per_week_bull": 6.6,
+          "avg_per_week_bear": 0.0,
+          "avg_per_month_all": 27.5,
+          "pct_zero_weeks_all": 0.1837,
+          "pct_zero_weeks_bull": 0.1489,
+          "wk_quantiles_all": {
+            "p10": 0,
+            "p25": 1,
+            "p50": 4,
+            "p75": 10,
+            "p90": 15,
+            "max": 25
+          },
+          "wk_quantiles_bull": {
+            "p10": 0,
+            "p25": 2,
+            "p50": 5,
+            "p75": 10,
+            "p90": 15,
+            "max": 25
+          },
+          "exp_r_per_week_all": 0.527,
+          "exp_r_per_week_bull": 0.55,
+          "exp_r_per_month_all": 2.29,
+          "pct_pos_weeks_active": 0.8125,
+          "hold_h_median": 28.8,
+          "hold_h_mean": 44.6,
+          "hold_h_p90": 107.2,
+          "max_concurrent": 11,
+          "p90_conc_at_entry": 8,
+          "p95_conc_at_entry": 9,
+          "avg_conc_calendar": 1.69,
+          "avg_conc_when_open": 3.1,
+          "pct_time_in_market": 0.5443,
+          "pct_time_4plus_open": 0.1793,
+          "pct_time_7plus_open": 0.0602
+        }
+      }
+    }
+  }
+}
