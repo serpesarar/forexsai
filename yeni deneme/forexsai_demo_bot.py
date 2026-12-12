@@ -2370,11 +2370,24 @@ def check_channel_reversion(forexsai_sym: str, cfg: dict) -> None:
     open_trade(scope_key, forexsai_sym, mt5_symbol, direction, cfg, [model], magic=cr_magic)
 
 
-_vix_cache = {"t": 0.0, "v": None}
+_vix_cache = {"t": 0.0, "v": None, "as_of": None, "src": None}
+# 2026-12-12 VA-06: VIXREG yönü 18,4 eşiğinden seçilir; bayat VIX eşik çevresinde yönü ters seçiyordu
+# (canlı 6 SELL −2.403 $, saatlik VIX ≥18,4 iken bot <18,4 görmüş). Backend künyesi (as_of) ile yaş ölçülür;
+# VIX_MAX_AGE_MIN'den eskiyse VIXREG o turu atlar. Künye yoksa (eski backend) koruma devre dışı, bir kez loglanır.
+VIX_MAX_AGE_MIN_DEFAULT = 20.0     # backend yoklaması 5 dk + bot önbelleği 10 dk = olağan tavan 15 dk
+VIX_STALE_LOG_EVERY_S = 600.0
+_vix_stale_log = {"t": 0.0, "unknown_logged": False}
+
+
+def _parse_iso_epoch(v) -> float | None:
+    try:
+        return datetime.fromisoformat(str(v).replace("Z", "+00:00")).timestamp() if v else None
+    except (TypeError, ValueError):
+        return None
 
 
 def get_vix() -> float | None:
-    """Canlı VIX (backend /api/macro-gauges, günlük). 10dk cache."""
+    """Canlı VIX (backend /api/macro-gauges). VIX_CACHE_SEC önbellek; künye `_vix_cache`'te."""
     now = time.time()
     if _vix_cache["v"] is not None and now - _vix_cache["t"] < config.VIX_CACHE_SEC:
         return _vix_cache["v"]
@@ -2383,11 +2396,40 @@ def get_vix() -> float | None:
         if r.status_code == 200:
             for g in r.json().get("gauges", []):
                 if g.get("key") == "vix" and g.get("value") is not None:
-                    _vix_cache["t"] = now; _vix_cache["v"] = float(g["value"])
+                    _vix_cache.update(t=now, v=float(g["value"]), as_of=_parse_iso_epoch(g.get("as_of")),
+                                      src=g.get("source"))
                     return _vix_cache["v"]
     except Exception as e:
         log.warning("VIX alınamadı: %s", e)
     return _vix_cache["v"]
+
+
+def get_vix_age_min() -> float | None:
+    """Elimizdeki VIX değerinin yaşı (dk) — backend'in değeri aldığı andan bu yana. Bilinmiyorsa None."""
+    if _vix_cache["v"] is None or _vix_cache["as_of"] is None:
+        return None
+    return max(0.0, (time.time() - float(_vix_cache["as_of"])) / 60.0)
+
+
+def _vix_stale_blocks() -> bool:
+    """VIXREG için VIX bayat mı? True → bu tur atlanır. Künye yoksa fail-open."""
+    if not getattr(config, "VIX_STALE_GUARD", True):
+        return False
+    age = get_vix_age_min()
+    if age is None:
+        if not _vix_stale_log["unknown_logged"]:
+            _vix_stale_log["unknown_logged"] = True
+            log.warning("vix-regime — VIX tazeliği bilinmiyor (backend künyesi yok), bayatlık koruması devre dışı")
+        return False
+    lim = float(getattr(config, "VIX_MAX_AGE_MIN", VIX_MAX_AGE_MIN_DEFAULT))
+    if age <= lim:
+        return False
+    now = time.time()
+    if now - _vix_stale_log["t"] >= VIX_STALE_LOG_EVERY_S:
+        _vix_stale_log["t"] = now
+        log.warning("vix-regime — VIX bayat (%.0f dk > %.0f, kaynak %s, değer %.2f), tur atlandı",
+                    age, lim, _vix_cache.get("src"), _vix_cache["v"])
+    return True
 
 
 
@@ -2623,6 +2665,8 @@ def check_vix_regime() -> None:
     vix = get_vix()
     if vix is None:
         log.warning("vix-regime — VIX yok, atlandı"); return
+    if _vix_stale_blocks():
+        return
     favored = "BUY" if vix >= config.VIX_REGIME_THRESHOLD else "SELL"
     if (forexsai_sym, favored) in getattr(config, "BLOCKED_SYMBOL_DIRECTIONS", set()):
         return
@@ -2748,6 +2792,7 @@ def main():
                    ("VIXREG_SL_ATR_ENABLED", True), ("VIXREG_SL_ATR_MULT", 2.0),
                    ("VIXREG_SL_MIN", 60.0), ("VIXREG_SL_MAX", 200.0),
                    ("VIXREG_BACKEND_VETO", False), ("CHREV_BACKEND_VETO", False),
+                   ("VIX_STALE_GUARD", True), ("VIX_MAX_AGE_MIN", VIX_MAX_AGE_MIN_DEFAULT),
                    ("DAYCOMBO_ENABLED", True), ("DAYCOMBO_TP", 80.0),
                    ("DAYCOMBO_SL", 110.0), ("DAYCOMBO_VOL_BRACKET", True),
                    ("DAYCOMBO_VOL_K", 2.5),

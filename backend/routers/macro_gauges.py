@@ -163,6 +163,7 @@ def _build_vix() -> Dict[str, Any]:
     else:
         level, color = "PANIC", "#dc2626"
 
+    meta = macro.get_vix_meta()
     out.update({
         "status": "live",
         "value": round(last, 2),
@@ -170,6 +171,11 @@ def _build_vix() -> Dict[str, Any]:
         "level": level,
         "color": color,
         "tooltip": _vix_tooltip(last),
+        # Tazelik künyesi (VA-06): bot VIXREG'i bayat değerle açmasın diye.
+        "source": meta.get("source"),
+        "as_of": meta.get("as_of"),
+        "bar_ts": meta.get("bar_ts"),
+        "age_s": meta.get("age_s"),
     })
     return out
 

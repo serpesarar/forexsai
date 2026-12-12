@@ -123,6 +123,38 @@ LIVE_VIX_MAX_AGE_S = 900     # 15dk'dan eski → canlı sayma, yfinance'e bırak
 LIVE_VIX_POLL_S = 60
 _live_vix: dict = {"value": None, "ts": 0.0}
 
+# ── VIX tazelik künyesi (2026-12-12, VA-06) ──
+# Bellekteki VIX son kapanışını EN SON kim yazdıysa onun zamanı + kaynağı. Bot VIXREG yönü
+# 18,4 eşiğinden seçtiği için değerin yaşını bilmeli: Pepperstone kaydedicisi 11-03'ten beri
+# yazmıyordu, değer saatlik yfinance yenilemesinden geliyordu (≤60 dk bayat) ve eşik çevresinde
+# yön ters seçiliyordu (canlı 6 SELL −2.403 $). Canlı yoksa yfinance 1m 5 dk'da bir yoklanır.
+YF_VIX_POLL_S = 300
+_vix_meta: dict = {"value": None, "fetched_ts": 0.0, "bar_ts": None, "source": None}
+
+
+def _set_vix_meta(value: float, source: str, bar_ts: Optional[datetime] = None) -> None:
+    _vix_meta.update(value=float(value), fetched_ts=datetime.now(timezone.utc).timestamp(),
+                     bar_ts=bar_ts.isoformat() if bar_ts is not None else None, source=source)
+
+
+def get_vix_meta() -> dict:
+    """Bellekteki VIX değerinin künyesi: value, source, as_of (ISO, alındığı an), bar_ts, age_s."""
+    ts = float(_vix_meta.get("fetched_ts") or 0.0)
+    if ts <= 0:
+        return {"value": None, "source": None, "as_of": None, "bar_ts": None, "age_s": None}
+    now = datetime.now(timezone.utc).timestamp()
+    return {"value": _vix_meta["value"], "source": _vix_meta["source"],
+            "as_of": datetime.fromtimestamp(ts, timezone.utc).isoformat(),
+            "bar_ts": _vix_meta["bar_ts"], "age_s": round(now - ts, 1)}
+
+
+def _read_yf_vix_quote() -> Optional[tuple[float, datetime]]:
+    """yfinance ^VIX son 1m kapanışı (+ bar zamanı). Başarısızsa None — hiçbir şeyi bozmaz."""
+    df = _df_from_yf(TICKERS.get("VIX", "^VIX"), "1d", "1m")
+    if df is None or df.empty:
+        return None
+    return float(df["close"].iloc[-1]), df.index[-1].to_pydatetime()
+
 
 def _read_live_vix() -> Optional[float]:
     import os
@@ -162,6 +194,13 @@ async def _live_vix_loop() -> None:
             if v is not None:
                 _live_vix.update(value=v, ts=datetime.now(timezone.utc).timestamp())
                 _inject_live_vix(v)
+                _set_vix_meta(v, "pepperstone_live")
+            elif (datetime.now(timezone.utc).timestamp() - float(_vix_meta.get("fetched_ts") or 0.0)
+                  >= YF_VIX_POLL_S):
+                q = await loop.run_in_executor(None, _read_yf_vix_quote)
+                if q is not None:
+                    _inject_live_vix(q[0])
+                    _set_vix_meta(q[0], "yfinance_1m", bar_ts=q[1])
         except Exception as e:
             logger.warning(f"[macro] live VIX loop error: {e}")
         await asyncio.sleep(LIVE_VIX_POLL_S)
@@ -214,6 +253,11 @@ async def _refresh_once() -> None:
             if d1 is not None and not d1.empty:
                 _history_d1[name] = d1
             _last_refresh[name] = datetime.now(timezone.utc)
+            if name == "VIX":
+                src = d1 if d1 is not None and not d1.empty else h1
+                if src is not None and not src.empty:
+                    _set_vix_meta(float(src["close"].iloc[-1]), "yfinance_refresh",
+                                  bar_ts=src.index[-1].to_pydatetime())
             logger.info(f"[macro] {name}: H1={len(h1) if h1 is not None else 0}  "
                         f"D1={len(d1) if d1 is not None else 0}")
         except Exception as e:
