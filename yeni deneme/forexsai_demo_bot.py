@@ -386,6 +386,7 @@ def _bot_magics() -> set:
 # DAYCOMBO 0.2 → kutudaki LOT_SIZE=5 ile 1.0 lot (kullanıcı kararı 2026-07-28:
 # canlı ama düşük lot; n≥30 işlem doğrulaması sonrası artırılır).
 SCOPE_LOT_FACTOR_DEFAULT = {"NDX.INDX:BUY:DAYCOMBO": 0.2}
+MIN_ORDER_LOT = 0.01   # altı → emir gönderilmez (çarpan 0 = scope gölgede)
 
 
 def scope_lot(scope_key: str) -> float:
@@ -1028,6 +1029,14 @@ def open_trade(scope_key: str, forexsai_sym: str, mt5_symbol: str,
 
     line = (f"{scope_key} | {mt5_symbol} {direction} @ {price} "
             f"TP={tp} SL={sl} lot={volume} (oy: {','.join(voters)})")
+
+    # 2026-12-12 RB-01: SCOPE_LOT_FACTOR=0 → scope GÖLGEDE (emir yok, kayıt var).
+    # Korumasız hâlde 0 lot order_send'e gidip broker reddi (10014) üretiyordu.
+    if volume < MIN_ORDER_LOT:
+        log.info("[GÖLGE lot=0] Açardım → %s", line)
+        _log_trade("LOT_ZERO_SHADOW", scope_key, mt5_symbol, direction, price, tp, sl,
+                   voters, "scope_lot=0")
+        return
 
     if not config.LIVE_TRADING:
         log.info("[GÖZLEM] Açardım → %s", line)
