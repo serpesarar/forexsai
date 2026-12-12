@@ -220,17 +220,45 @@ def fetch_spread(fx_sym: str) -> float | None:
     return None
 
 
+# 2026-12-12 VA-07 / defter E190: Pepperstone `VIX` vadeli tabanlı CFD'dir, spot DEĞİL (spot'tan −3…+1,6 farklı).
+# 18,4 eşiği (vix_regime, D4, regime_meter) spot ölçeğinde kalibre edildi; ham Pepperstone değeri eşik çevresinde
+# rejimi %36 ters veriyordu. VIX artık backend'in spot tahmininden okunur (Yahoo spot + β·ΔPepperstone).
+# Backend erişilemez/bayatsa VIX YOK sayılır (yön bağlamı verilmez) — ham vadeli değere geri düşülmez.
+VIX_BACKEND_DEFAULT = "https://upbeat-flow-production.up.railway.app"
+VIX_MAX_AGE_S = 1200
+VIX_CACHE_S = 60
+_vix_cache: dict = {"t": 0.0, "v": None, "src": "none"}
+
+
+def _vix_from_backend() -> tuple[float | None, str]:
+    import requests
+    base = getattr(config, "FOREXSAI_API", VIX_BACKEND_DEFAULT).rstrip("/")
+    r = requests.get(base + "/api/macro-gauges", timeout=10)
+    if r.status_code != 200:
+        return None, "none"
+    g = next((x for x in r.json().get("gauges", []) if x.get("key") == "vix"), None)
+    if not g or g.get("value") is None or not g.get("as_of"):
+        return None, "none"
+    age = time.time() - datetime.fromisoformat(str(g["as_of"]).replace("Z", "+00:00")).timestamp()
+    if age > VIX_MAX_AGE_S:
+        print(f"  ⚠️ backend VIX bayat ({age / 60:.0f} dk) — VIX bağlamı yok")
+        return None, "none"
+    return float(g["value"]), ("spot_nowcast" if g.get("source") == "nowcast_pep_yahoo" else "spot_yahoo")
+
+
 def fetch_vix() -> tuple[float | None, str]:
-    """VIX'i Pepperstone MT5'ten DOĞRUDAN oku — canlı 24h, gerçek-zamanlı (poller/yfinance/dosya YOK)."""
-    if not _HAS_MT5 or not _VIX_SYM:
-        return None, "none"
-    tick = mt5.symbol_info_tick(_VIX_SYM)
-    if tick is None:
-        return None, "none"
-    for v in (getattr(tick, "last", 0.0), getattr(tick, "bid", 0.0), getattr(tick, "ask", 0.0)):
-        if v and v > 0:
-            return float(v), "pepperstone"
-    return None, "none"
+    """Spot ölçekli VIX (backend /api/macro-gauges). Kaynak: spot_nowcast (gerçek zamanlıya yakın) |
+    spot_yahoo (≈15 dk gecikmeli spot) | none."""
+    now = time.time()
+    if now - _vix_cache["t"] < VIX_CACHE_S:
+        return _vix_cache["v"], _vix_cache["src"]
+    try:
+        v, src = _vix_from_backend()
+    except Exception as e:
+        print(f"  ⚠️ backend VIX alınamadı: {e}")
+        v, src = None, "none"
+    _vix_cache.update(t=now, v=v, src=src)
+    return v, src
 
 
 # ── Bağlam + durum ───────────────────────────────────────────────────────────
@@ -433,7 +461,7 @@ def build_situation(symbol: str, bars: list[dict], vix, positions: dict, now: da
             directions[d]["live_drift"] = ld    # rejim-flip nöbetçisi (rolling canlı WR)
     if not interesting:
         return None
-    live_24h = (vix_source == "pepperstone")     # Pepperstone MT5 futures 24h canlı → RTH-kapısı yok
+    live_24h = (vix_source == "spot_nowcast")    # spot tahmini Pepperstone ile her dakika ilerler → RTH-kapısı yok
     fav, label = vix_regime(vix, now, live_24h=live_24h)
     return {"symbol": symbol,
             "price": float(bars[-1]["close"]),       # entry referansı (outcome tracking)
@@ -443,7 +471,8 @@ def build_situation(symbol: str, bars: list[dict], vix, positions: dict, now: da
                     "fresh": label in ("stress", "calm"),   # off-hours/neutral → False, Opus güvenmesin
                     "note": ("US RTH kapalı, ^VIX donuk — yön bağlamına güvenme" if label == "stale_offhours"
                              else "eşik bıçak-sırtı — yön belirsiz" if label == "neutral_band"
-                             else "Pepperstone canlı 24h (futures, ~spot)" if vix_source == "pepperstone" else "")},
+                             else "spot tahmini (Yahoo spot + Pepperstone hareketi)" if vix_source == "spot_nowcast"
+                             else "Yahoo spot ≈15 dk gecikmeli" if vix_source == "spot_yahoo" else "")},
             "context": _context(positions, now, symbol),
             "directions": directions}
 

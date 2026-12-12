@@ -7,7 +7,11 @@ Windows'ta Pepperstone terminalinin yanında çalışır, VIX'i her 60s okuyup S
 TÜM VIX-modellerine (bot VIX-regime scope, meta engine Layer4b, scheduler vol-sizing)
 dağıtır. Recorder kapalıysa backend yfinance'e düşer — hiçbir şey kırılmaz.
 
-NOT: decider (run_decider) VIX'i zaten kendi Pepperstone bağlantısından okur; bu recorder
+⚠️ 2026-12-12 (VA-07/E190): Pepperstone VIX vadeli tabanlı CFD, spot DEĞİL. Satır `VIX_PEP_FUT`; backend bunu yalnız
+Yahoo spot'unu ileri taşımak için kullanır. Görev artık `yeni deneme/data_recorder.py` içinde (izlenen süreç) —
+bu betiği ayrıca çalıştırmak gerekmez.
+
+NOT (eski): decider VIX'i kendi Pepperstone bağlantısından okurdu; bu recorder
 AYRI amaç → BULUT sistemini beslemek. İkisi de salt-okuma, aynı terminali paylaşabilir.
 
 KURULUM (Windows):
@@ -61,8 +65,8 @@ def upsert_supabase(value: float, symbol: str) -> bool:
             f"{url.rstrip('/')}/rest/v1/vix_live",
             headers={"apikey": key, "Authorization": f"Bearer {key}",
                      "Content-Type": "application/json", "Prefer": "resolution=merge-duplicates"},
-            json={"symbol": "VIX", "value": round(value, 4),
-                  "ts_utc": datetime.now(timezone.utc).isoformat(), "source": f"pepperstone:{symbol}"},
+            json={"symbol": "VIX_PEP_FUT", "value": round(value, 4),
+                  "ts_utc": datetime.now(timezone.utc).isoformat(), "source": f"pepperstone:{symbol}:futures_cfd"},
             timeout=10)
         if r.status_code in (200, 201, 204):
             return True

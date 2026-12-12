@@ -2371,9 +2371,10 @@ def check_channel_reversion(forexsai_sym: str, cfg: dict) -> None:
 
 
 _vix_cache = {"t": 0.0, "v": None, "as_of": None, "src": None}
-# 2026-12-12 VA-06: VIXREG yönü 18,4 eşiğinden seçilir; bayat VIX eşik çevresinde yönü ters seçiyordu
-# (canlı 6 SELL −2.403 $, saatlik VIX ≥18,4 iken bot <18,4 görmüş). Backend künyesi (as_of) ile yaş ölçülür;
+# 2026-12-12 VA-06/07: VIXREG yönü 18,4 eşiğinden seçilir. Backend künyesi (as_of) ile yaş ölçülür;
 # VIX_MAX_AGE_MIN'den eskiyse VIXREG o turu atlar. Künye yoksa (eski backend) koruma devre dışı, bir kez loglanır.
+# Değer artık spot ölçekli tahmin (Yahoo spot + β·ΔPepperstone). Temmuz'daki 6 kayıplı SELL'in nedeni bayatlık
+# değil, eskiden ham Pepperstone vadeli VIX'in eşiğe verilmesiydi (defter E190).
 VIX_MAX_AGE_MIN_DEFAULT = 20.0     # backend yoklaması 5 dk + bot önbelleği 10 dk = olağan tavan 15 dk
 VIX_STALE_LOG_EVERY_S = 600.0
 _vix_stale_log = {"t": 0.0, "unknown_logged": False}

@@ -176,6 +176,7 @@ def _build_vix() -> Dict[str, Any]:
         "as_of": meta.get("as_of"),
         "bar_ts": meta.get("bar_ts"),
         "age_s": meta.get("age_s"),
+        "nowcast": meta.get("nowcast"),
     })
     return out
 

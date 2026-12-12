@@ -587,6 +587,44 @@ def record_chart_symbols(client, chart_resolved: dict, chart_last_seen: dict) ->
     return written
 
 
+# ── Pepperstone VIX → Supabase vix_live (2026-12-12, VA-07) ──
+# Pepperstone `VIX` vadeli tabanlı CFD'dir, spot VIX DEĞİL (defter E190: spot'tan −3…+1,6 puan farklı).
+# Ham değeri ayrı etiketle yazar; backend bunu yalnız Yahoo spot'unu ileri taşımak için kullanır
+# (spot(t−15) + β·ΔPep). Eski `symbol='VIX'` satırı backend'de artık okunmaz.
+VIX_PEP_SYMBOL = "VIX"
+VIX_PEP_ROW = "VIX_PEP_FUT"
+VIX_PEP_SOURCE = "pepperstone:VIX:futures_cfd"
+VIX_PEP_MAX_TICK_AGE_S = 300      # daha eski tik (piyasa kapalı) yazılmaz
+
+
+def _vix_pep_value(tick) -> float | None:
+    bid, ask, last = (float(getattr(tick, k, 0.0) or 0.0) for k in ("bid", "ask", "last"))
+    if bid > 0 and ask >= bid:
+        return round((bid + ask) / 2.0, 4)
+    for v in (last, bid, ask):
+        if v > 0:
+            return v
+    return None
+
+
+def record_vix_live(client, vix_symbol: str | None) -> bool:
+    """Pepperstone VIX tikini `vix_live` VIX_PEP_FUT satırına yazar (ts_utc = tikin gerçek UTC zamanı)."""
+    if not vix_symbol or not getattr(config, "RECORDER_VIX_LIVE", True):
+        return False
+    tick = mt5.symbol_info_tick(vix_symbol)
+    if tick is None or not getattr(tick, "time", 0):
+        return False
+    t_utc = _utc_epoch(int(tick.time))
+    if time.time() - t_utc > VIX_PEP_MAX_TICK_AGE_S:
+        return False
+    v = _vix_pep_value(tick)
+    if v is None:
+        return False
+    client.table("vix_live").upsert({"symbol": VIX_PEP_ROW, "value": v, "ts_utc": _iso(int(tick.time)),
+                                     "source": VIX_PEP_SOURCE}).execute()
+    return True
+
+
 def resolve(mt5_symbol: str) -> str | None:
     if mt5.symbol_info(mt5_symbol) is not None:
         mt5.symbol_select(mt5_symbol, True)
@@ -634,6 +672,10 @@ def main():
         mt5.shutdown()
         sys.exit(2)
 
+    vix_pep = resolve(VIX_PEP_SYMBOL) if getattr(config, "RECORDER_VIX_LIVE", True) else None
+    log.info("ayar RECORDER_VIX_LIVE = %s (%s) — VIX sembolü %s",
+             getattr(config, "RECORDER_VIX_LIVE", True),
+             "config" if hasattr(config, "RECORDER_VIX_LIVE") else "varsayılan", vix_pep or "yok")
     link_state: dict = {"fails": 0}
     last_reconcile = 0.0          # 0 → ilk turda derin pencereyle uzlaştır (açılış backfill'inin gösterge boşlukları)
     try:
@@ -687,6 +729,10 @@ def main():
                 record_chart_symbols(client, chart_resolved, chart_last_seen)
             except Exception as e:
                 log.exception("chart_extra kayıt hata: %s", e)
+            try:
+                record_vix_live(client, vix_pep)
+            except Exception as e:
+                log.warning("vix_live yazılamadı: %s", e)
             if time.time() - last_reconcile >= RECONCILE_EVERY_S:
                 reconcile_all(client, resolved, deep=(last_reconcile == 0.0))
                 last_reconcile = time.time()

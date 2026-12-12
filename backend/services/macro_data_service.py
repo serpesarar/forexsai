@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+from collections import deque
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Optional
@@ -114,49 +115,63 @@ _started: bool = False
 _refresh_task: Optional[asyncio.Task] = None
 _refresh_lock = asyncio.Lock()
 
-# ── Canlı VIX override (Pepperstone → Supabase vix_live → buradaki TÜM VIX okuyucular) ──
-# Bulut backend yerel MT5'e bağlanamaz; vix_recorder.py Pepperstone VIX'i Supabase'e yazar,
-# bu döngü 60s'de okuyup in-memory VIX serisinin SON kapanışına basar → get_macro_dict /
-# get_snapshot / get_history hepsi canlı değeri döndürür (bot VIX-regime scope, meta Layer4b,
-# scheduler vol-sizing). Supabase boş/bayat/erişilemez → DOKUNMAZ, yfinance kalır (kırılmaz).
-LIVE_VIX_MAX_AGE_S = 900     # 15dk'dan eski → canlı sayma, yfinance'e bırak
+# ── Canlı VIX: spot tahmini (2026-12-12, VA-07 / defter E190) ──
+# Eski düzen Pepperstone `VIX`'i (vix_live symbol='VIX') ham olarak serinin son kapanışına basıyordu. O sembol
+# vadeli tabanlı CFD'dir; spot ölçekli 18,4 eşiğinde eşik çevresinde rejimi %36 ters veriyordu. Artık:
+#   - Yahoo ^VIX 1m (spot, ≈15 dk gecikmeli) YF_VIX_POLL_S'de bir çekilir,
+#   - Pepperstone vadeli değeri vix_live `VIX_PEP_FUT` satırından (data_recorder yazar) 60 sn'de bir okunur,
+#   - spot tahmini = spot(τ) + β·ΔPep (services/vix_nowcast.py) serinin son kapanışına basılır.
+# Ham Pepperstone değeri hiçbir okuyucuya gitmez. Eski 'VIX' satırı (eski vix_recorder) okunmaz.
 LIVE_VIX_POLL_S = 60
-_live_vix: dict = {"value": None, "ts": 0.0}
-
-# ── VIX tazelik künyesi (2026-12-12, VA-06) ──
-# Bellekteki VIX son kapanışını EN SON kim yazdıysa onun zamanı + kaynağı. Bot VIXREG yönü
-# 18,4 eşiğinden seçtiği için değerin yaşını bilmeli: Pepperstone kaydedicisi 11-03'ten beri
-# yazmıyordu, değer saatlik yfinance yenilemesinden geliyordu (≤60 dk bayat) ve eşik çevresinde
-# yön ters seçiliyordu (canlı 6 SELL −2.403 $). Canlı yoksa yfinance 1m 5 dk'da bir yoklanır.
-YF_VIX_POLL_S = 300
-_vix_meta: dict = {"value": None, "fetched_ts": 0.0, "bar_ts": None, "source": None}
+YF_VIX_POLL_S = 120
+PEP_ROW = "VIX_PEP_FUT"
+PEP_MAX_AGE_S = 300
+PEP_HIST_MAX = 180                  # ≈3 sa nokta (60 sn) — τ en çok 30 dk geride
+_pep_hist: deque = deque(maxlen=PEP_HIST_MAX)
+_yf_spot: dict = {"value": None, "bar_ts": None, "fetched": 0.0}
+_vix_meta: dict = {"value": None, "fetched_ts": 0.0, "bar_ts": None, "source": None, "nowcast": None}
 
 
-def _set_vix_meta(value: float, source: str, bar_ts: Optional[datetime] = None) -> None:
+def _nowcast_cfg() -> tuple[bool, float, float]:
+    import os
+    from services import vix_nowcast as vn
+    on = os.environ.get("VIX_NOWCAST_ENABLED", "1") != "0"
+    try:
+        beta = float(os.environ.get("VIX_NOWCAST_BETA", vn.DEFAULT_BETA))
+        gap = float(os.environ.get("VIX_NOWCAST_MAX_GAP_MIN", vn.DEFAULT_MAX_GAP_MIN))
+    except ValueError:
+        beta, gap = vn.DEFAULT_BETA, vn.DEFAULT_MAX_GAP_MIN
+    return on, beta, gap
+
+
+def _set_vix_meta(value: float, source: str, bar_ts: Optional[datetime] = None,
+                  nowcast: Optional[dict] = None) -> None:
     _vix_meta.update(value=float(value), fetched_ts=datetime.now(timezone.utc).timestamp(),
-                     bar_ts=bar_ts.isoformat() if bar_ts is not None else None, source=source)
+                     bar_ts=bar_ts.isoformat() if bar_ts is not None else None, source=source,
+                     nowcast=nowcast)
 
 
 def get_vix_meta() -> dict:
-    """Bellekteki VIX değerinin künyesi: value, source, as_of (ISO, alındığı an), bar_ts, age_s."""
+    """Bellekteki VIX değerinin künyesi: value, source, as_of (hesaplandığı an), bar_ts, age_s, nowcast."""
     ts = float(_vix_meta.get("fetched_ts") or 0.0)
     if ts <= 0:
-        return {"value": None, "source": None, "as_of": None, "bar_ts": None, "age_s": None}
+        return {"value": None, "source": None, "as_of": None, "bar_ts": None, "age_s": None, "nowcast": None}
     now = datetime.now(timezone.utc).timestamp()
     return {"value": _vix_meta["value"], "source": _vix_meta["source"],
             "as_of": datetime.fromtimestamp(ts, timezone.utc).isoformat(),
-            "bar_ts": _vix_meta["bar_ts"], "age_s": round(now - ts, 1)}
+            "bar_ts": _vix_meta["bar_ts"], "age_s": round(now - ts, 1), "nowcast": _vix_meta.get("nowcast")}
 
 
 def _read_yf_vix_quote() -> Optional[tuple[float, datetime]]:
-    """yfinance ^VIX son 1m kapanışı (+ bar zamanı). Başarısızsa None — hiçbir şeyi bozmaz."""
+    """yfinance ^VIX son 1m kapanışı (+ bar başlangıç zamanı). Başarısızsa None — hiçbir şeyi bozmaz."""
     df = _df_from_yf(TICKERS.get("VIX", "^VIX"), "1d", "1m")
     if df is None or df.empty:
         return None
     return float(df["close"].iloc[-1]), df.index[-1].to_pydatetime()
 
 
-def _read_live_vix() -> Optional[float]:
+def _read_pep_futures() -> Optional[tuple[float, float]]:
+    """vix_live VIX_PEP_FUT → (epoch_utc, değer). Bayat/yok/erişilemez → None."""
     import os
     url = os.environ.get("SUPABASE_URL")
     key = (os.environ.get("SUPABASE_SERVICE_KEY") or os.environ.get("SUPABASE_SERVICE_ROLE_KEY")
@@ -166,41 +181,58 @@ def _read_live_vix() -> Optional[float]:
     try:
         import requests
         r = requests.get(
-            f"{url.rstrip('/')}/rest/v1/vix_live?symbol=eq.VIX&select=value,ts_utc&limit=1",
+            f"{url.rstrip('/')}/rest/v1/vix_live?symbol=eq.{PEP_ROW}&select=value,ts_utc&limit=1",
             headers={"apikey": key, "Authorization": f"Bearer {key}"}, timeout=8)
         if r.status_code == 200 and r.json():
             row = r.json()[0]
-            ts = datetime.fromisoformat(str(row["ts_utc"]).replace("Z", "+00:00"))
-            if (datetime.now(timezone.utc) - ts).total_seconds() < LIVE_VIX_MAX_AGE_S:
-                return float(row["value"])
+            ts = datetime.fromisoformat(str(row["ts_utc"]).replace("Z", "+00:00")).timestamp()
+            if datetime.now(timezone.utc).timestamp() - ts < PEP_MAX_AGE_S:
+                return ts, float(row["value"])
     except Exception as e:
-        logger.warning(f"[macro] live VIX read failed: {e}")
+        logger.warning(f"[macro] Pepperstone VIX okunamadı: {e}")
     return None
 
 
 def _inject_live_vix(value: float) -> None:
-    """Canlı VIX'i in-memory VIX serisinin son kapanışına yaz → tüm okuma yolları canlı döner."""
+    """VIX değerini in-memory VIX serisinin son kapanışına yaz → tüm okuma yolları aynı değeri döner."""
     for store in (_history_h1, _history_d1):
         df = store.get("VIX")
         if df is not None and not df.empty and "close" in df.columns:
             df.iloc[-1, df.columns.get_loc("close")] = float(value)
 
 
+def _record_pep(point: Optional[tuple[float, float]]) -> None:
+    if point is not None and (not _pep_hist or _pep_hist[-1][0] != point[0]):
+        _pep_hist.append(point)
+
+
+def _apply_vix_nowcast(now_ts: float) -> None:
+    """Son Yahoo spot + Pepperstone geçmişinden değeri hesapla, seriye bas, künyeyi yaz."""
+    from services import vix_nowcast as vn
+    if _yf_spot["value"] is None or _yf_spot["bar_ts"] is None:
+        return
+    on, beta, gap = _nowcast_cfg()
+    bar_ts: datetime = _yf_spot["bar_ts"]
+    if on:
+        nc = vn.compute(_yf_spot["value"], bar_ts.timestamp(), list(_pep_hist), now_ts, beta, gap)
+    else:
+        nc = vn.Nowcast(value=float(_yf_spot["value"]), source=vn.SOURCE_SPOT, reason="kapali",
+                        spot=float(_yf_spot["value"]), spot_close_ts=bar_ts.timestamp() + vn.YAHOO_BAR_S)
+    _inject_live_vix(nc.value)
+    _set_vix_meta(nc.value, nc.source, bar_ts=bar_ts, nowcast=nc.as_dict())
+
+
 async def _live_vix_loop() -> None:
     loop = asyncio.get_running_loop()
     while True:
         try:
-            v = await loop.run_in_executor(None, _read_live_vix)
-            if v is not None:
-                _live_vix.update(value=v, ts=datetime.now(timezone.utc).timestamp())
-                _inject_live_vix(v)
-                _set_vix_meta(v, "pepperstone_live")
-            elif (datetime.now(timezone.utc).timestamp() - float(_vix_meta.get("fetched_ts") or 0.0)
-                  >= YF_VIX_POLL_S):
+            _record_pep(await loop.run_in_executor(None, _read_pep_futures))
+            now_ts = datetime.now(timezone.utc).timestamp()
+            if now_ts - float(_yf_spot["fetched"]) >= YF_VIX_POLL_S:
                 q = await loop.run_in_executor(None, _read_yf_vix_quote)
                 if q is not None:
-                    _inject_live_vix(q[0])
-                    _set_vix_meta(q[0], "yfinance_1m", bar_ts=q[1])
+                    _yf_spot.update(value=q[0], bar_ts=q[1], fetched=now_ts)
+            _apply_vix_nowcast(now_ts)
         except Exception as e:
             logger.warning(f"[macro] live VIX loop error: {e}")
         await asyncio.sleep(LIVE_VIX_POLL_S)
@@ -254,8 +286,12 @@ async def _refresh_once() -> None:
                 _history_d1[name] = d1
             _last_refresh[name] = datetime.now(timezone.utc)
             if name == "VIX":
+                fresh = (datetime.now(timezone.utc).timestamp() - float(_vix_meta.get("fetched_ts") or 0.0)
+                         < 2 * LIVE_VIX_POLL_S + YF_VIX_POLL_S) and _vix_meta.get("value") is not None
                 src = d1 if d1 is not None and not d1.empty else h1
-                if src is not None and not src.empty:
+                if fresh:
+                    _inject_live_vix(_vix_meta["value"])      # saatlik yenileme taze tahmini ezmesin
+                elif src is not None and not src.empty:
                     _set_vix_meta(float(src["close"].iloc[-1]), "yfinance_refresh",
                                   bar_ts=src.index[-1].to_pydatetime())
             logger.info(f"[macro] {name}: H1={len(h1) if h1 is not None else 0}  "
@@ -284,8 +320,8 @@ async def ensure_started() -> None:
     async with _refresh_lock:
         await _refresh_once()
     _refresh_task = asyncio.create_task(_refresh_loop(), name="macro_data_refresh_loop")
-    asyncio.create_task(_live_vix_loop(), name="macro_live_vix_loop")   # Pepperstone canlı VIX
-    logger.info("Macro data service started — refresh %ds + canlı VIX (Supabase vix_live) takibi",
+    asyncio.create_task(_live_vix_loop(), name="macro_live_vix_loop")   # spot VIX tahmini (VA-07)
+    logger.info("Macro data service started — refresh %ds + spot VIX tahmini (Yahoo 1m + Pepperstone vadeli)",
                 REFRESH_INTERVAL_SECONDS)
 
 
