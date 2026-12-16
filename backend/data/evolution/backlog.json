@@ -6458,10 +6458,11 @@
     "detail": "veri_merkezi MT5 birleşik dosyada 11-19 kısmi, 11-20 yok, 11-23 20 bar; Pazar akşamları eksik. Yeniden çek ve gün başı bar sayısı denetimi ekle (E192)",
     "category": "wiring",
     "priority": "medium",
-    "status": "pending",
+    "status": "done",
     "source": "session",
     "created_at": "2026-12-16T02:48:09.390283+00:00",
-    "updated_at": "2026-12-16T02:48:09.390289+00:00"
+    "updated_at": "2026-12-16T03:24:15.061688+00:00",
+    "resolution": "2026-12-16 tamamlandı: kutudan taze NAS100 M1 dökümü (kutu_taze_20261216, 09-03→12-16) ile birleşik dosya yeniden kuruldu; 11-19/20/23 dolu, dosya 12-16'ya uzadı, 11-19 öncesi fiyatlar birebir. Pazar akşamı eksikliği boşluk değil, data_cube'un bilinçli hafta sonu süzgeci. research/_m1_bar_denetimi.py eklendi. Kalan bilinen boşluk 2025-06-09 (120 bar) — terminal 2025 geçmişini tutmuyor."
   },
   {
     "id": "bl_9f26b0124f",

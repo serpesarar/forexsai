@@ -1,0 +1,54 @@
+pid,entry_utc,donem,dow,live_why,live_R,live_sl,sinyal_sinifi,dts,matched,eng_why,eng_R,entry_px_diff
+350744501,2026-07-30 14:00:02+00:00,A_Tem-Ağu,Thursday,TP,0.8095238095238095,105.0,yalniz_aninda,[0.03],False,,,
+350855888,2026-07-30 15:35:39+00:00,A_Tem-Ağu,Thursday,TP,0.8095238095238095,105.0,yalniz_aninda,[0.65],False,,,
+350879440,2026-07-30 16:05:49+00:00,A_Tem-Ağu,Thursday,TP,0.7272727272727273,110.0,yalniz_aninda,"[0.82, 15.82]",False,,,
+350955340,2026-07-30 19:15:13+00:00,A_Tem-Ağu,Thursday,TP,0.7272727272727273,110.0,probasyonla_uyumlu,"[0.22, 5.22, 10.22, 15.22]",True,TP,0.7272727272727273,13.0
+351606689,2026-07-31 17:35:17+00:00,A_Tem-Ağu,Friday,SL,-1.0,110.0,sinyal_yok,[],False,,,
+352936219,2026-08-04 14:15:07+00:00,A_Tem-Ağu,Tuesday,TP,0.7304189435337091,109.8,probasyonla_uyumlu,"[0.12, 5.12]",True,TP,0.7272727272727273,5.4
+352986464,2026-08-04 15:15:53+00:00,A_Tem-Ağu,Tuesday,TP,0.7288444040036168,109.9,yalniz_aninda,"[0.88, 10.88]",False,,,
+353022233,2026-08-04 16:20:37+00:00,A_Tem-Ağu,Tuesday,TP,0.7272727272727273,110.0,yalniz_aninda,"[0.62, 15.62]",False,,,
+353056406,2026-08-04 17:25:24+00:00,A_Tem-Ağu,Tuesday,TP,0.7272727272727273,110.0,yalniz_aninda,"[0.4, 10.4]",False,,,
+353079780,2026-08-04 18:10:20+00:00,A_Tem-Ağu,Tuesday,TP,0.7304189435337091,109.8,yalniz_aninda,[0.33],False,,,
+353102551,2026-08-04 19:05:10+00:00,A_Tem-Ağu,Tuesday,SL,-1.0,109.1,yalniz_aninda,"[0.17, 15.17]",False,,,
+355364316,2026-08-07 15:00:24+00:00,A_Tem-Ağu,Friday,TP,0.7272727272727273,110.0,sinyal_yok,[],False,,,
+355384119,2026-08-07 15:25:52+00:00,A_Tem-Ağu,Friday,SL,-1.0,110.0,sinyal_yok,[],False,,,
+355436914,2026-08-07 16:50:23+00:00,A_Tem-Ağu,Friday,TP,0.7257039055403836,110.1,sinyal_yok,[],False,,,
+358253702,2026-08-13 14:00:26+00:00,A_Tem-Ağu,Thursday,TP,0.7304189435336518,109.8,yalniz_aninda,[0.43],False,,,
+358301901,2026-08-13 14:35:43+00:00,A_Tem-Ağu,Thursday,SL,-1.0,109.6,probasyonla_uyumlu,"[0.72, 5.72]",False,,,
+358395729,2026-08-13 16:30:05+00:00,A_Tem-Ağu,Thursday,TP,0.7399267399267863,109.2,probasyonla_uyumlu,"[0.08, 5.08]",False,,,
+358480450,2026-08-13 19:10:41+00:00,A_Tem-Ağu,Thursday,SL,-1.0,110.0,yalniz_aninda,[0.68],False,,,
+361582578,2026-08-19 15:52:00+00:00,A_Tem-Ağu,Wednesday,TP,0.7383348581884837,109.3,probasyonla_uyumlu,[7.0],False,,,
+373258193,2026-09-03 14:20:37+00:00,B_Eyl-Kas,Thursday,TP,0.7272727272727273,110.0,probasyonla_uyumlu,"[0.62, 5.62]",True,TP,0.7272727272727273,-2.8
+373329153,2026-09-03 15:11:46+00:00,B_Eyl-Kas,Thursday,TP,0.7148014440432763,110.8,probasyonla_uyumlu,[6.77],True,TP,0.7272727272727273,19.1
+373423712,2026-09-03 18:01:37+00:00,B_Eyl-Kas,Thursday,TP,0.7257039055404406,110.1,probasyonla_uyumlu,"[6.62, 16.62]",False,,,
+375628528,2026-09-07 14:46:46+00:00,B_Eyl-Kas,Monday,TP,0.7288444040036168,109.9,probasyonla_uyumlu,"[6.77, 16.77]",False,,,
+376551879,2026-09-08 15:21:24+00:00,B_Eyl-Kas,Tuesday,SL,-1.0,109.2,probasyonla_uyumlu,[6.4],True,SL,-1.0,-5.3
+383006828,2026-09-16 15:56:16+00:00,B_Eyl-Kas,Wednesday,SL,-1.0,109.7,probasyonla_uyumlu,[6.27],True,SL,-1.0,-3.4
+384088362,2026-09-17 14:20:05+00:00,B_Eyl-Kas,Thursday,TP,0.7272727272727273,110.0,probasyonla_uyumlu,[5.08],False,,,
+385931028,2026-09-21 14:21:17+00:00,B_Eyl-Kas,Monday,TP,0.7086330935251687,111.2,probasyonla_uyumlu,"[1.28, 6.28]",True,TP,0.7272727272727273,7.6
+385976925,2026-09-21 15:05:19+00:00,B_Eyl-Kas,Monday,TP,0.7272727272727273,110.0,probasyonla_uyumlu,"[0.32, 5.32]",True,TP,0.7272727272727273,6.2
+386040094,2026-09-21 16:56:02+00:00,B_Eyl-Kas,Monday,TP,0.7272727272727273,110.0,probasyonla_uyumlu,[6.03],False,,,
+386103582,2026-09-21 18:55:56+00:00,B_Eyl-Kas,Monday,TP,0.7257039055404406,110.1,probasyonla_uyumlu,"[0.93, 5.93, 15.93]",False,,,
+397377651,2026-10-06 14:06:15+00:00,B_Eyl-Kas,Tuesday,SL,-1.0,109.9,probasyonla_uyumlu,[6.25],True,SL,-1.0,-6.1
+406111028,2026-10-19 14:26:13+00:00,B_Eyl-Kas,Monday,TP,0.7272727272727273,110.0,probasyonla_uyumlu,"[6.22, 11.22]",False,,,
+406147613,2026-10-19 15:31:28+00:00,B_Eyl-Kas,Monday,SL,-1.0,110.0,probasyonla_uyumlu,"[6.47, 11.47]",True,SL,-1.0,-3.0
+406189588,2026-10-19 16:51:33+00:00,B_Eyl-Kas,Monday,SL,-1.0,111.4,probasyonla_uyumlu,[6.55],False,,,
+415407376,2026-11-03 14:51:39+00:00,B_Eyl-Kas,Tuesday,TP,0.7117117117117117,111.0,probasyonla_uyumlu,[6.65],True,TP,0.7272727272727273,-5.2
+415471217,2026-11-03 16:06:36+00:00,B_Eyl-Kas,Tuesday,SL,-1.0,110.0,probasyonla_uyumlu,[6.6],True,SL,-1.0,-9.6
+416349517,2026-11-04 14:15:38+00:00,B_Eyl-Kas,Wednesday,TP,0.7257039055404406,110.1,probasyonla_uyumlu,[5.63],True,TP,0.7272727272727273,4.7
+416396592,2026-11-04 14:46:42+00:00,B_Eyl-Kas,Wednesday,SL,-1.0,111.5,probasyonla_uyumlu,"[1.7, 6.7]",True,TP,0.7272727272727273,43.3
+416426504,2026-11-04 15:06:50+00:00,B_Eyl-Kas,Wednesday,TP,0.7288444040036168,109.9,probasyonla_uyumlu,[6.83],True,TP,0.7272727272727273,-0.1
+416570273,2026-11-04 17:01:43+00:00,B_Eyl-Kas,Wednesday,SL,-1.0,107.1,probasyonla_uyumlu,"[6.72, 16.72]",True,SL,-1.0,-20.2
+420111361,2026-11-09 14:40:40+00:00,B_Eyl-Kas,Monday,TP,0.7117117117117117,111.0,probasyonla_uyumlu,"[0.67, 5.67]",True,TP,0.7272727272727273,-5.6
+420127276,2026-11-09 14:56:31+00:00,B_Eyl-Kas,Monday,TP,0.7431192660550459,109.0,probasyonla_uyumlu,"[6.52, 11.52, 16.52]",False,,,
+420174757,2026-11-09 16:00:46+00:00,B_Eyl-Kas,Monday,SL,-1.0,110.0,probasyonla_uyumlu,"[0.77, 5.77, 10.77]",True,SL,-1.0,8.1
+420209650,2026-11-09 16:51:10+00:00,B_Eyl-Kas,Monday,TP,0.7086330935251687,111.2,probasyonla_uyumlu,"[1.17, 6.17]",True,TP,0.7272727272727273,9.0
+421723144,2026-11-11 15:50:46+00:00,B_Eyl-Kas,Wednesday,TP,0.7210144927536005,110.4,probasyonla_uyumlu,"[0.77, 5.77]",True,TP,0.7272727272727273,-5.1
+421753968,2026-11-11 16:35:50+00:00,B_Eyl-Kas,Wednesday,TP,0.7463235294117764,108.8,probasyonla_uyumlu,"[5.83, 10.83]",False,,,
+421772049,2026-11-11 17:05:52+00:00,B_Eyl-Kas,Wednesday,TP,0.7319963536918754,109.7,probasyonla_uyumlu,"[5.87, 15.87]",False,,,
+429946397,2026-11-23 14:06:12+00:00,B_Eyl-Kas,Monday,TP,0.7924528301886793,106.0,probasyonla_uyumlu,"[1.2, 6.2]",True,TP,0.7272727272727273,11.5
+430078505,2026-11-23 14:55:55+00:00,B_Eyl-Kas,Monday,TP,0.7463235294117764,108.8,probasyonla_uyumlu,[5.92],True,TP,0.7272727272727273,-13.1
+430137975,2026-11-23 15:21:14+00:00,B_Eyl-Kas,Monday,SL,-1.0,110.2,probasyonla_uyumlu,"[1.23, 6.23]",True,TP,0.7272727272727273,5.3
+430276543,2026-11-23 17:06:08+00:00,B_Eyl-Kas,Monday,SL,-1.0,109.4,probasyonla_uyumlu,"[6.13, 11.13]",False,,,
+430320653,2026-11-23 18:01:19+00:00,B_Eyl-Kas,Monday,TP,0.7070979335129832,111.3,probasyonla_uyumlu,[6.32],True,TP,0.7272727272727273,12.0
+434186877,2026-11-26 15:21:27+00:00,B_Eyl-Kas,Thursday,TP,0.7288444040036168,109.9,probasyonla_uyumlu,[6.45],True,TP,0.7272727272727273,-1.1

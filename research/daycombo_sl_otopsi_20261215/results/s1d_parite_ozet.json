@@ -1,0 +1,36 @@
+{
+ "A_Tem-Ağu": {
+  "live_n": 19,
+  "matched": 2,
+  "match_rate": 0.105,
+  "outcome_agree": 1.0,
+  "live_R_matched": 1.46,
+  "eng_R_matched": 1.45,
+  "entry_px_diff_median": 9.2,
+  "sinyal_sinifi": {
+   "yalniz_aninda": 10,
+   "probasyonla_uyumlu": 5,
+   "sinyal_yok": 4
+  },
+  "cuma": 4,
+  "eng_only_n": 16,
+  "eng_only_R": -0.45,
+  "eng_only_SL_TP": "7/9"
+ },
+ "B_Eyl-Kas": {
+  "live_n": 34,
+  "matched": 23,
+  "match_rate": 0.676,
+  "outcome_agree": 0.913,
+  "live_R_matched": 1.16,
+  "eng_R_matched": 4.64,
+  "entry_px_diff_median": -1.1,
+  "sinyal_sinifi": {
+   "probasyonla_uyumlu": 34
+  },
+  "cuma": 0,
+  "eng_only_n": 33,
+  "eng_only_R": 3.27,
+  "eng_only_SL_TP": "12/21"
+ }
+}

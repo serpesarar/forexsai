@@ -152,3 +152,39 @@ denetlenmeli.
 - `src/s1b_sinyal_paritesi.py` → `results/s1b_sinyal_paritesi.csv`
 - `src/s1c_parite_duzeltilmis.py` → `results/s1c_parite*.csv/json` (düzeltilmiş parite, esas alınan)
 - Canlı otopsi: `output/islem_otopsi/2026-12-16_0229_ndx_daycombo,reentry/` (git dışı; `SENTEZ.md` orada)
+
+## EK — 2026-12-16 veri onarımı ve duyarlılık (S1d)
+
+- **Kaynak:** Birleşik dosya `research/ndx_sl_derin_20261128/data/mt5_nas100_m1_2017_2026.parquet` (git dışı)
+  2026-11-28'de kurulmuştu. Son kutu dökümü 11-19 07:18'deydi. Sonrası broker `indicator_snapshots` ile ekleniyordu,
+  ama kaydedici 11-19→23 durmuştu. Sonuç: 11-19 kısmi, 11-20 yok, 11-23 yalnız 20 bar.
+- **Onarım:**
+  - Kutudan salt-okuma taze döküm alındı: `calistir/arac_nas100_mum_export.py` → `out/kutu_taze_20261216`, M1 09-03 → 12-16.
+  - Birleşik dosya `data_cube.build_or_load_unified_mt5_m1(force=True)` ile yeniden kuruldu. Eski hâli
+    `..._v20261128.parquet` olarak saklandı.
+  - Yeni döküm eskisiyle örtüşen 78.223 dakikada birebir aynı; hacim Spearman 0,9999.
+  - 11-19 öncesi fiyatlar birebir aynı. 2.488 barın eksik hacmi doldu. Spread 528 barda (%0,02) farklı; nedeni kaynak
+    birleştirme sırası. Dosya artık 2026-12-16 03:18'e kadar gidiyor.
+- **Yan bulgular:**
+  - (a) "Pazar akşamı eksik" bir boşluk değil: `data_cube` hafta sonunu (UTC) bilinçli süzüyor.
+  - (b) Broker kaydedicisi günlük arada (17–18 NY) ve Cuma kapanışından sonra da bar yazıyor: 08-01 sonrası 463 bar.
+    MT5'te bu dakikalar yok. S1'deki boşluk doldurma bu barları da eklemişti. `data_cube`'un kuyruk eki artık bunları
+    ayıklıyor.
+  - (c) 2025-06-09 yalnız 120 bar. Kutudaki terminal 2025 M1 geçmişini artık tutmuyor (yalnız son ~100.000 bar), bu
+    yüzden MT5'ten doldurulamaz. Başka besleme karıştırılmadı; bilinen boşluk olarak kaldı.
+- **Denetim aracı:** `research/_m1_bar_denetimi.py`. Hafta içi gün başı bar sayısını (eşik 1.200) ve kapalı saat
+  barlarını raporlar. `data_cube` her kurulumda çalıştırır.
+  - Onarılmış dosyada 2025+ için 26 gün eşik altında; 2025-06-09 dışındakilerin hepsi tatil ya da erken kapanış.
+  - Kapalı saat barı 0.
+- **S1d duyarlılık:** `src/s1d_parite_onarilmis_veri.py`. Onarılmış veriyle, boşluk doldurma olmadan, kesim
+  11-27 11:15'te sabit (kasa okunmadı).
+
+  | Dönem | eşleşme | sonuç uyumu | canlı ΣR (eşl.) | motor ΣR (eşl.) | motor-var/canlı-yok |
+  |---|---|---|---|---|---|
+  | Eyl–Kas | 23/34 | %91 | +1,16 | +4,64 | 33 (12 SL / 21 TP, +3,27R) |
+
+  S1c ile aynı (32 yerine 33 motor-var/canlı-yok işlem) → DSO-01b hükmü boşluk doldurma yönteminden bağımsız.
+- **Sınırlılık:** Kasa penceresinde (W-K) broker eki kapalı saat barlarını içeriyordu. Etkisi:
+  - DC kararlarında (14:00–19:30 UTC, ATR14 5m ≈ 70 dk geriye bakar) ihmal edilebilir.
+  - REENTRY'nin 21–22 UTC işlemlerinde olası.
+  - Kasa üçüncü kez açılmadığı için ölçülmedi.
