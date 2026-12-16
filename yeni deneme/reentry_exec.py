@@ -37,6 +37,22 @@ from typing import Callable, Optional
 import config
 import phase_rules as pr
 
+try:                                    # 2026-12-16 karar kaydı (yalnız yazar; yoksa sessiz geçer)
+    import karar_kaydi as _kk
+except Exception:                       # pragma: no cover
+    _kk = None
+
+
+def _kd(olay: str, fx: str, direction: str, neden: Optional[str] = None,
+        sinyal_id: Optional[str] = None, **k) -> None:
+    """Karar kaydı — davranışı etkilemez, asla istisna fırlatmaz."""
+    try:
+        if _kk is not None:
+            _kk.yaz("REENTRY", olay, f"{fx}:{direction}:REENTRY", neden, sinyal_id=sinyal_id,
+                    yon=direction, **k)
+    except Exception:
+        pass
+
 # ana işlem kapanışından sonra beklenecek dakika
 GEC_TP, GEC_SL = 5, 1
 
@@ -154,17 +170,27 @@ def tara(mt5, log, resolve_symbol) -> None:
                    if m["sym"] == sym and t not in live]
         for tck in kapanan:
             meta = _izlenen.pop(tck)
-            if tck in _uretilen or meta["magic"] not in magics:
+            if tck in _uretilen:
+                continue
+            if meta["magic"] not in magics:
+                _kd("re_dogmadi", fxs, meta["dir"], "bot_disi_magic", sinyal_id=f"RE:{tck}",
+                    ana_ticket=tck, ana_magic=meta["magic"], ana_comment=meta.get("comment"))
                 continue
             if zincir_engeli(meta["magic"]):
+                _kd("re_dogmadi", fxs, meta["dir"], "zincir", sinyal_id=f"RE:{tck}",
+                    ana_ticket=tck, ana_magic=meta["magic"])
                 continue                       # re-entry'den re-entry doğmaz
             try:
                 deals = mt5.history_deals_get(position=tck) or []
             except Exception:
+                _kd("re_dogmadi", fxs, meta["dir"], "deal_okunamadi", sinyal_id=f"RE:{tck}",
+                    ana_ticket=tck, ana_magic=meta["magic"])
                 continue
             cikis = [d for d in deals
                      if d.entry in (mt5.DEAL_ENTRY_OUT, mt5.DEAL_ENTRY_OUT_BY)]
             if not cikis:
+                _kd("re_dogmadi", fxs, meta["dir"], "cikis_deal_yok", sinyal_id=f"RE:{tck}",
+                    ana_ticket=tck, ana_magic=meta["magic"])
                 continue
             kazandi = sum(float(d.profit) for d in cikis) > 0
             son_px = float(cikis[-1].price)
@@ -172,9 +198,12 @@ def tara(mt5, log, resolve_symbol) -> None:
                 "ana_ticket": tck, "fx": fxs, "sym": sym, "dir": meta["dir"],
                 "kapanis_px": son_px, "kazandi": kazandi, "t0": time.time(),
                 "ana_acilis": meta.get("t_open"), "ana_magic": meta["magic"],
-                "ana_comment": meta.get("comment", ""),
+                "ana_comment": meta.get("comment", ""), "sinyal_id": f"RE:{tck}",
             })
             _uretilen.add(tck)
+            _kd("re_dogdu", fxs, meta["dir"], None, sinyal_id=f"RE:{tck}", ana_ticket=tck,
+                ana_magic=meta["magic"], ana_comment=meta.get("comment", ""),
+                ana_sonuc="TP" if kazandi else "SL", kapanis_px=son_px, mod=mode())
             log.info("[RE-ENTRY] ana #%s %s ile kapandı (%s @%.2f) → %d dk sonra "
                      "değerlendirilecek [%s]", tck, "TP" if kazandi else "SL",
                      meta["dir"], son_px, gecikme_dk(kazandi, config), mode().upper())
@@ -241,6 +270,8 @@ def isle(mt5, log, opener: Callable, log_gate_skip: Optional[Callable] = None,
             biten.append(p)
             if verdict == "cancel":
                 log.info("[RE-ENTRY] #%s iptal — %s", p["ana_ticket"], why)
+                _kd("re_iptal", p["fx"], p["dir"], str(why), sinyal_id=p.get("sinyal_id"),
+                    ana_ticket=p["ana_ticket"])
                 continue
 
             # ── Faz-1 zaman penceresi + tavan kontrolleri ──
@@ -248,6 +279,8 @@ def isle(mt5, log, opener: Callable, log_gate_skip: Optional[Callable] = None,
                 ok, sebep = guard(p)
                 if not ok:
                     log.info("[RE-ENTRY] #%s açılmadı — %s", p["ana_ticket"], sebep)
+                    _kd("re_engel", p["fx"], p["dir"], str(sebep), sinyal_id=p.get("sinyal_id"),
+                        ana_ticket=p["ana_ticket"])
                     if log_gate_skip:
                         log_gate_skip(f"{p['fx']}:{p['dir']}:REENTRY", p["sym"],
                                       p["fx"], p["dir"], p["kapanis_px"],
@@ -258,6 +291,8 @@ def isle(mt5, log, opener: Callable, log_gate_skip: Optional[Callable] = None,
             px = (tick.ask if p["dir"] == "BUY" else tick.bid) if tick else p["kapanis_px"]
 
             if _u2_engelliyor(p, px, log, log_gate_skip, shadow_record):
+                _kd("re_engel", p["fx"], p["dir"], "u2", sinyal_id=p.get("sinyal_id"),
+                    ana_ticket=p["ana_ticket"], fiyat=px)
                 continue
 
             if mode() == "shadow":
@@ -269,14 +304,23 @@ def isle(mt5, log, opener: Callable, log_gate_skip: Optional[Callable] = None,
                                   extra={"ana_ticket": p["ana_ticket"],
                                          "ana_sonuc": "TP" if p["kazandi"] else "SL",
                                          "gecikme_dk": gecikme_dk(p["kazandi"], config)})
+                _kd("re_golge", p["fx"], p["dir"], "reentry_mode_shadow", sinyal_id=p.get("sinyal_id"),
+                    ana_ticket=p["ana_ticket"], fiyat=px)
                 continue
 
             log.info("[RE-ENTRY][CANLI] #%s → %s %s @%.2f (%s)",
                      p["ana_ticket"], p["fx"], p["dir"], px, why)
-            opener(p["fx"], p["sym"], p["dir"], magic())
+            _kd("re_aciliyor", p["fx"], p["dir"], None, sinyal_id=p.get("sinyal_id"),
+                ana_ticket=p["ana_ticket"], fiyat=px)
+            if _kk is not None:
+                _kk.ile(p.get("sinyal_id"), opener, p["fx"], p["sym"], p["dir"], magic())
+            else:
+                opener(p["fx"], p["sym"], p["dir"], magic())
         except Exception as exc:
             log.warning("[RE-ENTRY] #%s değerlendirilemedi (%s) → iptal",
                         p.get("ana_ticket"), exc)
+            _kd("re_iptal", p.get("fx"), p.get("dir"), f"hata: {exc}", sinyal_id=p.get("sinyal_id"),
+                ana_ticket=p.get("ana_ticket"))
             if p not in biten:
                 biten.append(p)
     for p in biten:

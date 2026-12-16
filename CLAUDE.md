@@ -78,6 +78,11 @@ Saat farkı / gelecek bar / kayıp bar / donmuş besleme / tatil sınıfı hatal
   `backend/services/session_context_service.py` (`NYSE_STATIC_LAST_YEAR`). A2/G8 120 gün önce uyarır.
 - ⚠️ `yeni deneme/` push'u ajanda **botu** yeniden başlatır, kaydediciyi değil: kaydedici değişikliğinden sonra `remote.py restart recorder`.
 
+### Bot karar kaydı — `yeni deneme/karar_kaydi.jsonl` (2026-12-16, DSO-01i)
+Bot DAYCOMBO/REENTRY/VIXREG sinyalini gördüğünde açtı mı, atladı mı, NEDEN — tek satır (`sinyal_id` sinyal→probasyon→emir
+zincirini birleştirir; DC'de pozisyon açıkken de "koşul tutuyordu" kaydı). Motor ↔ canlı paritesi buradan ölçülür
+(`gate_skipped.jsonl` yalnız kapı elemelerini tutar, sessiz `return`'leri değil). Kapatma `KARAR_KAYDI_ENABLED=False`.
+
 ### Kutunun `config.py`'si gitignore'da
 `yeni deneme/config.py` (şifre içerir) push edilemez → yeni ayarlar koda
 `getattr(config, "AD", varsayılan)` ile yazılır. Yani **varsayılan koddadır**,

@@ -6447,10 +6447,11 @@
     "detail": "Eyl-Kas motor 32 DC işlemi üretti canlı açmadı; gate_skipped yalnız 3 günde probation_cancel, kalanının kaydı yok. Botun check_daycombo tetiklendiğinde (pozisyon tavanı/açık pozisyon/fren dahil) tek satır neden loglaması; canlı kod değişikliği kullanıcı onayıyla. Kaynak DSO-01b",
     "category": "wiring",
     "priority": "medium",
-    "status": "pending",
+    "status": "done",
     "source": "session",
     "created_at": "2026-12-16T02:48:09.384418+00:00",
-    "updated_at": "2026-12-16T02:48:09.384614+00:00"
+    "updated_at": "2026-12-16T03:33:49.384986+00:00",
+    "resolution": "2026-12-16: yeni deneme/karar_kaydi.py + karar_kaydi.jsonl — DAYCOMBO her kapalı 5m bar (14:00–19:30 UTC) değerlendirmesi, pozisyon açık/pencere/global tavanda gölge 'sinyal_atlandi', bayat bar; open_trade tüm çıkışları (veto, range band, lot 0, probasyon, autotrading, açıldı/ret); probasyon iptal/engel/geçti; REENTRY doğdu/doğmadı/iptal/engel/açılıyor; VIXREG kapıları (300 sn seyrek). sinyal_id aşamaları birleştirir. Davranış değişmez (14 test, DC koşul eşdeğerliği 600 rastgele vaka)."
   },
   {
     "id": "bl_6e71cfb497",
@@ -6474,5 +6475,16 @@
     "source": "session",
     "created_at": "2026-12-16T02:48:09.395438+00:00",
     "updated_at": "2026-12-16T02:48:09.395441+00:00"
+  },
+  {
+    "id": "bl_d2de3e444c",
+    "title": "Karar kaydı ile DAYCOMBO motor paritesini yeniden ölç",
+    "detail": "karar_kaydi.jsonl 2-4 hafta biriktikten sonra motorun ürettiği ama canlının açmadığı DC işlemlerini nedenlerine ayır (DSO-01b'nin 32 kaydı olmayan atlaması); kutudan salt-okuma çek",
+    "category": "experiment",
+    "priority": "medium",
+    "status": "pending",
+    "source": "session",
+    "created_at": "2026-12-16T03:34:07.729202+00:00",
+    "updated_at": "2026-12-16T03:34:07.729407+00:00"
   }
 ]

@@ -28,6 +28,22 @@ from typing import Callable, Optional, Sequence
 import config
 import phase_rules as pr
 
+try:                                    # 2026-12-16 karar kaydı (yalnız yazar; yoksa sessiz geçer)
+    import karar_kaydi as _kk
+except Exception:                       # pragma: no cover
+    _kk = None
+
+
+def _kd(p: dict, olay: str, neden: str | None = None, **k) -> None:
+    """Karar kaydı — davranışı etkilemez, asla istisna fırlatmaz."""
+    try:
+        if _kk is not None:
+            _kk.yaz(_kk.aile(p.get("scope_key")), olay, p.get("scope_key"), neden,
+                    sinyal_id=p.get("sinyal_id"), yon=p.get("direction"),
+                    sinyal_px=p.get("signal_px"), **k)
+    except Exception:
+        pass
+
 _pending: list[dict] = []
 
 
@@ -81,7 +97,8 @@ def pending_scopes() -> set:
 
 def queue(log, scope_key: str, forexsai_sym: str, mt5_symbol: str,
           direction: str, signal_px: float, signal_srv_time: int,
-          opener: Callable[[], None], magic: int | None = None) -> bool:
+          opener: Callable[[], None], magic: int | None = None,
+          sinyal_id: str | None = None) -> bool:
     """Sinyali probasyona al. Aynı scope zaten kuyruktaysa False döner."""
     if any(p["scope_key"] == scope_key for p in _pending):
         log.info("%s — probasyon kuyruğunda zaten var, atlandı", scope_key)
@@ -90,7 +107,7 @@ def queue(log, scope_key: str, forexsai_sym: str, mt5_symbol: str,
         "scope_key": scope_key, "fx": forexsai_sym, "mt5_symbol": mt5_symbol,
         "direction": direction, "signal_px": float(signal_px),
         "srv_t": int(signal_srv_time), "t0": time.time(), "opener": opener,
-        "magic": magic,
+        "magic": magic, "sinyal_id": sinyal_id,
     })
     log.info("[PROBASYON] %s %s @%.2f kuyruğa alındı — %d bar (%d dk) sonra "
              "gürültü bandı kontrolüyle karar verilecek", scope_key, direction,
@@ -135,6 +152,8 @@ def process(mt5, log, log_gate_skip: Callable | None = None,
             done.append(p)
             if verdict == "cancel":
                 log.info("[PROBASYON] %s İPTAL — %s", p["scope_key"], info.get("why"))
+                _kd(p, "probasyon_iptal", str(info.get("why")), bekleme_s=round(elapsed),
+                    **{k: v for k, v in info.items() if k != "why"})
                 if log_gate_skip:
                     log_gate_skip(p["scope_key"], p["mt5_symbol"], p["fx"],
                                   p["direction"], p["signal_px"],
@@ -145,6 +164,7 @@ def process(mt5, log, log_gate_skip: Callable | None = None,
                 if not ok:
                     log.info("[PROBASYON] %s bekleme bitti ama artık uygun değil "
                              "(%s) → açılmadı", p["scope_key"], why)
+                    _kd(p, "probasyon_engel", str(why))
                     if log_gate_skip:
                         log_gate_skip(p["scope_key"], p["mt5_symbol"], p["fx"],
                                       p["direction"], p["signal_px"],
@@ -156,10 +176,13 @@ def process(mt5, log, log_gate_skip: Callable | None = None,
             log.info("[PROBASYON] %s GEÇTİ (%s) → market giriş @%.2f "
                      "(sinyale göre %+.1fpt %s)", p["scope_key"], info.get("why"),
                      px, drift, "kötü" if drift > 0 else "iyi")
+            _kd(p, "probasyon_gecti", None, fiyat=px, kayma=drift,
+                **{k: v for k, v in info.items() if k != "why"})
             p["opener"]()
         except Exception as exc:                       # kör giriş yapma
             log.warning("[PROBASYON] %s değerlendirilemedi (%s) → İPTAL",
                         p["scope_key"], exc)
+            _kd(p, "probasyon_iptal", f"hata: {exc}")
             if p not in done:
                 done.append(p)
     for p in done:

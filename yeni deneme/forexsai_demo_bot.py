@@ -35,6 +35,7 @@ import reflex_exec
 import phase_rules as pr
 import dc_s1_shadow                 # 2026-11-29 DC_S1 SELL dönüşümü GÖLGE (emir yok)
 import probation_exec
+import karar_kaydi                 # 2026-12-16 sinyal karar kaydı (DSO-01/E192; yalnız yazar, davranış değişmez)
 import vol_bracket
 import reentry_exec
 import shadow_log
@@ -966,10 +967,18 @@ def open_trade(scope_key: str, forexsai_sym: str, mt5_symbol: str,
     skip_probation=True yalnız probasyon kuyruğunun kendi çağrısında kullanılır
     (5 bar beklendi, artık gerçekten aç)."""
     magic = config.MAGIC_NUMBER if magic is None else magic
+    _kd_aile = karar_kaydi.aile(scope_key)
+
+    def _kd(olay: str, neden: str | None = None, **k) -> None:   # karar kaydı (yalnız yazar)
+        karar_kaydi.yaz(_kd_aile, olay, scope_key, neden, yon=direction, magic=magic,
+                        probasyonsuz=skip_probation, **k)
+
     tick = mt5.symbol_info_tick(mt5_symbol)
     info = mt5.symbol_info(mt5_symbol)
     if tick is None or info is None:
-        log.error("%s tick/info alınamadı", mt5_symbol); return
+        log.error("%s tick/info alınamadı", mt5_symbol)
+        _kd("emir_yok", "tick_info_yok")
+        return
 
     # Sahte-kırılım vetosu (fail-open; FAKEOUT_VETO=0 kapatır)
     try:
@@ -979,6 +988,7 @@ def open_trade(scope_key: str, forexsai_sym: str, mt5_symbol: str,
             _log_trade("FAKEOUT_VETO", scope_key, mt5_symbol, direction,
                        tick.ask if direction == "BUY" else tick.bid, 0, 0,
                        voters, veto_reason)
+            _kd("engellendi", "fakeout_veto", ayrinti=str(veto_reason))
             return
     except Exception as _fx_exc:
         log.debug("fakeout veto fail-open: %s", _fx_exc)
@@ -988,6 +998,7 @@ def open_trade(scope_key: str, forexsai_sym: str, mt5_symbol: str,
         _log_trade("SQUEEZE_GATE", scope_key, mt5_symbol, direction,
                    tick.ask if direction == "BUY" else tick.bid, 0, 0,
                    voters, "sikisik piyasa")
+        _kd("engellendi", "squeeze")
         return
 
     price = tick.ask if direction == "BUY" else tick.bid
@@ -1014,6 +1025,7 @@ def open_trade(scope_key: str, forexsai_sym: str, mt5_symbol: str,
     digits = info.digits
     tp, sl, price = round(tp, digits), round(sl, digits), round(price, digits)
     if not _range_band_ok(scope_key, mt5_symbol, direction, price, tp, sl, voters):
+        _kd("engellendi", "range_band", fiyat=price, tp=tp, sl=sl)
         return
     volume = _vb_lot
     # 2026-12-01 M1/H6 (SLD-14/SLD-17, kullanıcı kararı: CANLI): varsayılan "live" modda 0.5x/1.0x/1.5x; "shadow" modda lot değişmez
@@ -1036,29 +1048,38 @@ def open_trade(scope_key: str, forexsai_sym: str, mt5_symbol: str,
         log.info("[GÖLGE lot=0] Açardım → %s", line)
         _log_trade("LOT_ZERO_SHADOW", scope_key, mt5_symbol, direction, price, tp, sl,
                    voters, "scope_lot=0")
+        _kd("golge", "lot_sifir", fiyat=price, tp=tp, sl=sl)
         return
 
     if not config.LIVE_TRADING:
         log.info("[GÖZLEM] Açardım → %s", line)
         _log_trade("OBSERVE", scope_key, mt5_symbol, direction, price, tp, sl, voters, "")
+        _kd("golge", "gozlem_modu", fiyat=price, tp=tp, sl=sl, lot=volume)
         return
 
     # ── MOD-E PROBASYONU: emri 5 bar geciktir (dış-örneklemde doğrulandı) ──
     if not skip_probation and probation_exec.is_live(forexsai_sym):
+        _kd_sid = karar_kaydi.aktif_id()
         if probation_exec.queue(
                 log, scope_key, forexsai_sym, mt5_symbol, direction, price,
                 int(getattr(tick, "time", 0) or time.time()),
-                lambda: open_trade(scope_key, forexsai_sym, mt5_symbol, direction,
-                                   cfg, voters, magic=magic, skip_probation=True),
-                magic=magic):
+                karar_kaydi.sarmala(_kd_sid, lambda: open_trade(
+                    scope_key, forexsai_sym, mt5_symbol, direction,
+                    cfg, voters, magic=magic, skip_probation=True)),
+                magic=magic, sinyal_id=_kd_sid):
             _log_trade("PROBATION_QUEUED", scope_key, mt5_symbol, direction,
                        price, tp, sl, voters, "5 bar bekleniyor")
+            _kd("probasyona_alindi", fiyat=price, tp=tp, sl=sl, lot=volume,
+                tp_dist=tp_dist, sl_dist=sl_dist)
+        else:
+            _kd("atlandi", "probasyon_kuyrugunda_var", fiyat=price)
         return
 
     # AutoTrading kapalıysa emri hiç gönderme — kriptik 10027 yerine net mesaj.
     if not check_autotrading(verbose=False):
         log.error("[CANLI] ⏸ AutoTrading KAPALI — emir gönderilmedi. %s", line)
         log.error("        → bağlı terminalde 'Algo Trading' düğmesini yeşil yap.")
+        _kd("emir_yok", "autotrading_kapali", fiyat=price)
         return
 
     request = {
@@ -1079,9 +1100,12 @@ def open_trade(scope_key: str, forexsai_sym: str, mt5_symbol: str,
         log.info("[CANLI] ✅ Açıldı ticket=%s → %s", result.order, line)
         _log_trade("LIVE", scope_key, mt5_symbol, direction, price, tp, sl,
                    voters, f"ticket={result.order}")
+        _kd("acildi", ticket=result.order, fiyat=price, tp=tp, sl=sl, lot=volume,
+            tp_dist=tp_dist, sl_dist=sl_dist)
     else:
         rc = result.retcode if result else "?"
         log.error("[CANLI] ❌ Emir reddedildi retcode=%s → %s", rc, line)
+        _kd("reddedildi", f"retcode={rc}", fiyat=price, tp=tp, sl=sl, lot=volume)
 
 
 def open_trade_v2(scope_key: str, forexsai_sym: str, mt5_symbol: str,
@@ -2466,43 +2490,22 @@ def _daycombo_offset(mt5_symbol: str) -> int:
     return off
 
 
-def check_daycombo() -> None:
-    if not getattr(config, "DAYCOMBO_ENABLED", True):
-        return
-    forexsai_sym = "NDX.INDX"
-    mt5_symbol = resolve_symbol(forexsai_sym)
-    if not mt5_symbol:
-        return
-    scope_key = f"{forexsai_sym}:BUY:DAYCOMBO"
-    if open_count(mt5_symbol, "BUY", DAYCOMBO_MAGIC) >= 1:
-        return
-    # FAZ 1.1/1.2 — zaman penceresi yasağı (DAYCOMBO penceresi 14:00-19:30 UTC
-    # zaten ASIA ile çakışmaz; Cuma yasağı burada da geçerli olsun diye çağrılır)
-    if _entry_window_blocks(scope_key, forexsai_sym, mt5_symbol, "BUY"):
-        return
-    off = _daycombo_offset(mt5_symbol)
-    now_utc = datetime.now(timezone.utc)
-    hm = now_utc.hour * 60 + now_utc.minute
-    if not (14 * 60 <= hm <= 19 * 60 + 30):          # giriş penceresi (UTC)
-        return
+def _daycombo_kosul(r5, off: int, bar_utc: int, r15_getir) -> dict:
+    """DAYCOMBO giriş koşulları (saf; MT5'e yalnız r15_getir ile dokunur).
 
-    # ── son KAPALI 5m bar (pozisyon 1 = oluşan barı atla) ──
-    r5 = mt5.copy_rates_from_pos(mt5_symbol, mt5.TIMEFRAME_M5, 1, 300)
-    if r5 is None or len(r5) < 60:
-        return
+    check_daycombo ve karar kaydının gölge değerlendirmesi AYNI fonksiyonu kullanır.
+    Kısa devre sırası 2026-12-16 öncesi satır içi kodla birebir: (3) gövdeli yeşil 5m →
+    (1) gece pozitif → (2) 15m trend; r15 yalnız ilk ikisi tutarsa çekilir.
+    Dönüş: ok (bool), neden (ilk tutmayan koşul: mum|gece|trend_veri|trend), ayrıntılar."""
+    out: dict = {"ok": False, "neden": None}
     last5 = r5[-1]
-    bar_utc = int(last5["time"]) - off
-    if _daycombo_state["last_bar"] == bar_utc:
-        return                                        # bu 5m bar zaten işlendi
-    if time.time() - bar_utc > 360:
-        return                                        # bayat bar (>6dk) — atla
-    _daycombo_state["last_bar"] = bar_utc
-
     # (3) gövdeli yeşil 5m mum
     o5, h5, l5, c5 = (float(last5[k]) for k in ("open", "high", "low", "close"))
     rng = h5 - l5
+    out["govde_orani"] = round((c5 - o5) / rng, 3) if rng > 0 else None
     if not (c5 > o5 and rng > 0 and (c5 - o5) / rng > 0.5):
-        return
+        out["neden"] = "mum"
+        return out
 
     # (1) gece pozitif: bugünün 00:00 UTC açılışı → 13:25 UTC fiyatı
     day_utc = datetime.fromtimestamp(bar_utc, tz=timezone.utc).date()
@@ -2518,28 +2521,129 @@ def check_daycombo() -> None:
                 break                                 # günün başı pencerede yok
         if t_utc.hour * 60 + t_utc.minute <= 13 * 60 + 20:
             premkt = float(r["close"])
+    if gece_acilis is not None and premkt is not None:
+        out["gece_pct"] = (premkt / gece_acilis - 1) * 100
     if gece_acilis is None or premkt is None or premkt <= gece_acilis:
-        return
+        out["neden"] = "gece"
+        return out
 
     # (2) 15m trend: kapanış > EMA20 ve EMA20 3-bar eğimi yukarı
-    r15 = mt5.copy_rates_from_pos(mt5_symbol, mt5.TIMEFRAME_M15, 1, 80)
+    r15 = r15_getir()
     if r15 is None or len(r15) < 30:
-        return
+        out["neden"] = "trend_veri"
+        return out
     closes = [float(x["close"]) for x in r15]
     ema, k = closes[0], 2.0 / 21.0
     hist = []
     for cx in closes:
         ema = cx * k + ema * (1 - k)
         hist.append(ema)
+    out["c15_ema20_fark"] = closes[-1] - hist[-1]
+    out["ema20_egim3"] = hist[-1] - hist[-4]
     if not (closes[-1] > hist[-1] and hist[-1] > hist[-4]):
+        out["neden"] = "trend"
+        return out
+    out["ok"] = True
+    return out
+
+
+_kd_dc_state: dict = {"golge_bar": None, "bayat_bar": None}
+
+
+def _kd_dc_golge(mt5_symbol: str | None, scope_key: str, engel: str) -> None:
+    """Karar kaydı (yalnız YAZAR): DAYCOMBO hiç denenmediğinde (pozisyon açık, zaman penceresi
+    yasağı, global tavan) o 5m bar koşulları tutuyor muydu? Canlı durumu (_daycombo_state)
+    DEĞİŞTİRMEZ; kendi bar tekrarı engeli var. Fail-safe."""
+    try:
+        if not karar_kaydi.acik():
+            return
+        now_utc = datetime.now(timezone.utc)
+        hm = now_utc.hour * 60 + now_utc.minute
+        if not (14 * 60 <= hm <= 19 * 60 + 30):
+            return
+        if _kd_dc_state["golge_bar"] == (int(time.time()) // 300) * 300 - 300:
+            return                                    # bu kapalı 5m bar zaten yazıldı (MT5'e gitme)
+        mt5_symbol = mt5_symbol or resolve_symbol("NDX.INDX")
+        if not mt5_symbol:
+            return
+        off = _daycombo_offset(mt5_symbol)
+        r5 = mt5.copy_rates_from_pos(mt5_symbol, mt5.TIMEFRAME_M5, 1, 300)
+        if r5 is None or len(r5) < 60:
+            return
+        bar_utc = int(r5[-1]["time"]) - off
+        if _kd_dc_state["golge_bar"] == bar_utc or time.time() - bar_utc > 360:
+            return
+        _kd_dc_state["golge_bar"] = bar_utc
+        kos = _daycombo_kosul(r5, off, bar_utc,
+                              lambda: mt5.copy_rates_from_pos(mt5_symbol, mt5.TIMEFRAME_M15, 1, 80))
+        if kos["ok"]:
+            karar_kaydi.yaz("DAYCOMBO", "sinyal_atlandi", scope_key, engel,
+                            sinyal_id=karar_kaydi.yeni_id("DAYCOMBO", bar_utc), bar_utc=bar_utc,
+                            fiyat=float(r5[-1]["close"]), **{k: v for k, v in kos.items() if k not in ("ok", "neden")})
+        else:
+            karar_kaydi.yaz("DAYCOMBO", "degerlendirme", scope_key, kos["neden"], bar_utc=bar_utc,
+                            ok=False, engel=engel)
+    except Exception:
+        pass
+
+
+def check_daycombo() -> None:
+    if not getattr(config, "DAYCOMBO_ENABLED", True):
+        return
+    forexsai_sym = "NDX.INDX"
+    mt5_symbol = resolve_symbol(forexsai_sym)
+    if not mt5_symbol:
+        return
+    scope_key = f"{forexsai_sym}:BUY:DAYCOMBO"
+    if open_count(mt5_symbol, "BUY", DAYCOMBO_MAGIC) >= 1:
+        _kd_dc_golge(mt5_symbol, scope_key, "dc_pozisyon_acik")
+        return
+    # FAZ 1.1/1.2 — zaman penceresi yasağı (DAYCOMBO penceresi 14:00-19:30 UTC
+    # zaten ASIA ile çakışmaz; Cuma yasağı burada da geçerli olsun diye çağrılır)
+    if _entry_window_blocks(scope_key, forexsai_sym, mt5_symbol, "BUY"):
+        _kd_dc_golge(mt5_symbol, scope_key, "zaman_penceresi_yasagi")
+        return
+    off = _daycombo_offset(mt5_symbol)
+    now_utc = datetime.now(timezone.utc)
+    hm = now_utc.hour * 60 + now_utc.minute
+    if not (14 * 60 <= hm <= 19 * 60 + 30):          # giriş penceresi (UTC)
+        return
+
+    # ── son KAPALI 5m bar (pozisyon 1 = oluşan barı atla) ──
+    r5 = mt5.copy_rates_from_pos(mt5_symbol, mt5.TIMEFRAME_M5, 1, 300)
+    if r5 is None or len(r5) < 60:
+        karar_kaydi.yaz_seyrek(300, "DAYCOMBO", "atlandi", scope_key, "m5_veri_yok",
+                               n=0 if r5 is None else len(r5))
+        return
+    last5 = r5[-1]
+    bar_utc = int(last5["time"]) - off
+    if _daycombo_state["last_bar"] == bar_utc:
+        return                                        # bu 5m bar zaten işlendi
+    if time.time() - bar_utc > 360:
+        if _kd_dc_state["bayat_bar"] != bar_utc:
+            _kd_dc_state["bayat_bar"] = bar_utc
+            karar_kaydi.yaz("DAYCOMBO", "atlandi", scope_key, "bar_bayat", bar_utc=bar_utc,
+                            yas_s=round(time.time() - bar_utc))
+        return                                        # bayat bar (>6dk) — atla
+    _daycombo_state["last_bar"] = bar_utc
+
+    kos = _daycombo_kosul(r5, off, bar_utc,
+                          lambda: mt5.copy_rates_from_pos(mt5_symbol, mt5.TIMEFRAME_M15, 1, 80))
+    if not kos["ok"]:
+        karar_kaydi.yaz("DAYCOMBO", "degerlendirme", scope_key, kos["neden"], bar_utc=bar_utc, ok=False,
+                        **{k: v for k, v in kos.items() if k not in ("ok", "neden")})
         return
 
     log.info("%s — gece +%.2f%% & 15m trend↑ & gövdeli yeşil 5m → market BUY",
-             scope_key, (premkt / gece_acilis - 1) * 100)
+             scope_key, kos["gece_pct"])
+    sid = karar_kaydi.yeni_id("DAYCOMBO", bar_utc)
+    karar_kaydi.yaz("DAYCOMBO", "sinyal", scope_key, sinyal_id=sid, bar_utc=bar_utc,
+                    fiyat=float(last5["close"]), **{k: v for k, v in kos.items() if k not in ("ok", "neden")})
     cfg = {"tp": float(getattr(config, "DAYCOMBO_TP", 80.0)),
            "sl": float(getattr(config, "DAYCOMBO_SL", 110.0)), "is_pct": False}
-    open_trade(scope_key, forexsai_sym, mt5_symbol, "BUY", cfg,
-               ["daycombo"], magic=DAYCOMBO_MAGIC)
+    with karar_kaydi.baglam(sid):
+        open_trade(scope_key, forexsai_sym, mt5_symbol, "BUY", cfg,
+                   ["daycombo"], magic=DAYCOMBO_MAGIC)
 
 
 # ── USOIL BREAKOUT-DEVAM scope (2026-08-06 arastirmasi, AYRI magic+5) ────────
@@ -2665,18 +2769,24 @@ def check_vix_regime() -> None:
         return
     vix = get_vix()
     if vix is None:
-        log.warning("vix-regime — VIX yok, atlandı"); return
+        log.warning("vix-regime — VIX yok, atlandı")
+        karar_kaydi.yaz_seyrek(300, "VIXREG", "atlandi", None, "vix_yok")
+        return
     if _vix_stale_blocks():
+        karar_kaydi.yaz_seyrek(300, "VIXREG", "atlandi", None, "vix_bayat")
         return
     favored = "BUY" if vix >= config.VIX_REGIME_THRESHOLD else "SELL"
+    scope_key = f"{forexsai_sym}:{favored}:VIXREG"
     if (forexsai_sym, favored) in getattr(config, "BLOCKED_SYMBOL_DIRECTIONS", set()):
+        karar_kaydi.yaz_seyrek(300, "VIXREG", "atlandi", scope_key, "yon_yasakli", vix=vix)
         return
     magic = config.VIX_REGIME_MAGIC
     if open_count(mt5_symbol, favored, magic) + pending_count(mt5_symbol, favored, magic) >= config.MAX_OPEN_PER_SCOPE:
+        karar_kaydi.yaz_seyrek(300, "VIXREG", "atlandi", scope_key, "pozisyon_acik", vix=vix)
         return
-    scope_key = f"{forexsai_sym}:{favored}:VIXREG"
     # FAZ 1.1/1.2 — ASIA seansı / Cuma yasağı (NDX; varsayılan kapalı)
     if _entry_window_blocks(scope_key, forexsai_sym, mt5_symbol, favored):
+        karar_kaydi.yaz_seyrek(300, "VIXREG", "atlandi", scope_key, "zaman_penceresi_yasagi", vix=vix)
         return
     voters = []
     for model in config.VIX_REGIME_MODELS:
@@ -2702,12 +2812,14 @@ def check_vix_regime() -> None:
                     log_gate_skip(scope_key, mt5_symbol, forexsai_sym, favored,
                                   tick.ask if favored == "BUY" else tick.bid,
                                   "tq_cool", extra={"why": _why, "voters": voters})
+                karar_kaydi.yaz_seyrek(300, "VIXREG", "engellendi", scope_key, "tq_cool", vix=vix, oylar=voters)
                 return
     # Trend hizası: vixreg'de de net ayrışıyor (NDX SELL trend n=123 %63
     # +5.5k$ / karşı n=51 %51 −3.5k$). Ayrı bayrak — VIXREG_TREND_GATE=0
     # ile kapatılabilir (VIX rejimi kendi başına yön kanıtı taşıyor).
     if voters and _trend_gate_blocks(scope_key, mt5_symbol, favored,
                                      flag="VIXREG_TREND_GATE"):
+        karar_kaydi.yaz_seyrek(300, "VIXREG", "engellendi", scope_key, "trend", vix=vix, oylar=voters)
         return
     # Konum kapısı — VIXREG'in EN KRİTİK eksiğiydi: bu scope backend'e hiç
     # sormadığı için Precision Veto'nun discount_zone_sell koruması da
@@ -2715,22 +2827,28 @@ def check_vix_regime() -> None:
     # −3.738$). 2026-07-27 kullanıcı ekran görüntüsündeki SL tam bu vaka.
     if voters and _position_gate_blocks(scope_key, mt5_symbol, favored,
                                         flag="VIXREG_POSITION_GATE"):
+        karar_kaydi.yaz_seyrek(300, "VIXREG", "engellendi", scope_key, "konum", vix=vix, oylar=voters)
         return
     # Backend Precision Veto danışması — geometri ALINMAZ, yalnız aç/açma.
     # Varsayılan GÖLGE: VIXREG_BACKEND_VETO=1 olana kadar sadece loglar.
     if voters and backend_veto_advice(scope_key, forexsai_sym, mt5_symbol,
                                       favored, voters, "VIXREG_BACKEND_VETO"):
+        karar_kaydi.yaz_seyrek(300, "VIXREG", "engellendi", scope_key, "backend_veto", vix=vix, oylar=voters)
         return
     if not voters:
         log.info("%s — VIX=%.1f favored=%s ama model sinyali yok → açılmadı",
                  scope_key, vix, favored)
+        karar_kaydi.yaz_seyrek(300, "VIXREG", "atlandi", scope_key, "oy_yok", vix=vix)
         return
     if _sl_type_ban_blocks(scope_key, "VIXREG", forexsai_sym, mt5_symbol, favored):
+        karar_kaydi.yaz_seyrek(300, "VIXREG", "engellendi", scope_key, "sl_tipi_yasagi", vix=vix, oylar=voters)
         return
     # Giriş skoru + mikro-yapı kapıları (otopsi §6/§9.2 — VIXREG kanıt kapsamında)
     if _entry_score_blocks(scope_key, forexsai_sym, mt5_symbol, favored):
+        karar_kaydi.yaz_seyrek(300, "VIXREG", "engellendi", scope_key, "giris_skoru", vix=vix, oylar=voters)
         return
     if _vix_micro_blocks(scope_key, mt5_symbol, favored):
+        karar_kaydi.yaz_seyrek(300, "VIXREG", "engellendi", scope_key, "vix_mikro", vix=vix, oylar=voters)
         return
     log.info("%s — VIX=%.1f favored=%s, %d model onaylıyor → market giriş",
              scope_key, vix, favored, len(voters))
@@ -2739,6 +2857,9 @@ def check_vix_regime() -> None:
     cfg = {"tp": config.VIX_REGIME_TP,
            "sl": adaptive_sl(mt5_symbol, scope_key, float(config.VIX_REGIME_SL)),
            "is_pct": False}
+    _kd_sid = karar_kaydi.yeni_id("VIXREG")
+    karar_kaydi.yaz("VIXREG", "sinyal", scope_key, sinyal_id=_kd_sid, vix=vix, oylar=voters,
+                    sl=cfg.get("sl"), tp=cfg.get("tp"))
     # SELL sabır kapısı (kanıt: Δ+39.3R — hızlı ölen SELL'ler ilk 10dk'da
     # kendini ele veriyor; research/trade_mgmt_ndx). BUY'a UYGULANMAZ.
     # SABIR KAPISI — 2026-07-28'de VARSAYILAN KAPATILDI.
@@ -2757,10 +2878,12 @@ def check_vix_regime() -> None:
             trade_manager.queue_sell(
                 log, scope_key, tick.bid,
                 float(config.VIX_REGIME_TP), float(config.VIX_REGIME_SL),
-                opener=lambda: open_trade(scope_key, forexsai_sym, mt5_symbol,
-                                          "SELL", cfg, voters, magic=magic))
+                opener=karar_kaydi.sarmala(_kd_sid, lambda: open_trade(
+                    scope_key, forexsai_sym, mt5_symbol, "SELL", cfg, voters, magic=magic)))
+            karar_kaydi.yaz("VIXREG", "sabir_kuyrugu", scope_key, sinyal_id=_kd_sid)
         return
-    open_trade(scope_key, forexsai_sym, mt5_symbol, favored, cfg, voters, magic=magic)
+    with karar_kaydi.baglam(_kd_sid):
+        open_trade(scope_key, forexsai_sym, mt5_symbol, favored, cfg, voters, magic=magic)
 
 
 def main():
@@ -2797,7 +2920,7 @@ def main():
                    ("DAYCOMBO_ENABLED", True), ("DAYCOMBO_TP", 80.0),
                    ("DAYCOMBO_SL", 110.0), ("DAYCOMBO_VOL_BRACKET", True),
                    ("DAYCOMBO_VOL_K", 2.5),
-                   ("DC_S1_SHADOW_ENABLED", True),
+                   ("DC_S1_SHADOW_ENABLED", True), ("KARAR_KAYDI_ENABLED", True),
                    ("CAPREV_LIVE", True), ("CAPREV_LIVE_LOT", 1.0), ("C3B_LIVE", True), ("C3B_LIVE_LOT", 2.0), ("C3B_ENTRY_1600", True), ("C3B_DOSE_K1", True), ("C3B_K1_VD_LOT", 3.0), ("C3B_K1_OTHER_LOT", 1.0), ("ORB_VIX_LIVE", True), ("ORB_VIX_LIVE_LOT", 0.75), ("CEKIC_LIVE", True), ("CEKIC_LIVE_LOT", 0.5), ("KSG_LIVE", True), ("KSG_LIVE_LOT", 0.5), ("KSG_OPEX_VETO", True), ("KSG_SHADOW_ENABLED", True), ("RULE_MAX_LOTS_PER_SYMBOL", 4.5), ("XAU_SHADOW_ENABLED", True), ("XAU_SWING_SHADOW_ENABLED", True),
                    ("USOIL_BREAKOUT_ENABLED", True), ("USOIL_BREAKOUT_DONCHIAN_N", 48),
                    ("USOIL_BREAKOUT_EMA_TREND", 200), ("USOIL_BREAKOUT_TP_ATR", 1.0),
@@ -3090,6 +3213,8 @@ def main():
                     check_vix_regime()
                 except Exception as e:
                     log.exception("vix-regime hata: %s", e)
+            elif getattr(config, "VIX_REGIME_ENABLED", False):
+                karar_kaydi.yaz_seyrek(300, "VIXREG", "atlandi", None, "global_tavan")
 
             # ── DAYCOMBO: gece-pozitif + 15m trend + yeşil 5m (AYRI magic+4, düşük lot) ──
             if getattr(config, "DAYCOMBO_ENABLED", True) and \
@@ -3098,6 +3223,8 @@ def main():
                     check_daycombo()
                 except Exception as e:
                     log.exception("daycombo hata: %s", e)
+            elif getattr(config, "DAYCOMBO_ENABLED", True):
+                _kd_dc_golge(None, "NDX.INDX:BUY:DAYCOMBO", "global_tavan")
 
             # ── CAPREV-2 GÖLGE (NDX+DAX kapitülasyon alımı) + K5b bağlamı — EMİR YOK ──
             #    Kanıt/kural: research/ndx_gate_forge/NIHAI_RAPOR.md (B+, canlı DEĞİL).
