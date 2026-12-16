@@ -201,6 +201,7 @@ Kanıt sınıfı: **A** gerçek para/bağımsız ikinci veri/OOS+plasebo · **B*
 | E168 | **Renko/Weis "Reversal" dalgaları geçmiş görünümde repaint eder:** srlcarlg Weis & Wyckoff `Reversal_DirectionChanged(index)` `index+1` tuğlasına bakar; grafikte dalga bir tuğla erken biter, canlıda bu ancak dönüş tuğlası tamamlanınca bilinir. Aynı şekilde cTrader indikatörlerinin çoğu son barı `IsLastBar` ile farklı hesaplar | CT-05 (2026-11-27): port, dalga sonunu dönüş tuğlasının tamamlandığı alt barda tetikledi | Renko/ZigZag/dalga türevlerinde sinyal anı = bilginin oluştuğu bar kapanışı; `index+1`/`next` okuyan her satırı ara |
 | E169 | **Rejim-eşli plasebo yalnız tetiği sınar, rejimi değil; plaseboyu geçemeyen kural bu yüzden 'elenmez'.** "Aynı rejimde (ör. SMA200 altı) rastgele gün al" plasebosu, kazancın tetikten mi rejimde bulunmaktan mı geldiğini ayırır; rejim gerçek zamanda bilinir, yani rastgele-rejim de koşulabilir bir stratejidir. Kural plaseboyu geçemezse sonuç "rejimin kendisi para kazanıyor mu?" sorusudur, ayrıca sınanmalı | TR3-13 (kullanıcı sorusu, 2026-11-28): T3b üç katmana ayrıldı — rastgele her gün ≈ 0…+19 bp, rejim payı −22 / +64 / +16 bp (çağa bağlı), tetik payı +97 / +67 / +33 bp. İlk raporda iki soru tek plasebo yüzdeliğine karışmıştı (§2.145 TR3-07) | Önlem: her sınamada üç sayı ver — mutlak net (maliyet sonrası), rejim payı (rejim-içi rastgele − her-gün rastgele), tetik payı (kural − rejim-içi rastgele). Rejim payı artıysa rejimi ayrı strateji olarak sına; tetik payı artıysa kural tetik sayesinde çalışıyor. | 2026-11-28 |
 | E169 | **"Günün ucu ilk X dakikada" oranını saat payıyla kıyaslamak:** ilk saat seansın 1/6,5'i (%15) ama rastgele yürüyüşte tepe ∨ dip ilk saatte %51 (arcsine yasası), mum karıştırma tabanı %52 | Seans ucu zamanlama istatistikleri (İS-01) her zaman rastgele yürüyüş + gün içi mum karıştırma tabanıyla kıyaslanır; "uç ilk saatte" bilgisi hangi ucun kalacağını söylemez, yön sınaması ayrıca gerekir |
+| E192 | **Araştırma motorunun canlı paritesini ölçmeden motor sonucunu canlı kurala taşımak:** sinyal düzeyindeki uyum işlem düzeyindeki uyumu garanti etmez. DAYCOMBO'da Eyl–Kas 34/34 canlı sinyal motorla uyumluydu, ama işlem eşleşmesi %68'de kaldı; eşleşen işlemlerde motor +0,15R/işlem iyimserdi ve canlının açmadığı 32 işlem üretti. Ayıran nedenler: probasyon bandı, pozisyon tavanı, zincir sırası, kesinti (DSO-01; VIXREG'de aynısı VSO-01). Ayrıca MT5 birleşik M1 dosyasında 2026-11-19/20/23 eksikti, motor son haftaları sessizce yanlış üretiyordu. | canlı işlem listesiyle ±3 dk eşleşme + sonuç uyumu (≥%85/≥%85) ölç; yeni pencereden önce gün başına bar sayısını denetle |
 
 ---
 
@@ -2393,6 +2394,24 @@ Kullanıcı: "bu stratejiyi anlayarak kur ve test et". İddia: call wall tavan /
 | GX-02 | 2026-11-28 | **Tam sistem canlı gölge:** Yahoo QQQ zinciri 5 dk → BS gamma × OI ile call/put wall + flip; net drift vekili (Δhacim × son fiyat, kotasyon kuralı); duvar başına A_HOLD/BREAK/WAIT; 16:20 NY çözümleyici (QQQ 1m, yalnız önceki görüntü) | Kuruldu (`services/gex_drift_service.py`, `/api/gex-drift/*`, tablolar `gex_drift_snapshots/events`); ilk görüntü 11-27: spot 650,99, call 680, put 650, flip ≈ 655 (flip altı) | **açık** (≥150 olay + 6 ölçüt) |
 
 **Hüküm:** Ücretsiz verinin ölçebildiği yarı (gamma rejimi yuvarlak strike'ın tutma/kırılmasını belirler) X: rejim duvar davranışını değiştirmiyor, yuvarlak strike yine hayalet. Videonun asıl iddiası (gerçek duvar strike'ı + net drift teyidi) geçmişte ölçülemez; canlı gölge toplanıyor. Yeniden açma: GX-02 ≥150 olay, ya da ücretli strike-OI/OPRA geçmişi (bu durumda GX-01 gerçek duvarla tekrarlanır).
+
+### DSO-01 — 2026-12-15 NDX DAYCOMBO + REENTRY SL otopsisi, motor sadakati ve dondurulmuş adaylar (`research/daycombo_sl_otopsi_20261215/`, ön kayıt PROTOCOL.md d672e875, rapor RAPOR.md; kasa DSO-01 m=4, 11-27→12-15)
+Kullanıcı: "DAYCOMBO, VIXREG SELL ve BUY işlemlerinde SL'leri azaltmak". VSO-01 (VIXREG) tamamlayıcısı. Yeni eşik
+seçilmedi; yalnız daha önce dondurulmuş adaylar ileri pencerelerde sınandı (aynı fikir aynı veriyle tekrar yok).
+
+| ID | Tarih | Fikir | Sonuç | Sınıf |
+|---|---|---|---|---|
+| DSO-01a | 2026-12-15 | **Canlı otopsi** 105 DC+RE işlemi (07-30→12-15, `islem_otopsi`) | 77 TP / 28 SL, WR %73,3 (başabaş %57,8), +0,27R [+0,12…+0,42]; odak 11-23→ 21 işlem +0,15R. Giriş anı rastgeleden iyi (eşli +0,20R, P %98,9). HİÇ ÇALIŞMADI %21 (rastgele %36,5), YÖN DOĞRU DAR STOP %11 (rastgele %21,5) → bota özgü fazla SL mekanizması yok. Giriş öncesi hacim AUC 0,51 (ayırmıyor), çıkış barı 0,78 (teşhis). §10 adayı odakta düştü; §11 geometri R artırmıyor | betimsel |
+| DSO-01b | 2026-12-15 | **Motor ↔ canlı sadakati** (`dc_re_engine`, lag=1, probasyon, braket, Cuma) | Tem–Ağu 2/19 eşleşme (10 canlı DC probasyonsuz, 4 Cuma) → dönem karşılaştırma dışı. Eyl–Kas sinyal 34/34, işlem %68, sonuç uyumu %91; eşleşenlerde motor +4,64R vs canlı +1,16R (iki ayrışma: 11-04, 11-23). Motor-var/canlı-yok 32 işlem; `gate_skipped` yalnız 3 günde `probation_cancel` → **sadık değil** (E192) | yöntem |
+| DSO-01c | 2026-12-15 | **F1 DC_S1 SELL dönüşümü** (SLD-D3, donmuş) | ileri W-K ve W-L'de 0 olay (W-H 87 olay ΔR +39,7 yalnız referans) | gölge sürer, C+ değişmez |
+| DSO-01d | 2026-12-15 | **F2 DC_AB blok** (SLD-03, donmuş) | W-K 14 işlemde 0 işaret, W-L 4 DC'de 0 işaret → veri yok | C+/B değişmez |
+| DSO-01e | 2026-12-15 | **F3 U2** (RE ebeveyni önceki NY günü veya NY<09:30 → açma) | W-L 4 işaret 4/4 TP (+2,93R silinirdi); tüm canlıda işaretli 12 RE +0,44R vs diğer 36 RE +0,34R | C → canlıda aleyhte (gölgede kalsın, açma) |
+| DSO-01f | 2026-12-15 | **F4 RE BUY yalnız DC ebeveynli** (yeni, örneklem içi) | RE BUY ebeveyn: DC 30 (22/8, +7,97R), VIXREG 4 (4/0, +2,93R); RE SELL 14'ün 14'ü VIXREG (+6,71R). F4 4 kazananı silerdi | **X** |
+| DSO-01g | 2026-12-15 | **F5 SL-08 braket vs sabit 80/110** (canlı ayar) | W-K braket −3,64R (8 SL / 6 TP, n 14) vs sabit −1,00R (9/11, n 20) → ΔR −2,64; W-L gerçek +3,25R (7 SL) vs sabit +1,46R (8 SL) → ΔR +1,80. Karışık: braket SL sayısını az azaltır ama TP'yi orantılı azaltır | SL-08 B canlıda kalır, ileri kanıt güçlendirmiyor |
+
+**Hüküm:** SL sayısını azaltan kanıtlı yeni ayar YOK; canlı değişiklik önerilmedi. Etkilenen n her adayda < 30 →
+sınıf yükselmez. REENTRY bağımsız bir ailedir (yarısına yakını VIXREG ebeveynli ve daha iyi). Açık iş: botun DC sinyal
+anlarını atlama nedeniyle loglaması (parite) ve DC_S1/DC_AB ileri karnesi (yılda ~9 olay).
 
 ## 3. Meta-dersler (kalıcı ilkeler)
 

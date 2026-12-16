@@ -6440,5 +6440,38 @@
     "source": "session",
     "created_at": "2026-11-28T21:52:36.457456+00:00",
     "updated_at": "2026-11-28T21:52:36.457601+00:00"
+  },
+  {
+    "id": "bl_11d42a3806",
+    "title": "DAYCOMBO motor paritesi: bot DC sinyal anlarını atlama nedeniyle loglasın",
+    "detail": "Eyl-Kas motor 32 DC işlemi üretti canlı açmadı; gate_skipped yalnız 3 günde probation_cancel, kalanının kaydı yok. Botun check_daycombo tetiklendiğinde (pozisyon tavanı/açık pozisyon/fren dahil) tek satır neden loglaması; canlı kod değişikliği kullanıcı onayıyla. Kaynak DSO-01b",
+    "category": "wiring",
+    "priority": "medium",
+    "status": "pending",
+    "source": "session",
+    "created_at": "2026-12-16T02:48:09.384418+00:00",
+    "updated_at": "2026-12-16T02:48:09.384614+00:00"
+  },
+  {
+    "id": "bl_6e71cfb497",
+    "title": "MT5 birleşik NDX M1 parquet 2026-11-19/20/23 boşluğu",
+    "detail": "veri_merkezi MT5 birleşik dosyada 11-19 kısmi, 11-20 yok, 11-23 20 bar; Pazar akşamları eksik. Yeniden çek ve gün başı bar sayısı denetimi ekle (E192)",
+    "category": "wiring",
+    "priority": "medium",
+    "status": "pending",
+    "source": "session",
+    "created_at": "2026-12-16T02:48:09.390283+00:00",
+    "updated_at": "2026-12-16T02:48:09.390289+00:00"
+  },
+  {
+    "id": "bl_9f26b0124f",
+    "title": "DC_S1 / DC_AB ileri gölge karnesi",
+    "detail": "11-27'den beri 0 olay (tarihsel ~9/yıl); n>=30 ileri olayda yeniden değerlendir (DSO-01c/d)",
+    "category": "experiment",
+    "priority": "low",
+    "status": "pending",
+    "source": "session",
+    "created_at": "2026-12-16T02:48:09.395438+00:00",
+    "updated_at": "2026-12-16T02:48:09.395441+00:00"
   }
 ]
