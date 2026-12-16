@@ -2,7 +2,8 @@
 
 KULLANICI KARARI 2026-11-13 (oturum hedefi): "Forex'te ... onun üzerinde trade yapmanı istiyorum ... kazanç kapıları bulana kadar
 devam et, bunu yapana kadar durma." Kart 6/6 (backend/data/evolution/go_live_cards/fx_vixreg_risk_doviz.json). Lot kullanıcı
-belirlemediği için EN KÜÇÜK (0,01/çift); ezme config.FX_VIXREG_LIVE_LOT. Kapatma: config.FX_VIXREG_LIVE = False.
+belirlemediği için EN KÜÇÜK (0,01/çift); ezme config.FX_VIXREG_LIVE_LOT. Kapatma: config.FX_VIXREG_LIVE = False (açık pozisyonlar
+sonraki 16:30–16:57 ET penceresinde kapanır; FX_VIXREG_FLATTEN_WHEN_OFF=False ile bırakılır). Gölge: fx_fiks_shadow.jsonl VIXREG_FX.
 
 KANIT: research/fx_secim_20261113 (PROTOCOL EK-8/EK-9, RAPOR §8–9). H11'de hiç kullanılmamış 6 kör çiftte ön-kayıtlı: rejim farkı
 +3,75 bp/gün, P 0,998, 6/6 çift; 16 çift kartı 157 epizod +19 bp, iki yarı +, maliyet ×1,5 +%1,33/yıl. Uyarılar: mutlak getiri
@@ -50,6 +51,12 @@ def magic(config) -> int:
 
 def enabled(config) -> bool:
     return bool(getattr(config, "FX_VIXREG_LIVE", True)) and bool(getattr(config, "LIVE_TRADING", False))
+
+
+def flatten_when_off(config) -> bool:
+    """Kural kapatılınca (FX_VIXREG_LIVE=False) açık kalan kendi pozisyonlarını pencerede kapat (GÖLGE'ye geçiş, 2026-12-16)."""
+    return (not bool(getattr(config, "FX_VIXREG_LIVE", True)) and bool(getattr(config, "LIVE_TRADING", False))
+            and bool(getattr(config, "FX_VIXREG_FLATTEN_WHEN_OFF", True)))
 
 
 def lot(config) -> float:
@@ -172,12 +179,33 @@ def _open(mt5, config, log, send_order, mk_comment, sym: str, side: int, now: fl
     return ok
 
 
+def _flatten(mt5, config, log, send_order, autotrading_ok, now: float) -> None:
+    """Kural kapalı: yeni emir yok; pencerede (16:30–16:57 ET) bu kuralın magic'indeki açık pozisyonları kapat."""
+    today = in_window(now)
+    if today is None:
+        return
+    open_pos = _open_positions(mt5, config)
+    if not open_pos or not autotrading_ok():
+        return
+    all_ok = True
+    for ps in open_pos.values():
+        for p in ps:
+            all_ok &= _close(mt5, config, log, send_order, p, "kural kapatıldı (gölge)")
+    _event({"kind": "kapatma", "gun": today.isoformat(), "kapanan": sum(len(v) for v in open_pos.values()), "tamam": all_ok})
+    log.info("FX-VIXREG kapalı (GÖLGE): %d açık pozisyon kapatıldı (tamam=%s)", sum(len(v) for v in open_pos.values()), all_ok)
+
+
 def poll(mt5, config, log, resolve_symbol, get_vix, offset_fn, send_order, mk_comment, autotrading_ok, log_trade,
          now: float | None = None) -> None:
     """Bot ana döngüsünden çağrılır (canlı kurallar döngüsü). Yalnız 16:30–16:57 ET penceresinde emir verir."""
     global _last_poll
     now = time.time() if now is None else now
-    if now - _last_poll < POLL_EVERY_S or not enabled(config):
+    if now - _last_poll < POLL_EVERY_S:
+        return
+    if not enabled(config):
+        if flatten_when_off(config):
+            _last_poll = now
+            _flatten(mt5, config, log, send_order, autotrading_ok, now)
         return
     _last_poll = now
     st = _load_state()

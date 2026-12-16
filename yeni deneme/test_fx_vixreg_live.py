@@ -92,3 +92,31 @@ def test_kapali_bayrak():
     cfg = SimpleNamespace(LIVE_TRADING=True, FX_VIXREG_LIVE=False, MAGIC_NUMBER=100, DEVIATION_POINTS=20)
     fv.poll(m, cfg, LOG, lambda s: s, lambda: 20.0, lambda s: 7200, lambda *a: None, lambda a, b: a, lambda: True, lambda *a: None, now=now)
     assert m.sent == []
+
+
+def test_kapali_bayrak_acik_pozisyonlari_pencerede_kapatir():
+    now = fs.utc_at(date(2026, 11, 16), 21) + 35 * 60
+    m = FakeMT5(now)
+    m.pos = [SimpleNamespace(magic=115, symbol="AUDJPY", type=0, ticket=7, volume=0.01, price_open=1.0, profit=-1.0),
+             SimpleNamespace(magic=115, symbol="USDMXN", type=1, ticket=8, volume=0.01, price_open=1.0, profit=-1.0),
+             SimpleNamespace(magic=999, symbol="EURUSD", type=0, ticket=9, volume=0.01, price_open=1.0, profit=0.0)]
+    cfg = SimpleNamespace(LIVE_TRADING=True, FX_VIXREG_LIVE=False, MAGIC_NUMBER=100, DEVIATION_POINTS=20)
+    send = lambda req, sym: (m.sent.append(req), SimpleNamespace(retcode=10009, order=1))[1]
+    args = (m, cfg, LOG, lambda s: s, lambda: 25.0, lambda s: 7200, send, lambda a, b: a + b, lambda: True, lambda *a: None)
+    fv.poll(*args, now=now - 3 * 3600)                              # pencere dışı → dokunmaz
+    assert m.sent == []
+    fv.poll(*args, now=now)
+    assert sorted(r["position"] for r in m.sent) == [7, 8]           # yalnız kendi magic'i, yeni açılış yok
+    assert all("position" in r for r in m.sent)
+
+
+def test_kapali_bayrak_birak_secenegi():
+    now = fs.utc_at(date(2026, 11, 16), 21) + 35 * 60
+    m = FakeMT5(now)
+    m.pos = [SimpleNamespace(magic=115, symbol="AUDJPY", type=0, ticket=7, volume=0.01, price_open=1.0, profit=-1.0)]
+    cfg = SimpleNamespace(LIVE_TRADING=True, FX_VIXREG_LIVE=False, FX_VIXREG_FLATTEN_WHEN_OFF=False, MAGIC_NUMBER=100,
+                          DEVIATION_POINTS=20)
+    send = lambda req, sym: (m.sent.append(req), SimpleNamespace(retcode=10009, order=1))[1]
+    fv.poll(m, cfg, LOG, lambda s: s, lambda: 25.0, lambda s: 7200, send, lambda a, b: a, lambda: True,
+            lambda *a: None, now=now)
+    assert m.sent == []
