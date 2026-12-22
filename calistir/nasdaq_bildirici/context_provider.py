@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import logging
+import ssl
 import time
 import urllib.error
 import urllib.request
@@ -195,9 +196,20 @@ def interpret_vix(value: Optional[float], source: str = "", age_s: Optional[floa
     }
 
 
+def _build_ssl_context() -> ssl.SSLContext:
+    try:
+        import certifi  # type: ignore
+        return ssl.create_default_context(cafile=certifi.where())
+    except Exception:
+        return ssl.create_default_context()
+
+
+_SSL_CTX = _build_ssl_context()
+
+
 def _default_http_get_json(url: str, timeout: float = 6.0) -> dict[str, Any]:
     req = urllib.request.Request(url, headers={"User-Agent": "ForexSAI-NasdaqBildirici/1.0"})
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
+    with urllib.request.urlopen(req, timeout=timeout, context=_SSL_CTX) as resp:
         return json.loads(resp.read().decode("utf-8", errors="replace"))
 
 

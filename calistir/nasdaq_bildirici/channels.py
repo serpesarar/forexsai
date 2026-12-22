@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import logging
+import ssl
 import time
 import urllib.error
 import urllib.request
@@ -19,6 +20,18 @@ logger = logging.getLogger("nasdaq_bildirici.channels")
 DEFAULT_NTFY_SERVER = "https://ntfy.sh"
 HTTP_TIMEOUT_SEC = 10.0
 MAX_RETRIES = 2
+
+
+def _build_ssl_context() -> ssl.SSLContext:
+    """Use certifi CA bundle when installed (fixes missing GoDaddy root on Windows)."""
+    try:
+        import certifi  # type: ignore
+        return ssl.create_default_context(cafile=certifi.where())
+    except Exception:
+        return ssl.create_default_context()
+
+
+_SSL_CTX = _build_ssl_context()
 
 
 @dataclass(frozen=True)
@@ -39,7 +52,7 @@ def _default_post_json(url: str, body: dict[str, Any], headers: dict[str, str],
     hdrs.update(headers)
     req = urllib.request.Request(url, data=raw, headers=hdrs, method="POST")
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        with urllib.request.urlopen(req, timeout=timeout, context=_SSL_CTX) as resp:
             return int(resp.status), resp.read().decode("utf-8", errors="replace")[:400]
     except urllib.error.HTTPError as err:
         detail = ""
