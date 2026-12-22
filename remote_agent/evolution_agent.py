@@ -907,6 +907,7 @@ DEFAULT_PROCESS_TARGETS = {
     "recorder": {"match": "data_recorder.py", "bat": r"calistir\1_veri_kaydedici.bat"},
     # 2026-11-25: tick arşivi (yerel disk). 2026-08-10'da sessizce ölmüştü; broker tick geçmişi ~3 ay kaydığı için kayıp kalıcı.
     "tick_recorder": {"match": "tick_recorder.py", "bat": r"calistir\16_tick_kaydedici.bat"},
+    "nasdaq_bildirici": {"match": "nasdaq_bildirici.py", "bat": r"calistir\26_nasdaq_bildirici.bat"},
     "agent":   {"self": True},
 }
 
@@ -1319,9 +1320,16 @@ WATCHDOG_SPECS = {
     "klon_coklu": {"file": _KLON_COKLU_VERI / "klon_coklu_log.jsonl",
                    "stale_after_s": int(getattr(cfg, "KLON_COKLU_STALE_SEC", 900)),
                    "off_file": _REPO / "calistir" / "klon_coklu" / "KLON_COKLU_DURDUR"},
+    # NAS100 anlık sinyal + SL dönüş bildiricisi (salt-okuma; 60 sn'de bir nabız; log OneDrive dışında).
+    "nasdaq_bildirici": {
+        "file": Path(os.environ.get("LOCALAPPDATA") or (_REPO / "calistir" / "nasdaq_bildirici"))
+                / "nasdaq_bildirici" / "nasdaq_bildirici_log.jsonl",
+        "stale_after_s": int(getattr(cfg, "NASDAQ_BILDIRICI_STALE_SEC", 600)),
+        "off_file": _REPO / "calistir" / "nasdaq_bildirici" / "NASDAQ_BILDIRICI_DURDUR",
+    },
 }
 WATCHDOG_WATCH = tuple(getattr(cfg, "WATCHDOG_WATCH", ("bot", "decider", "dbg_klon", "dbg_izleyici", "klon_coklu", "recorder",
-                                                     "tick_recorder")))
+                                                     "tick_recorder", "nasdaq_bildirici")))
 
 #: Son denetimin gözlemi — kalp atışı iş parçacığı buradan okur (her turda yeni dict atanır).
 WATCHDOG: dict = {}
@@ -1480,6 +1488,9 @@ def _watchdog_meta() -> dict:
         "klon_coklu_stopped": (WATCHDOG.get("klon_coklu") or {}).get("action") == "stopped",
         "klon_coklu_log_age_s": _age((WATCHDOG_SPECS.get("klon_coklu") or {}).get("file")),
         "klon_coklu_net": _klon_coklu_net(),
+        "nasdaq_bildirici_alive": (WATCHDOG.get("nasdaq_bildirici") or {}).get("alive"),
+        "nasdaq_bildirici_stopped": (WATCHDOG.get("nasdaq_bildirici") or {}).get("action") == "stopped",
+        "nasdaq_bildirici_log_age_s": _age((WATCHDOG_SPECS.get("nasdaq_bildirici") or {}).get("file")),
         "watchdog_off": WATCHDOG.get("off"),
         "watchdog_checked_at": WATCHDOG.get("checked_at"),
         # 1.11: bu turda bulunan çift kopyalar (kapatıldıysa killed=True); son kapatmalar watchdog_state'te.
@@ -1870,6 +1881,7 @@ AUTO_RESTART_MAP = [
     ("calistir/dbg_klon/", "dbg_klon"),
     ("calistir/dbg_izleyici/", "dbg_izleyici"),
     ("calistir/klon_coklu/", "klon_coklu"),
+    ("calistir/nasdaq_bildirici/", "nasdaq_bildirici"),
 ]
 
 

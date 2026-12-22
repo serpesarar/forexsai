@@ -985,6 +985,15 @@ def test_klon_coklu_is_watched_by_default_and_bat_exists(agent):
     assert ("calistir/klon_coklu/", "klon_coklu") in agent.AUTO_RESTART_MAP
 
 
+def test_nasdaq_bildirici_is_watched_by_default_and_bat_exists(agent):
+    assert "nasdaq_bildirici" in agent.WATCHDOG_WATCH
+    target = agent.DEFAULT_PROCESS_TARGETS["nasdaq_bildirici"]
+    assert (REPO / target["bat"].replace("\\", "/")).exists()
+    assert not target.get("safe_wait")
+    assert ("calistir/nasdaq_bildirici/", "nasdaq_bildirici") in agent.AUTO_RESTART_MAP
+    assert "nasdaq_bildirici" in agent.WATCHDOG_SPECS
+
+
 def test_klon_coklu_net_reads_summary_and_survives_missing_file(agent, tmp_path, monkeypatch):
     monkeypatch.setattr(agent, "_KLON_COKLU_VERI", tmp_path)
     assert agent._klon_coklu_net() is None
