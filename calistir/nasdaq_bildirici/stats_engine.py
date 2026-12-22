@@ -24,7 +24,14 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Iterable, Optional
 
-from context_provider import DEFAULT_MAGIC_BASE, is_nasdaq_symbol, resolve_strategy
+from context_provider import (
+    DEFAULT_EXCLUDED_STRATEGIES,
+    DEFAULT_MAGIC_BASE,
+    is_excluded_strategy,
+    is_nasdaq_symbol,
+    parse_excluded_strategies,
+    resolve_strategy,
+)
 
 logger = logging.getLogger("nasdaq_bildirici.stats")
 
@@ -32,6 +39,8 @@ WINDOW_4H_SEC = 4 * 3600
 WINDOW_24H_SEC = 24 * 3600
 RECENT_FORM_LEN = 10
 MIN_OWN_SL_SAMPLE = 5
+MIN_OWN_TP_SAMPLE = 5
+POST_TP_CONT_PTS = 50.0
 
 
 def _parse_iso_epoch(ts: Any) -> Optional[int]:
@@ -149,6 +158,70 @@ def evaluate_post_sl_path(
     }
 
 
+def evaluate_post_tp_path(
+    direction: str,
+    tp_close_price: float,
+    tp_epoch: int,
+    bar_times: list[int],
+    bars: Any,
+    cont_pts: float = POST_TP_CONT_PTS,
+) -> Optional[dict[str, Any]]:
+    """Causally evaluate forward M5 price path strictly AFTER a TP hit (`tp_epoch`).
+
+    Measures whether price continues another `cont_pts` (default +50 NAS100 points/pips)
+    in the trade's winning direction (UP for BUY, DOWN for SELL):
+      - `cont50_4h`        : reached TP + d_sign * 50p within 4 hours
+      - `cont50_24h`       : reached TP + d_sign * 50p within 24 hours
+      - `clean_cont50_24h` : reached +50p BEFORE pulling back -50p against TP
+      - `min_to_cont50`    : minutes elapsed from TP hit to +50p continuation
+    """
+    ds = (direction or "").upper()
+    if ds not in ("BUY", "SELL") or tp_close_price <= 0 or cont_pts <= 0:
+        return None
+    d_sign = 1 if ds == "BUY" else -1
+    idx = bisect.bisect_right(bar_times, int(tp_epoch))
+    if idx >= len(bar_times):
+        return None
+
+    target_cont = tp_close_price + d_sign * cont_pts
+    pullback_guard = tp_close_price - d_sign * cont_pts
+    t4 = int(tp_epoch) + WINDOW_4H_SEC
+    t24 = int(tp_epoch) + WINDOW_24H_SEC
+
+    cont_4h = cont_24h = clean_24h = False
+    pulled_back = False
+    min_to_cont: Optional[float] = None
+
+    for j in range(idx, len(bar_times)):
+        bt = bar_times[j]
+        if bt > t24:
+            break
+        b = bars[j]
+        hi = float(b["high"])
+        lo = float(b["low"])
+
+        if not pulled_back:
+            if (d_sign > 0 and lo <= pullback_guard) or (d_sign < 0 and hi >= pullback_guard):
+                pulled_back = True
+
+        hit_cont = (d_sign > 0 and hi >= target_cont) or (d_sign < 0 and lo <= target_cont)
+        if hit_cont:
+            if not cont_24h:
+                min_to_cont = max(0.0, (bt - int(tp_epoch)) / 60.0)
+            if bt <= t4:
+                cont_4h = True
+            cont_24h = True
+            if not pulled_back:
+                clean_24h = True
+
+    return {
+        "cont50_4h": cont_4h,
+        "cont50_24h": cont_24h,
+        "clean_cont50_24h": clean_24h,
+        "min_to_cont50": min_to_cont,
+    }
+
+
 def _pct(num: int, den: int) -> Optional[float]:
     if den <= 0:
         return None
@@ -189,17 +262,19 @@ def compute_stats(
     magic_base: int = DEFAULT_MAGIC_BASE,
     catalog_rules: Optional[dict[str, dict[str, Any]]] = None,
     generated_at_iso: Optional[str] = None,
+    excluded_strategies: Any = DEFAULT_EXCLUDED_STRATEGIES,
+    cont_pts: float = POST_TP_CONT_PTS,
 ) -> dict[str, Any]:
-    """Pure computation of strategy win-rates, recent form, and post-SL recovery stats.
+    """Pure computation of strategy win-rates, recent form, post-SL recovery, and post-TP +50p continuation.
 
-    Each trade dict should contain:
-        ticket, magic, direction, open_price, close_price, sl, tp,
-        profit, commission, swap, comment, close_epoch, reason
+    Excluded strategies (default: DECIDER, MANUEL) are omitted from both
+    per-strategy stats and the overall live-bot Nasdaq baseline.
     """
     sorted_trades = sorted(trades, key=lambda t: (int(t.get("close_epoch") or 0), int(t.get("ticket") or 0)))
 
     bar_times: list[int] = [int(b["time"]) for b in bars] if bars is not None and len(bars) else []
     catalog = catalog_rules or {}
+    excluded = parse_excluded_strategies(excluded_strategies)
 
     def _empty_bucket() -> dict[str, Any]:
         return {
@@ -211,19 +286,27 @@ def compute_stats(
             "entry_24h": 0, "tp50_24h": 0, "tp100_24h": 0,
             "clean_tp50_24h": 0, "clean_tp100_24h": 0,
             "min_tp50_list": [], "min_tp100_list": [],
+            "tp_eval": 0,
+            "cont50_4h": 0, "cont50_24h": 0, "clean_cont50_24h": 0,
+            "min_cont50_list": [],
         }
 
     buckets: dict[str, dict[str, Any]] = defaultdict(_empty_bucket)
     overall = _empty_bucket()
     meta_by_key: dict[str, dict[str, str]] = {}
+    included_dates: list[int] = []
 
     for t in sorted_trades:
         ds = str(t.get("direction") or "").upper()
         if ds not in ("BUY", "SELL"):
             continue
         prof = resolve_strategy(t.get("magic"), str(t.get("comment") or ""), magic_base=magic_base)
+        if is_excluded_strategy(prof["code"], excluded):
+            continue
         key = f"{prof['code']}:{ds}"
         meta_by_key[key] = prof
+        if t.get("close_epoch"):
+            included_dates.append(int(t["close_epoch"]))
 
         net = float(t.get("profit") or 0.0) + float(t.get("commission") or 0.0) + float(t.get("swap") or 0.0)
         is_tp = _is_tp_trade(t)
@@ -240,6 +323,17 @@ def compute_stats(
                 sl_epoch=int(t["close_epoch"]),
                 bar_times=bar_times,
                 bars=bars,
+            )
+
+        tp_res = None
+        if is_tp and bar_times and t.get("close_epoch"):
+            tp_res = evaluate_post_tp_path(
+                direction=ds,
+                tp_close_price=float(t.get("close_price") or 0.0),
+                tp_epoch=int(t["close_epoch"]),
+                bar_times=bar_times,
+                bars=bars,
+                cont_pts=cont_pts,
             )
 
         for b in (buckets[key], overall):
@@ -266,9 +360,17 @@ def compute_stats(
                     b["min_tp50_list"].append(sl_res["min_to_tp50"])
                 if sl_res["min_to_tp100"] is not None:
                     b["min_tp100_list"].append(sl_res["min_to_tp100"])
+            if tp_res is not None:
+                b["tp_eval"] += 1
+                for fld in ("cont50_4h", "cont50_24h", "clean_cont50_24h"):
+                    if tp_res[fld]:
+                        b[fld] += 1
+                if tp_res["min_to_cont50"] is not None:
+                    b["min_cont50_list"].append(tp_res["min_to_cont50"])
 
     def _finalize(b: dict[str, Any], prof: Optional[dict[str, str]] = None) -> dict[str, Any]:
         ev = b["sl_eval"]
+        tev = b["tp_eval"]
         out: dict[str, Any] = {
             "n": b["n"],
             "wins": b["wins"],
@@ -290,6 +392,14 @@ def compute_stats(
                 "clean_tp100_24h_pct": _pct(b["clean_tp100_24h"], ev),
                 "median_min_tp50": round(statistics.median(b["min_tp50_list"])) if b["min_tp50_list"] else None,
                 "median_min_tp100": round(statistics.median(b["min_tp100_list"])) if b["min_tp100_list"] else None,
+            },
+            "post_tp": {
+                "tp_eval": tev,
+                "cont_pts": cont_pts,
+                "cont50_4h_pct": _pct(b["cont50_4h"], tev),
+                "cont50_24h_pct": _pct(b["cont50_24h"], tev),
+                "clean_cont50_24h_pct": _pct(b["clean_cont50_24h"], tev),
+                "median_min_cont50": round(statistics.median(b["min_cont50_list"])) if b["min_cont50_list"] else None,
             },
         }
         if prof:
@@ -327,20 +437,20 @@ def compute_stats(
                         {"code": rid, "label": str(r.get("ad") or rid), "rule_id": rid},
                     )
 
-    dates = [int(t["close_epoch"]) for t in sorted_trades if t.get("close_epoch")]
     return {
-        "version": 1,
+        "version": 2,
         "generated_at": generated_at_iso or datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "total_trades": len(sorted_trades),
-        "date_from": datetime.fromtimestamp(min(dates), tz=timezone.utc).strftime("%Y-%m-%d") if dates else None,
-        "date_to": datetime.fromtimestamp(max(dates), tz=timezone.utc).strftime("%Y-%m-%d") if dates else None,
+        "excluded_strategies": sorted(excluded),
+        "total_trades": overall["n"],
+        "date_from": datetime.fromtimestamp(min(included_dates), tz=timezone.utc).strftime("%Y-%m-%d") if included_dates else None,
+        "date_to": datetime.fromtimestamp(max(included_dates), tz=timezone.utc).strftime("%Y-%m-%d") if included_dates else None,
         "overall": _finalize(overall),
         "strategies": strategies_out,
     }
 
 
 def lookup_strategy_stats(stats_cache: dict[str, Any], code: str, direction: str) -> dict[str, Any]:
-    """Return strategy stats dict plus `overall` fallback baseline."""
+    """Return strategy stats dict plus `overall` fallback baseline for both post-SL and post-TP."""
     key = f"{code}:{(direction or '').upper()}"
     strat = (stats_cache.get("strategies") or {}).get(key)
     overall = stats_cache.get("overall") or {}
@@ -349,6 +459,7 @@ def lookup_strategy_stats(stats_cache: dict[str, Any], code: str, direction: str
         "strategy": strat,
         "overall": overall,
         "use_own_post_sl": bool(strat and (strat.get("post_sl") or {}).get("sl_eval", 0) >= MIN_OWN_SL_SAMPLE),
+        "use_own_post_tp": bool(strat and (strat.get("post_tp") or {}).get("tp_eval", 0) >= MIN_OWN_TP_SAMPLE),
         "generated_at": stats_cache.get("generated_at"),
     }
 
@@ -500,6 +611,7 @@ def refresh_stats_cache(
     supabase_key: str = "",
     magic_base: int = DEFAULT_MAGIC_BASE,
     catalog_rules: Optional[dict[str, dict[str, Any]]] = None,
+    excluded_strategies: Any = DEFAULT_EXCLUDED_STRATEGIES,
 ) -> dict[str, Any]:
     """Pull Supabase + MT5 history + M5 bars, compute stats, and persist atomically."""
     sb_rows = fetch_supabase_nasdaq_trades(supabase_url, supabase_key)
@@ -518,12 +630,15 @@ def refresh_stats_cache(
         bars=bars,
         magic_base=magic_base,
         catalog_rules=catalog_rules,
+        excluded_strategies=excluded_strategies,
     )
     save_json_atomic(cache_path, stats)
     logger.info(
-        "Stats cache refreshed: %d trades (sb=%d, mt5=%d), %d SL evaluated",
+        "Stats cache refreshed (bot-only, excluded=%s): %d trades (sb=%d, mt5=%d), %d SL / %d TP evaluated",
+        stats.get("excluded_strategies"),
         stats["total_trades"], len(sb_rows), len(mt5_rows),
         (stats.get("overall") or {}).get("post_sl", {}).get("sl_eval", 0),
+        (stats.get("overall") or {}).get("post_tp", {}).get("tp_eval", 0),
     )
     return stats
 

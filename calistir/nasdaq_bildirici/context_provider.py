@@ -22,6 +22,8 @@ VIX_REGIME_THRESHOLD = 18.4
 VIX_CACHE_TTL_SEC = 120.0
 VIX_MAX_AGE_MIN = 30.0
 NASDAQ_SYMBOL_HINTS = ("NAS100", "NAS", "NDX", "USTEC", "US100")
+# Exclude non-bot/experimental sources by default (Claude Decider + manual magic=0).
+DEFAULT_EXCLUDED_STRATEGIES = frozenset({"DECIDER", "MANUEL"})
 
 # Magic offset (magic - MAGIC_NUMBER) -> strategy profile.
 STRATEGY_PROFILES: dict[int, dict[str, str]] = {
@@ -50,6 +52,23 @@ def is_nasdaq_symbol(symbol: str) -> bool:
     if not s:
         return False
     return any(h in s for h in NASDAQ_SYMBOL_HINTS)
+
+
+def parse_excluded_strategies(raw: Any = None) -> frozenset[str]:
+    """Normalize excluded strategy list/tuple/comma-string into uppercase frozenset."""
+    if raw is None:
+        return DEFAULT_EXCLUDED_STRATEGIES
+    if isinstance(raw, str):
+        items = [x.strip().upper() for x in raw.split(",") if x.strip()]
+        return frozenset(items)
+    return frozenset(str(x).strip().upper() for x in raw if str(x).strip())
+
+
+def is_excluded_strategy(code: str, excluded: Any = DEFAULT_EXCLUDED_STRATEGIES) -> bool:
+    """Return True if resolved strategy code should be filtered out."""
+    c = (code or "").strip().upper()
+    ex = excluded if isinstance(excluded, (set, frozenset)) else parse_excluded_strategies(excluded)
+    return c in ex
 
 
 def resolve_strategy(magic: Optional[int], comment: str = "", magic_base: int = DEFAULT_MAGIC_BASE) -> dict[str, str]:

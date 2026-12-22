@@ -398,3 +398,111 @@ def test_sell_dirty_recovery_and_time_exit_catalog_formatting(tmp_path: Path):
     w.step()
     assert sent[-1].event_kind == "sl_recovery_tp50"
     assert "savruldu" in sent[-1].text_plain
+
+
+def test_post_tp_50p_continuation_buy_and_sell():
+    """Verify causal post-TP +50p continuation (UP for BUY, DOWN for SELL) + clean pullback guard."""
+    # SELL TP hit at 21000 @ t=1000 -> +50p DOWN target = 20950, pullback guard = 21050
+    bars_sell_clean = [
+        {"time": 1000, "high": 21200.0, "low": 20800.0},  # same timestamp -> ignored!
+        {"time": 1300, "high": 21030.0, "low": 20970.0},  # stays below 21050 pullback
+        {"time": 1600, "high": 20980.0, "low": 20945.0},  # hits 20950 cleanly in 10m!
+    ]
+    r1 = se.evaluate_post_tp_path("SELL", 21000.0, 1000, [b["time"] for b in bars_sell_clean], bars_sell_clean)
+    assert r1 is not None
+    assert r1["cont50_4h"] is True
+    assert r1["cont50_24h"] is True
+    assert r1["clean_cont50_24h"] is True
+    assert r1["min_to_cont50"] == pytest.approx(10.0)
+
+    # BUY TP hit at 21000 @ t=1000 -> +50p UP target = 21050, pullback guard = 20950
+    # First pulls back to 20940 (dirty), then reaches 21060 at +5h (outside 4h, inside 24h)
+    bars_buy_dirty = [
+        {"time": 1300, "high": 21010.0, "low": 20940.0},
+        {"time": 1000 + 5 * 3600, "high": 21060.0, "low": 21000.0},
+    ]
+    r2 = se.evaluate_post_tp_path("BUY", 21000.0, 1000, [b["time"] for b in bars_buy_dirty], bars_buy_dirty)
+    assert r2 is not None
+    assert r2["cont50_4h"] is False
+    assert r2["cont50_24h"] is True
+    assert r2["clean_cont50_24h"] is False
+
+
+def test_decider_and_manual_excluded_from_stats_and_alerts(tmp_path: Path):
+    """Claude Decider (+20) and Manual (0) trades must NEVER notify or pollute bot stats."""
+    base = 52890969
+    trades = [
+        # 5 DAYCOMBO BUY TPs -> included
+        *[
+            {"ticket": i, "magic": base + 4, "direction": "BUY", "open_price": 21000.0, "close_price": 21080.0,
+             "sl": 20890.0, "tp": 21080.0, "profit": 400.0, "commission": 0.0, "swap": 0.0,
+             "comment": "[tp]", "close_epoch": 10000 * i, "reason": 5}
+            for i in range(1, 6)
+        ],
+        # 2 DECIDER SELL TPs + 1 MANUEL -> MUST BE EXCLUDED!
+        {"ticket": 50, "magic": base + 20, "direction": "SELL", "open_price": 21000.0, "close_price": 20950.0,
+         "sl": 21100.0, "tp": 20950.0, "profit": 1.5, "commission": 0.0, "swap": 0.0,
+         "comment": "CDEC NDX SELL [tp]", "close_epoch": 90000, "reason": 5},
+        {"ticket": 51, "magic": 0, "direction": "BUY", "open_price": 21000.0, "close_price": 21050.0,
+         "sl": 20900.0, "tp": 21050.0, "profit": 50.0, "commission": 0.0, "swap": 0.0,
+         "comment": "manual", "close_epoch": 95000, "reason": 5},
+    ]
+    bars = [{"time": 10000 * i + 600, "high": 21140.0, "low": 21070.0} for i in range(1, 6)]
+    stats = se.compute_stats(trades, bars=bars, magic_base=base)
+    assert stats["total_trades"] == 5
+    assert "DECIDER:SELL" not in stats["strategies"]
+    assert "MANUEL:BUY" not in stats["strategies"]
+    assert stats["strategies"]["DAYCOMBO:BUY"]["post_tp"]["tp_eval"] == 5
+    assert stats["strategies"]["DAYCOMBO:BUY"]["post_tp"]["cont50_4h_pct"] == 100.0
+    assert stats["strategies"]["DAYCOMBO:BUY"]["post_tp"]["clean_cont50_24h_pct"] == 100.0
+
+    # Live watcher test: Decider opens & closes -> ZERO notifications; DAYCOMBO opens -> 1 unified signal with +50p!
+    mt5 = FakeMT5()
+    sent: list[ch.NotificationPayload] = []
+
+    class Cap:
+        name = "cap"
+        enabled = True
+        def send(self, p):
+            sent.append(p)
+            return {"channel": "cap", "ok": True}
+
+    clock = [datetime(2026, 12, 22, 15, 0, tzinfo=timezone.utc)]
+    w = nb.NasdaqWatcher(
+        mt5=mt5,
+        dispatcher=ch.MultiChannelDispatcher([Cap()]),
+        vix_cache=cp.VixContextCache("", http_get_json=lambda u, t: {}),
+        stats_cache=stats,
+        settings={"MAGIC_NUMBER": base, "NASDAQ_SYMBOL": "NAS100"},
+        state_path=tmp_path / "s3.json",
+        log_path=tmp_path / "l3.jsonl",
+        now_utc_fn=lambda: clock[0],
+    )
+    w.step()  # hydrate empty
+
+    # Decider opens -> must NOT notify
+    mt5.positions = [
+        types.SimpleNamespace(ticket=400, symbol="NAS100", type=1, volume=0.03,
+                              price_open=21000.0, sl=21090.0, tp=20920.0, magic=base + 20, comment="CDEC NDX SELL"),
+    ]
+    assert w.step()["opened"] == 0 and len(sent) == 0
+
+    # Decider hits SL -> must NOT notify and must NOT create SL watch
+    mt5.positions = []
+    mt5.deals_by_pos[400] = [
+        types.SimpleNamespace(entry=1, price=21090.0, profit=-2.7, commission=0.0, swap=0.0,
+                              comment="[sl]", reason=4, time=int(clock[0].timestamp())),
+    ]
+    assert w.step()["closed"] == 0 and len(sent) == 0 and "400" not in w.state["sl_watches"]
+
+    # Real bot DAYCOMBO opens -> 1 unified signal containing WR + post-SL + post-TP +50p!
+    mt5.positions = [
+        types.SimpleNamespace(ticket=401, symbol="NAS100", type=0, volume=5.0,
+                              price_open=21500.0, sl=21390.0, tp=21580.0, magic=base + 4, comment="fxs daycombo"),
+    ]
+    assert w.step()["opened"] == 1 and len(sent) == 1
+    msg = sent[0].text_plain
+    assert "Canlı Başarı" in msg
+    assert "SL Olursa Dönüş İhtimali" in msg or "SL dönüş istatistiği" in msg
+    assert "TP Olursa +50p Daha Yukarı Devam" in msg
+    assert "21.630,0" in msg  # 21580 + 50 = 21630.0!

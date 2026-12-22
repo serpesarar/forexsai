@@ -42,11 +42,14 @@ if str(HERE) not in sys.path:
 
 from channels import MultiChannelDispatcher, build_dispatcher_from_settings  # noqa: E402
 from context_provider import (  # noqa: E402
+    DEFAULT_EXCLUDED_STRATEGIES,
     DEFAULT_MAGIC_BASE,
     NY_TZ,
     VixContextCache,
+    is_excluded_strategy,
     is_nasdaq_symbol,
     load_catalog_rules,
+    parse_excluded_strategies,
     resolve_strategy,
     session_time_quality,
 )
@@ -174,6 +177,7 @@ def load_settings(repo_root: Path = REPO_ROOT) -> dict[str, Any]:
         "TELEGRAM_BOT_TOKEN": str(_pick("NASDAQ_TELEGRAM_BOT_TOKEN", "TELEGRAM_BOT_TOKEN", default="")),
         "TELEGRAM_CHAT_ID": _pick("NASDAQ_TELEGRAM_CHAT_ID", "TELEGRAM_CHAT_ID", default=""),
         "MIN_LOT": float(_pick("NASDAQ_NOTIFY_MIN_LOT", default=0.0) or 0.0),
+        "EXCLUDED_STRATEGIES": parse_excluded_strategies(_pick("NASDAQ_EXCLUDED_STRATEGIES", default=None)),
     }
 
 
@@ -274,9 +278,17 @@ class NasdaqWatcher:
         self.now_utc_fn = now_utc_fn
         self.magic_base = int(settings.get("MAGIC_NUMBER", DEFAULT_MAGIC_BASE))
         self.min_lot = float(settings.get("MIN_LOT", 0.0) or 0.0)
+        self.excluded_strategies = parse_excluded_strategies(settings.get("EXCLUDED_STRATEGIES"))
         self.panel_url = str(settings.get("PANEL_URL") or DEFAULT_PANEL_URL)
         self.nas_symbol = str(settings.get("NASDAQ_SYMBOL") or "NAS100")
         self.state = load_state(state_path)
+        # Drop any lingering watches from strategies now excluded (e.g. DECIDER).
+        watches = self.state.get("sl_watches") or {}
+        pruned = [k for k, w in watches.items() if is_excluded_strategy(w.get("strategy_code", ""), self.excluded_strategies)]
+        for k in pruned:
+            watches.pop(k, None)
+        if pruned:
+            self._save()
 
     def _save(self) -> None:
         save_json_atomic(self.state_path, self.state)
@@ -388,13 +400,17 @@ class NasdaqWatcher:
             jlog("hydrated", self.log_path, open_nas=len(live_nas))
             return counts
 
-        # 1. Detect newly opened positions (Feature A + D)
+        # 1. Detect newly opened positions (Feature A + D — live bot NAS100 only)
         for tk, pd in live_nas.items():
             if tk in known:
                 # Preserve original planned SL/TP even if trade_manager later modifies them!
                 continue
             known[tk] = pd
             dirty = True
+            if is_excluded_strategy(pd["strategy_code"], self.excluded_strategies):
+                jlog("open_filtered_strategy", self.log_path, ticket=pd["ticket"],
+                     code=pd["strategy_code"], lot=pd["lot"])
+                continue
             if pd["lot"] < self.min_lot:
                 jlog("open_filtered_lot", self.log_path, ticket=pd["ticket"], lot=pd["lot"], min_lot=self.min_lot)
                 continue
@@ -409,12 +425,15 @@ class NasdaqWatcher:
                  direction=pd["direction"], entry=pd["entry"], sl=pd["sl"], tp=pd["tp"],
                  lot=pd["lot"], delivery=res)
 
-        # 2. Detect closed positions (Feature B)
+        # 2. Detect closed positions (Feature B — live bot NAS100 only)
         for tk in list(known.keys()):
             if tk in live_nas:
                 continue
             pos = known.pop(tk)
             dirty = True
+            if is_excluded_strategy(pos.get("strategy_code", ""), self.excluded_strategies):
+                jlog("close_filtered_strategy", self.log_path, ticket=pos["ticket"], code=pos.get("strategy_code"))
+                continue
             deal = self._lookup_close_deal(int(pos["ticket"]))
             if deal is None:
                 jlog("trade_close_no_deal", self.log_path, ticket=pos["ticket"], code=pos.get("strategy_code"))
@@ -611,12 +630,20 @@ def main() -> int:
                 supabase_key=settings["SUPABASE_KEY"],
                 magic_base=settings["MAGIC_NUMBER"],
                 catalog_rules=catalog_rules,
+                excluded_strategies=settings["EXCLUDED_STRATEGIES"],
             )
             if args.refresh_stats:
                 ov = stats.get("overall") or {}
                 print(json.dumps({"total_trades": stats.get("total_trades"), "overall": ov}, ensure_ascii=False, indent=2))
                 return 0
-            open_pos = [p for p in (mt5.positions_get() or []) if is_nasdaq_symbol(getattr(p, "symbol", ""))]
+            open_pos = [
+                p for p in (mt5.positions_get() or [])
+                if is_nasdaq_symbol(getattr(p, "symbol", ""))
+                and not is_excluded_strategy(
+                    resolve_strategy(getattr(p, "magic", 0), str(getattr(p, "comment", "") or ""), settings["MAGIC_NUMBER"])["code"],
+                    settings["EXCLUDED_STRATEGIES"],
+                )
+            ]
             vix_ctx = vix_cache.get(force=True)
             sess = session_time_quality()
             payload = format_test_alert(
@@ -662,6 +689,7 @@ def main() -> int:
             supabase_key=settings["SUPABASE_KEY"],
             magic_base=settings["MAGIC_NUMBER"],
             catalog_rules=catalog_rules,
+            excluded_strategies=settings["EXCLUDED_STRATEGIES"],
         )
     except Exception as exc:
         log.warning("İlk istatistik tazeleme başarısız (önbellekle devam): %s", exc)
@@ -697,6 +725,7 @@ def main() -> int:
                         supabase_key=settings["SUPABASE_KEY"],
                         magic_base=settings["MAGIC_NUMBER"],
                         catalog_rules=catalog_rules,
+                        excluded_strategies=settings["EXCLUDED_STRATEGIES"],
                     )
                     last_stats = now_m
             except ConnectionError as exc:
@@ -724,6 +753,7 @@ def main() -> int:
                         supabase_key=settings["SUPABASE_KEY"],
                         magic_base=settings["MAGIC_NUMBER"],
                         catalog_rules=catalog_rules,
+                        excluded_strategies=settings["EXCLUDED_STRATEGIES"],
                     )
                     last_stats = now_m
                 except Exception as exc:

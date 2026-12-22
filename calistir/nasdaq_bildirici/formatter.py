@@ -15,7 +15,7 @@ from channels import NotificationPayload
 def _fmt_price(v: Optional[float]) -> str:
     if v is None or v <= 0:
         return "—"
-    return f"{v:,.1f}".replace(",", ".")
+    return f"{v:,.1f}".replace(",", "_").replace(".", ",").replace("_", ".")
 
 
 def _fmt_pts(v: Optional[float], signed: bool = False) -> str:
@@ -139,6 +139,62 @@ def _format_post_sl_block(
     return plain, htm
 
 
+def _format_post_tp_block(
+    stats_lookup: dict[str, Any],
+    direction: str,
+    tp_price: Optional[float],
+    has_fixed_tp: bool,
+) -> tuple[list[str], list[str]]:
+    """Build (plain_lines, html_lines) for post-TP +50p continuation probabilities."""
+    if not has_fixed_tp:
+        return [], []
+    strat = stats_lookup.get("strategy") or {}
+    overall = stats_lookup.get("overall") or {}
+    own_pt = strat.get("post_tp") or {}
+    ov_pt = overall.get("post_tp") or {}
+    use_own = bool(stats_lookup.get("use_own_post_tp"))
+
+    src_pt = own_pt if use_own else ov_pt
+    tev = int(src_pt.get("tp_eval") or 0)
+    pts = float(src_pt.get("cont_pts") or 50.0)
+    pts_lbl = f"{pts:g}p"
+    ds = (direction or "BUY").upper()
+    dir_tr = "yukarı" if ds == "BUY" else "aşağı"
+    d_sign = 1 if ds == "BUY" else -1
+    cont_target = (tp_price + d_sign * pts) if (tp_price and tp_price > 0) else None
+    target_txt = f" (hedef {_fmt_price(cont_target)})" if cont_target else ""
+
+    if tev <= 0:
+        return (
+            [f"🚀 TP Olursa +{pts_lbl} Daha {dir_tr.capitalize()} Devam: henüz yeterli TP örneği yok."],
+            [f"🚀 <i>TP sonrası +{pts_lbl} devam: henüz yeterli TP örneği yok.</i>"],
+        )
+
+    if use_own:
+        hdr = f"TP Olursa +{pts_lbl} Daha {dir_tr.capitalize()} Devam{target_txt} (bu strateji, n={tev} TP):"
+    else:
+        own_tev = int(own_pt.get("tp_eval") or 0)
+        hdr = f"TP Olursa +{pts_lbl} Daha {dir_tr.capitalize()} Devam{target_txt} (bot NAS100 tabanı n={tev} TP; bu kuralda n={own_tev}):"
+
+    p4 = _fmt_pct(src_pt.get("cont50_4h_pct"))
+    p24 = _fmt_pct(src_pt.get("cont50_24h_pct"))
+    pc = _fmt_pct(src_pt.get("clean_cont50_24h_pct"))
+    med = _fmt_duration(src_pt.get("median_min_cont50"))
+
+    plain = [
+        f"🚀 {hdr}",
+        f"  • 4 saatte: {p4} | 24 saatte: {p24} | Temiz (-{pts_lbl} geri çekilmeden): {pc}",
+    ]
+    htm = [
+        f"🚀 <b>{_esc(hdr)}</b>",
+        f"  • 4 saatte: <b>{p4}</b> | 24 saatte: <b>{p24}</b> | Temiz (-{pts_lbl} çekilmeden): <b>{pc}</b>",
+    ]
+    if src_pt.get("median_min_cont50") is not None:
+        plain.append(f"  • Ortanca +{pts_lbl} devam süresi: ≈ {med}")
+        htm.append(f"  • Ortanca +{pts_lbl} devam süresi: ≈ <b>{med}</b>")
+    return plain, htm
+
+
 def format_open_alert(
     pos: dict[str, Any],
     strategy: dict[str, str],
@@ -199,8 +255,12 @@ def format_open_alert(
         p.append(f"📈 Form: {form_line}")
 
     ps_plain, ps_html = _format_post_sl_block(stats_lookup, has_fixed_tp, catalog)
+    pt_plain, pt_html = _format_post_tp_block(stats_lookup, direction, tp if has_fixed_tp else None, has_fixed_tp)
     p.append("")
     p.extend(ps_plain)
+    if pt_plain:
+        p.append("")
+        p.extend(pt_plain)
 
     p.append("")
     p.append(f"🧭 Bağlam: {vix_ctx.get('label', 'VIX yok')}")
@@ -232,6 +292,9 @@ def format_open_alert(
 
     h.append("")
     h.extend(ps_html)
+    if pt_html:
+        h.append("")
+        h.extend(pt_html)
     h.append("")
     h.append(f"🧭 <b>Bağlam:</b> {_esc(vix_ctx.get('label', 'VIX yok'))}")
     h.append(f"{session_ctx.get('emoji', '⏱️')} <b>Seans:</b> {_esc(session_ctx.get('session_name'))} · {_esc(session_ctx.get('label'))} ({_esc(session_ctx.get('ny_time'))})")
@@ -315,6 +378,14 @@ def format_close_alert(
         h.append(f"  • Giriş: <code>{_fmt_price(entry)}</code> (+{_fmt_pts(d_entry)}) → 24s <b>{_fmt_pct(ps.get('entry_24h_pct'))}</b>")
         h.append(f"  • TP %50: <code>{_fmt_price(tp50)}</code> (+{_fmt_pts(d_tp50)}) → 4s <b>{_fmt_pct(ps.get('tp50_4h_pct'))}</b> | 24s <b>{_fmt_pct(ps.get('tp50_24h_pct'))}</b> (temiz {_fmt_pct(ps.get('clean_tp50_24h_pct'))})")
         h.append(f"  • Tam TP: <code>{_fmt_price(tp100)}</code> (+{_fmt_pts(d_tp100)}) → 4s <b>{_fmt_pct(ps.get('tp100_4h_pct'))}</b> | 24s <b>{_fmt_pct(ps.get('tp100_24h_pct'))}</b> (temiz {_fmt_pct(ps.get('clean_tp100_24h_pct'))})")
+
+    elif reason == "tp" and close_p > 0:
+        pt_plain, pt_html = _format_post_tp_block(stats_lookup, direction, close_p, has_fixed_tp=True)
+        if pt_plain:
+            p.append("")
+            p.extend(pt_plain)
+            h.append("")
+            h.extend(pt_html)
 
     return NotificationPayload(
         title=title,
@@ -459,48 +530,62 @@ def format_test_alert(
     """Format a live verification alert showing real computed Nasdaq stats."""
     ov = stats_cache.get("overall") or {}
     ps = ov.get("post_sl") or {}
+    pt = ov.get("post_tp") or {}
     total = int(stats_cache.get("total_trades") or 0)
     ev = int(ps.get("sl_eval") or 0)
+    tev = int(pt.get("tp_eval") or 0)
+    excl = stats_cache.get("excluded_strategies") or []
+    excl_txt = ", ".join(excl) if excl else "yok"
     date_span = f"{stats_cache.get('date_from') or '?'} → {stats_cache.get('date_to') or '?'}"
     ch_txt = ", ".join(active_channels) if active_channels else "yok"
 
-    # Top 3 strategies by sample count
+    # Top 4 live bot strategies by sample count
     strats = stats_cache.get("strategies") or {}
     top = sorted(
         [(k, v) for k, v in strats.items() if int(v.get("n") or 0) >= 5],
         key=lambda kv: -int(kv[1].get("n") or 0),
     )[:4]
 
-    title = "✅ ForexSAI NAS100 Anlık Bildirici — CANLI TEST"
+    title = "✅ ForexSAI NAS100 Canlı Bot Bildirici — TEST"
     p = [
-        "Sistem Windows MT5 kutusunda aktif (salt-okuma, 2 sn tarama).",
+        "Yalnız MT5 canlı bot NAS100 işlemleri izlenir (salt-okuma, 2 sn tarama).",
+        f"Hariç tutulanlar: {excl_txt}",
         f"Aktif Kanallar: {ch_txt} · Şu an açık NAS100: {open_nas_count}",
-        f"İstatistik Havuzu: {total} işlem ({date_span}) · {ev} SL analiz edildi",
+        f"Bot Havuzu: {total} işlem ({date_span}) · {ev} SL / {tev} TP analizli",
         "",
-        f"📊 Genel NAS100 SL Sonrası Dönüş (n={ev} SL):",
+        f"📊 SL Sonrası Dönüş (Canlı Bot NAS100, n={ev} SL):",
         f"  • 4 saatte:  TP %50 → {_fmt_pct(ps.get('tp50_4h_pct'))} | Tam TP → {_fmt_pct(ps.get('tp100_4h_pct'))}",
         f"  • 24 saatte: Giriş → {_fmt_pct(ps.get('entry_24h_pct'))} | TP %50 → {_fmt_pct(ps.get('tp50_24h_pct'))} | Tam TP → {_fmt_pct(ps.get('tp100_24h_pct'))}",
         f"  • Temiz dönüş (-1R görmeden): TP %50 → {_fmt_pct(ps.get('clean_tp50_24h_pct'))} | Tam TP → {_fmt_pct(ps.get('clean_tp100_24h_pct'))}",
+        "",
+        f"🚀 TP Sonrası +50p Daha Devam (Aynı Yönde, n={tev} TP):",
+        f"  • 4 saatte: {_fmt_pct(pt.get('cont50_4h_pct'))} | 24 saatte: {_fmt_pct(pt.get('cont50_24h_pct'))} | Temiz (-50p çekilmeden): {_fmt_pct(pt.get('clean_cont50_24h_pct'))}",
     ]
     h = [
-        "✅ <b>ForexSAI NAS100 Anlık Bildirici — CANLI TEST</b>",
-        f"• <b>Durum:</b> Windows MT5 kutusunda canlı (salt-okuma, 2 sn tarama)",
+        "✅ <b>ForexSAI NAS100 Canlı Bot Bildirici — TEST</b>",
+        "• <b>Kapsam:</b> Yalnız MT5 canlı bot NAS100 işlemleri (salt-okuma, 2 sn)",
+        f"• <b>Hariç:</b> {_esc(excl_txt)}",
         f"• <b>Kanallar:</b> {_esc(ch_txt)} · <b>Açık NAS100:</b> {open_nas_count}",
-        f"• <b>Havuz:</b> {total} işlem ({_esc(date_span)}) · {ev} SL analizli",
+        f"• <b>Bot Havuzu:</b> {total} işlem ({_esc(date_span)}) · {ev} SL / {tev} TP analizli",
         "",
-        f"📊 <b>Genel NAS100 SL Dönüşü (n={ev} SL):</b>",
+        f"📊 <b>SL Sonrası Dönüş (n={ev} SL):</b>",
         f"  • 4s: TP %50 → <b>{_fmt_pct(ps.get('tp50_4h_pct'))}</b> | Tam TP → <b>{_fmt_pct(ps.get('tp100_4h_pct'))}</b>",
         f"  • 24s: Giriş → <b>{_fmt_pct(ps.get('entry_24h_pct'))}</b> | TP %50 → <b>{_fmt_pct(ps.get('tp50_24h_pct'))}</b> | Tam TP → <b>{_fmt_pct(ps.get('tp100_24h_pct'))}</b>",
         f"  • Temiz (-1R öncesi): TP %50 → <b>{_fmt_pct(ps.get('clean_tp50_24h_pct'))}</b> | Tam TP → <b>{_fmt_pct(ps.get('clean_tp100_24h_pct'))}</b>",
+        "",
+        f"🚀 <b>TP Sonrası +50p Daha Devam (n={tev} TP):</b>",
+        f"  • 4s: <b>{_fmt_pct(pt.get('cont50_4h_pct'))}</b> | 24s: <b>{_fmt_pct(pt.get('cont50_24h_pct'))}</b> | Temiz (-50p çekilmeden): <b>{_fmt_pct(pt.get('clean_cont50_24h_pct'))}</b>",
     ]
     if top:
         p.append("")
-        p.append("🏆 Başlıca Stratejiler (Canlı WR):")
+        p.append("🏆 Başlıca Canlı Bot Stratejileri (WR · TP→+50p 4s/24s):")
         h.append("")
-        h.append("🏆 <b>Başlıca Stratejiler (Canlı WR):</b>")
+        h.append("🏆 <b>Başlıca Canlı Bot Stratejileri (WR · TP→+50p):</b>")
         for k, v in top:
-            p.append(f"  • {k}: {_fmt_pct(v.get('wr_pct'))} (n={v.get('n')})")
-            h.append(f"  • {_esc(k)}: <b>{_fmt_pct(v.get('wr_pct'))}</b> (n={v.get('n')})")
+            vpt = v.get("post_tp") or {}
+            c4, c24 = _fmt_pct(vpt.get("cont50_4h_pct")), _fmt_pct(vpt.get("cont50_24h_pct"))
+            p.append(f"  • {k}: {_fmt_pct(v.get('wr_pct'))} (n={v.get('n')}) · TP+50p: {c4}/{c24}")
+            h.append(f"  • {_esc(k)}: <b>{_fmt_pct(v.get('wr_pct'))}</b> (n={v.get('n')}) · TP+50p: <b>{c4}/{c24}</b>")
 
     p.append("")
     p.append(f"🧭 {vix_ctx.get('label', 'VIX yok')}")
