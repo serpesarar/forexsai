@@ -283,7 +283,12 @@ def test_full_end_to_end_watcher_lifecycle(tmp_path: Path):
     assert sent_payloads[-1].event_kind == "open"
     assert "DAYCOMBO" in sent_payloads[-1].title
     assert "TP %50" in sent_payloads[-1].text_plain
-    assert "Temiz dönüş" in sent_payloads[-1].text_plain
+    assert "50% TP" in sent_payloads[-1].text_plain
+    assert "Temiz" in sent_payloads[-1].text_plain
+    assert "Clean" in sent_payloads[-1].text_plain
+    # Light-weight typography check: at most ONE <b> tag in Telegram HTML!
+    assert sent_payloads[-1].text_html.count("<b>") == 1
+    assert "<blockquote>" in sent_payloads[-1].text_html
 
     # Step 2: Ticket 200 hits SL at 21390 -> close alert + 24h post-SL recovery watch registered!
     clock[0] = datetime(2026, 12, 22, 15, 0, tzinfo=timezone.utc)
@@ -320,6 +325,8 @@ def test_full_end_to_end_watcher_lifecycle(tmp_path: Path):
     assert c5["summary"] == 1
     assert sent_payloads[-1].event_kind == "daily_summary"
     assert "TP %50'ye dönen 1" in sent_payloads[-1].text_plain
+    assert "50% TP 1" in sent_payloads[-1].text_plain
+    assert sent_payloads[-1].text_html.count("<b>") == 1
 
     # Step 6: Next tick on same NY date does NOT duplicate daily summary
     clock[0] = datetime(2026, 12, 22, 21, 25, tzinfo=timezone.utc)
@@ -369,7 +376,8 @@ def test_sell_dirty_recovery_and_time_exit_catalog_formatting(tmp_path: Path):
     w.step()
     assert sent[-1].event_kind == "open"
     assert "KORKU" in sent[-1].title
-    assert "Katalog Kanıtı" in sent[-1].text_plain
+    assert "Katalog Başarısı" in sent[-1].text_plain
+    assert "Catalog Rate" in sent[-1].text_plain
     assert "MAE" in sent[-1].text_plain
 
     # 2) VIXREG SELL opens (entry 21000, SL 21100, TP 20920 -> TP50=20960, stop2=21200)
@@ -495,14 +503,15 @@ def test_decider_and_manual_excluded_from_stats_and_alerts(tmp_path: Path):
     ]
     assert w.step()["closed"] == 0 and len(sent) == 0 and "400" not in w.state["sl_watches"]
 
-    # Real bot DAYCOMBO opens -> 1 unified signal containing WR + post-SL + post-TP +50p!
+    # Real bot DAYCOMBO opens -> 1 unified bilingual signal containing WR + post-SL + post-TP +50p!
     mt5.positions = [
         types.SimpleNamespace(ticket=401, symbol="NAS100", type=0, volume=5.0,
                               price_open=21500.0, sl=21390.0, tp=21580.0, magic=base + 4, comment="fxs daycombo"),
     ]
     assert w.step()["opened"] == 1 and len(sent) == 1
     msg = sent[0].text_plain
-    assert "Canlı Başarı" in msg
-    assert "SL Olursa Dönüş İhtimali" in msg or "SL dönüş istatistiği" in msg
-    assert "TP Olursa +50p Daha Yukarı Devam" in msg
+    assert "Başarı Oranı" in msg and "Win Rate" in msg
+    assert "SL Olursa Geri Dönüş" in msg and "If SL Hits" in msg
+    assert "TP Olursa +50p Yukarı Devam" in msg and "If TP Hits — +50p Up Continuation" in msg
     assert "21.630,0" in msg  # 21580 + 50 = 21630.0!
+    assert sent[0].text_html.count("<b>") == 1

@@ -28,22 +28,22 @@ DEFAULT_EXCLUDED_STRATEGIES = frozenset({"DECIDER", "MANUEL"})
 
 # Magic offset (magic - MAGIC_NUMBER) -> strategy profile.
 STRATEGY_PROFILES: dict[int, dict[str, str]] = {
-    0:  {"code": "MOM_SR",      "label": "Momentum / Destek-Direnç", "rule_id": ""},
-    1:  {"code": "CHREV",       "label": "Kanal Dönüşü (CHREV)",     "rule_id": ""},
-    2:  {"code": "VIXREG",      "label": "VIX Rejimi (VIXREG)",      "rule_id": ""},
-    3:  {"code": "REFLEX",      "label": "Reflex Scalp",             "rule_id": ""},
-    4:  {"code": "DAYCOMBO",    "label": "Gün Kombo (DAYCOMBO)",     "rule_id": ""},
-    6:  {"code": "REENTRY",     "label": "Yeniden Giriş (REENTRY)",  "rule_id": ""},
-    7:  {"code": "CAPREV",      "label": "CAPREV — Kapitülasyon Alımı", "rule_id": "CAPREV"},
-    8:  {"code": "C3B",         "label": "C3b — NDX RSI2 Geri Dönüşü",  "rule_id": "C3B"},
-    9:  {"code": "ORBVIX",      "label": "ORB × VIX — Açılış Kırılımı", "rule_id": "ORBVIX"},
-    10: {"code": "CEKIC",       "label": "FR-15 — Teyitli Çekiç (1h)",  "rule_id": "CEKIC"},
-    11: {"code": "KSG",         "label": "KSG — Kapanış Saati Gecesi",  "rule_id": "KSG"},
-    12: {"code": "AYSONU_SON",  "label": "AY SONU — Son Seans Akışı",   "rule_id": "AYSONU_SON"},
-    13: {"code": "AYSONU_E2",   "label": "AY BAŞI — Dengeleme Uzun",    "rule_id": "AYSONU_E2"},
-    16: {"code": "KORKU",       "label": "KORKU GECESİ — K1-T30 + XP",  "rule_id": "KORKU"},
-    19: {"code": "SOMA_E2_NDX", "label": "SOMA E2X3 — Klon Modeli",     "rule_id": "SOMA_E2_NDX"},
-    20: {"code": "DECIDER",     "label": "Claude Decider (AI)",         "rule_id": ""},
+    0:  {"code": "MOM_SR",      "label": "Momentum / Destek-Direnç",    "label_en": "Momentum / S&R",           "rule_id": ""},
+    1:  {"code": "CHREV",       "label": "Kanal Dönüşü (CHREV)",        "label_en": "Channel Reversion",        "rule_id": ""},
+    2:  {"code": "VIXREG",      "label": "VIX Rejimi (VIXREG)",         "label_en": "VIX Regime",               "rule_id": ""},
+    3:  {"code": "REFLEX",      "label": "Reflex Scalp",                "label_en": "Reflex Scalp",             "rule_id": ""},
+    4:  {"code": "DAYCOMBO",    "label": "Gün Kombo (DAYCOMBO)",        "label_en": "Day Combo",                "rule_id": ""},
+    6:  {"code": "REENTRY",     "label": "Yeniden Giriş (REENTRY)",     "label_en": "Re-Entry",                 "rule_id": ""},
+    7:  {"code": "CAPREV",      "label": "CAPREV — Kapitülasyon Alımı", "label_en": "CAPREV Capitulation Buy",  "rule_id": "CAPREV"},
+    8:  {"code": "C3B",         "label": "C3b — RSI2 Geri Dönüşü",      "label_en": "C3b RSI2 Reversion",       "rule_id": "C3B"},
+    9:  {"code": "ORBVIX",      "label": "ORB × VIX — Açılış Kırılımı", "label_en": "ORB × VIX Breakout",       "rule_id": "ORBVIX"},
+    10: {"code": "CEKIC",       "label": "FR-15 — Teyitli Çekiç (1h)",  "label_en": "FR-15 Confirmed Hammer",   "rule_id": "CEKIC"},
+    11: {"code": "KSG",         "label": "KSG — Kapanış Saati Gecesi",  "label_en": "KSG Overnight Close",      "rule_id": "KSG"},
+    12: {"code": "AYSONU_SON",  "label": "AY SONU — Son Seans Akışı",   "label_en": "Month-End Final Session",  "rule_id": "AYSONU_SON"},
+    13: {"code": "AYSONU_E2",   "label": "AY BAŞI — Dengeleme Uzun",    "label_en": "Month-Start Rebound",      "rule_id": "AYSONU_E2"},
+    16: {"code": "KORKU",       "label": "KORKU GECESİ — K1-T30 + XP",  "label_en": "Fear Night K1-T30",        "rule_id": "KORKU"},
+    19: {"code": "SOMA_E2_NDX", "label": "SOMA E2X3 — Klon Modeli",     "label_en": "SOMA E2X3 Model",          "rule_id": "SOMA_E2_NDX"},
+    20: {"code": "DECIDER",     "label": "Claude Decider (AI)",         "label_en": "Claude Decider (AI)",      "rule_id": ""},
 }
 
 
@@ -108,49 +108,39 @@ def session_time_quality(now_utc: Optional[datetime] = None) -> dict[str, Any]:
 
     tags: list[str] = []
     if dow >= 5:
-        quality = "closed"
-        label = "Hafta Sonu / Kapalı"
-        emoji = "⏸️"
+        quality, label, label_en, emoji = "closed", "Hafta Sonu", "Weekend", "⏸️"
     elif dow == 4 and utc_h >= 12:
-        quality = "friday_brake"
-        label = "Cuma Öğleden Sonra (Fren Dilimi)"
-        emoji = "⚠️"
+        quality, label, label_en, emoji = "friday_brake", "Cuma Öğleden Sonra", "Friday Afternoon", "⚠️"
         tags.append("cuma_freni")
     elif utc_h in (13, 14):
-        quality = "golden"
-        label = "Altın Saat (13–14 UTC)"
-        emoji = "⭐"
+        quality, label, label_en, emoji = "golden", "Altın Saat", "Golden Hour", "⭐"
     elif utc_h in (15, 16, 17, 18, 19):
-        quality = "cool"
-        label = f"Çukur Saat ({utc_h:02d} UTC)"
-        emoji = "⚠️"
+        quality, label, label_en, emoji = "cool", f"Çukur Saat ({utc_h:02d} UTC)", f"Cool Hour ({utc_h:02d} UTC)", "⚠️"
     elif utc_h >= 22 or utc_h < 7:
-        quality = "night"
-        label = "Gece / Asya Seansı"
-        emoji = "🌙"
+        quality, label, label_en, emoji = "night", "Gece / Asya", "Overnight / Asia", "🌙"
     else:
-        quality = "normal"
-        label = "Normal Seans"
-        emoji = "🟢"
+        quality, label, label_en, emoji = "normal", "Normal Seans", "Normal Session", "🟢"
 
     # Market session name in NY wall clock
     ny_min = ny.hour * 60 + ny.minute
     if dow >= 5:
-        session_name = "Kapalı"
+        session_name, session_name_en = "Kapalı", "Closed"
     elif 9 * 60 + 30 <= ny_min < 16 * 60:
-        session_name = "NY Nakit (RTH)"
+        session_name, session_name_en = "NY Nakit", "NY RTH"
     elif 4 * 60 <= ny_min < 9 * 60 + 30:
-        session_name = "Londra / Pre-Market"
+        session_name, session_name_en = "Londra / Pre-Market", "London / Pre-Market"
     elif 16 * 60 <= ny_min < 18 * 60:
-        session_name = "NY Kapanış Sonrası"
+        session_name, session_name_en = "NY Kapanış Sonrası", "NY After-Hours"
     else:
-        session_name = "Asya / Gece"
+        session_name, session_name_en = "Asya / Gece", "Asia / Overnight"
 
     return {
         "quality": quality,
         "label": label,
+        "label_en": label_en,
         "emoji": emoji,
         "session_name": session_name,
+        "session_name_en": session_name_en,
         "ny_time": ny.strftime("%H:%M ET"),
         "ny_date": ny.strftime("%Y-%m-%d"),
         "utc_time": dt.strftime("%H:%M UTC"),
@@ -162,34 +152,34 @@ def session_time_quality(now_utc: Optional[datetime] = None) -> dict[str, Any]:
 
 def interpret_vix(value: Optional[float], source: str = "", age_s: Optional[float] = None,
                   threshold: float = VIX_REGIME_THRESHOLD) -> dict[str, Any]:
-    """Turn a VIX spot/nowcast reading into a concise Turkish regime descriptor."""
+    """Turn a VIX spot/nowcast reading into concise Turkish & English regime descriptors."""
     if value is None:
         return {
             "available": False,
             "value": None,
             "regime": "unknown",
-            "label": "VIX verisi alınamadı",
+            "label": "VIX yok",
+            "label_en": "VIX N/A",
             "source": source or "none",
             "stale": True,
         }
     v = float(value)
     stale = age_s is not None and (age_s / 60.0) > VIX_MAX_AGE_MIN
     if v >= 25.0:
-        regime = "panic"
-        label = f"VIX {v:.2f} — Yüksek Stres (≥25 · BUY/Korku rejimi)"
+        regime, tag_tr, tag_en = "panic", "Yüksek Stres", "High Stress"
     elif v >= threshold:
-        regime = "high"
-        label = f"VIX {v:.2f} — Yüksek Oynaklık (≥{threshold:g} · BUY lehine)"
+        regime, tag_tr, tag_en = "high", "Yüksek Vol", "Elevated Vol"
     else:
-        regime = "calm"
-        label = f"VIX {v:.2f} — Sakin Rejim (<{threshold:g} · düşük vol)"
-    if stale and age_s is not None:
-        label += f" [bayat: {int(age_s // 60)} dk]"
+        regime, tag_tr, tag_en = "calm", "Sakin", "Calm"
+    stale_tr = f" · bayat {int(age_s // 60)}dk" if (stale and age_s is not None) else ""
+    stale_en = f" · stale {int(age_s // 60)}m" if (stale and age_s is not None) else ""
     return {
         "available": True,
         "value": round(v, 2),
         "regime": regime,
-        "label": label,
+        "label": f"VIX {v:.2f} ({tag_tr}{stale_tr})",
+        "label_en": f"VIX {v:.2f} ({tag_en}{stale_en})",
+        "short_bilingual": f"VIX {v:.2f} ({tag_tr} / {tag_en})",
         "source": source or "api",
         "age_s": round(age_s) if age_s is not None else None,
         "stale": stale,

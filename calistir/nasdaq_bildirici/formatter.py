@@ -1,8 +1,10 @@
-"""formatter.py — Concise, institutional Turkish notification templates for ntfy & Telegram.
+"""formatter.py — Clean, airy, bilingual (TR + EN) notification templates for Telegram & ntfy.
 
-Produces both clean UTF-8 plain text (for ntfy) and safe HTML (for Telegram)
-from the exact same structured payload. Prices and distances for Nasdaq are
-shown in NAS100 points (pips) per project convention.
+Typography principles:
+  - Minimal bold: ONLY the single top title line uses <b> in Telegram HTML.
+  - Zero bold/code walls inside body paragraphs — regular weight everywhere for calm readability.
+  - Distinct <blockquote> sections in Telegram HTML cleanly separate 🇹🇷 Türkçe and 🇬🇧 English.
+  - Short, scannable lines (max 2-3 metrics per line) with plain-language wording.
 """
 from __future__ import annotations
 
@@ -18,28 +20,41 @@ def _fmt_price(v: Optional[float]) -> str:
     return f"{v:,.1f}".replace(",", "_").replace(".", ",").replace("_", ".")
 
 
+def _fmt_price_en(v: Optional[float]) -> str:
+    if v is None or v <= 0:
+        return "—"
+    return f"{v:,.1f}"
+
+
 def _fmt_pts(v: Optional[float], signed: bool = False) -> str:
     if v is None:
         return "—"
     fmt = f"{v:+.1f}" if signed else f"{abs(v):.1f}"
-    return f"{fmt.replace('.', ',')}p"
+    return f"{fmt.rstrip('0').rstrip('.')}p"
 
 
-def _fmt_pct(v: Optional[float]) -> str:
+def _fmt_pct_tr(v: Optional[float]) -> str:
     if v is None:
         return "—"
     s = f"{v:.1f}".rstrip("0").rstrip(".")
     return f"%{s.replace('.', ',')}"
 
 
+def _fmt_pct_en(v: Optional[float]) -> str:
+    if v is None:
+        return "—"
+    s = f"{v:.1f}".rstrip("0").rstrip(".")
+    return f"{s}%"
+
+
 def _fmt_usd(v: Optional[float]) -> str:
     if v is None:
         return "—"
     sign = "+" if v > 0 else ("-" if v < 0 else "")
-    return f"{sign}${abs(v):,.0f}".replace(",", ".")
+    return f"{sign}${abs(v):,.0f}"
 
 
-def _fmt_duration(minutes: Optional[float]) -> str:
+def _fmt_dur_tr(minutes: Optional[float]) -> str:
     if minutes is None or minutes < 0:
         return "—"
     m = int(round(minutes))
@@ -52,147 +67,99 @@ def _fmt_duration(minutes: Optional[float]) -> str:
     return f"{d}g {hr}sa" if hr else f"{d}g"
 
 
-def _esc(s: str) -> str:
+def _fmt_dur_en(minutes: Optional[float]) -> str:
+    if minutes is None or minutes < 0:
+        return "—"
+    m = int(round(minutes))
+    if m < 60:
+        return f"{m}m"
+    h, rem = divmod(m, 60)
+    if h < 24:
+        return f"{h}h {rem}m" if rem else f"{h}h"
+    d, hr = divmod(h, 24)
+    return f"{d}d {hr}h" if hr else f"{d}d"
+
+
+def _esc(s: Any) -> str:
     return html.escape(str(s), quote=False)
 
 
-def _format_form_line(strat: Optional[dict[str, Any]]) -> str:
+def _quote_block(lines: list[str]) -> str:
+    """Wrap regular-weight escaped lines in Telegram's sleek left-accent blockquote."""
+    return "<blockquote>" + "\n".join(_esc(ln) for ln in lines) + "</blockquote>"
+
+
+def _ctx_footer(vix_ctx: dict[str, Any], session_ctx: dict[str, Any]) -> str:
+    vix_txt = vix_ctx.get("short_bilingual") or vix_ctx.get("label") or "VIX N/A"
+    s_tr = session_ctx.get("session_name") or ""
+    s_en = session_ctx.get("session_name_en") or s_tr
+    sess_lbl = s_tr if s_tr == s_en else f"{s_tr} / {s_en}"
+    ny_t = session_ctx.get("ny_time") or ""
+    return f"{vix_txt} · {sess_lbl} ({ny_t})"
+
+
+def _form_text(strat: Optional[dict[str, Any]]) -> tuple[str, str]:
     if not strat:
-        return ""
+        return "", ""
     rf = strat.get("recent_form") or {}
     n = int(rf.get("n") or 0)
     if n <= 0:
-        return ""
+        return "", ""
     w = int(rf.get("wins") or 0)
     l = int(rf.get("losses") or 0)
-    wr = _fmt_pct(rf.get("wr_pct"))
     streak = rf.get("streak") or ""
-    fire = ""
-    if streak.endswith("W") and len(streak) >= 2 and int(streak[:-1]) >= 3:
-        fire = " 🔥"
-    elif streak.endswith("L") and len(streak) >= 2 and int(streak[:-1]) >= 3:
-        fire = " ❄️"
-    streak_txt = f" · Seri: {streak}{fire}" if streak else ""
-    return f"Son {n}: {w}W {l}L ({wr}){streak_txt}"
+    st_tr = f" · seri {streak}" if streak else ""
+    st_en = f" · streak {streak}" if streak else ""
+    return f"son {n}: {w}W {l}L{st_tr}", f"last {n}: {w}W {l}L{st_en}"
 
 
-def _format_post_sl_block(
-    stats_lookup: dict[str, Any],
-    has_fixed_tp: bool,
-    catalog: Optional[dict[str, Any]],
-) -> tuple[list[str], list[str]]:
-    """Build (plain_lines, html_lines) for the post-SL recovery probability section."""
-    strat = stats_lookup.get("strategy") or {}
-    overall = stats_lookup.get("overall") or {}
-    own_ps = strat.get("post_sl") or {}
-    ov_ps = overall.get("post_sl") or {}
-    use_own = bool(stats_lookup.get("use_own_post_sl"))
+def _build_bilingual_message(
+    title: str,
+    subtitle: str,
+    header_lines: list[str],
+    tr_lines: list[str],
+    en_lines: list[str],
+    footer: str = "",
+) -> tuple[str, str]:
+    """Assemble both light-weight Telegram HTML (single <b> title + blockquotes) and ntfy plain text."""
+    # Plain text (ntfy)
+    p: list[str] = []
+    if subtitle:
+        p.append(subtitle)
+    if header_lines:
+        if p:
+            p.append("")
+        p.extend(header_lines)
+    if tr_lines:
+        p.append("")
+        p.append("──────────")
+        p.extend(tr_lines)
+    if en_lines:
+        p.append("")
+        p.append("──────────")
+        p.extend(en_lines)
+    if footer:
+        p.append("")
+        p.append(footer)
 
-    plain: list[str] = []
-    htm: list[str] = []
+    # Telegram HTML (calm, light typography: ONLY 1 <b> tag on the title!)
+    h: list[str] = [f"<b>{_esc(title)}</b>"]
+    if subtitle:
+        h.append(f"<i>{_esc(subtitle)}</i>")
+    if header_lines:
+        h.append("")
+        h.extend(_esc(ln) for ln in header_lines)
+    if tr_lines:
+        h.append("")
+        h.append(_quote_block(tr_lines))
+    if en_lines:
+        h.append("")
+        h.append(_quote_block(en_lines))
+    if footer:
+        h.append("")
+        h.append(f"<i>{_esc(footer)}</i>")
 
-    if not has_fixed_tp:
-        if catalog and catalog.get("dusus"):
-            plain.append(f"• Çıkış kuralı: {catalog.get('tp') or 'zaman çıkışı'} (sabit TP yok)")
-            plain.append(f"• Geçmiş geri çekilme (MAE): {catalog['dusus'][:180]}")
-            htm.append(f"• <b>Çıkış kuralı:</b> {_esc(catalog.get('tp') or 'zaman çıkışı')} (sabit TP yok)")
-            htm.append(f"• <b>Geçmiş geri çekilme (MAE):</b> {_esc(catalog['dusus'][:180])}")
-        else:
-            plain.append("• Sabit TP yok (zaman/kural çıkışı) — SL sonrası TP istatistiği uygulanmaz.")
-            htm.append("• <i>Sabit TP yok (zaman/kural çıkışı).</i>")
-        return plain, htm
-
-    src_ps = own_ps if use_own else ov_ps
-    ev = int(src_ps.get("sl_eval") or 0)
-    if ev <= 0:
-        plain.append("• SL dönüş istatistiği: henüz yeterli SL örneği yok.")
-        htm.append("• <i>SL dönüş istatistiği: henüz yeterli SL örneği yok.</i>")
-        return plain, htm
-
-    if use_own:
-        hdr = f"SL Olursa Dönüş İhtimali (bu strateji, n={ev} SL):"
-    else:
-        own_ev = int(own_ps.get("sl_eval") or 0)
-        hdr = f"SL Olursa Dönüş İhtimali (genel NAS100 tabanı n={ev} SL; bu kuralda n={own_ev}):"
-
-    p4_50, p4_100 = _fmt_pct(src_ps.get("tp50_4h_pct")), _fmt_pct(src_ps.get("tp100_4h_pct"))
-    p24_e = _fmt_pct(src_ps.get("entry_24h_pct"))
-    p24_50, p24_100 = _fmt_pct(src_ps.get("tp50_24h_pct")), _fmt_pct(src_ps.get("tp100_24h_pct"))
-    pc_50, pc_100 = _fmt_pct(src_ps.get("clean_tp50_24h_pct")), _fmt_pct(src_ps.get("clean_tp100_24h_pct"))
-    med50 = _fmt_duration(src_ps.get("median_min_tp50"))
-    med100 = _fmt_duration(src_ps.get("median_min_tp100"))
-
-    plain.append(f"📊 {hdr}")
-    plain.append(f"  • 4 saatte:  TP %50 → {p4_50} | Tam TP → {p4_100}")
-    plain.append(f"  • 24 saatte: Giriş → {p24_e} | TP %50 → {p24_50} | Tam TP → {p24_100}")
-    plain.append(f"  • Temiz dönüş (-1R görmeden): TP %50 → {pc_50} | Tam TP → {pc_100}")
-    if src_ps.get("median_min_tp50") is not None:
-        plain.append(f"  • Ortanca dönüş süresi: TP %50 ≈ {med50} | Tam TP ≈ {med100}")
-
-    htm.append(f"📊 <b>{_esc(hdr)}</b>")
-    htm.append(f"  • 4 saatte: TP %50 → <b>{p4_50}</b> | Tam TP → <b>{p4_100}</b>")
-    htm.append(f"  • 24 saatte: Giriş → <b>{p24_e}</b> | TP %50 → <b>{p24_50}</b> | Tam TP → <b>{p24_100}</b>")
-    htm.append(f"  • Temiz dönüş (-1R öncesi): TP %50 → <b>{pc_50}</b> | Tam TP → <b>{pc_100}</b>")
-    if src_ps.get("median_min_tp50") is not None:
-        htm.append(f"  • Ortanca süre: TP %50 ≈ <b>{med50}</b> | Tam TP ≈ <b>{med100}</b>")
-
-    return plain, htm
-
-
-def _format_post_tp_block(
-    stats_lookup: dict[str, Any],
-    direction: str,
-    tp_price: Optional[float],
-    has_fixed_tp: bool,
-) -> tuple[list[str], list[str]]:
-    """Build (plain_lines, html_lines) for post-TP +50p continuation probabilities."""
-    if not has_fixed_tp:
-        return [], []
-    strat = stats_lookup.get("strategy") or {}
-    overall = stats_lookup.get("overall") or {}
-    own_pt = strat.get("post_tp") or {}
-    ov_pt = overall.get("post_tp") or {}
-    use_own = bool(stats_lookup.get("use_own_post_tp"))
-
-    src_pt = own_pt if use_own else ov_pt
-    tev = int(src_pt.get("tp_eval") or 0)
-    pts = float(src_pt.get("cont_pts") or 50.0)
-    pts_lbl = f"{pts:g}p"
-    ds = (direction or "BUY").upper()
-    dir_tr = "yukarı" if ds == "BUY" else "aşağı"
-    d_sign = 1 if ds == "BUY" else -1
-    cont_target = (tp_price + d_sign * pts) if (tp_price and tp_price > 0) else None
-    target_txt = f" (hedef {_fmt_price(cont_target)})" if cont_target else ""
-
-    if tev <= 0:
-        return (
-            [f"🚀 TP Olursa +{pts_lbl} Daha {dir_tr.capitalize()} Devam: henüz yeterli TP örneği yok."],
-            [f"🚀 <i>TP sonrası +{pts_lbl} devam: henüz yeterli TP örneği yok.</i>"],
-        )
-
-    if use_own:
-        hdr = f"TP Olursa +{pts_lbl} Daha {dir_tr.capitalize()} Devam{target_txt} (bu strateji, n={tev} TP):"
-    else:
-        own_tev = int(own_pt.get("tp_eval") or 0)
-        hdr = f"TP Olursa +{pts_lbl} Daha {dir_tr.capitalize()} Devam{target_txt} (bot NAS100 tabanı n={tev} TP; bu kuralda n={own_tev}):"
-
-    p4 = _fmt_pct(src_pt.get("cont50_4h_pct"))
-    p24 = _fmt_pct(src_pt.get("cont50_24h_pct"))
-    pc = _fmt_pct(src_pt.get("clean_cont50_24h_pct"))
-    med = _fmt_duration(src_pt.get("median_min_cont50"))
-
-    plain = [
-        f"🚀 {hdr}",
-        f"  • 4 saatte: {p4} | 24 saatte: {p24} | Temiz (-{pts_lbl} geri çekilmeden): {pc}",
-    ]
-    htm = [
-        f"🚀 <b>{_esc(hdr)}</b>",
-        f"  • 4 saatte: <b>{p4}</b> | 24 saatte: <b>{p24}</b> | Temiz (-{pts_lbl} çekilmeden): <b>{pc}</b>",
-    ]
-    if src_pt.get("median_min_cont50") is not None:
-        plain.append(f"  • Ortanca +{pts_lbl} devam süresi: ≈ {med}")
-        htm.append(f"  • Ortanca +{pts_lbl} devam süresi: ≈ <b>{med}</b>")
-    return plain, htm
+    return "\n".join(p), "\n".join(h)
 
 
 def format_open_alert(
@@ -203,107 +170,138 @@ def format_open_alert(
     session_ctx: dict[str, Any],
     panel_url: str = "",
 ) -> NotificationPayload:
-    """Format Feature A + D instant trade-open notification."""
+    """Unified single-card bilingual (TR + EN) Trade Open alert."""
     direction = str(pos.get("direction") or "BUY").upper()
     emoji = "🟢" if direction == "BUY" else "🔴"
     sym = str(pos.get("symbol") or "NAS100")
     code = strategy.get("code") or "BOT"
-    label = strategy.get("label") or code
+    lbl_tr = strategy.get("label") or code
+    lbl_en = strategy.get("label_en") or code
     entry = float(pos.get("entry") or 0.0)
     sl = float(pos.get("sl") or 0.0)
     tp = float(pos.get("tp") or 0.0)
     lot = float(pos.get("lot") or 0.0)
     ticket = pos.get("ticket")
 
+    d_sign = 1 if direction == "BUY" else -1
     sl_dist = abs(entry - sl) if (entry > 0 and sl > 0) else None
     tp_dist = abs(tp - entry) if (entry > 0 and tp > 0) else None
     rr = (tp_dist / sl_dist) if (tp_dist and sl_dist and sl_dist > 0) else None
     tp50 = (entry + 0.5 * (tp - entry)) if (entry > 0 and tp > 0) else None
     has_fixed_tp = bool(tp_dist and tp_dist > 0)
+    cont_target = (tp + d_sign * 50.0) if has_fixed_tp else None
 
     strat = stats_lookup.get("strategy") or {}
+    overall = stats_lookup.get("overall") or {}
     catalog = strat.get("catalog") if isinstance(strat, dict) else None
     live_n = int(strat.get("n") or 0)
-    live_wr = _fmt_pct(strat.get("wr_pct"))
     tp_n = int(strat.get("tp_n") or 0)
     sl_n = int(strat.get("sl_n") or 0)
-    form_line = _format_form_line(strat)
+    form_tr, form_en = _form_text(strat)
 
-    title = f"{emoji} {sym} {direction} AÇILDI — {code}"
+    title = f"{emoji} {sym} {direction} · {code}"
+    subtitle = f"{lbl_tr} / {lbl_en} · Lot {lot:g} · #{ticket}"
 
-    # Plain (ntfy)
-    p: list[str] = [
-        f"Strateji: {label}",
-        f"Giriş: {_fmt_price(entry)} · Lot: {lot:g} · Ticket #{ticket}",
-    ]
-    sl_txt = f"{_fmt_price(sl)} (-{_fmt_pts(sl_dist)})" if sl_dist else "Yok / acil SL"
-    if has_fixed_tp:
-        rr_txt = f" ({rr:.2f}R)" if rr else ""
-        p.append(f"SL: {sl_txt}")
-        p.append(f"TP: {_fmt_price(tp)} (+{_fmt_pts(tp_dist)}{rr_txt}) · TP %50: {_fmt_price(tp50)}")
-    else:
-        p.append(f"SL: {sl_txt} · TP: Zaman / kural çıkışı")
-
-    p.append("")
-    if live_n > 0:
-        p.append(f"🏆 Canlı Başarı: {live_wr} (n={live_n} · {tp_n} TP / {sl_n} SL)")
-    if catalog:
-        p.append(f"📚 Katalog Kanıtı: {catalog.get('isabet')} (n={catalog.get('n')}) · {catalog.get('ort')} · Sınıf {catalog.get('sinif')}")
-    if live_n == 0 and not catalog:
-        p.append("🏆 Canlı Başarı: ilk işlem (geçmiş kayıt yok)")
-    if form_line:
-        p.append(f"📈 Form: {form_line}")
-
-    ps_plain, ps_html = _format_post_sl_block(stats_lookup, has_fixed_tp, catalog)
-    pt_plain, pt_html = _format_post_tp_block(stats_lookup, direction, tp if has_fixed_tp else None, has_fixed_tp)
-    p.append("")
-    p.extend(ps_plain)
-    if pt_plain:
-        p.append("")
-        p.extend(pt_plain)
-
-    p.append("")
-    p.append(f"🧭 Bağlam: {vix_ctx.get('label', 'VIX yok')}")
-    p.append(f"{session_ctx.get('emoji', '⏱️')} Seans: {session_ctx.get('session_name')} · {session_ctx.get('label')} ({session_ctx.get('ny_time')})")
-
-    # HTML (Telegram)
-    h: list[str] = [
-        f"{emoji} <b>{_esc(sym)} {_esc(direction)} AÇILDI — {_esc(code)}</b>",
-        f"<i>{_esc(label)}</i>",
-        "",
-        f"• <b>Giriş:</b> <code>{_fmt_price(entry)}</code> · <b>Lot:</b> {lot:g} · <code>#{ticket}</code>",
-        f"• <b>SL:</b> <code>{_esc(sl_txt)}</code>",
+    # Shared compact price levels block
+    sl_line = f"{_fmt_price(sl)} (-{_fmt_pts(sl_dist)})" if sl_dist else "Acil SL / Emergency"
+    header_lines = [
+        f"Entry / Giriş:  {_fmt_price(entry)}",
+        f"SL:  {sl_line}",
     ]
     if has_fixed_tp:
-        rr_txt = f" ({rr:.2f}R)" if rr else ""
-        h.append(f"• <b>TP:</b> <code>{_fmt_price(tp)}</code> (+{_fmt_pts(tp_dist)}{rr_txt}) · <b>TP %50:</b> <code>{_fmt_price(tp50)}</code>")
+        rr_txt = f" · {rr:.2f}R" if rr else ""
+        header_lines.append(f"TP:  {_fmt_price(tp)} (+{_fmt_pts(tp_dist)}{rr_txt})")
+        header_lines.append(f"TP 50%:  {_fmt_price(tp50)}   ·   TP +50p:  {_fmt_price(cont_target)}")
     else:
-        h.append("• <b>TP:</b> Zaman / kural çıkışı")
+        header_lines.append("TP:  Zaman çıkışı / Time exit")
 
-    h.append("")
+    # ── 🇹🇷 Türkçe section ──
+    tr: list[str] = ["🇹🇷 Türkçe Özet"]
     if live_n > 0:
-        h.append(f"🏆 <b>Canlı Başarı:</b> {live_wr} (n={live_n} · {tp_n} TP / {sl_n} SL)")
-    if catalog:
-        h.append(f"📚 <b>Katalog:</b> {_esc(catalog.get('isabet'))} (n={catalog.get('n')}) · {_esc(catalog.get('ort'))} · Sınıf {_esc(catalog.get('sinif'))}")
-    if live_n == 0 and not catalog:
-        h.append("🏆 <b>Canlı Başarı:</b> ilk işlem")
-    if form_line:
-        h.append(f"📈 <b>Form:</b> {_esc(form_line)}")
+        f_part = f" · {form_tr}" if form_tr else ""
+        tr.append(f"Başarı Oranı: {_fmt_pct_tr(strat.get('wr_pct'))} ({tp_n} TP / {sl_n} SL{f_part})")
+    elif catalog:
+        tr.append(f"Katalog Başarısı: {catalog.get('isabet')} (n={catalog.get('n')} · {catalog.get('ort')})")
+    else:
+        tr.append("Başarı Oranı: İlk canlı işlem")
 
-    h.append("")
-    h.extend(ps_html)
-    if pt_html:
-        h.append("")
-        h.extend(pt_html)
-    h.append("")
-    h.append(f"🧭 <b>Bağlam:</b> {_esc(vix_ctx.get('label', 'VIX yok'))}")
-    h.append(f"{session_ctx.get('emoji', '⏱️')} <b>Seans:</b> {_esc(session_ctx.get('session_name'))} · {_esc(session_ctx.get('label'))} ({_esc(session_ctx.get('ny_time'))})")
+    if has_fixed_tp:
+        use_sl = bool(stats_lookup.get("use_own_post_sl"))
+        ps = (strat.get("post_sl") if use_sl else overall.get("post_sl")) or {}
+        sl_ev = int(ps.get("sl_eval") or 0)
+        sl_tag = f"n={sl_ev}" if use_sl else f"genel bot n={sl_ev}"
+        tr.append("")
+        if sl_ev > 0:
+            tr.append(f"SL Olursa Geri Dönüş ({sl_tag}):")
+            tr.append(f"  TP %50 → 4s {_fmt_pct_tr(ps.get('tp50_4h_pct'))} · 24s {_fmt_pct_tr(ps.get('tp50_24h_pct'))} · Temiz {_fmt_pct_tr(ps.get('clean_tp50_24h_pct'))}")
+            tr.append(f"  Tam TP → 4s {_fmt_pct_tr(ps.get('tp100_4h_pct'))} · 24s {_fmt_pct_tr(ps.get('tp100_24h_pct'))} · Temiz {_fmt_pct_tr(ps.get('clean_tp100_24h_pct'))}")
+        else:
+            tr.append("SL Olursa Geri Dönüş: henüz yeterli veri yok")
 
+        use_tp = bool(stats_lookup.get("use_own_post_tp"))
+        pt = (strat.get("post_tp") if use_tp else overall.get("post_tp")) or {}
+        tp_ev = int(pt.get("tp_eval") or 0)
+        tp_tag = f"n={tp_ev}" if use_tp else f"genel bot n={tp_ev}"
+        dir_tr = "Yukarı" if direction == "BUY" else "Aşağı"
+        tr.append("")
+        if tp_ev > 0:
+            med_tr = f" · ort. {_fmt_dur_tr(pt.get('median_min_cont50'))}" if pt.get("median_min_cont50") is not None else ""
+            tr.append(f"TP Olursa +50p {dir_tr} Devam ({tp_tag}):")
+            tr.append(f"  4s {_fmt_pct_tr(pt.get('cont50_4h_pct'))} · 24s {_fmt_pct_tr(pt.get('cont50_24h_pct'))} · Temiz {_fmt_pct_tr(pt.get('clean_cont50_24h_pct'))}{med_tr}")
+        else:
+            tr.append(f"TP Olursa +50p {dir_tr} Devam: henüz yeterli veri yok")
+    else:
+        if catalog and catalog.get("dusus"):
+            tr.append(f"Çıkış: {catalog.get('tp') or 'Zaman çıkışı'}")
+            tr.append(f"Geçmiş MAE: {catalog['dusus'][:140]}")
+        else:
+            tr.append("Çıkış: Sabit TP yok (zaman/kural çıkışı)")
+
+    # ── 🇬🇧 English section ──
+    en: list[str] = ["🇬🇧 English Summary"]
+    if live_n > 0:
+        f_part = f" · {form_en}" if form_en else ""
+        en.append(f"Win Rate: {_fmt_pct_en(strat.get('wr_pct'))} ({tp_n} TP / {sl_n} SL{f_part})")
+    elif catalog:
+        en.append(f"Catalog Rate: {catalog.get('isabet')} (n={catalog.get('n')})")
+    else:
+        en.append("Win Rate: First live trade")
+
+    if has_fixed_tp:
+        use_sl = bool(stats_lookup.get("use_own_post_sl"))
+        ps = (strat.get("post_sl") if use_sl else overall.get("post_sl")) or {}
+        sl_ev = int(ps.get("sl_eval") or 0)
+        sl_tag = f"n={sl_ev}" if use_sl else f"bot baseline n={sl_ev}"
+        en.append("")
+        if sl_ev > 0:
+            en.append(f"If SL Hits — Recovery ({sl_tag}):")
+            en.append(f"  50% TP  → 4h {_fmt_pct_en(ps.get('tp50_4h_pct'))} · 24h {_fmt_pct_en(ps.get('tp50_24h_pct'))} · Clean {_fmt_pct_en(ps.get('clean_tp50_24h_pct'))}")
+            en.append(f"  Full TP → 4h {_fmt_pct_en(ps.get('tp100_4h_pct'))} · 24h {_fmt_pct_en(ps.get('tp100_24h_pct'))} · Clean {_fmt_pct_en(ps.get('clean_tp100_24h_pct'))}")
+        else:
+            en.append("If SL Hits — Recovery: not enough samples yet")
+
+        use_tp = bool(stats_lookup.get("use_own_post_tp"))
+        pt = (strat.get("post_tp") if use_tp else overall.get("post_tp")) or {}
+        tp_ev = int(pt.get("tp_eval") or 0)
+        tp_tag = f"n={tp_ev}" if use_tp else f"bot baseline n={tp_ev}"
+        dir_en = "Up" if direction == "BUY" else "Down"
+        en.append("")
+        if tp_ev > 0:
+            med_en = f" · med. {_fmt_dur_en(pt.get('median_min_cont50'))}" if pt.get("median_min_cont50") is not None else ""
+            en.append(f"If TP Hits — +50p {dir_en} Continuation ({tp_tag}):")
+            en.append(f"  4h {_fmt_pct_en(pt.get('cont50_4h_pct'))} · 24h {_fmt_pct_en(pt.get('cont50_24h_pct'))} · Clean {_fmt_pct_en(pt.get('clean_cont50_24h_pct'))}{med_en}")
+        else:
+            en.append(f"If TP Hits — +50p {dir_en} Continuation: not enough samples yet")
+    else:
+        en.append("Exit: Time / rule-based exit (no fixed TP)")
+
+    footer = _ctx_footer(vix_ctx, session_ctx)
+    plain, htm = _build_bilingual_message(title, subtitle, header_lines, tr, en, footer)
     tags = ("chart_with_upwards_trend", "green_circle") if direction == "BUY" else ("chart_with_downwards_trend", "red_circle")
     return NotificationPayload(
         title=title,
-        text_plain="\n".join(p),
-        text_html="\n".join(h),
+        text_plain=plain,
+        text_html=htm,
         priority=4,
         tags=tags,
         click_url=panel_url,
@@ -318,7 +316,7 @@ def format_close_alert(
     sl_watch: Optional[dict[str, Any]] = None,
     panel_url: str = "",
 ) -> NotificationPayload:
-    """Format Feature B instant trade-close notification (with post-SL recovery plan when SL'd)."""
+    """Clean bilingual Trade Close alert (with SL recovery plan or TP +50p target)."""
     reason = str(trade.get("close_reason") or "other").lower()
     direction = str(trade.get("direction") or "BUY").upper()
     sym = str(trade.get("symbol") or "NAS100")
@@ -332,65 +330,63 @@ def format_close_alert(
     ticket = trade.get("ticket")
 
     if reason == "tp":
-        icon, status_tr, prio, tags = "✅", "TP VURDU", 3, ("white_check_mark",)
+        icon, st_lbl, prio, tags = "✅", "TP", 3, ("white_check_mark",)
     elif reason == "sl":
-        icon, status_tr, prio, tags = "🛑", "SL OLDU", 4, ("octagonal_sign",)
+        icon, st_lbl, prio, tags = "🛑", "SL", 4, ("octagonal_sign",)
     else:
         icon = "🟢" if net_usd > 0 else ("🔴" if net_usd < 0 else "⚪")
-        status_tr, prio, tags = "KAPANDI", 3, ("bell",)
+        st_lbl, prio, tags = "CLOSED", 3, ("bell",)
 
-    title = f"{icon} {sym} {direction} {status_tr} — {code} ({_fmt_pts(pts, signed=True)})"
+    title = f"{icon} {sym} {direction} {st_lbl} · {code} ({_fmt_pts(pts, signed=True)})"
+    subtitle = f"Net {_fmt_usd(net_usd)} · {_fmt_dur_tr(hold_min)} / {_fmt_dur_en(hold_min)} · #{ticket}"
+    header_lines = [
+        f"Entry → Exit:  {_fmt_price(entry)} → {_fmt_price(close_p)}",
+    ]
 
-    p: list[str] = [
-        f"Strateji: {strategy.get('label') or code} · Ticket #{ticket}",
-        f"Giriş → Çıkış: {_fmt_price(entry)} → {_fmt_price(close_p)} ({_fmt_pts(pts, signed=True)})",
-        f"Net Kâr/Zarar: {_fmt_usd(net_usd)} · Tutuş: {_fmt_duration(hold_min)}",
-    ]
-    h: list[str] = [
-        f"{icon} <b>{_esc(sym)} {_esc(direction)} {_esc(status_tr)} — {_esc(code)}</b>",
-        f"• <b>Giriş → Çıkış:</b> <code>{_fmt_price(entry)}</code> → <code>{_fmt_price(close_p)}</code> (<b>{_fmt_pts(pts, signed=True)}</b>)",
-        f"• <b>Net:</b> <b>{_fmt_usd(net_usd)}</b> · <b>Tutuş:</b> {_fmt_duration(hold_min)} · <code>#{ticket}</code>",
-    ]
+    strat = stats_lookup.get("strategy") or {}
+    overall = stats_lookup.get("overall") or {}
+    tr: list[str] = []
+    en: list[str] = []
 
     if reason == "sl" and sl_watch:
-        strat = stats_lookup.get("strategy") or {}
-        overall = stats_lookup.get("overall") or {}
-        use_own = bool(stats_lookup.get("use_own_post_sl"))
-        ps = (strat.get("post_sl") if use_own else overall.get("post_sl")) or {}
-        ev = int(ps.get("sl_eval") or 0)
-        scope_note = f"bu kural n={ev}" if use_own else f"genel NAS100 n={ev}"
-
+        use_sl = bool(stats_lookup.get("use_own_post_sl"))
+        ps = (strat.get("post_sl") if use_sl else overall.get("post_sl")) or {}
         tp50 = float(sl_watch["tp50"])
         tp100 = float(sl_watch["tp100"])
-        d_entry = abs(entry - close_p)
-        d_tp50 = abs(tp50 - close_p)
-        d_tp100 = abs(tp100 - close_p)
-
-        p.append("")
-        p.append(f"🔄 24 Saatlik SL Dönüş Takibi Başlatıldı ({scope_note}):")
-        p.append(f"  • Giriş:  {_fmt_price(entry)} (+{_fmt_pts(d_entry)}) → 24s {_fmt_pct(ps.get('entry_24h_pct'))}")
-        p.append(f"  • TP %50: {_fmt_price(tp50)} (+{_fmt_pts(d_tp50)}) → 4s {_fmt_pct(ps.get('tp50_4h_pct'))} | 24s {_fmt_pct(ps.get('tp50_24h_pct'))} (temiz {_fmt_pct(ps.get('clean_tp50_24h_pct'))})")
-        p.append(f"  • Tam TP: {_fmt_price(tp100)} (+{_fmt_pts(d_tp100)}) → 4s {_fmt_pct(ps.get('tp100_4h_pct'))} | 24s {_fmt_pct(ps.get('tp100_24h_pct'))} (temiz {_fmt_pct(ps.get('clean_tp100_24h_pct'))})")
-        p.append("  → Fiyat bu seviyelere ulaşınca anlık bildirim gelecek.")
-
-        h.append("")
-        h.append(f"🔄 <b>24s SL Dönüş Takibi Başladı</b> ({_esc(scope_note)}):")
-        h.append(f"  • Giriş: <code>{_fmt_price(entry)}</code> (+{_fmt_pts(d_entry)}) → 24s <b>{_fmt_pct(ps.get('entry_24h_pct'))}</b>")
-        h.append(f"  • TP %50: <code>{_fmt_price(tp50)}</code> (+{_fmt_pts(d_tp50)}) → 4s <b>{_fmt_pct(ps.get('tp50_4h_pct'))}</b> | 24s <b>{_fmt_pct(ps.get('tp50_24h_pct'))}</b> (temiz {_fmt_pct(ps.get('clean_tp50_24h_pct'))})")
-        h.append(f"  • Tam TP: <code>{_fmt_price(tp100)}</code> (+{_fmt_pts(d_tp100)}) → 4s <b>{_fmt_pct(ps.get('tp100_4h_pct'))}</b> | 24s <b>{_fmt_pct(ps.get('tp100_24h_pct'))}</b> (temiz {_fmt_pct(ps.get('clean_tp100_24h_pct'))})")
-
+        tr = [
+            "🇹🇷 24s SL Dönüş Takibi Başladı",
+            f"  TP %50: {_fmt_price(tp50)} → 4s {_fmt_pct_tr(ps.get('tp50_4h_pct'))} · 24s {_fmt_pct_tr(ps.get('tp50_24h_pct'))} · Temiz {_fmt_pct_tr(ps.get('clean_tp50_24h_pct'))}",
+            f"  Tam TP: {_fmt_price(tp100)} → 4s {_fmt_pct_tr(ps.get('tp100_4h_pct'))} · 24s {_fmt_pct_tr(ps.get('tp100_24h_pct'))} · Temiz {_fmt_pct_tr(ps.get('clean_tp100_24h_pct'))}",
+            "Fiyat bu seviyelere gelince anlık uyarı düşer.",
+        ]
+        en = [
+            "🇬🇧 24h Post-SL Recovery Watch Started",
+            f"  50% TP:  {_fmt_price_en(tp50)} → 4h {_fmt_pct_en(ps.get('tp50_4h_pct'))} · 24h {_fmt_pct_en(ps.get('tp50_24h_pct'))} · Clean {_fmt_pct_en(ps.get('clean_tp50_24h_pct'))}",
+            f"  Full TP: {_fmt_price_en(tp100)} → 4h {_fmt_pct_en(ps.get('tp100_4h_pct'))} · 24h {_fmt_pct_en(ps.get('tp100_24h_pct'))} · Clean {_fmt_pct_en(ps.get('clean_tp100_24h_pct'))}",
+            "Instant alert will fire if price reaches these levels.",
+        ]
     elif reason == "tp" and close_p > 0:
-        pt_plain, pt_html = _format_post_tp_block(stats_lookup, direction, close_p, has_fixed_tp=True)
-        if pt_plain:
-            p.append("")
-            p.extend(pt_plain)
-            h.append("")
-            h.extend(pt_html)
+        use_tp = bool(stats_lookup.get("use_own_post_tp"))
+        pt = (strat.get("post_tp") if use_tp else overall.get("post_tp")) or {}
+        cont_target = close_p + d_sign * 50.0
+        dir_tr = "yukarı" if direction == "BUY" else "aşağı"
+        dir_en = "up" if direction == "BUY" else "down"
+        tr = [
+            f"🇹🇷 TP Sonrası +50p {dir_tr.capitalize()} Devam",
+            f"  Hedef: {_fmt_price(cont_target)}",
+            f"  4s {_fmt_pct_tr(pt.get('cont50_4h_pct'))} · 24s {_fmt_pct_tr(pt.get('cont50_24h_pct'))} · Temiz {_fmt_pct_tr(pt.get('clean_cont50_24h_pct'))}",
+        ]
+        en = [
+            f"🇬🇧 Post-TP +50p {dir_en.capitalize()} Continuation",
+            f"  Target: {_fmt_price_en(cont_target)}",
+            f"  4h {_fmt_pct_en(pt.get('cont50_4h_pct'))} · 24h {_fmt_pct_en(pt.get('cont50_24h_pct'))} · Clean {_fmt_pct_en(pt.get('clean_cont50_24h_pct'))}",
+        ]
 
+    plain, htm = _build_bilingual_message(title, subtitle, header_lines, tr, en)
     return NotificationPayload(
         title=title,
-        text_plain="\n".join(p),
-        text_html="\n".join(h),
+        text_plain=plain,
+        text_html=htm,
         priority=prio,
         tags=tags,
         click_url=panel_url,
@@ -405,49 +401,49 @@ def format_sl_recovery_alert(
     elapsed_min: float,
     panel_url: str = "",
 ) -> NotificationPayload:
-    """Format Feature C real-time alert when an SL'd trade recovers to 50% TP or 100% TP."""
+    """Clean bilingual real-time Post-SL recovery milestone alert."""
     code = watch.get("strategy_code") or "BOT"
     direction = str(watch.get("direction") or "BUY").upper()
     sym = str(watch.get("symbol") or "NAS100")
     ticket = watch.get("ticket")
     broke_2r = bool(watch.get("broke_2r"))
-    clean_tag = "Temiz dönüş (-1R görmeden) ✅" if not broke_2r else "Önce -1R ötesine savruldu ⚠️"
     max_adv = float(watch.get("max_adverse_pts") or 0.0)
 
     if milestone == "tp50":
-        icon = "🔄"
-        m_label = "TP %50 SEVİYESİNE DÖNDÜ"
-        target_p = float(watch["tp50"])
+        icon, m_lbl, tags = "🔄", "TP 50%", ("arrows_counterclockwise",)
         rem_tp = abs(float(watch["tp100"]) - current_price)
-        extra_p = f"Tam TP ({_fmt_price(watch['tp100'])}) kalan mesafe: {_fmt_pts(rem_tp)}"
-        tags = ("arrows_counterclockwise",)
+        extra_tr = f"Tam TP ({_fmt_price(watch['tp100'])}) kalan: {_fmt_pts(rem_tp)}"
+        extra_en = f"Distance to Full TP ({_fmt_price_en(watch['tp100'])}): {_fmt_pts(rem_tp)}"
     else:
-        icon = "🎯"
-        m_label = "ESKİ TAM TP SEVİYESİNE DÖNDÜ"
-        target_p = float(watch["tp100"])
-        extra_p = "SL olmasaydı işlem tam TP ile kapanacaktı."
-        tags = ("dart",)
+        icon, m_lbl, tags = "🎯", "FULL TP", ("dart",)
+        extra_tr = "SL olmasaydı işlem tam TP ile kapanacaktı."
+        extra_en = "Price reached the original Full TP level."
 
-    title = f"{icon} SL SONRASI DÖNÜŞ ({code} {direction}) — {m_label}"
-    p = [
-        f"{sym} {direction} · {watch.get('strategy_label') or code} (#{ticket})",
-        f"SL Fiyatı: {_fmt_price(watch.get('sl_close_price'))} → Şu An: {_fmt_price(current_price)} (Hedef: {_fmt_price(target_p)})",
-        f"Süre: SL'den {_fmt_duration(elapsed_min)} sonra · {clean_tag}",
-        f"SL sonrası maks ters gidiş: -{_fmt_pts(max_adv)}",
-        extra_p,
+    clean_tr = "Temiz dönüş (-1R görmeden)" if not broke_2r else "Önce -1R ötesine savruldu"
+    clean_en = "Clean recovery (before -1R)" if not broke_2r else "Swept past -1R first"
+
+    title = f"{icon} SL Dönüşü / Recovery · {sym} {direction} ({m_lbl})"
+    subtitle = f"{code} · #{ticket}"
+    header_lines = [
+        f"SL → Now:  {_fmt_price(watch.get('sl_close_price'))} → {_fmt_price(current_price)}",
     ]
-    h = [
-        f"{icon} <b>SL SONRASI DÖNÜŞ — {_esc(m_label)}</b>",
-        f"• <b>{_esc(sym)} {_esc(direction)}</b> · {_esc(watch.get('strategy_label') or code)} (<code>#{ticket}</code>)",
-        f"• <b>SL → Şimdi:</b> <code>{_fmt_price(watch.get('sl_close_price'))}</code> → <code>{_fmt_price(current_price)}</code>",
-        f"• <b>Süre:</b> {_fmt_duration(elapsed_min)} · <b>{_esc(clean_tag)}</b>",
-        f"• <b>SL sonrası maks ters sapma:</b> -{_fmt_pts(max_adv)}",
-        f"• {_esc(extra_p)}",
+    tr = [
+        f"🇹🇷 Türkçe ({_fmt_dur_tr(elapsed_min)} sonra)",
+        f"  Durum: {clean_tr}",
+        f"  SL sonrası maks ters sapma: -{_fmt_pts(max_adv)}",
+        f"  {extra_tr}",
     ]
+    en = [
+        f"🇬🇧 English (after {_fmt_dur_en(elapsed_min)})",
+        f"  Path: {clean_en}",
+        f"  Max adverse move after SL: -{_fmt_pts(max_adv)}",
+        f"  {extra_en}",
+    ]
+    plain, htm = _build_bilingual_message(title, subtitle, header_lines, tr, en)
     return NotificationPayload(
         title=title,
-        text_plain="\n".join(p),
-        text_html="\n".join(h),
+        text_plain=plain,
+        text_html=htm,
         priority=4,
         tags=tags,
         click_url=panel_url,
@@ -461,7 +457,7 @@ def format_daily_summary(
     vix_ctx: dict[str, Any],
     panel_url: str = "",
 ) -> NotificationPayload:
-    """Format Feature C end-of-NY-session daily Nasdaq summary."""
+    """Clean bilingual end-of-NY-session daily Nasdaq summary."""
     opened = int(ledger.get("opened") or 0)
     closed_list: list[dict[str, Any]] = list(ledger.get("closed") or [])
     tp_n = sum(1 for c in closed_list if c.get("reason") == "tp")
@@ -475,43 +471,38 @@ def format_daily_summary(
 
     by_strat: dict[str, list[float]] = {}
     for c in closed_list:
-        k = f"{c.get('code', '?')}:{c.get('direction', '?')}"
+        k = f"{c.get('code', '?')} {c.get('direction', '?')}"
         by_strat.setdefault(k, []).append(float(c.get("net_usd") or 0.0))
 
-    title = f"📋 Günlük NAS100 Özeti ({ny_date}) · {_fmt_usd(net_usd)}"
-    p = [
-        f"Tarih: {ny_date} (NY Kapanış Özeti)",
-        f"Açılan: {opened} · Kapanan: {len(closed_list)} ({tp_n} TP / {sl_n} SL / {other_n} Diğer)",
-        f"Toplam Net: {_fmt_usd(net_usd)} ({_fmt_pts(net_pts, signed=True)})",
-    ]
-    h = [
-        f"📋 <b>Günlük NAS100 Özeti — {_esc(ny_date)}</b>",
-        f"• <b>İşlem:</b> {opened} açıldı · {len(closed_list)} kapandı (<b>{tp_n} TP</b> / <b>{sl_n} SL</b> / {other_n} diğer)",
-        f"• <b>Net:</b> <b>{_fmt_usd(net_usd)}</b> ({_fmt_pts(net_pts, signed=True)})",
-    ]
-    if sl_n > 0 or rec_50 > 0 or rec_100 > 0:
-        p.append(f"SL Dönüşleri: TP %50'ye dönen {rec_50} · Tam TP'ye dönen {rec_100} (temiz: {rec_clean})")
-        h.append(f"• <b>SL Dönüşleri:</b> TP %50 → <b>{rec_50}</b> · Tam TP → <b>{rec_100}</b> (temiz: {rec_clean})")
-    if by_strat:
-        p.append("")
-        p.append("Strateji Kırılımı:")
-        h.append("")
-        h.append("<b>Strateji Kırılımı:</b>")
-        for k, vals in sorted(by_strat.items(), key=lambda kv: -len(kv[1])):
-            w = sum(1 for v in vals if v > 0)
-            tot = sum(vals)
-            p.append(f"  • {k}: n={len(vals)} ({w}W/{len(vals)-w}L) {_fmt_usd(tot)}")
-            h.append(f"  • {_esc(k)}: n={len(vals)} ({w}W/{len(vals)-w}L) <b>{_fmt_usd(tot)}</b>")
+    title = f"📋 NAS100 Günlük Özet / Daily Summary · {ny_date}"
+    subtitle = f"Net {_fmt_usd(net_usd)} ({_fmt_pts(net_pts, signed=True)})"
 
-    p.append("")
-    p.append(f"🧭 Kapanış Bağlamı: {vix_ctx.get('label', 'VIX yok')}")
-    h.append("")
-    h.append(f"🧭 <b>Kapanış:</b> {_esc(vix_ctx.get('label', 'VIX yok'))}")
+    strat_lines = [
+        f"  {k}: {len(vals)} ({sum(1 for v in vals if v > 0)}W/{len(vals)-sum(1 for v in vals if v > 0)}L) · {_fmt_usd(sum(vals))}"
+        for k, vals in sorted(by_strat.items(), key=lambda kv: -len(kv[1]))
+    ]
 
+    tr = [
+        "🇹🇷 Türkçe Özet",
+        f"  Açılan: {opened} · Kapanan: {len(closed_list)} ({tp_n} TP / {sl_n} SL / {other_n} diğer)",
+        f"  SL Dönüşü: TP %50'ye dönen {rec_50} · Tam TP'ye dönen {rec_100} (temiz: {rec_clean})",
+    ]
+    if strat_lines:
+        tr.append("")
+        tr.extend(strat_lines)
+
+    en = [
+        "🇬🇧 English Summary",
+        f"  Opened: {opened} · Closed: {len(closed_list)} ({tp_n} TP / {sl_n} SL / {other_n} other)",
+        f"  SL Recoveries: 50% TP {rec_50} · Full TP {rec_100} (clean: {rec_clean})",
+    ]
+
+    footer = vix_ctx.get("short_bilingual") or vix_ctx.get("label") or ""
+    plain, htm = _build_bilingual_message(title, subtitle, [], tr, en, footer)
     return NotificationPayload(
         title=title,
-        text_plain="\n".join(p),
-        text_html="\n".join(h),
+        text_plain=plain,
+        text_html=htm,
         priority=3,
         tags=("bar_chart",),
         click_url=panel_url,
@@ -527,80 +518,68 @@ def format_test_alert(
     open_nas_count: int = 0,
     panel_url: str = "",
 ) -> NotificationPayload:
-    """Format a live verification alert showing real computed Nasdaq stats."""
+    """Clean bilingual live verification card showing real bot-only Nasdaq metrics."""
     ov = stats_cache.get("overall") or {}
     ps = ov.get("post_sl") or {}
     pt = ov.get("post_tp") or {}
     total = int(stats_cache.get("total_trades") or 0)
     ev = int(ps.get("sl_eval") or 0)
     tev = int(pt.get("tp_eval") or 0)
-    excl = stats_cache.get("excluded_strategies") or []
-    excl_txt = ", ".join(excl) if excl else "yok"
     date_span = f"{stats_cache.get('date_from') or '?'} → {stats_cache.get('date_to') or '?'}"
-    ch_txt = ", ".join(active_channels) if active_channels else "yok"
 
-    # Top 4 live bot strategies by sample count
     strats = stats_cache.get("strategies") or {}
     top = sorted(
         [(k, v) for k, v in strats.items() if int(v.get("n") or 0) >= 5],
         key=lambda kv: -int(kv[1].get("n") or 0),
     )[:4]
 
-    title = "✅ ForexSAI NAS100 Canlı Bot Bildirici — TEST"
-    p = [
-        "Yalnız MT5 canlı bot NAS100 işlemleri izlenir (salt-okuma, 2 sn tarama).",
-        f"Hariç tutulanlar: {excl_txt}",
-        f"Aktif Kanallar: {ch_txt} · Şu an açık NAS100: {open_nas_count}",
-        f"Bot Havuzu: {total} işlem ({date_span}) · {ev} SL / {tev} TP analizli",
+    title = "✅ ForexsAI · NAS100 Live Signals"
+    subtitle = f"{total} bot trades ({date_span}) · Open NAS100: {open_nas_count}"
+
+    tr = [
+        "🇹🇷 Türkçe Özet",
+        "Yalnız MT5 canlı bot NAS100 işlemleri izlenir (Decider hariç).",
         "",
-        f"📊 SL Sonrası Dönüş (Canlı Bot NAS100, n={ev} SL):",
-        f"  • 4 saatte:  TP %50 → {_fmt_pct(ps.get('tp50_4h_pct'))} | Tam TP → {_fmt_pct(ps.get('tp100_4h_pct'))}",
-        f"  • 24 saatte: Giriş → {_fmt_pct(ps.get('entry_24h_pct'))} | TP %50 → {_fmt_pct(ps.get('tp50_24h_pct'))} | Tam TP → {_fmt_pct(ps.get('tp100_24h_pct'))}",
-        f"  • Temiz dönüş (-1R görmeden): TP %50 → {_fmt_pct(ps.get('clean_tp50_24h_pct'))} | Tam TP → {_fmt_pct(ps.get('clean_tp100_24h_pct'))}",
+        f"SL Sonrası Geri Dönüş (n={ev} SL):",
+        f"  TP %50 → 4s {_fmt_pct_tr(ps.get('tp50_4h_pct'))} · 24s {_fmt_pct_tr(ps.get('tp50_24h_pct'))} · Temiz {_fmt_pct_tr(ps.get('clean_tp50_24h_pct'))}",
+        f"  Tam TP → 4s {_fmt_pct_tr(ps.get('tp100_4h_pct'))} · 24s {_fmt_pct_tr(ps.get('tp100_24h_pct'))} · Temiz {_fmt_pct_tr(ps.get('clean_tp100_24h_pct'))}",
         "",
-        f"🚀 TP Sonrası +50p Daha Devam (Aynı Yönde, n={tev} TP):",
-        f"  • 4 saatte: {_fmt_pct(pt.get('cont50_4h_pct'))} | 24 saatte: {_fmt_pct(pt.get('cont50_24h_pct'))} | Temiz (-50p çekilmeden): {_fmt_pct(pt.get('clean_cont50_24h_pct'))}",
-    ]
-    h = [
-        "✅ <b>ForexSAI NAS100 Canlı Bot Bildirici — TEST</b>",
-        "• <b>Kapsam:</b> Yalnız MT5 canlı bot NAS100 işlemleri (salt-okuma, 2 sn)",
-        f"• <b>Hariç:</b> {_esc(excl_txt)}",
-        f"• <b>Kanallar:</b> {_esc(ch_txt)} · <b>Açık NAS100:</b> {open_nas_count}",
-        f"• <b>Bot Havuzu:</b> {total} işlem ({_esc(date_span)}) · {ev} SL / {tev} TP analizli",
-        "",
-        f"📊 <b>SL Sonrası Dönüş (n={ev} SL):</b>",
-        f"  • 4s: TP %50 → <b>{_fmt_pct(ps.get('tp50_4h_pct'))}</b> | Tam TP → <b>{_fmt_pct(ps.get('tp100_4h_pct'))}</b>",
-        f"  • 24s: Giriş → <b>{_fmt_pct(ps.get('entry_24h_pct'))}</b> | TP %50 → <b>{_fmt_pct(ps.get('tp50_24h_pct'))}</b> | Tam TP → <b>{_fmt_pct(ps.get('tp100_24h_pct'))}</b>",
-        f"  • Temiz (-1R öncesi): TP %50 → <b>{_fmt_pct(ps.get('clean_tp50_24h_pct'))}</b> | Tam TP → <b>{_fmt_pct(ps.get('clean_tp100_24h_pct'))}</b>",
-        "",
-        f"🚀 <b>TP Sonrası +50p Daha Devam (n={tev} TP):</b>",
-        f"  • 4s: <b>{_fmt_pct(pt.get('cont50_4h_pct'))}</b> | 24s: <b>{_fmt_pct(pt.get('cont50_24h_pct'))}</b> | Temiz (-50p çekilmeden): <b>{_fmt_pct(pt.get('clean_cont50_24h_pct'))}</b>",
+        f"TP Sonrası +50p Aynı Yönde Devam (n={tev} TP):",
+        f"  4s {_fmt_pct_tr(pt.get('cont50_4h_pct'))} · 24s {_fmt_pct_tr(pt.get('cont50_24h_pct'))} · Temiz {_fmt_pct_tr(pt.get('clean_cont50_24h_pct'))} (ort. {_fmt_dur_tr(pt.get('median_min_cont50'))})",
     ]
     if top:
-        p.append("")
-        p.append("🏆 Başlıca Canlı Bot Stratejileri (WR · TP→+50p 4s/24s):")
-        h.append("")
-        h.append("🏆 <b>Başlıca Canlı Bot Stratejileri (WR · TP→+50p):</b>")
+        tr.append("")
+        tr.append("Başlıca Stratejiler (WR · TP+50p 4s/24s):")
         for k, v in top:
             vpt = v.get("post_tp") or {}
-            c4, c24 = _fmt_pct(vpt.get("cont50_4h_pct")), _fmt_pct(vpt.get("cont50_24h_pct"))
-            p.append(f"  • {k}: {_fmt_pct(v.get('wr_pct'))} (n={v.get('n')}) · TP+50p: {c4}/{c24}")
-            h.append(f"  • {_esc(k)}: <b>{_fmt_pct(v.get('wr_pct'))}</b> (n={v.get('n')}) · TP+50p: <b>{c4}/{c24}</b>")
+            tr.append(f"  {k}: {_fmt_pct_tr(v.get('wr_pct'))} (n={v.get('n')}) · +50p {_fmt_pct_tr(vpt.get('cont50_4h_pct'))}/{_fmt_pct_tr(vpt.get('cont50_24h_pct'))}")
 
-    p.append("")
-    p.append(f"🧭 {vix_ctx.get('label', 'VIX yok')}")
-    p.append(f"{session_ctx.get('emoji', '⏱️')} {session_ctx.get('session_name')} · {session_ctx.get('label')} ({session_ctx.get('ny_time')})")
+    en = [
+        "🇬🇧 English Summary",
+        "Live MT5 bot NAS100 trades only (Decider & manual excluded).",
+        "",
+        f"Post-SL Recovery Odds (n={ev} SL):",
+        f"  50% TP  → 4h {_fmt_pct_en(ps.get('tp50_4h_pct'))} · 24h {_fmt_pct_en(ps.get('tp50_24h_pct'))} · Clean {_fmt_pct_en(ps.get('clean_tp50_24h_pct'))}",
+        f"  Full TP → 4h {_fmt_pct_en(ps.get('tp100_4h_pct'))} · 24h {_fmt_pct_en(ps.get('tp100_24h_pct'))} · Clean {_fmt_pct_en(ps.get('clean_tp100_24h_pct'))}",
+        "",
+        f"Post-TP +50p Continuation (n={tev} TP):",
+        f"  4h {_fmt_pct_en(pt.get('cont50_4h_pct'))} · 24h {_fmt_pct_en(pt.get('cont50_24h_pct'))} · Clean {_fmt_pct_en(pt.get('clean_cont50_24h_pct'))} (med. {_fmt_dur_en(pt.get('median_min_cont50'))})",
+    ]
+    if top:
+        en.append("")
+        en.append("Top Bot Strategies (WR · TP+50p 4h/24h):")
+        for k, v in top:
+            vpt = v.get("post_tp") or {}
+            en.append(f"  {k}: {_fmt_pct_en(v.get('wr_pct'))} (n={v.get('n')}) · +50p {_fmt_pct_en(vpt.get('cont50_4h_pct'))}/{_fmt_pct_en(vpt.get('cont50_24h_pct'))}")
 
-    h.append("")
-    h.append(f"🧭 {_esc(vix_ctx.get('label', 'VIX yok'))}")
-    h.append(f"{session_ctx.get('emoji', '⏱️')} {_esc(session_ctx.get('session_name'))} · {_esc(session_ctx.get('label'))} ({_esc(session_ctx.get('ny_time'))})")
-
+    footer = _ctx_footer(vix_ctx, session_ctx) + " · Temiz/Clean = -1R / -50p öncesi"
+    plain, htm = _build_bilingual_message(title, subtitle, [], tr, en, footer)
     return NotificationPayload(
         title=title,
-        text_plain="\n".join(p),
-        text_html="\n".join(h),
-        priority=4,
-        tags=("white_check_mark", "bell"),
+        text_plain=plain,
+        text_html=htm,
+        priority=3,
+        tags=("white_check_mark",),
         click_url=panel_url,
         event_kind="test",
     )
