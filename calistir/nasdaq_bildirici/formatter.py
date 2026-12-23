@@ -297,13 +297,12 @@ def format_open_alert(
 
     footer = _ctx_footer(vix_ctx, session_ctx)
     plain, htm = _build_bilingual_message(title, subtitle, header_lines, tr, en, footer)
-    tags = ("chart_with_upwards_trend", "green_circle") if direction == "BUY" else ("chart_with_downwards_trend", "red_circle")
     return NotificationPayload(
         title=title,
         text_plain=plain,
         text_html=htm,
         priority=4,
-        tags=tags,
+        tags=(),
         click_url=panel_url,
         event_kind="open",
     )
@@ -388,7 +387,7 @@ def format_close_alert(
         text_plain=plain,
         text_html=htm,
         priority=prio,
-        tags=tags,
+        tags=(),
         click_url=panel_url,
         event_kind=f"close_{reason}",
     )
@@ -445,7 +444,7 @@ def format_sl_recovery_alert(
         text_plain=plain,
         text_html=htm,
         priority=4,
-        tags=tags,
+        tags=(),
         click_url=panel_url,
         event_kind=f"sl_recovery_{milestone}",
     )
@@ -504,7 +503,7 @@ def format_daily_summary(
         text_plain=plain,
         text_html=htm,
         priority=3,
-        tags=("bar_chart",),
+        tags=(),
         click_url=panel_url,
         event_kind="daily_summary",
     )
@@ -579,7 +578,7 @@ def format_test_alert(
         text_plain=plain,
         text_html=htm,
         priority=3,
-        tags=("white_check_mark",),
+        tags=(),
         click_url=panel_url,
         event_kind="test",
     )

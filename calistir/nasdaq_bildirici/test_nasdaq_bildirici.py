@@ -255,7 +255,10 @@ def test_full_end_to_end_watcher_lifecycle(tmp_path: Path):
         dispatcher=disp,
         vix_cache=vix,
         stats_cache=stats,
-        settings={"MAGIC_NUMBER": 52890969, "NASDAQ_SYMBOL": "NAS100"},
+        settings={
+            "MAGIC_NUMBER": 52890969, "NASDAQ_SYMBOL": "NAS100",
+            "NOTIFY_CLOSE": True, "NOTIFY_SL_RECOVERY": True, "NOTIFY_DAILY_SUMMARY": True,
+        },
         state_path=tmp_path / "state.json",
         log_path=tmp_path / "log.jsonl",
         now_utc_fn=lambda: clock[0],
@@ -361,7 +364,8 @@ def test_sell_dirty_recovery_and_time_exit_catalog_formatting(tmp_path: Path):
         dispatcher=ch.MultiChannelDispatcher([Cap()]),
         vix_cache=cp.VixContextCache("", http_get_json=lambda u, t: {}),
         stats_cache=stats,
-        settings={"MAGIC_NUMBER": 52890969, "NASDAQ_SYMBOL": "NAS100"},
+        settings={"MAGIC_NUMBER": 52890969, "NASDAQ_SYMBOL": "NAS100",
+                  "NOTIFY_CLOSE": True, "NOTIFY_SL_RECOVERY": True},
         state_path=tmp_path / "s2.json",
         log_path=tmp_path / "l2.jsonl",
         now_utc_fn=lambda: clock[0],
@@ -515,3 +519,23 @@ def test_decider_and_manual_excluded_from_stats_and_alerts(tmp_path: Path):
     assert "TP Olursa +50p Yukarı Devam" in msg and "If TP Hits — +50p Up Continuation" in msg
     assert "21.630,0" in msg  # 21580 + 50 = 21630.0!
     assert sent[0].text_html.count("<b>") == 1
+    assert sent[0].click_url == ""  # No forexsai.com redirect on tap!
+    assert sent[0].tags == ()       # No duplicate emoji in ntfy!
+
+    # Default mode is OPEN-ONLY: SL hit, recovery bounce, and NY close MUST send ZERO alerts!
+    mt5.positions = []
+    mt5.deals_by_pos[401] = [
+        types.SimpleNamespace(entry=1, price=21390.0, profit=-550.0, commission=0.0, swap=0.0,
+                              comment="[sl]", reason=4, time=int(clock[0].timestamp())),
+    ]
+    w.step()
+    assert len(sent) == 1
+    assert not w.state["sl_watches"]
+
+    mt5.ticks["NAS100"] = types.SimpleNamespace(bid=21600.0, ask=21601.5)
+    w.step()
+    assert len(sent) == 1
+
+    clock[0] = datetime(2026, 12, 22, 21, 20, tzinfo=timezone.utc)
+    w.step()
+    assert len(sent) == 1

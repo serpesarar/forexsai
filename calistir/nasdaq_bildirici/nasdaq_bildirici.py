@@ -81,7 +81,15 @@ RECONNECT_SECONDS = 30.0
 SL_WATCH_TTL_SECONDS = 24 * 3600.0
 DAILY_SUMMARY_NY_HOUR = 16
 DAILY_SUMMARY_NY_MINUTE = 15
-DEFAULT_PANEL_URL = "https://forexsai.com"
+DEFAULT_PANEL_URL = ""
+
+
+def _as_bool(val: Any, default: bool = False) -> bool:
+    if val is None or val == "":
+        return default
+    if isinstance(val, bool):
+        return val
+    return str(val).strip().lower() in ("1", "true", "yes", "on", "evet")
 
 logging.basicConfig(
     level=logging.INFO,
@@ -178,6 +186,9 @@ def load_settings(repo_root: Path = REPO_ROOT) -> dict[str, Any]:
         "TELEGRAM_CHAT_ID": _pick("NASDAQ_TELEGRAM_CHAT_ID", "TELEGRAM_CHAT_ID", default=""),
         "MIN_LOT": float(_pick("NASDAQ_NOTIFY_MIN_LOT", default=0.0) or 0.0),
         "EXCLUDED_STRATEGIES": parse_excluded_strategies(_pick("NASDAQ_EXCLUDED_STRATEGIES", default=None)),
+        "NOTIFY_CLOSE": _as_bool(_pick("NASDAQ_NOTIFY_CLOSE", default=False), default=False),
+        "NOTIFY_SL_RECOVERY": _as_bool(_pick("NASDAQ_NOTIFY_SL_RECOVERY", default=False), default=False),
+        "NOTIFY_DAILY_SUMMARY": _as_bool(_pick("NASDAQ_NOTIFY_DAILY_SUMMARY", default=False), default=False),
     }
 
 
@@ -279,16 +290,22 @@ class NasdaqWatcher:
         self.magic_base = int(settings.get("MAGIC_NUMBER", DEFAULT_MAGIC_BASE))
         self.min_lot = float(settings.get("MIN_LOT", 0.0) or 0.0)
         self.excluded_strategies = parse_excluded_strategies(settings.get("EXCLUDED_STRATEGIES"))
+        self.notify_close = _as_bool(settings.get("NOTIFY_CLOSE"), default=False)
+        self.notify_sl_recovery = _as_bool(settings.get("NOTIFY_SL_RECOVERY"), default=False)
+        self.notify_daily_summary = _as_bool(settings.get("NOTIFY_DAILY_SUMMARY"), default=False)
         self.panel_url = str(settings.get("PANEL_URL") or DEFAULT_PANEL_URL)
         self.nas_symbol = str(settings.get("NASDAQ_SYMBOL") or "NAS100")
         self.state = load_state(state_path)
-        # Drop any lingering watches from strategies now excluded (e.g. DECIDER).
         watches = self.state.get("sl_watches") or {}
-        pruned = [k for k, w in watches.items() if is_excluded_strategy(w.get("strategy_code", ""), self.excluded_strategies)]
-        for k in pruned:
-            watches.pop(k, None)
-        if pruned:
+        if not self.notify_sl_recovery and watches:
+            self.state["sl_watches"] = {}
             self._save()
+        else:
+            pruned = [k for k, w in watches.items() if is_excluded_strategy(w.get("strategy_code", ""), self.excluded_strategies)]
+            for k in pruned:
+                watches.pop(k, None)
+            if pruned:
+                self._save()
 
     def _save(self) -> None:
         save_json_atomic(self.state_path, self.state)
@@ -447,7 +464,7 @@ class NasdaqWatcher:
             stats_lu = lookup_strategy_stats(self.stats_cache, strat["code"], pos["direction"])
 
             sl_watch = None
-            if reason == "sl":
+            if reason == "sl" and self.notify_sl_recovery:
                 sl_watch = self._create_sl_watch(pos, deal["close_price"], now_ts)
                 if sl_watch is not None:
                     self.state.setdefault("sl_watches", {})[tk] = sl_watch
@@ -461,13 +478,16 @@ class NasdaqWatcher:
                 "close_reason": reason,
                 "hold_min": hold_min,
             }
-            if pos["lot"] >= self.min_lot:
+            counts["closed"] += 1
+            if self.notify_close and pos["lot"] >= self.min_lot:
                 payload = format_close_alert(trade_rec, strat, stats_lu, sl_watch=sl_watch, panel_url=self.panel_url)
                 res = self.dispatcher.send_all(payload)
-                counts["closed"] += 1
                 jlog("trade_close", self.log_path, ticket=pos["ticket"], code=strat["code"],
                      direction=pos["direction"], reason=reason, pts=round(pts, 1),
                      net_usd=deal["net_usd"], sl_watch=bool(sl_watch), delivery=res)
+            else:
+                jlog("trade_close_silent", self.log_path, ticket=pos["ticket"], code=strat["code"],
+                     direction=pos["direction"], reason=reason, pts=round(pts, 1), net_usd=deal["net_usd"])
 
             self._today_ledger(ny_date)["closed"].append({
                 "ticket": pos["ticket"],
@@ -478,9 +498,9 @@ class NasdaqWatcher:
                 "net_usd": deal["net_usd"],
             })
 
-        # 3. Monitor active 24h Post-SL Recovery watches (Feature C)
+        # 3. Monitor active 24h Post-SL Recovery watches (opt-in only; disabled by default)
         watches: dict[str, dict[str, Any]] = self.state.setdefault("sl_watches", {})
-        if watches:
+        if self.notify_sl_recovery and watches:
             ticks_by_sym: dict[str, Any] = {}
             for wtk in list(watches.keys()):
                 w = watches[wtk]
@@ -550,10 +570,11 @@ class NasdaqWatcher:
                          elapsed_min=round(elapsed_min, 1), broke_2r=w["broke_2r"], delivery=res)
                     watches.pop(wtk, None)
 
-        # 4. Daily End-of-NY-Session Summary (Feature C — Mon..Fri >= 16:15 ET)
+        # 4. Daily End-of-NY-Session Summary (opt-in only; disabled by default)
         ny_now = now_dt.astimezone(NY_TZ)
         if (
-            ny_now.weekday() < 5
+            self.notify_daily_summary
+            and ny_now.weekday() < 5
             and (ny_now.hour * 60 + ny_now.minute) >= (DAILY_SUMMARY_NY_HOUR * 60 + DAILY_SUMMARY_NY_MINUTE)
             and self.state.get("last_summary_ny_date") != ny_date
         ):
