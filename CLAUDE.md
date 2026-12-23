@@ -410,6 +410,8 @@ TRANSITION:         ml=0.40, pulse1=0.20, pulse2=0.25, pulse3=0.15, emel=0.25, s
 - **Ölçüm tuzakları:** ilk sorgu `seeded`, yarışa girmez; gecikme sorgu beklemesinden arındırılır; `NEWSFEED_ADAPTIVE=0` ile eşit kıyas. Kaynak ≥ 30 yarış görmeden aralığı değişmez.
 - **Yön üretmez, bilinçli:** HB-01'de AI yön etiketi 0/28, 5 dk'ya kadar hız farkı anlamsız (Defter §2.24). Haber sinyal kapısına bağlanmadı.
 - **Truth Social:** açık uç 429/403 verebilir; tarayıcı taklidiyle koruma aşılmaz, yedek `trumpstruth_rss`, kurumsal seçenek Truth API.
+- **Telegram (2026-12-23):** `t.me/s` sayfası sunucuda ≈60 sn önbellekli; 3 sn'de bir sorguda bile yayın→görülme p50 ≈30 sn. Hızlısı `telegram_push.py` (Telethon, yalnız okur): `TELEGRAM_API_ID`/`TELEGRAM_API_HASH`/`TELEGRAM_SESSION` tanımlanınca açılır, kullanıcı `backend/scripts/telegram_login.py`yi kendi çalıştırır. Aynı oturum tek süreçte. Web okuması yedek kalır. Telegram API koşulu 1.5: bu veriyle yapay zekâ eğitimi/geliştirmesi yasak.
+- **Sessiz ölüm:** `status.silent_sources` yanıt vermeyen veya > 3 gün susan kaynakları listeler (Walter Bloomberg TG 11-23, Truth Social 12-12'den beri).
 - Anahtar gelince kendiliğinden açılır: `FINNHUB_API_KEY`, `ALPACA_API_KEY`+`ALPACA_SECRET_KEY`, `BENZINGA_API_KEY` (canlı bağlantıları henüz doğrulanmadı).
 
 ### Grafik Araçları Kuralları (2026-12-23)

@@ -29,6 +29,7 @@ from services.newsfeed.classifier import RELEVANCE_MIN, classify
 from services.newsfeed.dedup import Sighting, Story, StoryIndex, normalize, story_id, tokens
 from services.newsfeed.scoreboard import Scoreboard
 from services.newsfeed.store import FLUSH_INTERVAL_S, NewsStore, iso
+from services.newsfeed.telegram_push import TelegramPush, is_configured
 
 logger = logging.getLogger(__name__)
 
@@ -44,6 +45,7 @@ SEEDED_MAX_AGE_S = 24 * 3600
 JITTER = 0.15
 WS_RECONNECT_S = 15.0
 SUBSCRIBER_QUEUE = 200
+PUSH_BACKUP_INTERVAL_S = 30.0   # anlık bağlantı çalışırken web önizlemesi yalnız yedektir
 _ET = ZoneInfo("America/New_York")
 _CET = ZoneInfo("Europe/Berlin")
 # (saat dilimi, HH:MM başlangıç, süre dk): yüksek etkili verilerin yayınlandığı sabit saatler
@@ -83,6 +85,7 @@ class NewsEngine:
         self.adaptive = os.getenv("NEWSFEED_ADAPTIVE", "1") != "0"
         self.started_ts: float | None = None
         self.ingest_ms: deque[float] = deque(maxlen=500)
+        self.tg_push = TelegramPush(self, [s for s in self.sources if s.kind == "telegram"])
 
     # ── Haber işleme (saf çekirdek: ağ yok, testlidir) ────────────────────────
     def _item_row(self, st: Story, src: SourceDef) -> dict[str, Any]:
@@ -246,6 +249,9 @@ class NewsEngine:
         h = self.board.health[src.id]
         t0 = time.perf_counter()
         fresh = 0
+        stamps = [i.published_ts for i in items if i.published_ts]
+        if stamps:
+            h.newest_pub_ts = max(h.newest_pub_ts or 0.0, *stamps)
         for item in reversed(items):   # besleme yeniden eskiye gelir; eski önce işlensin
             before = len(self._seen[src.id])
             self.ingest(src, item, now, seeded, interval_s)
@@ -256,12 +262,22 @@ class NewsEngine:
             h.last_item_ts = now
             self.ingest_ms.append((time.perf_counter() - t0) * 1000)
 
+    def is_seeded(self, source_id: str) -> bool:
+        """Kaynağın ilk (geçmiş) yüklemesi bitti mi?"""
+        return source_id in self._seeded
+
+    def absorb_push(self, src: SourceDef, item: RawItem) -> None:
+        """Anlık bağlantıdan gelen tek ileti; sorgu beklemesi yoktur (aralık 0)."""
+        self._absorb(src, [item], 0.0)
+
     async def _poll_loop(self, src: SourceDef) -> None:
         parser = POLL_PARSERS[src.kind]
         await asyncio.sleep(random.uniform(0, 3))
         while True:
             burst = in_release_window(time.time())
             interval = self.board.interval_for(src.id, burst=burst, adaptive=self.adaptive)
+            if self.tg_push.covers(src):
+                interval = PUSH_BACKUP_INTERVAL_S
             h = self.board.health[src.id]
             if time.time() >= h.backoff_until_ts:
                 try:
@@ -322,6 +338,8 @@ class NewsEngine:
         for src in self.sources:
             loop = self._ws_loop(src) if src.kind.endswith("_ws") else self._poll_loop(src)
             self._tasks.append(asyncio.create_task(loop, name=f"newsfeed:{src.id}"))
+        if is_configured() and self.tg_push.by_channel:
+            self._tasks.append(asyncio.create_task(self.tg_push.run(), name="newsfeed:telegram_push"))
         self._tasks.append(asyncio.create_task(self._store_loop(), name="newsfeed:store"))
         logger.info("[newsfeed] %d kaynak başlatıldı", len(self.sources))
 
@@ -376,6 +394,7 @@ class NewsEngine:
             "stories_in_buffer": len(self.buffer), "in_release_window": in_release_window(now),
             "ingest_p50_ms": round(ms[len(ms) // 2], 2) if ms else None, "subscribers": len(self._subs),
             "store": self.store.stats, "inactive_sources": inactive_sources(),
+            "telegram_push": self.tg_push.status(), "silent_sources": self.board.silent_sources(),
         }
 
 

@@ -235,6 +235,19 @@ export default function NewsFeedPanel() {
           ) : (
             <SourceTable rows={sources.data!.sources} />
           )}
+          {(status.data?.silent_sources?.length ?? 0) > 0 && (
+            <div className="border-t border-white/10 p-3 text-[11px] text-amber-200/80">
+              <p className="mb-1 font-medium text-amber-300">Haber getirmeyen kaynaklar</p>
+              {status.data!.silent_sources!.map((s) => <p key={s.id}>{s.name}: {s.reason}</p>)}
+            </div>
+          )}
+          {status.data?.telegram_push && (
+            <p className="border-t border-white/10 p-3 text-[11px] text-slate-400">
+              Telegram anlık bağlantı: {status.data.telegram_push.configured ? status.data.telegram_push.state : "kapalı, web sayfası okunuyor"}
+              {status.data.telegram_push.publish_lag_p50_s !== null && ` · yayından ${status.data.telegram_push.publish_lag_p50_s} sn sonra`}
+              {status.data.telegram_push.missing_channels.length > 0 && ` · üye olunmayan: ${status.data.telegram_push.missing_channels.join(", ")}`}
+            </p>
+          )}
           {(sources.data?.inactive.length ?? 0) > 0 && (
             <div className="border-t border-white/10 p-3 text-[11px] text-slate-500">
               <p className="mb-1 font-medium text-slate-400">Kapalı kaynaklar</p>

@@ -77,7 +77,8 @@ def parse_telegram(body: bytes) -> list[RawItem]:
         if not title:
             continue
         when = _TG_TIME.search(block)
-        out.append(RawItem(post.group(1), title, f"https://t.me/{post.group(1)}", parse_iso(when.group(1) if when else None)))
+        # Küçük harf: push bağlantısı aynı iletiyi aynı kimlikle getirsin
+        out.append(RawItem(post.group(1).lower(), title, f"https://t.me/{post.group(1)}", parse_iso(when.group(1) if when else None)))
     return out
 
 

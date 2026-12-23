@@ -26,6 +26,7 @@ MIN_INTERVAL_S = 15.0
 MAX_INTERVAL_S = 180.0
 BURST_INTERVAL_S = 8.0
 SCORE_CACHE_S = 30.0
+SILENT_AFTER_S = 3 * 86400       # yanıt veren ama yayını duran squawk/doğrudan hat (Walter Bloomberg 2026-11-23'te böyle sustu)
 _SPEEDUP = 0.5     # en iyi kaynak: taban × 0,5
 _SLOWDOWN = 2.0    # en kötü kaynak: taban × 2
 
@@ -48,6 +49,7 @@ class SourceHealth:
     last_ok_ts: float | None = None
     last_error: str | None = None
     last_item_ts: float | None = None
+    newest_pub_ts: float | None = None
     backoff_until_ts: float = 0.0
     consecutive_errors: int = 0
     fetch_ms: deque = field(default_factory=lambda: deque(maxlen=200))
@@ -126,6 +128,7 @@ class Scoreboard:
             "fetch_p50_ms": round(statistics.median(fm)) if fm else None,
             "last_ok_ago_s": round(now - h.last_ok_ts) if h.last_ok_ts else None,
             "last_item_ago_s": round(now - h.last_item_ts) if h.last_item_ts else None,
+            "newest_item_age_s": round(now - h.newest_pub_ts) if h.newest_pub_ts else None,
             "last_error": h.last_error,
             "interval_s": round(self.interval_for(sid), 1) if s.base_interval_s else None,
         }
@@ -140,6 +143,17 @@ class Scoreboard:
                                  -(r["first_rate"] or 0)))
         self._cache = (now, rows)
         return rows
+
+    def silent_sources(self) -> list[dict]:
+        """Sessizce ölen kaynaklar: hiç başarılı sorgusu yok, ya da squawk olduğu hâlde günlerdir yeni kayıt yok."""
+        now, out = time.time(), []
+        for sid, s in self.sources.items():
+            h = self.health[sid]
+            if h.last_ok_ts is None and h.consecutive_errors >= 3:
+                out.append({"id": sid, "name": s.name, "reason": f"hiç yanıt yok ({h.last_error})"})
+            elif s.tier == "squawk" and h.newest_pub_ts and now - h.newest_pub_ts > SILENT_AFTER_S:
+                out.append({"id": sid, "name": s.name, "reason": f"{int((now - h.newest_pub_ts) / 86400)} gündür yeni kayıt yok"})
+        return out
 
     def _rank_factor(self, sid: str) -> float:
         """Yeterli yarış görmüş kaynaklar arasında adj p50 sırasına göre 0,5×…2× çarpanı."""
@@ -158,6 +172,8 @@ class Scoreboard:
     def interval_for(self, sid: str, burst: bool = False, adaptive: bool = True) -> float:
         """Sonraki sorguya kadar beklenecek süre (s). Veri yayın penceresinde resmi + squawk hızlanır."""
         src = self.sources[sid]
+        if src.fixed_interval_s:     # ölçülmüş sabit aralık: karne ve yayın penceresi değiştirmez
+            return src.fixed_interval_s
         if burst and src.tier in ("official", "squawk"):
             return BURST_INTERVAL_S
         factor = self._rank_factor(sid) if adaptive else 1.0

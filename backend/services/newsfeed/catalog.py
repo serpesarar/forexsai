@@ -24,6 +24,7 @@ class SourceDef:
     repo: str                     # kaynağın geldiği depo
     base_interval_s: int = 60
     needs_env: tuple[str, ...] = ()
+    fixed_interval_s: float | None = None   # ölçülmüş sabit aralık; doluysa uyarlamalı aralık uygulanmaz
     unofficial: bool = False      # kaynağın resmi/izinli bir akışı değil (sayfa ayrıştırma vb.)
 
 
@@ -36,19 +37,24 @@ BENZINGA = "Benzinga/benzinga-python-client"
 FINNHUB = "Finnhub-Stock-API/finnhub-python"
 R1322 = "1322monitors/1322-python"
 OWN = "ForexSAI"
+TG_WEB_INTERVAL_S = 10.0
 
 _CNBC = "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id="
 
 SOURCES: tuple[SourceDef, ...] = (
     # ── Squawk: en sık yayın (yoklama: kayıt arası medyan 1–2 dk) ────────────
     SourceDef("financialjuice_rss", "FinancialJuice RSS", "rss", "https://www.financialjuice.com/feed.ashx?xy=rss",
-              "squawk", FX_DESK, 60),   # 20 sn sorguda HTTP 429 (2026-11-05 pilot)
+              "squawk", FX_DESK, 60, fixed_interval_s=60),   # 30 sn'de sorguların %40'ı HTTP 429 (2026-12-23 canlı)
+    # t.me/s sayfası sunucuda ≈60 sn önbellekli: 3 sn'de bir sorguda bile yayın→görülme p50 ≈30 sn (2026-12-23 ölçümü).
+    # 10 sn'nin altı kazandırmaz; daha hızlısı yalnız anlık bağlantıyla (telegram_push) olur.
     SourceDef("financialjuice_tg", "FinancialJuice Telegram", "telegram", "https://t.me/s/financialjuice",
-              "squawk", TELETHON_ALT, 20, unofficial=True),
+              "squawk", TELETHON_ALT, 20, fixed_interval_s=TG_WEB_INTERVAL_S, unofficial=True),
     SourceDef("marketfeed_tg", "Market Feed Telegram", "telegram", "https://t.me/s/marketfeed",
-              "squawk", TELETHON_ALT, 20, unofficial=True),
+              "squawk", TELETHON_ALT, 20, fixed_interval_s=TG_WEB_INTERVAL_S, unofficial=True),
+    SourceDef("insiderpaper_tg", "Insider Paper Telegram", "telegram", "https://t.me/s/insiderpaper",
+              "squawk", OWN, 20, unofficial=True),
     SourceDef("walterbloomberg_tg", "Walter Bloomberg Telegram", "telegram", "https://t.me/s/WalterBloomberg",
-              "squawk", TELETHON_ALT, 20, unofficial=True),
+              "squawk", TELETHON_ALT, 20, fixed_interval_s=300, unofficial=True),   # 2026-11-23'ten beri yayın yok
     SourceDef("seekingalpha_currents", "Seeking Alpha Market Currents", "rss",
               "https://seekingalpha.com/market_currents.xml", "squawk", FIN_MON, 30),
     SourceDef("investinglive", "investingLive (eski ForexLive)", "rss", "https://www.investinglive.com/feed/",

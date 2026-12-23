@@ -76,6 +76,18 @@ export interface NewsFeedStatus {
   in_release_window: boolean;
   ingest_p50_ms: number | null;
   subscribers: number;
+  /** Telegram anlık bağlantısı; eski backend sürümünde yoktur. */
+  telegram_push?: {
+    configured: boolean;
+    state: string;
+    channels: string[];
+    missing_channels: string[];
+    messages: number;
+    last_message_ago_s: number | null;
+    publish_lag_p50_s: number | null;
+  };
+  /** Yanıt vermeyen ya da günlerdir yayın yapmayan kaynaklar. */
+  silent_sources?: { id: string; name: string; reason: string }[];
 }
 
 async function getJson<T>(path: string): Promise<T> {
