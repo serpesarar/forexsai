@@ -723,6 +723,7 @@ XAU_TREND_SELL_GATE=1             # XAU trend/ATH ortamında pulse+smc SELL → 
 SESSION_GATES_ENABLED=1           # XAU 20,01-02 / GDAXI 07 / NDX 03-04,18,22 / USOIL 00-11 UTC blok
 CALENDAR_GATE_ENABLED=1           # High-impact takvim olayı ±30dk sinyal blok (fail-open); 2026-12-22: yayımlanmış ForexFactory takvimi, 4 sembol
 CALENDAR_GATE_MINUTES=30
+REGIME_DI_AGREEMENT=1             # RJ-01 (2026-12-23): yapı yönü +DI/−DI ile çelişirse STRONG_TREND değil TRANSITION; 0 → eski davranış
 GDAXI_PULSE1_ENABLED=0            # GDAXI pulse1 ASKIDA (60g WR %25) — 1 ile açılır
 PULSE_ATR_GEOMETRY=1              # Endekslerde TP≥ATR×1.5 / SL≥ATR×1.0 taban
 PULSE3_REGIME_WEIGHTS=1           # Trend/ATH'de pulse3: 4H %40 / 1H %35 / 5m %25

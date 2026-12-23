@@ -6,8 +6,8 @@ Provides regime-based model weights, RSI threshold overrides, ATH breakout proto
 session filtering, and fake signal protection.
 
 Regimes:
-  STRONG_TREND_UP   - ADX>25, bullish structure → only LONG, RSI>70 = momentum
-  STRONG_TREND_DOWN - ADX>25, bearish structure → only SHORT, RSI<30 = momentum
+  STRONG_TREND_UP   - ADX>=30, bullish structure, +DI > -DI → only LONG, RSI>70 = momentum
+  STRONG_TREND_DOWN - ADX>=30, bearish structure, -DI > +DI → only SHORT, RSI<30 = momentum
   RANGING           - ADX<20, low volatility → mean reversion, S/R active
   TRANSITION        - everything else → low risk, small positions
 
@@ -16,11 +16,12 @@ Cached per symbol, refreshed every 30 minutes or on-demand.
 from __future__ import annotations
 
 import logging
+import os
 import numpy as np
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from utils.safe_supabase import safe_get_data, safe_get_error
-from typing import Dict, Any, Optional, List, Literal
+from typing import Dict, Any, Optional, List, Literal, Tuple
 
 logger = logging.getLogger(__name__)
 
@@ -64,6 +65,8 @@ class RegimeResult:
 # ═══════════════════════════════════════════════════════════════════════════════
 
 _regime_cache: Dict[str, tuple] = {}  # symbol -> (RegimeResult, datetime)
+# RJ-01: strong trend needs swing structure and +DI/-DI to agree. 0 → old behaviour.
+REGIME_DI_AGREEMENT = os.getenv("REGIME_DI_AGREEMENT", "1") != "0"
 REGIME_CACHE_SECONDS = 900  # 15 minutes (was 30m — reduced for faster regime transitions)
 
 
@@ -80,9 +83,16 @@ _timeout_cache: Dict[str, datetime] = {}  # symbol -> timeout_until
 
 def _calculate_adx(highs: np.ndarray, lows: np.ndarray, closes: np.ndarray, period: int = 14) -> float:
     """Calculate ADX using Wilder's smoothing method (matches TradingView)."""
+    return _calculate_adx_di(highs, lows, closes, period)[0]
+
+
+def _calculate_adx_di(
+    highs: np.ndarray, lows: np.ndarray, closes: np.ndarray, period: int = 14
+) -> Tuple[float, float, float]:
+    """Return the latest (ADX, +DI, -DI); equal DIs mean the direction is unknown."""
     n = len(closes)
     if n < period * 2 + 1:
-        return 20.0  # default neutral
+        return 20.0, 0.0, 0.0  # default neutral
 
     # True Range
     tr = np.maximum(
@@ -120,17 +130,49 @@ def _calculate_adx(highs: np.ndarray, lows: np.ndarray, closes: np.ndarray, peri
     plus_di = np.where(atr_smooth > 0, 100 * plus_dm_smooth / atr_smooth, 0)
     minus_di = np.where(atr_smooth > 0, 100 * minus_dm_smooth / atr_smooth, 0)
 
+    last_di = float(plus_di[-1]), float(minus_di[-1])
+
     # DX
     di_sum = plus_di + minus_di
     dx = np.where(di_sum > 0, 100 * np.abs(plus_di - minus_di) / di_sum, 0)
 
     # ADX (Wilder smooth of DX)
     if len(dx) < period * 2:
-        return float(np.mean(dx[-period:])) if len(dx) >= period else 20.0
+        return (float(np.mean(dx[-period:])) if len(dx) >= period else 20.0, *last_di)
 
     adx_values = wilder_smooth(dx[period - 1:], period)
     valid = adx_values[adx_values > 0]
-    return float(valid[-1]) if len(valid) > 0 else 20.0
+    return (float(valid[-1]) if len(valid) > 0 else 20.0, *last_di)
+
+
+def _decide_regime(
+    adx: float, atr_ratio: float, structure: str, is_ath: bool,
+    plus_di: float, minus_di: float, require_di_agreement: bool = True,
+) -> Tuple[RegimeType, bool]:
+    """Pick the regime; returns (regime, direction_conflict).
+
+    Swing structure lags: when it disagrees with +DI/-DI the "strong trend" label is
+    usually stale, and the trades it blocks are no worse than average (RJ-01, 188k hours,
+    4 symbols). A strong trend therefore needs both to agree; otherwise TRANSITION.
+    """
+    regime: RegimeType = "TRANSITION"
+    if adx >= 30 and structure == "bullish":
+        regime = "STRONG_TREND_UP"
+    elif adx >= 30 and structure == "bearish":
+        regime = "STRONG_TREND_DOWN"
+    elif adx < 20 and atr_ratio < 1.0:
+        regime = "RANGING"
+
+    # ATH override: near the 60-day high with a non-bearish structure → trend up
+    if is_ath and structure != "bearish" and adx >= 22:
+        regime = "STRONG_TREND_UP"
+
+    conflict = (regime == "STRONG_TREND_UP" and plus_di <= minus_di) or (
+        regime == "STRONG_TREND_DOWN" and minus_di <= plus_di
+    )
+    if conflict and require_di_agreement:
+        regime = "TRANSITION"
+    return regime, conflict
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -393,7 +435,7 @@ async def detect_regime(symbol: str, force_refresh: bool = False) -> RegimeResul
     current_price = float(live_price) if live_price else float(h1_closes[-1])
 
     # 1. ADX (1H with period 14 - we have more data points)
-    adx = _calculate_adx(h1_highs, h1_lows, h1_closes, period=14)
+    adx, plus_di, minus_di = _calculate_adx_di(h1_highs, h1_lows, h1_closes, period=14)
 
     # 2. ATR ratio (1H) — current ATR vs 20-period average ATR
     atr_ratio = 1.0
@@ -421,22 +463,9 @@ async def detect_regime(symbol: str, force_refresh: bool = False) -> RegimeResul
     session = _detect_session(symbol)
 
     # ═══ REGIME DECISION ═══
-    # ADX threshold 25'ten 30'a yükseltildi - daha güçlü trendlerde filtre devreye girsin
-    regime: RegimeType = "TRANSITION"
-
-    if adx >= 30 and structure == "bullish":
-        regime = "STRONG_TREND_UP"
-    elif adx >= 30 and structure == "bearish":
-        regime = "STRONG_TREND_DOWN"
-    elif adx < 20 and atr_ratio < 1.0:
-        regime = "RANGING"
-    else:
-        regime = "TRANSITION"
-
-    # ATH override: if at ATH and structure bullish, force trend up
-    # ADX threshold 18'den 22'ye yükseltildi (yeni threshold'un %75'i)
-    if is_ath and structure != "bearish" and adx >= 22:
-        regime = "STRONG_TREND_UP"
+    regime, di_conflict = _decide_regime(
+        adx, atr_ratio, structure, is_ath, plus_di, minus_di, REGIME_DI_AGREEMENT
+    )
 
     # Build result with regime-specific parameters
     result = _build_regime_result(
@@ -450,12 +479,16 @@ async def detect_regime(symbol: str, force_refresh: bool = False) -> RegimeResul
         session=session,
         symbol=symbol,
     )
+    result.details.update(
+        plus_di=round(plus_di, 1), minus_di=round(minus_di, 1), direction_conflict=di_conflict
+    )
 
     # Cache
     _regime_cache[symbol] = (result, datetime.now(timezone.utc))
     logger.info(
         f"Regime [{symbol}]: {regime} | ADX={adx:.1f} ATR_ratio={atr_ratio:.2f} "
-        f"Struct={structure} ATH={is_ath} Session={session}"
+        f"Struct={structure} +DI={plus_di:.1f} -DI={minus_di:.1f} conflict={di_conflict} "
+        f"ATH={is_ath} Session={session}"
     )
 
     return result

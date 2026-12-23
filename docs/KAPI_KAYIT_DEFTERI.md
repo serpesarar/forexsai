@@ -2419,6 +2419,13 @@ seçilmedi; yalnız daha önce dondurulmuş adaylar ileri pencerelerde sınandı
 sınıf yükselmez. REENTRY bağımsız bir ailedir (yarısına yakını VIXREG ebeveynli ve daha iyi). Açık iş: botun DC sinyal
 anlarını atlama nedeniyle loglaması (parite) ve DC_S1/DC_AB ileri karnesi (yılda ~9 olay).
 
+### RJ-01 — 2026-12-23 Piyasa rejimi "güçlü trend" yönü: yapı mı, +DI/−DI mı (`research/rejim_yon_20261223/`, ön kayıt PROTOCOL.md, rapor RAPOR.md)
+| ID | Tarih | Fikir | Sonuç | Sınıf |
+|---|---|---|---|---|
+| RJ-01a | 2026-12-23 | **Y1:** yapı yönü DI ile çelişiyorsa STRONG_TREND verme (TRANSITION) | 188 bin saat, 4 sembol: çelişki etiketlerin %19–23'ü; engellenen işlemler tabandan kötü DEĞİL (Δ +0,017R, p 0,95; iki yarı da +) → blok haksız, Y1 kullanıcı onayıyla uygulandı (`REGIME_DI_AGREEMENT=1`, 0 → eski). Kâr kanıtı değil, tutarlılık düzeltmesi | B (AKTİF) |
+| RJ-01b | 2026-12-23 | **Y2:** ADX≥30'da yönü DI'dan al | ek blokların değeri yok (Δ +0,003R, p 0,66; 1/4 sembol) | X |
+| RJ-01c | 2026-12-23 | **Mevcut rejim bloku** (yapı = DI iken karşı yönü engelle) | havuz Δ −0,008R, p 0,086, ≤2021'de 0 → kanıtsız; yalnız NDX TP/SL 1 ATR −0,032R (p 0,002), zaman çıkışında ≤2021 ters | C (NDX) |
+
 ## 3. Meta-dersler (kalıcı ilkeler)
 
 1. **Rastgele girişte tek-özellikli durum kapısı yok** (GF-01). Kenar ya günlük rejimde (VIX/stres) ya stratejinin kendi yapısında (geometri, zaman çıkışı) aranmalı.
