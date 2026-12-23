@@ -142,7 +142,7 @@ export default function DebateLayer({ onOpen, live }: { onOpen: () => void; live
 
       <button
         onClick={onOpen}
-        className="group block w-full text-left rounded-2xl border border-white/[0.07] bg-[#0a0f1c]/80 backdrop-blur-md px-5 py-5 md:px-7 transition-all hover:border-cyan-400/25 hover:shadow-[0_0_40px_rgba(34,211,238,0.07)]"
+        className="group block w-full text-left rounded-2xl border border-white/[0.07] bg-canvas/80 backdrop-blur-md px-5 py-5 md:px-7 transition-all hover:border-cyan-400/25 hover:shadow-[0_0_40px_rgba(34,211,238,0.07)]"
       >
         <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2">
           <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-white/[0.08] bg-white/[0.03] text-amber-400">

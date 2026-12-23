@@ -10,7 +10,7 @@ export const viewport: Viewport = {
   minimumScale: 1,
   maximumScale: 5,
   viewportFit: "cover",
-  themeColor: "#0B0F17",
+  themeColor: "#0E1015",
 };
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });

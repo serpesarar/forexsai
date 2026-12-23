@@ -56,7 +56,7 @@ const CAT_ACCENT: Record<string, string> = {
   calibration: "#FCD34D",
   backtest: "#60A5FA",
   data_repair: "#FB923C",
-  other: "#94A3B8",
+  other: "#A6AEBB",
 };
 
 function StatusBadge({ status }: { status: RunMeta["status"] }) {
@@ -208,7 +208,7 @@ function RunDrawer({ runId, analyses, onClose }: { runId: string; analyses: Anal
         animate={{ y: 0, opacity: 1, scale: 1 }}
         exit={{ y: 40, opacity: 0, scale: 0.98 }}
         transition={{ type: "spring", damping: 28, stiffness: 320 }}
-        className="flex max-h-[86vh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border border-white/10 bg-[#0B0F17] shadow-2xl"
+        className="flex max-h-[86vh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border border-white/10 bg-canvas shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-white/[0.07] px-5 py-3.5">
@@ -341,7 +341,7 @@ export default function AnalysisRunner() {
       <div className="space-y-4">
         {orderedCats.map((cat) => {
           const isOpen = searching ? true : expanded[cat] ?? false;
-          const accent = CAT_ACCENT[cat] ?? "#94A3B8";
+          const accent = CAT_ACCENT[cat] ?? "#A6AEBB";
           return (
             <GlassCard key={cat}>
               <button onClick={() => setExpanded((p) => ({ ...p, [cat]: !isOpen }))} className="flex w-full items-center justify-between">

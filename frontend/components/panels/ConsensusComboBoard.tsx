@@ -64,27 +64,27 @@ function formatFactor(value: number | undefined): string {
 }
 
 function metricTone(value: number, positiveThreshold: number, neutralThreshold: number) {
-  if (value >= positiveThreshold) return "text-[#16C784]";
-  if (value >= neutralThreshold) return "text-[#F5A623]";
-  return "text-[#EA3943]";
+  if (value >= positiveThreshold) return "text-up";
+  if (value >= neutralThreshold) return "text-warn";
+  return "text-down";
 }
 
 function QualityPill({ value }: { value: string }) {
   const normalized = String(value || "weak").toLowerCase();
   const tone = normalized === "strong"
-    ? "bg-[#16C784]/12 text-[#16C784] border-[#16C784]/20"
+    ? "bg-up/[0.12] text-up border-up/20"
     : normalized === "usable"
-      ? "bg-[#4F8CFF]/12 text-[#4F8CFF] border-[#4F8CFF]/20"
+      ? "bg-info/[0.12] text-info border-info/20"
       : normalized === "weak_sample"
-        ? "bg-[#F5A623]/12 text-[#F5A623] border-[#F5A623]/20"
-        : "bg-white/[0.04] text-[#9AA4B2] border-white/[0.08]";
+        ? "bg-warn/[0.12] text-warn border-warn/20"
+        : "bg-white/[0.04] text-ink-2 border-white/[0.08]";
   return <span className={`px-2 py-0.5 rounded-md border text-[10px] font-semibold uppercase tracking-wide ${tone}`}>{normalized}</span>;
 }
 
 function ComboChips({ combination, direction }: { combination: string; direction: "BUY" | "SELL" }) {
   const tone = direction === "BUY"
-    ? "bg-[#16C784]/10 text-[#16C784] border-[#16C784]/20"
-    : "bg-[#EA3943]/10 text-[#EA3943] border-[#EA3943]/20";
+    ? "bg-up/10 text-up border-up/20"
+    : "bg-down/10 text-down border-down/20";
 
   return (
     <div className="flex flex-wrap gap-1.5">
@@ -106,25 +106,25 @@ function ComboRowCard({ row, compact = false, emphasis = "stable" }: { row: Cons
       </div>
       <div className={`grid ${compact ? "grid-cols-2" : "grid-cols-4"} gap-2 mt-3 text-[11px]`}>
         <div>
-          <div className="text-[#6B7280] uppercase tracking-wide">Occ</div>
-          <div className="text-[#E6EDF3] font-semibold">{row.occurrences}</div>
+          <div className="text-ink-3 uppercase tracking-wide">Occ</div>
+          <div className="text-ink font-semibold">{row.occurrences}</div>
         </div>
         <div>
-          <div className="text-[#6B7280] uppercase tracking-wide">WR</div>
+          <div className="text-ink-3 uppercase tracking-wide">WR</div>
           <div className={`font-semibold ${metricTone(row.win_rate || 0, 0.6, 0.5)}`}>{formatPercent(row.win_rate)}</div>
         </div>
         <div>
-          <div className="text-[#6B7280] uppercase tracking-wide">Comp</div>
+          <div className="text-ink-3 uppercase tracking-wide">Comp</div>
           <div className={`font-semibold ${metricTone(row.completion_rate || 0, 0.6, 0.4)}`}>{formatPercent(row.completion_rate)}</div>
         </div>
         <div>
-          <div className="text-[#6B7280] uppercase tracking-wide">{emphasis === "stable" ? "Stable" : "PF"}</div>
+          <div className="text-ink-3 uppercase tracking-wide">{emphasis === "stable" ? "Stable" : "PF"}</div>
           <div className={`font-semibold ${emphasis === "stable" ? metricTone(row.stability_score || 0, 1, 0.5) : metricTone(row.profit_factor || 0, 1, 0.8)}`}>
             {emphasis === "stable" ? (row.stability_score || 0).toFixed(2) : formatFactor(row.profit_factor)}
           </div>
         </div>
       </div>
-      <div className="mt-3 flex items-center justify-between text-[11px] text-[#6B7280]">
+      <div className="mt-3 flex items-center justify-between text-[11px] text-ink-3">
         <span>{row.wins}/{row.resolved_count} resolved</span>
         <span>{row.expired} expired</span>
       </div>
@@ -145,9 +145,9 @@ function DirectionColumn({
 }) {
   const isBuy = direction === "BUY";
   const tone = isBuy
-    ? "from-[#16C784]/20 to-[#16C784]/5 border-[#16C784]/15"
-    : "from-[#EA3943]/20 to-[#EA3943]/5 border-[#EA3943]/15";
-  const labelTone = isBuy ? "text-[#16C784]" : "text-[#EA3943]";
+    ? "from-up/20 to-up/5 border-up/15"
+    : "from-down/20 to-down/5 border-down/15";
+  const labelTone = isBuy ? "text-up" : "text-down";
 
   return (
     <div className={`rounded-2xl border bg-gradient-to-b ${tone} p-4`}>
@@ -156,31 +156,31 @@ function DirectionColumn({
           {isBuy ? <ArrowUpRight className={`w-4 h-4 ${labelTone}`} /> : <ArrowDownRight className={`w-4 h-4 ${labelTone}`} />}
           <span className={`text-sm font-semibold ${labelTone}`}>{direction} yönü için önemli kombinasyonlar</span>
         </div>
-        <span className="text-[11px] text-[#9AA4B2]">{section.total_rows} combo</span>
+        <span className="text-[11px] text-ink-2">{section.total_rows} combo</span>
       </div>
       <div className={`grid ${compact ? "grid-cols-1" : "grid-cols-1 xl:grid-cols-2"} gap-3`}>
         <div className="rounded-xl border border-white/[0.06] bg-white/[0.03] p-3">
           <div className="flex items-center justify-between mb-3">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.15em] text-[#E6EDF3]">Best Stable</span>
-            <span className="text-[10px] text-[#6B7280]">strong {section.top_quality_counts.strong} • usable {section.top_quality_counts.usable}</span>
+            <span className="text-[11px] font-semibold uppercase tracking-[0.15em] text-ink">Best Stable</span>
+            <span className="text-[10px] text-ink-3">strong {section.top_quality_counts.strong} • usable {section.top_quality_counts.usable}</span>
           </div>
           <div className="space-y-2.5">
             {section.best_stable.slice(0, maxRows).map((row) => (
               <ComboRowCard key={`${direction}-stable-${row.combination}`} row={row} compact={compact} emphasis="stable" />
             ))}
-            {section.best_stable.length === 0 && <div className="text-[12px] text-[#6B7280]">Yeterli stable kombinasyon yok.</div>}
+            {section.best_stable.length === 0 && <div className="text-[12px] text-ink-3">Yeterli stable kombinasyon yok.</div>}
           </div>
         </div>
         <div className="rounded-xl border border-white/[0.06] bg-white/[0.03] p-3">
           <div className="flex items-center justify-between mb-3">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.15em] text-[#E6EDF3]">Most Frequent</span>
-            <span className="text-[10px] text-[#6B7280]">en çok tekrar edenler</span>
+            <span className="text-[11px] font-semibold uppercase tracking-[0.15em] text-ink">Most Frequent</span>
+            <span className="text-[10px] text-ink-3">en çok tekrar edenler</span>
           </div>
           <div className="space-y-2.5">
             {section.most_frequent.slice(0, maxRows).map((row) => (
               <ComboRowCard key={`${direction}-frequent-${row.combination}`} row={row} compact={compact} emphasis="frequent" />
             ))}
-            {section.most_frequent.length === 0 && <div className="text-[12px] text-[#6B7280]">Yeterli frequent kombinasyon yok.</div>}
+            {section.most_frequent.length === 0 && <div className="text-[12px] text-ink-3">Yeterli frequent kombinasyon yok.</div>}
           </div>
         </div>
       </div>
@@ -191,7 +191,7 @@ function DirectionColumn({
 export default function ConsensusComboBoard({ data, compact = false, maxRows = 4 }: ConsensusComboBoardProps) {
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#6B7280]">
+      <div className="flex flex-wrap items-center gap-2 text-[11px] text-ink-3">
         <span>{data.symbol}</span>
         <span>•</span>
         <span>{data.parameters?.lookback_days || 0}D</span>

@@ -22,10 +22,10 @@ import type { DeciderDecision } from "@/lib/api/evolution";
 import { Badge, cx } from "./ui";
 
 function rColor(v: number | null | undefined): string {
-  if (v === null || v === undefined) return "#64748B";
+  if (v === null || v === undefined) return "#7D8594";
   if (v > 0.05) return "#34D399";
   if (v < -0.05) return "#FB7185";
-  return "#94A3B8";
+  return "#A6AEBB";
 }
 
 function fmtR(v: number | null | undefined, digits = 2): string {
@@ -271,7 +271,7 @@ function DayHeader({
   return (
     <button
       onClick={onToggle}
-      className="sticky top-0 z-10 flex w-full items-center gap-2 rounded-lg bg-[#0B0F17]/95 px-2.5 py-1.5 text-left backdrop-blur transition hover:bg-white/[0.04]"
+      className="sticky top-0 z-10 flex w-full items-center gap-2 rounded-lg bg-canvas/95 px-2.5 py-1.5 text-left backdrop-blur transition hover:bg-white/[0.04]"
     >
       <ChevronDown
         size={13}

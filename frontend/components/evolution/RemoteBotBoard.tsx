@@ -55,7 +55,7 @@ const KIND_LABELS: Record<string, string> = {
 };
 
 function wrColor(pct: number | null): string {
-  if (pct === null) return "#64748B";
+  if (pct === null) return "#7D8594";
   if (pct >= 55) return "#34D399";
   if (pct >= 45) return "#FBBF24";
   return "#FB7185";
@@ -87,7 +87,7 @@ function CommandRow({ cmd }: { cmd: RemoteCommandSummary }) {
 const shortSym = (s: string) => s.replace(".INDX", "").replace(".FOREX", "");
 
 function rColor(v: number | null): string {
-  if (v === null || Math.abs(v) < 0.005) return "#64748B";
+  if (v === null || Math.abs(v) < 0.005) return "#7D8594";
   return v > 0 ? "#34D399" : "#FB7185";
 }
 
@@ -370,7 +370,7 @@ function DeciderDetailSheet({ days, onClose }: { days: number; onClose: () => vo
         animate={{ y: 0, opacity: 1, scale: 1 }}
         exit={{ y: 40, opacity: 0, scale: 0.98 }}
         transition={{ type: "spring", damping: 28, stiffness: 320 }}
-        className="flex max-h-[86vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-white/10 bg-[#0B0F17] shadow-2xl"
+        className="flex max-h-[86vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-white/10 bg-canvas shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-white/[0.07] px-5 py-3.5">
@@ -606,7 +606,7 @@ function BotVsDeciderCard({ days }: { days: number }) {
 
 /** Sembole tıkla → o sembolün son MT5 işlemleri. */
 function netColor(v: number | null): string {
-  if (v === null || Math.abs(v) < 0.01) return "#64748B";
+  if (v === null || Math.abs(v) < 0.01) return "#7D8594";
   return v > 0 ? "#34D399" : "#FB7185";
 }
 
@@ -849,7 +849,7 @@ function TradesSheet({ symbol, days, onClose }: { symbol: string; days: number; 
         animate={{ y: 0, opacity: 1, scale: 1 }}
         exit={{ y: 40, opacity: 0, scale: 0.98 }}
         transition={{ type: "spring", damping: 28, stiffness: 320 }}
-        className="flex max-h-[86vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-white/10 bg-[#0B0F17] shadow-2xl"
+        className="flex max-h-[86vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-white/10 bg-canvas shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-white/[0.07] px-5 py-3.5">

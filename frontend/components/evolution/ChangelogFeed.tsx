@@ -12,9 +12,9 @@ import { type ChangelogEntry, useChangelog } from "@/lib/api/evolution";
 import { Badge, EmptyState, GlassCard, Section, cx, timeAgo } from "./ui";
 
 const KIND = {
-  commit: { icon: <GitCommitHorizontal size={14} />, tone: "text-sky-300", bg: "bg-sky-400/12" },
-  session: { icon: <Sparkles size={14} />, tone: "text-violet-300", bg: "bg-violet-400/12" },
-  worktree: { icon: <Laptop size={14} />, tone: "text-amber-300", bg: "bg-amber-400/12" },
+  commit: { icon: <GitCommitHorizontal size={14} />, tone: "text-sky-300", bg: "bg-sky-400/[0.12]" },
+  session: { icon: <Sparkles size={14} />, tone: "text-violet-300", bg: "bg-violet-400/[0.12]" },
+  worktree: { icon: <Laptop size={14} />, tone: "text-amber-300", bg: "bg-amber-400/[0.12]" },
 } as const;
 
 export default function ChangelogFeed() {

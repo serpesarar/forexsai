@@ -1,11 +1,29 @@
 "use client";
 
+import { Suspense } from "react";
+import { useSearchParams } from "next/navigation";
 import { AetherChartStudio } from "@/components/aether/AetherChartStudio";
+import type { AetherTimeframe, CanonicalSymbol } from "@/components/aether/types";
+
+const VALID_TF: AetherTimeframe[] = ["5m", "15m", "30m", "1h", "4h", "1d"];
+
+function AetherStudioInner() {
+  const searchParams = useSearchParams();
+  const sym = searchParams.get("symbol") || undefined;
+  const rawTf = searchParams.get("tf") || searchParams.get("timeframe");
+  const tf = rawTf && VALID_TF.includes(rawTf as AetherTimeframe) ? (rawTf as AetherTimeframe) : undefined;
+
+  return (
+    <div data-aether-fullscreen="true" className="h-[100dvh] w-screen overflow-hidden bg-canvas">
+      <AetherChartStudio externalSymbol={sym as CanonicalSymbol | undefined} externalTimeframe={tf} />
+    </div>
+  );
+}
 
 export default function AetherStudioPage() {
   return (
-    <div className="h-screen w-screen overflow-hidden bg-[#111113]">
-      <AetherChartStudio />
-    </div>
+    <Suspense fallback={<div data-aether-fullscreen="true" className="h-[100dvh] w-screen overflow-hidden bg-canvas" />}>
+      <AetherStudioInner />
+    </Suspense>
   );
 }

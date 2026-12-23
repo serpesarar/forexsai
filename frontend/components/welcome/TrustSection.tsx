@@ -38,7 +38,7 @@ export function TrustSection() {
           <h2 className="text-3xl md:text-4xl font-bold text-white mb-4 tracking-tight">
             {t("trust.title")}
           </h2>
-          <p className="text-lg text-[#E5E7EB]/70 max-w-2xl mx-auto font-light">
+          <p className="text-lg text-ink/70 max-w-2xl mx-auto font-light">
             {t("trust.subtitle")}
           </p>
         </motion.div>
@@ -93,7 +93,7 @@ export function TrustSection() {
             <AlertTriangle className="w-6 h-6 text-red-400 shrink-0 mt-1" />
             <div className="text-sm text-left">
               <h4 className="font-semibold text-red-200 mb-2">Risk Disclosure</h4>
-              <p className="text-[#E5E7EB]/60 leading-relaxed">
+              <p className="text-ink/60 leading-relaxed">
                 All trading involves risk. Past performance is not indicative of future results.
                 ForexsAi provides analytical tools only and does not constitute financial, investment, or trading advice.
                 You are solely responsible for your investment decisions.

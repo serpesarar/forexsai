@@ -17,7 +17,7 @@ import { Badge, EmptyState, GlassCard, ProgressBar, Ring, Section, Skeleton, cx,
 const MIN_RESOLVED = 10;
 
 function biasColor(pct: number | null): string {
-  if (pct === null) return "#64748B";
+  if (pct === null) return "#7D8594";
   if (pct >= 65) return "#34D399";
   if (pct >= 55) return "#FBBF24";
   if (pct >= 45) return "#FB923C";
@@ -468,7 +468,7 @@ function BiasDetailSheet({ bias, symbol, onClose }: { bias: BiasReport; symbol: 
         animate={{ y: 0, opacity: 1, scale: 1 }}
         exit={{ y: 40, opacity: 0, scale: 0.98 }}
         transition={{ type: "spring", damping: 28, stiffness: 320 }}
-        className="w-full max-w-lg overflow-hidden rounded-3xl border border-white/10 bg-[#0B0F17] shadow-2xl"
+        className="w-full max-w-lg overflow-hidden rounded-3xl border border-white/10 bg-canvas shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-white/[0.07] px-5 py-3.5">

@@ -98,8 +98,8 @@ export default function FeaturesPage() {
             <TopNav />
 
             <div className="fixed inset-0 pointer-events-none">
-                <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-cyan-500/3 blur-3xl rounded-full" />
-                <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-purple-500/3 blur-3xl rounded-full" />
+                <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-cyan-500/[0.03] blur-3xl rounded-full" />
+                <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-purple-500/[0.03] blur-3xl rounded-full" />
             </div>
 
             <div className="relative pt-36 pb-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
@@ -123,7 +123,7 @@ export default function FeaturesPage() {
                         <motion.div
                             key={m.symbol} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
                             transition={{ delay: i * 0.1 }}
-                            className="bg-white/[0.03] border border-white/6 rounded-xl p-5 text-center"
+                            className="bg-white/[0.03] border border-white/[0.06] rounded-xl p-5 text-center"
                         >
                             <p className="text-xs font-mono text-cyan-400/60 mb-1 uppercase tracking-widest">{m.symbol}</p>
                             <p className="text-sm font-light text-white mb-2">{m.full}</p>
@@ -148,7 +148,7 @@ export default function FeaturesPage() {
                                 </div>
                                 <div className="flex-1">
                                     <h3 className="text-lg font-light text-white mb-3 tracking-wide">{f.title}</h3>
-                                    <p className="text-sm text-gray-500 font-light leading-relaxed mb-4 border-l border-white/8 pl-4">{f.desc}</p>
+                                    <p className="text-sm text-gray-500 font-light leading-relaxed mb-4 border-l border-white/[0.08] pl-4">{f.desc}</p>
                                     <p className={`text-xs uppercase tracking-[0.2em] ${f.accentText} opacity-70`}>→ {f.detail}</p>
                                 </div>
                             </div>
@@ -159,7 +159,7 @@ export default function FeaturesPage() {
                 {/* CTA */}
                 <motion.div
                     initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
-                    className="mt-20 text-center border border-white/6 rounded-2xl p-16 bg-white/[0.02]"
+                    className="mt-20 text-center border border-white/[0.06] rounded-2xl p-16 bg-white/[0.02]"
                 >
                     <p className="text-xs uppercase tracking-[0.4em] text-gray-600 mb-4">Ready to trade smarter?</p>
                     <h2 className="text-4xl font-light text-white mb-4 tracking-wide">Access All Features</h2>

@@ -68,6 +68,14 @@ export interface AetherDictionary {
   simStarted: string;
   noNewsFound: string;
   syncedCrosshair: string;
+  channelSpanLbl: string;
+  channelAuto: string;
+  channelManual: string;
+  channelExtendLbl: string;
+  channelDragHint: string;
+  channelPositionLbl: string;
+  channelFitBtn: string;
+  channelContainLbl: string;
   toggleLayers: string;
   focusMode: string;
   exitFocusMode: string;
@@ -84,6 +92,29 @@ export interface AetherDictionary {
   pinFavorite: string;
   unpinFavorite: string;
   noInstrumentMatch: string;
+  touchCrosshairHint: string;
+  touchInspectActive: string;
+  shareChart: string;
+  shareSuccess: string;
+  wakeLockOn: string;
+  wakeLockOff: string;
+  landscapeMode: string;
+  exitLandscape: string;
+  chartStyleLabel: string;
+  closeSheet: string;
+  workspacesBtn: string;
+  channelSettingsTitle: string;
+  fullscreenBtn: string;
+  exitFullscreenBtn: string;
+  tierCritical: string;
+  tierHigh: string;
+  tierContext: string;
+  presetBadges: {
+    smc: string;
+    harmonic: string;
+    macro: string;
+    full: string;
+  };
   presets: {
     smc: string;
     harmonic: string;
@@ -91,15 +122,15 @@ export interface AetherDictionary {
     full: string;
   };
   chartTypes: Record<ChartType, { short: string; desc: string }>;
-  layers: Record<LayerKey, { name: string; sub: string }>;
+  layers: Record<LayerKey, { name: string; short: string; sub: string }>;
 }
 
 export const AETHER_I18N: Record<AetherLang, AetherDictionary> = {
   tr: {
     backDashboard: "Panel",
     studioSubtitle: "AETHER STUDIO",
-    liveFeed: "CANLI VERİ",
-    demoFallback: "ÖNİZLEME VERİSİ",
+    liveFeed: "PİYASA",
+    demoFallback: "DEMO",
     splitSingle: "Tek Grafik",
     splitMtf: "MTF Böl (5m/1h)",
     splitCross: "Çapraz (NDX/XAU)",
@@ -131,7 +162,7 @@ export const AETHER_I18N: Record<AetherLang, AetherDictionary> = {
     newsHeader: "CANLI HABER & MUM EŞLEŞME",
     scopeRelevant: "Bu Grafik",
     scopeAll: "Tüm Haberler",
-    engineLabel: "5dk Etki Doğrulama Eşiği:",
+    engineLabel: "5 dk etki eşiği",
     legPerm: "Kalıcı Makro",
     legConf: "5dk Doğrulandı",
     legPend: "5dk Test",
@@ -155,12 +186,20 @@ export const AETHER_I18N: Record<AetherLang, AetherDictionary> = {
     alertSubmit: "Alarmı Kaydet",
     alertCancel: "İptal",
     alertCreatedOk: "Fiyat alarmı başarıyla oluşturuldu.",
-    alertAuthWarn: "Alarm kaydı için yönetici oturumu gerekiyor (yerel önizlemede kaydedildi).",
+    alertAuthWarn: "Alarm kaydedilemedi. Oturumunu ve bağlantını kontrol et.",
     profileSaved: "Çalışma profili kaydedildi.",
     profileLoaded: "Profil yüklendi.",
     simStarted: "5dk haber doğrulama testi başlatıldı.",
     noNewsFound: "Seçili filtrede eşleşen haber bulunamadı.",
     syncedCrosshair: "Senkron Crosshair Aktif",
+    channelSpanLbl: "Kanal Uzunluğu",
+    channelAuto: "Oto",
+    channelManual: "Manuel",
+    channelExtendLbl: "İleri Uzantı",
+    channelDragHint: "Kanal ucunu sürükleyerek uzat",
+    channelPositionLbl: "Kanal Konumu",
+    channelFitBtn: "Kanalı Sığdır",
+    channelContainLbl: "Uyum",
     toggleLayers: "Katmanlar",
     focusMode: "Odak",
     exitFocusMode: "Odaktan Çık",
@@ -177,6 +216,29 @@ export const AETHER_I18N: Record<AetherLang, AetherDictionary> = {
     pinFavorite: "Üst şeride sabitle",
     unpinFavorite: "Favorilerden çıkar",
     noInstrumentMatch: "Aramanızla eşleşen enstrüman bulunamadı.",
+    touchCrosshairHint: "Basılı tut: İncele · 2 parmak: Zoom",
+    touchInspectActive: "İNCELEME MODU",
+    shareChart: "Grafiği Paylaş",
+    shareSuccess: "Analiz kartı paylaşıma hazır.",
+    wakeLockOn: "Ekran Açık Kalıyor",
+    wakeLockOff: "Ekranı Açık Tut",
+    landscapeMode: "Yatay Sinema",
+    exitLandscape: "Dikey Mod",
+    chartStyleLabel: "GRAFİK TİPİ",
+    closeSheet: "Kapat",
+    workspacesBtn: "Modlar",
+    channelSettingsTitle: "Trend Kanalı Ayarları",
+    fullscreenBtn: "Tam Ekran",
+    exitFullscreenBtn: "Tam Ekrandan Çık",
+    tierCritical: "Kritik",
+    tierHigh: "Önemli",
+    tierContext: "Bağlam",
+    presetBadges: {
+      smc: "KRİTİK",
+      harmonic: "FORMASYON",
+      macro: "MAKRO",
+      full: "TAM GÜÇ",
+    },
     presets: {
       smc: "SMC Pro",
       harmonic: "Harmonik Lab",
@@ -214,24 +276,25 @@ export const AETHER_I18N: Record<AetherLang, AetherDictionary> = {
       },
     },
     layers: {
-      smc_ob: { name: "SMC Order Block & FVG", sub: "Kurumsal talep/arz + boşluk" },
-      smc_struct: { name: "Yapı (BOS / CHoCH)", sub: "Kırılım & likidite taraması" },
-      harmonic: { name: "Harmonik & Klasik Form.", sub: "XABCD + PRZ + Üçgen/Takoz" },
-      sr_fakeout: { name: "Destek/Direnç & Fakeout", sub: "Fraktal S/R + Kırılım Radarı" },
-      fibo: { name: "Fibonacci & Projeksiyon", sub: "0.382–0.786 + Altın Cep + Ext" },
-      channel: { name: "Trend Kanalı", sub: "Lineer regresyon koridoru" },
-      timemachine: { name: "Zaman Makinesi (%5–95)", sub: "Kalibre ufuk fiyat bandı" },
-      profile_gex: { name: "Market Profile & GEX", sub: "POC / VAH / VAL + Opsiyon Duvarı" },
-      confluence: { name: "Kesişim Isı Haritası", sub: "Çoklu katman çakışma bölgeleri" },
-      signals_ema: { name: "Canlı Sinyal & EMA/VWAP", sub: "ATR Merdiven TP/SL + EMA 20/50" },
-      news_pins: { name: "Haber-Mum Eşleşmeleri", sub: "5dk doğrulanmış mum pinleri" },
+      smc_ob: { name: "Order Block & FVG", short: "OB · FVG", sub: "Kurumsal talep/arz + boşluk" },
+      smc_struct: { name: "Yapı (BOS / CHoCH)", short: "BOS", sub: "Kırılım & likidite taraması" },
+      harmonic: { name: "Formasyonlar", short: "Formasyon", sub: "XABCD + PRZ + Üçgen/Takoz" },
+      sr_fakeout: { name: "S/R & Fakeout", short: "S/R", sub: "Aktif 240B fraktal S/R + Kırılım Radarı" },
+      hist_sr: { name: "Makro Tarihi S/R", short: "Makro S/R", sub: "Son 240 bar dışı bakir tarihi seviyeler" },
+      fibo: { name: "Fibonacci", short: "Fibonacci", sub: "0.382–0.786 + Altın Cep + Ext" },
+      channel: { name: "Trend Kanalı", short: "Trend", sub: "Lineer regresyon koridoru" },
+      timemachine: { name: "Zaman Makinesi", short: "Zaman M.", sub: "Kalibre ufuk fiyat bandı" },
+      profile_gex: { name: "Market Profile & GEX", short: "Profil", sub: "POC / VAH / VAL + Opsiyon Duvarı" },
+      confluence: { name: "Kesişim Isı Haritası", short: "Kesişim", sub: "Çoklu katman çakışma bölgeleri" },
+      signals_ema: { name: "EMA / VWAP + ATR", short: "EMA · VWAP", sub: "Örnek ATR seviyeleri + EMA 20/50" },
+      news_pins: { name: "Haber İşaretleri", short: "Haber Pini", sub: "5dk doğrulanmış mum pinleri" },
     },
   },
   en: {
     backDashboard: "Panel",
     studioSubtitle: "AETHER STUDIO",
-    liveFeed: "LIVE FEED",
-    demoFallback: "PREVIEW DATA",
+    liveFeed: "MARKET",
+    demoFallback: "DEMO",
     splitSingle: "Single",
     splitMtf: "Split MTF (5m/1h)",
     splitCross: "Cross (NDX/XAU)",
@@ -263,7 +326,7 @@ export const AETHER_I18N: Record<AetherLang, AetherDictionary> = {
     newsHeader: "LIVE NEWS & CANDLE SYNC",
     scopeRelevant: "This Chart",
     scopeAll: "All News",
-    engineLabel: "5m Verification Threshold:",
+    engineLabel: "5m threshold",
     legPerm: "Permanent Macro",
     legConf: "5m Confirmed",
     legPend: "5m Testing",
@@ -287,12 +350,20 @@ export const AETHER_I18N: Record<AetherLang, AetherDictionary> = {
     alertSubmit: "Save Alert",
     alertCancel: "Cancel",
     alertCreatedOk: "Price alert created successfully.",
-    alertAuthWarn: "Admin session required for Telegram alert (saved locally for preview).",
+    alertAuthWarn: "Alert was not saved. Check your connection and session.",
     profileSaved: "Workspace profile saved.",
     profileLoaded: "Profile loaded.",
     simStarted: "5m news verification test started.",
     noNewsFound: "No news items match the current filter.",
     syncedCrosshair: "Synced Crosshair Active",
+    channelSpanLbl: "Channel Span",
+    channelAuto: "Auto",
+    channelManual: "Manual",
+    channelExtendLbl: "Forward Ray",
+    channelDragHint: "Drag handle to resize channel",
+    channelPositionLbl: "Channel Pos",
+    channelFitBtn: "Fit Channel",
+    channelContainLbl: "Fit",
     toggleLayers: "Layers",
     focusMode: "Focus",
     exitFocusMode: "Exit Focus",
@@ -309,6 +380,29 @@ export const AETHER_I18N: Record<AetherLang, AetherDictionary> = {
     pinFavorite: "Pin to top bar",
     unpinFavorite: "Remove from favorites",
     noInstrumentMatch: "No instruments match your search.",
+    touchCrosshairHint: "Hold: Inspect · Pinch: Zoom",
+    touchInspectActive: "INSPECT MODE",
+    shareChart: "Share Chart",
+    shareSuccess: "Analysis card ready to share.",
+    wakeLockOn: "Screen Awake On",
+    wakeLockOff: "Keep Screen Awake",
+    landscapeMode: "Landscape Cinema",
+    exitLandscape: "Portrait Mode",
+    chartStyleLabel: "CHART STYLE",
+    closeSheet: "Close",
+    workspacesBtn: "Modes",
+    channelSettingsTitle: "Trend Channel Settings",
+    fullscreenBtn: "Full Screen",
+    exitFullscreenBtn: "Exit Full Screen",
+    tierCritical: "Critical",
+    tierHigh: "High",
+    tierContext: "Context",
+    presetBadges: {
+      smc: "CORE",
+      harmonic: "PATTERN",
+      macro: "MACRO",
+      full: "FULL",
+    },
     presets: {
       smc: "SMC Pro",
       harmonic: "Harmonic Lab",
@@ -346,17 +440,18 @@ export const AETHER_I18N: Record<AetherLang, AetherDictionary> = {
       },
     },
     layers: {
-      smc_ob: { name: "SMC Order Block & FVG", sub: "Institutional demand/supply + gaps" },
-      smc_struct: { name: "Structure (BOS / CHoCH)", sub: "Structure breaks & liquidity sweeps" },
-      harmonic: { name: "Harmonic & Classic Pat.", sub: "XABCD + PRZ + Wedge/Triangle" },
-      sr_fakeout: { name: "S/R Zones & Fakeout", sub: "Fractal S/R + Breakout Radar" },
-      fibo: { name: "Fibonacci & Projections", sub: "0.382–0.786 + Golden Pocket + Ext" },
-      channel: { name: "Trend Channel", sub: "Linear regression corridor" },
-      timemachine: { name: "Time Machine (5–95%)", sub: "Calibrated forward range cone" },
-      profile_gex: { name: "Market Profile & GEX", sub: "POC / VAH / VAL + Option Walls" },
-      confluence: { name: "Confluence Heatmap", sub: "Multi-layer overlap zones" },
-      signals_ema: { name: "Live Signal & EMA/VWAP", sub: "ATR Ladder TP/SL + EMA 20/50" },
-      news_pins: { name: "News-Candle Links", sub: "5m verified impact beacons" },
+      smc_ob: { name: "Order Block & FVG", short: "OB · FVG", sub: "Institutional demand/supply + gaps" },
+      smc_struct: { name: "BOS / CHoCH", short: "BOS", sub: "Structure breaks & liquidity sweeps" },
+      harmonic: { name: "Patterns", short: "Patterns", sub: "XABCD + PRZ + Wedge/Triangle" },
+      sr_fakeout: { name: "S/R Zones & Fakeout", short: "S/R", sub: "Active 240B fractal S/R + Breakout Radar" },
+      hist_sr: { name: "Historical Macro S/R", short: "Macro S/R", sub: "Untested macro levels outside last 240 bars" },
+      fibo: { name: "Fibonacci", short: "Fibo", sub: "0.382–0.786 + Golden Pocket + Ext" },
+      channel: { name: "Trend Channel", short: "Trend", sub: "Linear regression corridor" },
+      timemachine: { name: "Time Machine", short: "Time M.", sub: "Calibrated forward range cone" },
+      profile_gex: { name: "Market Profile & GEX", short: "Profile", sub: "POC / VAH / VAL + Option Walls" },
+      confluence: { name: "Confluence Heatmap", short: "Confluence", sub: "Multi-layer overlap zones" },
+      signals_ema: { name: "EMA / VWAP + ATR", short: "EMA · VWAP", sub: "ATR reference levels + EMA 20/50" },
+      news_pins: { name: "News-Candle Links", short: "News Pins", sub: "5m verified impact beacons" },
     },
   },
 };

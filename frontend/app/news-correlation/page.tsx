@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
+import { useI18nStore } from "@/lib/i18n/store";
 import { createChart, CrosshairMode, type IChartApi, type ISeriesApi, type Time, type CandlestickData } from "lightweight-charts";
 import { format, isWithinInterval, subMinutes, addMinutes } from "date-fns";
 import {
@@ -1068,7 +1069,12 @@ export default function NewsCorrelationDashboard({ embedded = false }: NewsCorre
   const [selectedCandleNews, setSelectedCandleNews] = useState<CandleNews | null>(null);
   const [selectedNewsForModal, setSelectedNewsForModal] = useState<EnrichedNews | null>(null);
   const [isNewsModalOpen, setIsNewsModalOpen] = useState(false);
-  const [currentLocale, setCurrentLocale] = useState("tr");
+  // Starts in the site language; the page keeps its own picker because it also offers DE/ES/FR.
+  const siteLocale = useI18nStore((state) => state.locale);
+  const [currentLocale, setCurrentLocale] = useState<string>(siteLocale);
+  useEffect(() => {
+    setCurrentLocale(siteLocale);
+  }, [siteLocale]);
   const [mounted, setMounted] = useState(false);
   const [wsConnected, setWsConnected] = useState(false);
 
@@ -1735,8 +1741,8 @@ export default function NewsCorrelationDashboard({ embedded = false }: NewsCorre
       width: container.clientWidth,
       height: container.clientHeight || 420,
       layout: {
-        background: { color: "#0a0a0a" },
-        textColor: "#6b7280",
+        background: { color: "#0E1015" },
+        textColor: "#7D8594",
         fontFamily: "Inter, system-ui, sans-serif",
       },
       grid: {
@@ -1745,8 +1751,8 @@ export default function NewsCorrelationDashboard({ embedded = false }: NewsCorre
       },
       crosshair: {
         mode: CrosshairMode.Normal,
-        vertLine: { color: "rgba(255, 255, 255, 0.1)", labelBackgroundColor: "#374151" },
-        horzLine: { color: "rgba(255, 255, 255, 0.1)", labelBackgroundColor: "#374151" },
+        vertLine: { color: "rgba(255, 255, 255, 0.1)", labelBackgroundColor: "#30353F" },
+        horzLine: { color: "rgba(255, 255, 255, 0.1)", labelBackgroundColor: "#30353F" },
       },
       rightPriceScale: {
         borderColor: "rgba(255, 255, 255, 0.1)",
@@ -2038,14 +2044,14 @@ export default function NewsCorrelationDashboard({ embedded = false }: NewsCorre
   const groupedSelectedCatalysts = selectedCandleNews ? groupCatalystsByType(selectedCandleNews.news) : null;
 
   if (!mounted) {
-    return <div className="min-h-screen bg-[#0a0a0a]" />;
+    return <div className="min-h-screen bg-canvas" />;
   }
 
   return (
-    <div className={cn("bg-[#0a0a0a] text-white flex", embedded ? "h-full" : "min-h-screen")}>
+    <div className={cn("bg-canvas text-white flex", embedded ? "h-full" : "min-h-screen")}>
       {/* Sidebar - Hidden in embedded mode */}
       {!embedded && (
-        <aside className={cn("flex-shrink-0 border-r border-gray-800 bg-[#0a0a0a] flex flex-col transition-all duration-300", sidebarCollapsed ? "w-16" : "w-60")}>
+        <aside className={cn("hidden flex-shrink-0 border-r border-gray-800 bg-canvas flex-col transition-all duration-300 lg:flex", sidebarCollapsed ? "w-16" : "w-60")}>
           <div className="h-16 flex items-center px-4 border-b border-gray-800">
             <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center flex-shrink-0">
               <span className="text-white font-bold text-sm">F</span>
@@ -2064,10 +2070,10 @@ export default function NewsCorrelationDashboard({ embedded = false }: NewsCorre
       )}
 
       {/* Main */}
-      <main className="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
+      <main className="flex-1 flex flex-col min-w-0 !p-0 !gap-0 lg:h-full lg:overflow-hidden">
         {/* Symbol Bar */}
-        <div className="flex items-center gap-2 px-4 py-3 border-b border-gray-800 bg-[#0a0a0a]">
-          <div className="flex-1 flex items-center gap-2 overflow-x-auto scrollbar-hide">
+        <div className="flex items-center gap-2 px-3 py-2 border-b border-gray-800 bg-canvas lg:px-4 lg:py-3">
+          <div className="flex-1 flex min-w-0 items-center gap-2 overflow-x-auto scrollbar-hide">
             {symbols.map((sym) => (
               <button
                 key={sym.symbol}
@@ -2091,15 +2097,15 @@ export default function NewsCorrelationDashboard({ embedded = false }: NewsCorre
           </div>
         </div>
 
-        <div className="flex-1 flex overflow-hidden" style={{ height: embedded ? '100%' : 'calc(100vh - 140px)' }}>
+        <div className={cn("flex-1 flex flex-col lg:flex-row lg:overflow-hidden", embedded ? "h-full" : "lg:h-[calc(100vh-140px)]")}>
           {/* Chart Section */}
-          <div className="flex-1 flex flex-col min-w-0 relative h-full">
+          <div className="flex flex-col min-w-0 relative lg:h-full lg:flex-1">
             {/* Header */}
-            <div className="p-6 border-b border-gray-800">
-              <h1 className="text-xl font-bold text-white mb-4">
+            <div className="px-3 py-2.5 border-b border-gray-800 lg:p-6">
+              <h1 className="text-base font-bold text-white lg:mb-4 lg:text-xl">
                 {selectedSymbol} - {currentSymbol?.name} {getT(currentLocale).marketAnalysis}
               </h1>
-              <div className="flex items-center gap-3 flex-wrap">
+              <div className="hidden items-center gap-3 flex-wrap lg:flex">
                 <div className="flex items-center gap-3 px-4 py-3 rounded-xl border bg-green-500/10 border-green-500/30">
                   <div className="flex flex-col">
                     <span className="text-[10px] text-gray-500 uppercase">{getT(currentLocale).swingTrading}</span>
@@ -2129,15 +2135,15 @@ export default function NewsCorrelationDashboard({ embedded = false }: NewsCorre
             </div>
 
             {/* Chart */}
-            <div className="flex-1 relative min-h-0">
+            <div className="relative h-[54dvh] min-h-[300px] lg:h-auto lg:min-h-0 lg:flex-1">
               {/* Timeframe selector */}
-              <div className="absolute top-4 left-4 z-10 flex items-center gap-1 bg-gray-900/80 backdrop-blur rounded-lg p-1 border border-gray-800">
+              <div className="absolute top-2 left-2 right-14 z-10 flex items-center gap-1 bg-gray-900/80 backdrop-blur rounded-lg p-1 border border-gray-800 lg:top-4 lg:left-4 lg:right-auto">
                 {TIMEFRAMES.map((tf) => (
                   <button
                     key={tf.value}
                     onClick={() => setTimeframe(tf.value)}
                     className={cn(
-                      "px-3 py-1 rounded text-xs font-medium transition-all",
+                      "flex-1 px-3 py-1 rounded text-[13px] font-medium transition-all lg:flex-none lg:text-xs",
                       timeframe === tf.value ? "bg-gray-700 text-white" : "text-gray-400 hover:text-white hover:bg-gray-800"
                     )}
                   >
@@ -2149,14 +2155,14 @@ export default function NewsCorrelationDashboard({ embedded = false }: NewsCorre
               {/* Refresh */}
               <button
                 onClick={() => { fetchChartData(); fetchNews(); }}
-                className="absolute top-4 left-64 z-10 p-2 bg-gray-900/80 backdrop-blur rounded-lg border border-gray-800 text-gray-400 hover:text-white transition-colors"
+                className="absolute top-2 right-2 z-10 flex h-10 w-10 items-center justify-center lg:block lg:h-auto lg:w-auto lg:right-auto lg:top-4 lg:left-64 lg:p-2 bg-gray-900/80 backdrop-blur rounded-lg border border-gray-800 text-gray-400 hover:text-white transition-colors"
               >
                 <RefreshCw className={cn("w-4 h-4", loading && "animate-spin")} />
               </button>
 
               {/* Price levels */}
               {currentSymbol && currentSymbol.price > 0 && (
-                <div className="absolute top-4 right-4 z-10 space-y-2">
+                <div className="absolute top-4 right-4 z-10 hidden space-y-2 lg:block">
                   <div className="bg-gray-900/90 backdrop-blur px-3 py-2 rounded-lg border border-gray-800">
                     <span className="text-xs text-gray-400">{getT(currentLocale).currentPrice}:</span>
                     <span className="text-sm text-white ml-2 font-mono">${currentSymbol.price.toFixed(2)}</span>
@@ -2174,7 +2180,7 @@ export default function NewsCorrelationDashboard({ embedded = false }: NewsCorre
 
               {/* Loading / Error */}
               {loading && (
-                <div className="absolute inset-0 flex items-center justify-center bg-[#0a0a0a]">
+                <div className="absolute inset-0 flex items-center justify-center bg-canvas">
                   <div className="flex flex-col items-center gap-3">
                     <div className="w-8 h-8 border-2 border-purple-500/20 border-t-purple-500 rounded-full animate-spin" />
                     <span className="text-sm text-gray-500">{getT(currentLocale).loadingChart}</span>
@@ -2183,7 +2189,7 @@ export default function NewsCorrelationDashboard({ embedded = false }: NewsCorre
               )}
 
               {error && !loading && (
-                <div className="absolute inset-0 flex items-center justify-center bg-[#0a0a0a]">
+                <div className="absolute inset-0 flex items-center justify-center bg-canvas">
                   <div className="flex flex-col items-center gap-3">
                     <AlertTriangle className="w-8 h-8 text-red-500" />
                     <span className="text-sm text-gray-400">{error}</span>
@@ -2200,13 +2206,13 @@ export default function NewsCorrelationDashboard({ embedded = false }: NewsCorre
               {/* Chart container */}
               <div
                 ref={chartContainerRef}
-                className="w-full h-full"
+                className="absolute inset-x-0 bottom-0 top-14 lg:static lg:h-full lg:w-full"
                 style={{ visibility: loading || error ? "hidden" : "visible" }}
               />
 
               {/* Candle click tip */}
               {NEWS_FLOW_ENABLED && !loading && !error && !selectedCandleNews && chartData.length > 0 && (
-                <div className="absolute bottom-16 left-4 z-10 bg-gray-900/80 backdrop-blur px-3 py-2 rounded-lg border border-gray-800 text-xs text-gray-400">
+                <div className="absolute bottom-10 left-2 z-10 lg:bottom-16 lg:left-4 bg-gray-900/80 backdrop-blur px-3 py-2 rounded-lg border border-gray-800 text-xs text-gray-400">
                   {getT(currentLocale).clickCandle}
                 </div>
               )}
@@ -2221,7 +2227,7 @@ export default function NewsCorrelationDashboard({ embedded = false }: NewsCorre
 
               {/* Candle info panel */}
               {selectedCandleNews && (
-                <div className="absolute top-20 left-4 z-20 w-80 bg-gray-900/95 backdrop-blur-xl border border-gray-700 rounded-xl shadow-2xl overflow-hidden">
+                <div className="fixed inset-x-2 bottom-[calc(62px+env(safe-area-inset-bottom))] z-40 max-h-[68dvh] overflow-y-auto bg-gray-900/95 backdrop-blur-xl border border-gray-700 rounded-xl shadow-2xl md:bottom-2 lg:absolute lg:inset-x-auto lg:bottom-auto lg:left-4 lg:top-20 lg:z-20 lg:max-h-none lg:w-80 lg:overflow-hidden">
                   <div className="flex items-center justify-between p-4 border-b border-gray-800">
                     <div>
                       <h3 className="font-semibold">
@@ -2409,13 +2415,13 @@ export default function NewsCorrelationDashboard({ embedded = false }: NewsCorre
               )}
 
               {/* Days */}
-              <div className="absolute bottom-0 left-0 right-0 flex justify-between px-16 py-2 text-xs text-gray-500 border-t border-gray-800 bg-[#0a0a0a]">
+              <div className="absolute bottom-0 left-0 right-0 hidden justify-between px-16 lg:flex py-2 text-xs text-gray-500 border-t border-gray-800 bg-canvas">
                 <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span>
               </div>
             </div>
 
             {/* Bottom bias */}
-            <div className="border-t border-gray-800 bg-gray-900/30 p-4">
+            <div className="hidden border-t border-gray-800 bg-gray-900/30 p-4 lg:block">
               <p className="text-sm text-gray-400">
                 Day trading bias on <span className="text-white font-semibold">{selectedSymbol}</span> is{" "}
                 <span className="text-red-400 font-semibold bg-red-500/10 px-2 py-0.5 rounded">slightly bearish</span>
@@ -2424,7 +2430,7 @@ export default function NewsCorrelationDashboard({ embedded = false }: NewsCorre
           </div>
 
           {/* News Panel with Tabs */}
-          <aside className="w-[420px] border-l border-gray-800 bg-[#0a0a0a] flex flex-col">
+          <aside className="w-full border-t border-gray-800 bg-canvas flex flex-col lg:w-[420px] lg:border-l lg:border-t-0">
             {/* Tabs Header */}
             <div className="flex border-b border-gray-800">
               {NEWS_FLOW_ENABLED && (
@@ -2479,7 +2485,7 @@ export default function NewsCorrelationDashboard({ embedded = false }: NewsCorre
             {NEWS_FLOW_ENABLED && activeTab === "news" && (
               <>
                 {/* News Toolbar */}
-                <div className="h-12 flex items-center justify-between px-4 border-b border-gray-800 bg-[#0a0a0a]">
+                <div className="h-12 flex items-center justify-between px-4 border-b border-gray-800 bg-canvas">
                   <div className="flex items-center gap-2">
                     <span
                       className={cn(
@@ -2619,7 +2625,7 @@ export default function NewsCorrelationDashboard({ embedded = false }: NewsCorre
             {/* Economic Calendar Tab Content */}
             {activeTab === "economic" && (
               <>
-                <div className="h-12 flex items-center justify-between px-4 border-b border-gray-800 bg-[#0a0a0a]">
+                <div className="h-12 flex items-center justify-between px-4 border-b border-gray-800 bg-canvas">
                   <h3 className="text-sm font-medium flex items-center gap-2">
                     <Calendar className="w-4 h-4 text-amber-500" />
                     {getT(currentLocale).economicEvents}
@@ -2714,7 +2720,7 @@ export default function NewsCorrelationDashboard({ embedded = false }: NewsCorre
             {/* Earnings Calendar Tab Content */}
             {activeTab === "earnings" && (
               <>
-                <div className="h-12 flex items-center justify-between px-4 border-b border-gray-800 bg-[#0a0a0a]">
+                <div className="h-12 flex items-center justify-between px-4 border-b border-gray-800 bg-canvas">
                   <h3 className="text-sm font-medium flex items-center gap-2">
                     <Building2 className="w-4 h-4 text-blue-500" />
                     {getT(currentLocale).earningsReports}
@@ -2809,7 +2815,7 @@ export default function NewsCorrelationDashboard({ embedded = false }: NewsCorre
       {/* Economic Event Detail Modal */}
       {isEconomicModalOpen && selectedEconomicEvent && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-          <div className="bg-[#0f0f0f] border border-gray-800 rounded-2xl max-w-lg w-full max-h-[80vh] overflow-hidden shadow-2xl">
+          <div className="bg-canvas border border-gray-800 rounded-2xl max-w-lg w-full max-h-[80vh] overflow-hidden shadow-2xl">
             <div className="h-16 flex items-center justify-between px-6 border-b border-gray-800 bg-gradient-to-r from-amber-950/30 to-transparent">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500/20 to-orange-500/20 flex items-center justify-center border border-amber-500/30">
@@ -3062,7 +3068,7 @@ export default function NewsCorrelationDashboard({ embedded = false }: NewsCorre
       {
         isEarningsModalOpen && selectedEarningsEvent && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-            <div className="bg-[#0f0f0f] border border-gray-800 rounded-2xl max-w-lg w-full max-h-[80vh] overflow-hidden shadow-2xl">
+            <div className="bg-canvas border border-gray-800 rounded-2xl max-w-lg w-full max-h-[80vh] overflow-hidden shadow-2xl">
               <div className="h-16 flex items-center justify-between px-6 border-b border-gray-800 bg-gradient-to-r from-blue-950/30 to-transparent">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500/20 to-indigo-500/20 flex items-center justify-center border border-blue-500/30">

@@ -34,7 +34,7 @@ export default function CalendarPage() {
   const filteredEvents = mockEvents.filter(e => filter === "all" || e.impact === filter);
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] text-white p-6">
+    <div className="min-h-screen bg-canvas text-white p-6">
       <div className="max-w-6xl mx-auto">
         {/* Header */}
         <div className="flex items-center justify-between mb-8">

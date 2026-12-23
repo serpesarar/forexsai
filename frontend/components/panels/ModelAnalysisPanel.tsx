@@ -397,15 +397,15 @@ function TimeframeMatrix({
   const tfs = timeframes;
 
   return (
-    <div className="overflow-x-auto rounded-xl border border-white/5 bg-[#141C2B] shadow-[0_4px_24px_rgba(0,0,0,0.2)]">
+    <div className="overflow-x-auto rounded-xl border border-white/5 bg-panel shadow-[0_4px_24px_rgba(0,0,0,0.2)]">
       <table className="w-full text-left border-collapse">
         <thead>
-          <tr style={{ background: "rgba(11,15,23,0.6)" }}>
-            <th className="py-4 px-5 text-[11px] font-semibold text-[#9AA4B2] uppercase tracking-[0.08em] border-b border-white/5">{t.symbol}</th>
+          <tr style={{ background: "rgba(14,16,21,0.6)" }}>
+            <th className="py-4 px-5 text-[11px] font-semibold text-ink-2 uppercase tracking-[0.08em] border-b border-white/5">{t.symbol}</th>
             {tfs.map(tf => (
-              <th key={tf} className="py-4 px-5 text-[11px] font-semibold text-[#9AA4B2] uppercase tracking-[0.08em] border-b border-white/5 text-center">{tf}</th>
+              <th key={tf} className="py-4 px-5 text-[11px] font-semibold text-ink-2 uppercase tracking-[0.08em] border-b border-white/5 text-center">{tf}</th>
             ))}
-            <th className="py-4 px-5 text-[11px] font-semibold text-[#9AA4B2] uppercase tracking-[0.08em] border-b border-white/5 text-right">{t.consensus}</th>
+            <th className="py-4 px-5 text-[11px] font-semibold text-ink-2 uppercase tracking-[0.08em] border-b border-white/5 text-right">{t.consensus}</th>
           </tr>
         </thead>
         <tbody>
@@ -458,36 +458,36 @@ function TimeframeMatrix({
             return (
               <tr
                 key={symbol.id}
-                className="border-b border-white/5 hover:bg-[#1A2333] transition-colors cursor-pointer group"
+                className="border-b border-white/5 hover:bg-raised transition-colors cursor-pointer group"
                 onClick={() => onRowClick(symbol.id)}
               >
-                <td className="py-4 px-5 font-semibold text-[#E6EDF3] flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-full bg-[#0B0F17] flex items-center justify-center border border-white/5 group-hover:border-blue-500/30 transition-colors">
+                <td className="py-4 px-5 font-semibold text-ink flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-full bg-canvas flex items-center justify-center border border-white/5 group-hover:border-blue-500/30 transition-colors">
                     <span className="text-sm">{symbol.icon}</span>
                   </div>
                   {symbol.label}
                 </td>
                 {tfs.map(tf => {
                   const cell = rowData[tf];
-                  if (!cell) return <td key={tf} className="py-4 px-5 text-center text-[#6B7280]">-</td>;
+                  if (!cell) return <td key={tf} className="py-4 px-5 text-center text-ink-3">-</td>;
 
                   const isOld = cell.age_hours > 24;
                   const isHold = cell.direction === "HOLD";
-                  const colorMatch = cell.direction === "BUY" ? "text-[#16C784]" : cell.direction === "SELL" ? "text-[#EA3943]" : "text-[#F5A623]";
-                  const dotColor = cell.direction === "BUY" ? "bg-[#16C784]" : cell.direction === "SELL" ? "bg-[#EA3943]" : "bg-[#F5A623]";
+                  const colorMatch = cell.direction === "BUY" ? "text-up" : cell.direction === "SELL" ? "text-down" : "text-warn";
+                  const dotColor = cell.direction === "BUY" ? "bg-up" : cell.direction === "SELL" ? "bg-down" : "bg-warn";
 
                   return (
                     <td key={tf} className={`py-4 px-5 text-center ${isOld ? 'opacity-40' : ''}`} title={isOld ? 'Signal older than 24h' : ''}>
-                      <div className="inline-flex items-center justify-center gap-2 bg-[#0B0F17] px-3 py-1.5 rounded-lg border border-white/5">
-                        <span className={`w-2 h-2 rounded-full ${isHold ? 'bg-transparent border border-[#6B7280]' : dotColor} ${!isHold ? 'shadow-[0_0_8px_currentColor] opacity-80' : ''}`}></span>
+                      <div className="inline-flex items-center justify-center gap-2 bg-canvas px-3 py-1.5 rounded-lg border border-white/5">
+                        <span className={`w-2 h-2 rounded-full ${isHold ? 'bg-transparent border border-ink-3' : dotColor} ${!isHold ? 'shadow-[0_0_8px_currentColor] opacity-80' : ''}`}></span>
                         <span className={`font-semibold text-sm ${colorMatch}`}>{isHold ? '-' : cell.confidence.toFixed(0)}</span>
                       </div>
                     </td>
                   );
                 })}
                 <td className="py-4 px-5 text-right">
-                  <div className={`font-bold text-[13px] tracking-wide ${consColor} bg-[#0B0F17] inline-block px-3 py-1.5 rounded-lg border border-white/5`}>
-                    {consensus} <span className="text-[#6B7280] text-xs font-medium ml-1">({consScore.toFixed(0)})</span>
+                  <div className={`font-bold text-[13px] tracking-wide ${consColor} bg-canvas inline-block px-3 py-1.5 rounded-lg border border-white/5`}>
+                    {consensus} <span className="text-ink-3 text-xs font-medium ml-1">({consScore.toFixed(0)})</span>
                   </div>
                 </td>
               </tr>

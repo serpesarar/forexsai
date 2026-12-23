@@ -87,7 +87,7 @@ export default function RiskPage() {
                         <motion.div
                             key={i} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }}
                             viewport={{ once: true }} transition={{ delay: i * 0.05 }}
-                            className="bg-white/[0.02] border border-white/6 rounded-xl p-8 hover:border-white/10 transition-colors"
+                            className="bg-white/[0.02] border border-white/[0.06] rounded-xl p-8 hover:border-white/10 transition-colors"
                         >
                             <div className="flex items-baseline gap-4 mb-6">
                                 <span className="text-xs font-mono text-gray-700">{section.id}</span>
@@ -108,7 +108,7 @@ export default function RiskPage() {
                 {/* Acknowledgment */}
                 <motion.div
                     initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
-                    className="mt-8 border border-red-500/15 rounded-xl p-8 bg-red-500/3"
+                    className="mt-8 border border-red-500/15 rounded-xl p-8 bg-red-500/[0.03]"
                 >
                     <p className="text-xs uppercase tracking-[0.3em] text-red-400/50 mb-3">{t("legal.risk.acknowledgment.title") || "Acknowledgment"}</p>
                     <p className="text-sm text-gray-500 font-light leading-relaxed">

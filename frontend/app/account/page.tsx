@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { useAuthStore, useUser, useIsAuthenticated } from "../../lib/auth/store";
 import AuthGuard from "../../components/AuthGuard";
+import { MobileSettingsPanel } from "../../components/mobile/MobileSettingsPanel";
 import { getApiBase } from "../../lib/api/base";
 
 const API_BASE = getApiBase();
@@ -320,6 +321,9 @@ function AccountPageContent() {
             </Link>
           )}
         </div>
+
+        {/* Mobile Hardware, Push Notifications & Store Compliance */}
+        <MobileSettingsPanel />
       </div>
     </div>
   );

@@ -24,13 +24,16 @@ export function useHydrateLocale() {}
 export function LangToggle() {
   const { locale, setLocale } = useI18n();
   return (
-    <div className="flex rounded-lg border border-white/[0.08] overflow-hidden">
+    <div className="flex items-center gap-0.5 rounded-[8px] border border-white/[0.09] bg-panel p-[2px] shadow-[inset_0_1px_2px_rgba(0,0,0,0.4)]">
       {(["tr", "en"] as Locale[]).map((l) => (
         <button
           key={l}
+          type="button"
           onClick={() => setLocale(l)}
-          className={`px-3 py-1.5 font-mono text-[10px] tracking-[0.2em] transition-colors ${
-            locale === l ? "bg-cyan-500/15 text-cyan-300" : "text-gray-600 hover:text-gray-300"
+          className={`!min-h-0 h-[22px] flex items-center justify-center rounded-[6px] px-2 font-mono text-[9.5px] font-semibold tracking-[0.1em] transition-all cursor-pointer ${
+            locale === l
+              ? "border border-white/[0.18] bg-gradient-to-b from-[#2D3240] to-[#1E222D] text-[#F0B44C] shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]"
+              : "text-ink-2 hover:text-ink"
           }`}
           aria-pressed={locale === l}
         >

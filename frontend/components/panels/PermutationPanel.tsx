@@ -186,16 +186,16 @@ export function PermutationPanel({ symbol: propSymbol }: PermutationPanelProps) 
   }, [propSymbol]);
 
   return (
-    <div className="bg-[#141C2B] rounded-xl border border-white/5 overflow-hidden flex flex-col mt-4">
+    <div className="bg-panel rounded-xl border border-white/5 overflow-hidden flex flex-col mt-4">
       {/* HEADER */}
-      <div className="flex items-center justify-between p-4 border-b border-white/5 bg-[#0B0F17]/50">
+      <div className="flex items-center justify-between p-4 border-b border-white/5 bg-canvas/50">
         <div className="flex items-center gap-3">
           <div className="p-2 bg-blue-500/10 rounded-lg">
             <Layers className="w-5 h-5 text-blue-400" />
           </div>
           <div>
             <h3 className="text-white font-semibold text-[16px] tracking-tight">{t("title")}</h3>
-            <p className="text-[#6B7280] text-[12px] uppercase font-medium tracking-wide">
+            <p className="text-ink-3 text-[12px] uppercase font-medium tracking-wide">
               {symbol} • Data: {metaInfo.days_used}D • Models: {metaInfo.model_source} • Indicators: {metaInfo.indicator_source}
             </p>
           </div>
@@ -203,7 +203,7 @@ export function PermutationPanel({ symbol: propSymbol }: PermutationPanelProps) 
 
         <div className="flex items-center gap-3">
           {/* Direction Toggle */}
-          <div className="flex bg-[#0B0F17] rounded-lg p-1 border border-white/5">
+          <div className="flex bg-canvas rounded-lg p-1 border border-white/5">
             <button
               onClick={() => setDirection("BUY")}
               className={`px-3 py-1 text-xs font-semibold rounded-md transition-all ${direction === "BUY"
@@ -243,7 +243,7 @@ export function PermutationPanel({ symbol: propSymbol }: PermutationPanelProps) 
 
       {/* SYMBOL TABS */}
       {!isSymbolLocked && (
-        <div className="flex items-center gap-1 px-4 py-2 border-b border-white/5 bg-[#0D1117]">
+        <div className="flex items-center gap-1 px-4 py-2 border-b border-white/5 bg-canvas">
           {SYMBOLS.map((s) => (
             <button
               key={s.id}
@@ -261,7 +261,7 @@ export function PermutationPanel({ symbol: propSymbol }: PermutationPanelProps) 
       )}
 
       {/* TABS */}
-      <div className="flex border-b border-white/5 bg-[#111827]">
+      <div className="flex border-b border-white/5 bg-panel">
         <button
           onClick={() => setActiveTab("models")}
           className={`relative px-6 py-3 text-sm font-medium transition-colors ${activeTab === "models" ? "text-blue-400" : "text-gray-400 hover:text-gray-200"
@@ -306,7 +306,7 @@ export function PermutationPanel({ symbol: propSymbol }: PermutationPanelProps) 
                   <Info className="w-4 h-4" />
                   {t("info_title")}
                 </div>
-                <div className="space-y-3 text-[#9AA4B2] leading-relaxed">
+                <div className="space-y-3 text-ink-2 leading-relaxed">
                   <p><strong className="text-white/80">{(t("info_purpose") || "").split(":")[0]}:</strong> {(t("info_purpose") || "").split(":").slice(1).join(":")}</p>
                   <p><strong className="text-white/80">{(t("info_how_it_works") || "").split(":")[0]}:</strong> {(t("info_how_it_works") || "").split(":").slice(1).join(":")}</p>
                   <p><strong className="text-white/80">{(t("info_usage") || "").split(":")[0]}:</strong> {(t("info_usage") || "").split(":").slice(1).join(":")}</p>
@@ -336,14 +336,14 @@ export function PermutationPanel({ symbol: propSymbol }: PermutationPanelProps) 
                 className="space-y-4"
               >
                 {consensusData && <ConsensusComboBoard data={consensusData} maxRows={4} />}
-                <div className="rounded-xl border border-white/5 bg-[#0B0F17]/40 overflow-x-auto">
+                <div className="rounded-xl border border-white/5 bg-canvas/40 overflow-x-auto">
                   <div className="px-4 py-3 border-b border-white/5 flex items-center justify-between gap-3">
                     <div>
-                      <div className="text-[11px] uppercase tracking-[0.18em] text-[#6B7280]">Live model ranking</div>
-                      <div className="text-sm text-[#E6EDF3] font-medium">{direction} yönü için klasik permutation tablosu</div>
+                      <div className="text-[11px] uppercase tracking-[0.18em] text-ink-3">Live model ranking</div>
+                      <div className="text-sm text-ink font-medium">{direction} yönü için klasik permutation tablosu</div>
                     </div>
                     {consensusData?.parameters && (
-                      <div className="text-[11px] text-[#6B7280] text-right">
+                      <div className="text-[11px] text-ink-3 text-right">
                         {consensusData.parameters.lookback_days}D • {consensusData.parameters.bucket_minutes}m bucket
                       </div>
                     )}
@@ -354,10 +354,10 @@ export function PermutationPanel({ symbol: propSymbol }: PermutationPanelProps) 
                     <table className="w-full text-left border-collapse">
                       <thead>
                         <tr className="border-b border-white/5">
-                          <th className="pb-3 pt-3 text-xs uppercase tracking-wider text-[#6B7280] font-medium pl-4">{t("col_combo")}</th>
-                          <th className="pb-3 pt-3 text-xs uppercase tracking-wider text-[#6B7280] font-medium text-right">{t("col_signals")}</th>
-                          <th className="pb-3 pt-3 text-xs uppercase tracking-wider text-[#6B7280] font-medium text-right">{t("col_winrate")}</th>
-                          <th className="pb-3 pt-3 text-xs uppercase tracking-wider text-[#6B7280] font-medium text-right pr-4">{t("col_profit_factor")}</th>
+                          <th className="pb-3 pt-3 text-xs uppercase tracking-wider text-ink-3 font-medium pl-4">{t("col_combo")}</th>
+                          <th className="pb-3 pt-3 text-xs uppercase tracking-wider text-ink-3 font-medium text-right">{t("col_signals")}</th>
+                          <th className="pb-3 pt-3 text-xs uppercase tracking-wider text-ink-3 font-medium text-right">{t("col_winrate")}</th>
+                          <th className="pb-3 pt-3 text-xs uppercase tracking-wider text-ink-3 font-medium text-right pr-4">{t("col_profit_factor")}</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -370,13 +370,13 @@ export function PermutationPanel({ symbol: propSymbol }: PermutationPanelProps) 
                               <div className="flex flex-wrap gap-1.5 items-center">
                                 {row.insufficient_data && <TriangleAlert className="w-3.5 h-3.5 text-yellow-500 mr-1" />}
                                 {(row.combination || "").split('+').map((m: string, i: number) => (
-                                  <span key={i} className="px-2 py-0.5 rounded bg-blue-500/10 text-blue-400 text-xs font-semibold uppercase border border-blue-500/20 shadow-[0_0_8px_rgba(79,140,255,0.05)]">
+                                  <span key={i} className="px-2 py-0.5 rounded bg-blue-500/10 text-blue-400 text-xs font-semibold uppercase border border-blue-500/20 shadow-[0_0_8px_rgba(94,150,255,0.05)]">
                                     {m}
                                   </span>
                                 ))}
                               </div>
                             </td>
-                            <td className="py-3 text-right text-sm text-[#9AA4B2] font-medium bg-black/20">
+                            <td className="py-3 text-right text-sm text-ink-2 font-medium bg-black/20">
                               {row.total_signals}
                             </td>
                             <td className="py-3 text-right">
@@ -386,18 +386,18 @@ export function PermutationPanel({ symbol: propSymbol }: PermutationPanelProps) 
                                     className="h-full rounded-full"
                                     style={{
                                       width: `${(row.win_rate || 0) * 100}%`,
-                                      backgroundColor: (row.win_rate || 0) >= 0.5 ? '#16C784' : '#EA3943',
+                                      backgroundColor: (row.win_rate || 0) >= 0.5 ? '#2ED49A' : '#FF5C6C',
                                       opacity: 0.9
                                     }}
                                   />
                                 </div>
-                                <span className={`text-sm font-bold w-12 text-right ${(row.win_rate || 0) >= 0.5 ? "text-[#16C784]" : "text-[#EA3943]"}`}>
+                                <span className={`text-sm font-bold w-12 text-right ${(row.win_rate || 0) >= 0.5 ? "text-up" : "text-down"}`}>
                                   {((row.win_rate || 0) * 100).toFixed(1)}%
                                 </span>
                               </div>
                             </td>
                             <td className="py-3 text-right pr-4">
-                              <span className={`text-sm font-bold ${(row.profit_factor || 0) >= 1.5 ? "text-[#16C784]" : (row.profit_factor || 0) >= 1.0 ? "text-white" : "text-[#EA3943]"}`}>
+                              <span className={`text-sm font-bold ${(row.profit_factor || 0) >= 1.5 ? "text-up" : (row.profit_factor || 0) >= 1.0 ? "text-white" : "text-down"}`}>
                                 {(row.profit_factor === 999.0 || !row.profit_factor) ? "∞" : (row.profit_factor || 0).toFixed(2)}x
                               </span>
                             </td>
@@ -418,7 +418,7 @@ export function PermutationPanel({ symbol: propSymbol }: PermutationPanelProps) 
                 exit={{ opacity: 0 }}
               >
                 {/* Meta header for the analysis rule */}
-                <div className="mb-4 text-xs text-[#9AA4B2] bg-white/5 p-3 rounded-lg border border-white/5 flex items-center justify-between">
+                <div className="mb-4 text-xs text-ink-2 bg-white/5 p-3 rounded-lg border border-white/5 flex items-center justify-between">
                   <span className="flex items-center gap-1.5">
                     <Clock className="w-3.5 h-3.5 opacity-70" />
                     {metaInfo.fwd_candles} Candles Forward Look • TF: {metaInfo.indicator_timeframe}
@@ -436,9 +436,9 @@ export function PermutationPanel({ symbol: propSymbol }: PermutationPanelProps) 
                     <table className="w-full text-left border-collapse">
                       <thead>
                         <tr className="border-b border-white/5">
-                          <th className="pb-3 text-xs uppercase tracking-wider text-[#6B7280] font-medium pl-2">{t("col_combo")} (Conditions)</th>
-                          <th className="pb-3 text-xs uppercase tracking-wider text-[#6B7280] font-medium text-right">{t("col_signals")} (Occurrences)</th>
-                          <th className="pb-3 text-xs uppercase tracking-wider text-[#6B7280] font-medium text-right pr-2">{t("col_winrate")} <br /><span className="text-[10px] opacity-60">Hits TP</span></th>
+                          <th className="pb-3 text-xs uppercase tracking-wider text-ink-3 font-medium pl-2">{t("col_combo")} (Conditions)</th>
+                          <th className="pb-3 text-xs uppercase tracking-wider text-ink-3 font-medium text-right">{t("col_signals")} (Occurrences)</th>
+                          <th className="pb-3 text-xs uppercase tracking-wider text-ink-3 font-medium text-right pr-2">{t("col_winrate")} <br /><span className="text-[10px] opacity-60">Hits TP</span></th>
                         </tr>
                       </thead>
                       <tbody>
@@ -460,7 +460,7 @@ export function PermutationPanel({ symbol: propSymbol }: PermutationPanelProps) 
                                 })}
                               </div>
                             </td>
-                            <td className="py-3 text-right text-sm text-[#9AA4B2] font-medium bg-black/20">
+                            <td className="py-3 text-right text-sm text-ink-2 font-medium bg-black/20">
                               {row.occurrences}
                             </td>
                             <td className="py-3 text-right pr-2">
@@ -470,12 +470,12 @@ export function PermutationPanel({ symbol: propSymbol }: PermutationPanelProps) 
                                     className="h-full rounded-full"
                                     style={{
                                       width: `${(row.win_rate || 0) * 100}%`,
-                                      backgroundColor: (row.win_rate || 0) >= 0.55 ? '#16C784' : (row.win_rate || 0) >= 0.45 ? '#F5A623' : '#EA3943',
+                                      backgroundColor: (row.win_rate || 0) >= 0.55 ? '#2ED49A' : (row.win_rate || 0) >= 0.45 ? '#F0B44C' : '#FF5C6C',
                                       opacity: 0.9
                                     }}
                                   />
                                 </div>
-                                <span className={`text-sm font-bold w-12 text-right ${(row.win_rate || 0) >= 0.55 ? "text-[#16C784]" : (row.win_rate || 0) >= 0.45 ? "text-[#F5A623]" : "text-[#EA3943]"}`}>
+                                <span className={`text-sm font-bold w-12 text-right ${(row.win_rate || 0) >= 0.55 ? "text-up" : (row.win_rate || 0) >= 0.45 ? "text-warn" : "text-down"}`}>
                                   {((row.win_rate || 0) * 100).toFixed(1)}%
                                 </span>
                               </div>

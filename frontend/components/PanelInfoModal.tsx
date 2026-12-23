@@ -95,7 +95,7 @@ export function PanelInfoModal({ isOpen, onClose, panelId }: PanelInfoModalProps
             {/* Modal - Slide up animation */}
             <div
                 className={`relative w-full max-w-lg max-h-[85vh] overflow-hidden rounded-2xl border border-white/10 shadow-2xl transition-all duration-300 ease-out
-          bg-gradient-to-b from-gray-900/98 via-gray-900/95 to-gray-950/98 backdrop-blur-xl
+          bg-gradient-to-b from-gray-900/[0.98] via-gray-900/95 to-gray-950/[0.98] backdrop-blur-xl
           ${isAnimating ? "translate-y-0 scale-100" : "translate-y-8 scale-95"}
         `}
                 onClick={(e) => e.stopPropagation()}

@@ -63,7 +63,7 @@ function VerifyEmailContent() {
         </div>
 
         {/* Status Card */}
-        <div className="bg-white/[0.03] backdrop-blur-2xl rounded-2xl border border-white/8 p-10 shadow-2xl">
+        <div className="bg-white/[0.03] backdrop-blur-2xl rounded-2xl border border-white/[0.08] p-10 shadow-2xl">
           {status === "verifying" && (
             <div className="flex flex-col items-center">
               <div className="w-16 h-16 rounded-full border-2 border-cyan-500/30 border-t-cyan-500 animate-spin mb-6" />

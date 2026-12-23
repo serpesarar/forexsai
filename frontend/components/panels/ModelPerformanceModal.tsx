@@ -697,9 +697,9 @@ export const ModelPerformanceModal: React.FC<{
                       onClick={() => setSelectedTimeframe(tf)}
                       className="rounded-full px-3 py-1.5 whitespace-nowrap transition-all"
                       style={{
-                        background: selected ? "rgba(79,140,255,0.14)" : "var(--bg-card)",
+                        background: selected ? "rgba(94,150,255,0.14)" : "var(--bg-card)",
                         border: selected
-                          ? "1px solid rgba(79,140,255,0.35)"
+                          ? "1px solid rgba(94,150,255,0.35)"
                           : "1px solid var(--border-subtle)",
                         color: selected ? "var(--accent-info)" : "var(--text-muted)",
                         fontSize: 12,
@@ -977,7 +977,7 @@ function OverviewPanel({
                     <tr
                       key={row.model}
                       style={{
-                        background: selected ? "rgba(79,140,255,0.08)" : "transparent",
+                        background: selected ? "rgba(94,150,255,0.08)" : "transparent",
                         borderBottom: "1px solid var(--border-subtle)",
                       }}
                     >
@@ -1139,9 +1139,9 @@ function OverviewPanel({
                         onClick={() => onRecentSignalsPageChange(pageNumber)}
                         className="rounded-lg px-3 py-1.5 transition-all"
                         style={{
-                          background: selected ? "rgba(79,140,255,0.14)" : "var(--bg-card)",
+                          background: selected ? "rgba(94,150,255,0.14)" : "var(--bg-card)",
                           border: selected
-                            ? "1px solid rgba(79,140,255,0.35)"
+                            ? "1px solid rgba(94,150,255,0.35)"
                             : "1px solid var(--border-subtle)",
                           color: selected ? "var(--accent-info)" : "var(--text-muted)",
                           fontSize: 12,
@@ -1227,7 +1227,7 @@ function TimeframesPanel({ data, copy }: { data: TFData[]; copy: LocaleCopy }) {
                   key={row.tf}
                   style={{
                     borderBottom: "1px solid var(--border-subtle)",
-                    background: row.tf === best.tf ? "rgba(79,140,255,0.08)" : "transparent",
+                    background: row.tf === best.tf ? "rgba(94,150,255,0.08)" : "transparent",
                   }}
                 >
                   <td
@@ -1502,8 +1502,8 @@ function MiniSummary({ label, value, color }: { label: string; value: number; co
 function ScopeBadge({ label, tone }: { label: string; tone: "info" | "neutral" | "warning" }) {
   const styles = {
     info: {
-      background: "rgba(79,140,255,0.12)",
-      border: "1px solid rgba(79,140,255,0.28)",
+      background: "rgba(94,150,255,0.12)",
+      border: "1px solid rgba(94,150,255,0.28)",
       color: "var(--accent-info)",
     },
     neutral: {

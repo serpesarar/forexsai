@@ -25,7 +25,7 @@ export default function SharedNavHeader({ activePage, centerContent, rightConten
     { href: "/analysis", key: "analysis" as const, label: "Analysis", icon: AnalysisIcon, iconColor: "text-amber-400" },
     { href: "/signals", key: "signals" as const, label: "Detailed Signals", icon: SignalsIcon, iconColor: "text-red-400" },
     { href: "/evolution", key: "evolution" as const, label: "Evrim", icon: Dna, iconColor: "text-emerald-400" },
-    { href: "/brain", key: "brain" as const, label: t("SecondBrain.navLabel") !== "SecondBrain.navLabel" ? t("SecondBrain.navLabel") : "Second Brain", icon: Brain, iconColor: "text-[#4F8CFF]" },
+    { href: "/brain", key: "brain" as const, label: t("SecondBrain.navLabel") !== "SecondBrain.navLabel" ? t("SecondBrain.navLabel") : "Second Brain", icon: Brain, iconColor: "text-info" },
     { href: "/mum-eslestirme", key: "similarity" as const, label: "Mum Eşleştirme", icon: ScanSearch, iconColor: "text-teal-400" },
     { href: "/haber-akisi", key: "newsfeed" as const, label: "Haber Akışı", icon: Newspaper, iconColor: "text-sky-400" },
     { href: "/olasilik-motoru", key: "probability" as const, label: "Olasılık Motoru", icon: Gauge, iconColor: "text-orange-400" },
@@ -48,11 +48,11 @@ export default function SharedNavHeader({ activePage, centerContent, rightConten
 
       {/* ─────────────── TOP ROW: Brand + Tickers + Right Actions ─────────────── */}
       <div className="relative border-b border-white/5">
-        <div className="mx-auto max-w-[1920px] px-6">
-          <div className="flex h-20 items-center justify-between">
+        <div className="mx-auto max-w-[1920px] px-4 md:px-6">
+          <div className="flex h-14 items-center justify-between gap-3 md:h-20">
 
             {/* Modern Brand Section */}
-            <div className="flex items-center gap-4 min-w-[240px]">
+            <div className="flex shrink-0 items-center gap-4 md:min-w-[240px]">
               <Link href="/" className="group flex items-center gap-3 relative">
                 <div className="relative w-10 h-10 flex items-center justify-center rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 shadow-[0_0_15px_rgba(37,99,235,0.4)] group-hover:shadow-[0_0_25px_rgba(37,99,235,0.6)] transition-all duration-300 transform group-hover:scale-105">
                   <ForexsAILogoIcon className="text-white" size={22} />
@@ -70,12 +70,12 @@ export default function SharedNavHeader({ activePage, centerContent, rightConten
             </div>
 
             {/* Center Content (Injected Tickers) */}
-            <div className="flex-1 flex justify-center px-4">
+            <div className="hidden min-w-0 flex-1 justify-center px-4 md:flex">
               {centerContent}
             </div>
 
             {/* Right Actions */}
-            <div className="flex items-center gap-4 min-w-[240px] justify-end">
+            <div className="flex min-w-0 items-center justify-end gap-2 md:min-w-[240px] md:gap-4">
               {rightContent}
               <LanguageSwitcher />
             </div>
@@ -85,11 +85,11 @@ export default function SharedNavHeader({ activePage, centerContent, rightConten
 
       {/* ─────────────── BOTTOM ROW: Nav + CTA ─────────────── */}
       <div className="relative bg-white/[0.01]">
-        <div className="mx-auto max-w-[1920px] px-6">
-          <div className="flex h-12 items-center justify-between">
+        <div className="mx-auto max-w-[1920px] px-2 md:px-6">
+          <div className="flex h-12 items-center justify-between gap-2">
 
             {/* Modern Tabs */}
-            <div className="flex items-center gap-1">
+            <div className="flex min-w-0 items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {navItems.map((item) => {
                 const isActive = item.key === activePage;
                 const Icon = item.icon;
@@ -97,7 +97,7 @@ export default function SharedNavHeader({ activePage, centerContent, rightConten
                   <Link
                     key={item.key}
                     href={item.href}
-                    className={`relative flex items-center gap-2 px-4 py-1.5 rounded-lg text-sm font-medium transition-all duration-300 group overflow-hidden ${isActive
+                    className={`relative flex shrink-0 items-center gap-2 whitespace-nowrap px-3 py-1.5 md:px-4 rounded-lg text-sm font-medium transition-all duration-300 group overflow-hidden ${isActive
                       ? "text-white bg-white/10 shadow-[0_0_10px_rgba(255,255,255,0.05)]"
                       : "text-slate-400 hover:text-white hover:bg-white/5"
                       }`}

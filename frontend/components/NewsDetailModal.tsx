@@ -257,7 +257,7 @@ export default function NewsDetailModal({ news, isOpen, onClose, locale = "en" }
       />
       
       {/* Modal — bottom-sheet on mobile, centered dialog on tablet+ */}
-      <div className="relative w-full max-w-2xl h-[92dvh] md:h-auto md:max-h-[90vh] overflow-y-auto mx-0 md:mx-4 bg-[#0f0f0f] border border-gray-800 rounded-t-2xl md:rounded-2xl shadow-2xl animate-in fade-in zoom-in-95 duration-200">
+      <div className="relative w-full max-w-2xl h-[92dvh] md:h-auto md:max-h-[90vh] overflow-y-auto mx-0 md:mx-4 bg-canvas border border-gray-800 rounded-t-2xl md:rounded-2xl shadow-2xl animate-in fade-in zoom-in-95 duration-200">
         {/* Close button */}
         <button
           onClick={onClose}

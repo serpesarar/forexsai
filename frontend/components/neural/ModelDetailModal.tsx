@@ -360,7 +360,7 @@ function DebateDetail({ live }: { live?: LiveDebate }) {
 
 function buildMeta(L: LFn): Record<DetailKey, { title: string; badge: string; badgeCls: string; color: string }> {
   return {
-    ml: { title: L("ML · LightGBM — Nöral Motor", "ML · LightGBM — Neural Engine"), badge: "BUY %82", badgeCls: "text-emerald-300 border-emerald-500/40 bg-emerald-500/10", color: "#4f8cff" },
+    ml: { title: L("ML · LightGBM — Nöral Motor", "ML · LightGBM — Neural Engine"), badge: "BUY %82", badgeCls: "text-emerald-300 border-emerald-500/40 bg-emerald-500/10", color: "#5E96FF" },
     emel: { title: L("EMEL — 10 Kontrollü Stratejist", "EMEL — 10-Check Strategist"), badge: "BUY %79", badgeCls: "text-emerald-300 border-emerald-500/40 bg-emerald-500/10", color: "#a855f7" },
     pulse1: { title: L("PULSE 1 — Scalp Motoru", "PULSE 1 — Scalp Engine"), badge: "HOLD", badgeCls: "text-gray-400 border-white/15 bg-white/[0.05]", color: "#fb923c" },
     pulse2: { title: L("PULSE 2 — ML + Teknik Hibrit", "PULSE 2 — ML + Technical Hybrid"), badge: "BUY %74", badgeCls: "text-emerald-300 border-emerald-500/40 bg-emerald-500/10", color: "#f97316" },
@@ -414,10 +414,10 @@ export default function ModelDetailModal({
             exit={{ opacity: 0, scale: 0.95, y: 14 }}
             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-2xl max-h-[86vh] overflow-y-auto rounded-2xl border border-white/10 bg-[#080c16]"
+            className="relative w-full max-w-2xl max-h-[86vh] overflow-y-auto rounded-2xl border border-white/10 bg-canvas"
             style={{ boxShadow: `0 0 60px -20px ${meta.color}55, 0 50px 120px -30px rgba(0,0,0,1)` }}
           >
-            <div className="sticky top-0 z-10 flex items-center gap-3 border-b border-white/[0.07] bg-[#080c16]/95 backdrop-blur px-5 py-4">
+            <div className="sticky top-0 z-10 flex items-center gap-3 border-b border-white/[0.07] bg-canvas/95 backdrop-blur px-5 py-4">
               <span className="h-2.5 w-2.5 rounded-full shrink-0" style={{ background: meta.color, boxShadow: `0 0 10px ${meta.color}` }} />
               <h2 className="text-sm font-bold tracking-wide text-white flex-1">{meta.title}</h2>
               <span className={`rounded-md border px-2.5 py-1 font-mono text-[10px] font-bold tracking-[0.15em] ${meta.badgeCls}`}>

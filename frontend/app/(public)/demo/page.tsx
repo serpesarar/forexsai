@@ -27,7 +27,7 @@ const features = [
         tag: "Neural",
         desc: "LightGBM trained on 30M+ candles. 150+ technical features, layered confidence scoring.",
         accent: "text-gray-400",
-        border: "border-white/8",
+        border: "border-white/[0.08]",
     },
     {
         label: "Claude AI",
@@ -52,7 +52,7 @@ export default function DemoPage() {
 
             {/* Fixed bg */}
             <div className="fixed inset-0 pointer-events-none">
-                <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-cyan-500/3 blur-3xl rounded-full" />
+                <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-cyan-500/[0.03] blur-3xl rounded-full" />
             </div>
 
             <div className="relative pt-36 pb-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
@@ -104,7 +104,7 @@ export default function DemoPage() {
                     className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-16"
                 >
                     {markets.map((m) => (
-                        <div key={m.symbol} className="bg-white/[0.03] border border-white/8 rounded-xl p-5 text-center">
+                        <div key={m.symbol} className="bg-white/[0.03] border border-white/[0.08] rounded-xl p-5 text-center">
                             <p className="text-xs uppercase tracking-[0.3em] text-gray-600 mb-2">{m.symbol}</p>
                             <p className="text-xl font-mono font-light text-white mb-1">{m.price}</p>
                             <p className={`text-xs font-mono ${m.trend === "up" ? "text-emerald-400" : "text-red-400"}`}>
@@ -127,8 +127,8 @@ export default function DemoPage() {
                     </div>
 
                     {/* Mock signal card */}
-                    <div className="max-w-2xl mx-auto bg-white/[0.03] border border-white/8 rounded-2xl p-8 relative overflow-hidden">
-                        <div className="absolute top-0 right-0 w-48 h-48 bg-cyan-500/3 blur-3xl" />
+                    <div className="max-w-2xl mx-auto bg-white/[0.03] border border-white/[0.08] rounded-2xl p-8 relative overflow-hidden">
+                        <div className="absolute top-0 right-0 w-48 h-48 bg-cyan-500/[0.03] blur-3xl" />
                         <div className="flex items-start justify-between mb-6">
                             <div>
                                 <p className="text-xs uppercase tracking-[0.3em] text-gray-600 mb-1">XAUUSD · M15</p>
@@ -213,7 +213,7 @@ export default function DemoPage() {
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
                     transition={{ duration: 0.6 }}
-                    className="text-center border border-white/6 rounded-3xl p-16 bg-white/[0.02]"
+                    className="text-center border border-white/[0.06] rounded-3xl p-16 bg-white/[0.02]"
                 >
                     <p className="text-xs uppercase tracking-[0.4em] text-gray-600 mb-4">Ready to start?</p>
                     <h2 className="text-4xl font-light text-white mb-4 tracking-wide">Join ForexsAI</h2>

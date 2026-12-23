@@ -14,7 +14,7 @@ import { useModelDetail } from "@/lib/api/evolution";
 import { Badge, ProgressBar, Ring, Skeleton, cx, modelColor, timeAgo } from "./ui";
 
 function wrColor(pct: number | null): string {
-  if (pct === null) return "#64748B";
+  if (pct === null) return "#7D8594";
   if (pct >= 55) return "#34D399";
   if (pct >= 45) return "#FBBF24";
   return "#FB7185";
@@ -53,7 +53,7 @@ export default function ModelDetailDrawer({
         animate={{ y: 0, opacity: 1, scale: 1 }}
         exit={{ y: 40, opacity: 0, scale: 0.98 }}
         transition={{ type: "spring", damping: 28, stiffness: 320 }}
-        className="flex max-h-[86vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-white/10 bg-[#0B0F17] shadow-2xl"
+        className="flex max-h-[86vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-white/10 bg-canvas shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Başlık */}

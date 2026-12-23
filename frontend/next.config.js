@@ -1,6 +1,9 @@
 /** @type {import('next').NextConfig} */
+const isMobileBuild = process.env.MOBILE_BUILD === "true";
+
 const nextConfig = {
   reactStrictMode: true,
+  ...(isMobileBuild ? { output: "export", trailingSlash: true } : {}),
   typescript: {
     ignoreBuildErrors: true,
   },
@@ -10,9 +13,13 @@ const nextConfig = {
   images: {
     unoptimized: true,
   },
-  async redirects() {
-    return [];
-  },
+  ...(isMobileBuild
+    ? {}
+    : {
+        async redirects() {
+          return [];
+        },
+      }),
 };
 
 module.exports = nextConfig;

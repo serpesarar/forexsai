@@ -86,7 +86,7 @@ export default function PrivacyPage() {
                 {/* Intro */}
                 <motion.div
                     initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
-                    className="bg-white/[0.03] border border-white/8 rounded-xl p-8 mb-8"
+                    className="bg-white/[0.03] border border-white/[0.08] rounded-xl p-8 mb-8"
                 >
                     <p className="text-gray-400 font-light leading-relaxed text-base border-l-2 border-cyan-500/30 pl-5">
                         {t("legal.privacy.intro") || "ForexsAI is committed to protecting your privacy. This policy explains exactly what data we collect, why we collect it, and the controls you have over it."}
@@ -99,7 +99,7 @@ export default function PrivacyPage() {
                         <motion.div
                             key={i} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }}
                             viewport={{ once: true }} transition={{ delay: i * 0.05 }}
-                            className="bg-white/[0.02] border border-white/6 rounded-xl p-8 hover:border-white/10 transition-colors"
+                            className="bg-white/[0.02] border border-white/[0.06] rounded-xl p-8 hover:border-white/10 transition-colors"
                         >
                             <div className="flex items-baseline gap-4 mb-6">
                                 <span className="text-xs font-mono text-gray-700">{section.tag}</span>
@@ -120,7 +120,7 @@ export default function PrivacyPage() {
                 {/* Contact */}
                 <motion.div
                     initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
-                    className="mt-8 border border-white/6 rounded-xl p-8 bg-white/[0.02] text-center"
+                    className="mt-8 border border-white/[0.06] rounded-xl p-8 bg-white/[0.02] text-center"
                 >
                     <p className="text-xs uppercase tracking-[0.3em] text-gray-600 mb-3">{t("legal.privacy.sections.contact.title") || "Contact"}</p>
                     <p className="text-gray-500 font-light text-sm mb-6 max-w-md mx-auto">

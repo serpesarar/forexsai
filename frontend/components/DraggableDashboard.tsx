@@ -356,7 +356,7 @@ export function EditModeControls() {
             className={`p-2 rounded-lg transition-all ${
               canUndo 
                 ? "text-textSecondary hover:text-white hover:bg-white/10" 
-                : "text-white/20 cursor-not-allowed"
+                : "text-white/45 cursor-not-allowed"
             }`}
             title="Geri Al (Ctrl+Z)"
           >
@@ -368,7 +368,7 @@ export function EditModeControls() {
             className={`p-2 rounded-lg transition-all ${
               canRedo 
                 ? "text-textSecondary hover:text-white hover:bg-white/10" 
-                : "text-white/20 cursor-not-allowed"
+                : "text-white/45 cursor-not-allowed"
             }`}
             title="İleri Al (Ctrl+Y)"
           >

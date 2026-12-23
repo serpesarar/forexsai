@@ -34,7 +34,7 @@ export default function TradesPage() {
   const winRate = (trades.filter(t => (t.pnl || 0) > 0).length / trades.filter(t => t.status === "closed").length * 100).toFixed(0);
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] text-white p-6">
+    <div className="min-h-screen bg-canvas text-white p-6">
       <div className="max-w-6xl mx-auto">
         {/* Header */}
         <div className="flex items-center justify-between mb-8">

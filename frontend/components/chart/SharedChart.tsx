@@ -47,7 +47,7 @@ export function SharedChart({ symbol, defaultTimeframe = "1h", height = 420 }: P
     const chart = createChart(containerRef.current, {
       layout: {
         background: { type: ColorType.Solid, color: "transparent" },
-        textColor: "#94a3b8",
+        textColor: "#A6AEBB",
         fontFamily: "'Inter', sans-serif",
       },
       grid: {

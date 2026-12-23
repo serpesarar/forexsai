@@ -28,10 +28,10 @@ export default function WatchlistPage() {
   const [items] = useState<WatchlistItem[]>(watchlistData);
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] text-white p-6">
+    <div className="min-h-screen bg-canvas text-white p-4 md:p-6">
       <div className="max-w-6xl mx-auto">
         {/* Header */}
-        <div className="flex items-center justify-between mb-8">
+        <div className="flex flex-col gap-4 mb-6 md:mb-8 md:flex-row md:items-center md:justify-between">
           <div>
             <h1 className="text-2xl font-bold flex items-center gap-3">
               <Star className="w-6 h-6 text-yellow-400" />
@@ -40,15 +40,15 @@ export default function WatchlistPage() {
             <p className="text-gray-500 mt-1">Track your favorite markets</p>
           </div>
           <div className="flex items-center gap-3">
-            <div className="relative">
+            <div className="relative min-w-0 flex-1 md:flex-none">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
               <input
                 type="text"
                 placeholder="Search symbols..."
-                className="pl-10 pr-4 py-2 bg-gray-900 border border-gray-800 rounded-lg text-sm text-white placeholder:text-gray-500 focus:outline-none focus:border-purple-500 w-64"
+                className="pl-10 pr-4 py-2 bg-gray-900 border border-gray-800 rounded-lg text-sm text-white placeholder:text-gray-500 focus:outline-none focus:border-purple-500 w-full md:w-64"
               />
             </div>
-            <button className="flex items-center gap-2 px-4 py-2 bg-purple-500 hover:bg-purple-600 rounded-lg transition-colors">
+            <button className="flex shrink-0 items-center gap-2 px-4 py-2 bg-purple-500 hover:bg-purple-600 rounded-lg transition-colors">
               <Plus className="w-4 h-4" />
               Add Symbol
             </button>
@@ -56,8 +56,8 @@ export default function WatchlistPage() {
         </div>
 
         {/* Watchlist Table */}
-        <div className="bg-gray-900/50 border border-gray-800 rounded-xl overflow-hidden">
-          <table className="w-full">
+        <div className="bg-gray-900/50 border border-gray-800 rounded-xl overflow-x-auto">
+          <table className="w-full min-w-[680px]">
             <thead className="bg-gray-900 border-b border-gray-800">
               <tr>
                 <th className="text-left text-xs font-medium text-gray-500 uppercase tracking-wider p-4">Symbol</th>

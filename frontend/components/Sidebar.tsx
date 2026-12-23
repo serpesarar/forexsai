@@ -283,7 +283,7 @@ export default function Sidebar() {
                             {/* Hover arrow */}
                             {!collapsed && !isActive && (
                                 <div className="opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-x-2 group-hover:translate-x-0">
-                                    <ChevronIcon size={14} style={{ transform: "rotate(-90deg)" }} className="text-white/30" />
+                                    <ChevronIcon size={14} style={{ transform: "rotate(-90deg)" }} className="text-white/45" />
                                 </div>
                             )}
                         </button>
@@ -336,7 +336,7 @@ export default function Sidebar() {
                         {!collapsed && (
                             <>
                                 <span className="text-[13px] font-medium flex-1 text-left group-hover:text-white transition-colors sidebar-fade-in">Legal</span>
-                                <ChevronIcon size={14} style={{ transform: legalOpen ? "rotate(0deg)" : "rotate(-90deg)", transition: "transform 0.3s" }} className="text-white/30" />
+                                <ChevronIcon size={14} style={{ transform: legalOpen ? "rotate(0deg)" : "rotate(-90deg)", transition: "transform 0.3s" }} className="text-white/45" />
                             </>
                         )}
                     </button>

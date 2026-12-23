@@ -30,12 +30,12 @@ const CAT_COLORS: Record<string, string> = {
   gate: "#FB7185",
   data: "#38BDF8",
   bot: "#FB923C",
-  infra: "#94A3B8",
+  infra: "#A6AEBB",
 };
 
 function ComponentCard({ comp, index }: { comp: RegistryComponent; index: number }) {
   const [open, setOpen] = useState(false);
-  const color = CAT_COLORS[comp.category] ?? "#94A3B8";
+  const color = CAT_COLORS[comp.category] ?? "#A6AEBB";
 
   return (
     <motion.button
@@ -101,7 +101,7 @@ export default function SystemMap() {
         <div className="mb-4 flex flex-wrap gap-2">
           {cats.map((cat) => {
             const active = activeCat === cat;
-            const color = CAT_COLORS[cat] ?? "#94A3B8";
+            const color = CAT_COLORS[cat] ?? "#A6AEBB";
             return (
               <button
                 key={cat}

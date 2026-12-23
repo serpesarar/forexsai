@@ -152,7 +152,7 @@ export default function LoginPage() {
           </div>
 
           {/* Card */}
-          <div className="bg-white/[0.03] backdrop-blur-2xl rounded-2xl border border-white/8 p-6 sm:p-8 shadow-2xl">
+          <div className="bg-white/[0.03] backdrop-blur-2xl rounded-2xl border border-white/[0.08] p-6 sm:p-8 shadow-2xl">
             <div className="mb-8">
               <p className="text-xs uppercase tracking-[0.3em] text-gray-500 mb-2">Welcome back</p>
               <h2 className="text-2xl font-light text-white tracking-wide">
@@ -162,7 +162,7 @@ export default function LoginPage() {
 
             {/* Error */}
             {error && (
-              <div className={`mb-6 p-4 rounded-xl border ${errorCode === "EMAIL_NOT_VERIFIED" ? "bg-amber-500/8 border-amber-500/20" : "bg-red-500/8 border-red-500/20"}`}>
+              <div className={`mb-6 p-4 rounded-xl border ${errorCode === "EMAIL_NOT_VERIFIED" ? "bg-amber-500/[0.08] border-amber-500/20" : "bg-red-500/[0.08] border-red-500/20"}`}>
                 <div className="flex items-center gap-3 mb-2">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={errorCode === "EMAIL_NOT_VERIFIED" ? "#f59e0b" : "#f87171"} strokeWidth="2"><circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" /></svg>
                   <span className={`text-sm font-light ${errorCode === "EMAIL_NOT_VERIFIED" ? "text-amber-400" : "text-red-400"}`}>{error}</span>
@@ -216,7 +216,7 @@ export default function LoginPage() {
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder={t("auth.signup.emailPlaceholder") || "you@example.com"}
                     required
-                    className="w-full pl-11 pr-4 py-3.5 rounded-lg bg-white/[0.04] border border-white/8 text-white placeholder-gray-600 text-sm font-light focus:outline-none focus:border-white/20 focus:bg-white/[0.06] transition-all"
+                    className="w-full pl-11 pr-4 py-3.5 rounded-lg bg-white/[0.04] border border-white/[0.08] text-white placeholder-gray-600 text-sm font-light focus:outline-none focus:border-white/20 focus:bg-white/[0.06] transition-all"
                   />
                 </div>
               </div>
@@ -234,7 +234,7 @@ export default function LoginPage() {
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
                     required
-                    className="w-full pl-11 pr-12 py-3.5 rounded-lg bg-white/[0.04] border border-white/8 text-white placeholder-gray-600 text-sm font-light focus:outline-none focus:border-white/20 focus:bg-white/[0.06] transition-all"
+                    className="w-full pl-11 pr-12 py-3.5 rounded-lg bg-white/[0.04] border border-white/[0.08] text-white placeholder-gray-600 text-sm font-light focus:outline-none focus:border-white/20 focus:bg-white/[0.06] transition-all"
                   />
                   <button
                     type="button"
@@ -303,7 +303,7 @@ export default function LoginPage() {
                     await new Promise(resolve => setTimeout(resolve, 200));
                     router.push("/");
                   }}
-                  className="w-full py-3 rounded-lg bg-white/5 border border-white/8 hover:bg-white/8 transition-all text-amber-400/70 text-xs uppercase tracking-widest font-light"
+                  className="w-full py-3 rounded-lg bg-white/5 border border-white/[0.08] hover:bg-white/[0.08] transition-all text-amber-400/70 text-xs uppercase tracking-widest font-light"
                 >
                   🧪 Demo Mode
                 </button>

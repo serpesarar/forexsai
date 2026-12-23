@@ -282,7 +282,7 @@ function PatternCard({
 
       {/* Hover Indicator */}
       <div className="absolute right-2 top-1/2 -translate-y-1/2 opacity-0 transition-opacity group-hover:opacity-100">
-        <Eye className="h-4 w-4 text-white/40" />
+        <Eye className="h-4 w-4 text-white/55" />
       </div>
     </div>
   );

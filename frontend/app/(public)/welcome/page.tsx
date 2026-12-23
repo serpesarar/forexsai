@@ -78,7 +78,7 @@ function ConicBorder({ children, className = "", radius = "rounded-2xl", innerRa
         animate={reduced ? undefined : { rotate: 360 }}
         transition={{ repeat: Infinity, duration: 5.5, ease: "linear" }}
       />
-      <div className={`relative ${innerRadius} bg-[#070b14]`}>{children}</div>
+      <div className={`relative ${innerRadius} bg-canvas`}>{children}</div>
     </div>
   );
 }

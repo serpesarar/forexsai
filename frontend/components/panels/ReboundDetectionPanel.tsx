@@ -83,7 +83,7 @@ function SignalCard({
   const getStatusColor = () => {
     if (label === "HIGH_PROBABILITY") return colorClass;
     if (label === "WATCH") return "#f59e0b";
-    return "#6b7280";
+    return "#7D8594";
   };
 
   const targetPrice = isGreen ? data?.expected_bounce_to : data?.expected_drop_to;

@@ -107,7 +107,7 @@ function ConfidenceRing({ value, size = 100, direction }: { value: number; size?
   const radius = (size - 10) / 2;
   const circumference = 2 * Math.PI * radius;
   const offset = circumference - (value / 100) * circumference;
-  const strokeColor = direction === "BUY" ? "#16C784" : direction === "SELL" ? "#EA3943" : "#4F8CFF";
+  const strokeColor = direction === "BUY" ? "#2ED49A" : direction === "SELL" ? "#FF5C6C" : "#5E96FF";
 
   return (
     <div className="relative" style={{ width: size, height: size }}>
@@ -207,23 +207,23 @@ function ModelDot({ label, modelId, direction, agrees, confidence, insight }: {
 
   if (insight.isPending) {
     // Pending confirmation — blink yellow
-    color = "#F5A623";
-    glow = "0 0 8px #F5A623";
+    color = "#F0B44C";
+    glow = "0 0 8px #F0B44C";
     animClass = "animate-pulse";
     tooltip += ` \u2014 Awaiting for combo: ${insight.pendingCombo} (${Math.round(insight.pendingComboWR * 100)}% WR)`;
   } else if (!agrees) {
     color = "rgba(255,255,255,0.15)";
   } else if (insight.bestWinRate >= 0.60) {
     // Strong combo — bright green with intense glow
-    color = direction === "SELL" ? "#EA3943" : "#16C784";
+    color = direction === "SELL" ? "#FF5C6C" : "#2ED49A";
     glow = `0 0 10px ${color}, 0 0 20px ${color}40`;
     tooltip += ` \u2014 Active combo: ${insight.bestCombo} (${Math.round(insight.bestWinRate * 100)}% WR)`;
   } else if (insight.bestWinRate >= 0.50) {
-    color = direction === "SELL" ? "#EA3943" : "#16C784";
+    color = direction === "SELL" ? "#FF5C6C" : "#2ED49A";
     glow = `0 0 6px ${color}`;
     tooltip += ` \u2014 Combo: ${insight.bestCombo} (${Math.round(insight.bestWinRate * 100)}% WR)`;
   } else if (agrees) {
-    color = direction === "BUY" ? "#16C784" : direction === "SELL" ? "#EA3943" : "rgba(255,255,255,0.3)";
+    color = direction === "BUY" ? "#2ED49A" : direction === "SELL" ? "#FF5C6C" : "rgba(255,255,255,0.3)";
     glow = `0 0 4px ${color}`;
   } else {
     color = "rgba(255,255,255,0.15)";
@@ -238,11 +238,11 @@ function ModelDot({ label, modelId, direction, agrees, confidence, insight }: {
         style={{
           backgroundColor: color,
           boxShadow: glow,
-          border: insight.isPending ? "1.5px solid #F5A623" : insight.bestWinRate >= 0.60 ? `1.5px solid ${color}` : "none",
+          border: insight.isPending ? "1.5px solid #F0B44C" : insight.bestWinRate >= 0.60 ? `1.5px solid ${color}` : "none",
         }}
       />
       <span className={`text-[9px] font-medium ${
-        insight.isPending ? "text-yellow-400" : agrees ? "text-[#E6EDF3]/70" : "text-[#6B7280]/60"
+        insight.isPending ? "text-yellow-400" : agrees ? "text-ink/70" : "text-ink-3/60"
       }`}>{shortLabel}</span>
     </div>
   );
@@ -254,11 +254,11 @@ function TechConditionDot({ name, passed }: { name: string; passed: boolean }) {
       <div
         className="w-2 h-2 rounded-full flex-shrink-0"
         style={{
-          backgroundColor: passed ? "#16C784" : "rgba(255,255,255,0.12)",
-          boxShadow: passed ? "0 0 4px #16C784" : "none",
+          backgroundColor: passed ? "#2ED49A" : "rgba(255,255,255,0.12)",
+          boxShadow: passed ? "0 0 4px #2ED49A" : "none",
         }}
       />
-      <span className={passed ? "text-[#E6EDF3]" : "text-[#6B7280]"}>
+      <span className={passed ? "text-ink" : "text-ink-3"}>
         {TECH_CONDITION_LABELS[name] || name}
       </span>
     </div>
@@ -385,32 +385,32 @@ export default function MetaEnginePanel({ symbol }: MetaEnginePanelProps) {
         <style dangerouslySetInnerHTML={{ __html: alertStyling.css }} />
       ) : null}
     <div
-      className={`rounded-2xl bg-[#111827] overflow-hidden ${alertStyling.className}`}
+      className={`rounded-2xl bg-panel overflow-hidden ${alertStyling.className}`}
       style={alertStyling.style}
     >
       {/* ── Header ── */}
       <div className="px-5 pt-5 pb-3 border-b border-white/[0.06]">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-[#4F8CFF]/15 flex items-center justify-center">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4F8CFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <div className="w-8 h-8 rounded-lg bg-info/15 flex items-center justify-center">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5E96FF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M12 2L2 7l10 5 10-5-10-5z" />
                 <path d="M2 17l10 5 10-5" />
                 <path d="M2 12l10 5 10-5" />
               </svg>
             </div>
             <div>
-              <h3 className="text-base font-semibold text-[#E6EDF3]">
+              <h3 className="text-base font-semibold text-ink">
                 {t("meta_engine.title")}
               </h3>
-              <p className="text-[11px] text-[#6B7280] mt-0.5">
+              <p className="text-[11px] text-ink-3 mt-0.5">
                 {t("meta_engine.subtitle")}
               </p>
             </div>
           </div>
 
           {currentSignal?.regime && (
-            <span className="px-2.5 py-1 rounded-md text-[10px] font-semibold tracking-wider bg-white/[0.06] text-[#9AA4B2]">
+            <span className="px-2.5 py-1 rounded-md text-[10px] font-semibold tracking-wider bg-white/[0.06] text-ink-2">
               {currentSignal.regime.replace(/_/g, " ")}
             </span>
           )}
@@ -422,14 +422,14 @@ export default function MetaEnginePanel({ symbol }: MetaEnginePanelProps) {
             const sig = signals[sym] as MetaSignalData | undefined;
             const isActive = sym === activeSymbol;
             const dir = sig?.direction || "HOLD";
-            const dotColor = dir === "BUY" ? "#16C784" : dir === "SELL" ? "#EA3943" : "rgba(255,255,255,0.2)";
+            const dotColor = dir === "BUY" ? "#2ED49A" : dir === "SELL" ? "#FF5C6C" : "rgba(255,255,255,0.2)";
 
             return (
               <button
                 key={sym}
                 onClick={() => !isSymbolLocked && setActiveSymbol(sym)}
                 className={`flex-1 px-2 py-1.5 rounded-lg text-[11px] font-medium transition-all flex items-center justify-center gap-1.5 ${
-                  isActive ? "bg-white/[0.08] text-[#E6EDF3]" : "text-[#6B7280] hover:bg-white/[0.04] hover:text-[#9AA4B2]"
+                  isActive ? "bg-white/[0.08] text-ink" : "text-ink-3 hover:bg-white/[0.04] hover:text-ink-2"
                 }`}
               >
                 <div className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: dotColor }} />
@@ -444,13 +444,13 @@ export default function MetaEnginePanel({ symbol }: MetaEnginePanelProps) {
       <div className="p-5">
         {loading ? (
           <div className="flex items-center justify-center h-40 gap-2">
-            <div className="w-5 h-5 border-2 border-[#4F8CFF]/30 border-t-[#4F8CFF] rounded-full animate-spin" />
-            <span className="text-sm text-[#6B7280]">{t("meta_engine.analyzing")}</span>
+            <div className="w-5 h-5 border-2 border-info/30 border-t-info rounded-full animate-spin" />
+            <span className="text-sm text-ink-3">{t("meta_engine.analyzing")}</span>
           </div>
         ) : error ? (
-          <div className="text-center py-8 text-[#6B7280] text-sm">{error}</div>
+          <div className="text-center py-8 text-ink-3 text-sm">{error}</div>
         ) : !currentSignal ? (
-          <div className="text-center py-8 text-[#6B7280] text-sm">
+          <div className="text-center py-8 text-ink-3 text-sm">
             {t("meta_engine.no_signal")}
           </div>
         ) : (
@@ -474,18 +474,18 @@ export default function MetaEnginePanel({ symbol }: MetaEnginePanelProps) {
                     className="px-3 py-1 rounded-full text-xs font-bold tracking-wide"
                     style={{
                       backgroundColor:
-                        currentSignal.strength === "STRONG" ? "rgba(22,199,132,0.15)"
-                        : currentSignal.strength === "MODERATE" ? "rgba(79,140,255,0.15)"
+                        currentSignal.strength === "STRONG" ? "rgba(46,212,154,0.15)"
+                        : currentSignal.strength === "MODERATE" ? "rgba(94,150,255,0.15)"
                         : "rgba(255,255,255,0.06)",
                       color:
-                        currentSignal.strength === "STRONG" ? "#16C784"
-                        : currentSignal.strength === "MODERATE" ? "#4F8CFF"
-                        : "#6B7280",
+                        currentSignal.strength === "STRONG" ? "#2ED49A"
+                        : currentSignal.strength === "MODERATE" ? "#5E96FF"
+                        : "#7D8594",
                     }}
                   >
                     {currentSignal.strength || "—"}
                   </span>
-                  <span className="text-[11px] text-[#6B7280]">
+                  <span className="text-[11px] text-ink-3">
                     {t("meta_engine.agreement")}: {Math.round((currentSignal.agreement_ratio || 0) * 100)}%
                   </span>
                   {/* PSI overlay badge — only shown when an adjustment was actually applied */}
@@ -501,7 +501,7 @@ export default function MetaEnginePanel({ symbol }: MetaEnginePanelProps) {
                           HIGH_RISK: { bg: "rgba(234,88,12,0.16)", border: "rgba(234,88,12,0.4)", text: "#fdba74" },
                           WARNING: { bg: "rgba(245,158,11,0.15)", border: "rgba(245,158,11,0.35)", text: "#fcd34d" },
                           ELEVATED: { bg: "rgba(234,179,8,0.12)", border: "rgba(234,179,8,0.3)", text: "#fde68a" },
-                        }[lvl] || { bg: "rgba(107,114,128,0.15)", border: "rgba(107,114,128,0.3)", text: "#9ca3af" };
+                        }[lvl] || { bg: "rgba(107,114,128,0.15)", border: "rgba(107,114,128,0.3)", text: "#A6AEBB" };
                         return {
                           backgroundColor: colors.bg,
                           borderColor: colors.border,
@@ -523,8 +523,8 @@ export default function MetaEnginePanel({ symbol }: MetaEnginePanelProps) {
                 {/* Best Combo */}
                 {currentSignal.source_combo && (
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] tracking-wider text-[#6B7280] uppercase">{t("meta_engine.best_combo")}</span>
-                    <span className="px-2 py-0.5 rounded bg-[#4F8CFF]/10 text-[#4F8CFF] text-[11px] font-mono font-semibold">
+                    <span className="text-[10px] tracking-wider text-ink-3 uppercase">{t("meta_engine.best_combo")}</span>
+                    <span className="px-2 py-0.5 rounded bg-info/10 text-info text-[11px] font-mono font-semibold">
                       {currentSignal.source_combo}
                     </span>
                   </div>
@@ -571,10 +571,10 @@ export default function MetaEnginePanel({ symbol }: MetaEnginePanelProps) {
             {currentConsensus && (
               <div className="rounded-xl bg-white/[0.03] border border-white/[0.04] p-3">
                 <div className="flex items-center justify-between mb-3">
-                  <span className="text-[10px] uppercase tracking-[0.15em] text-[#6B7280] font-medium">
+                  <span className="text-[10px] uppercase tracking-[0.15em] text-ink-3 font-medium">
                     Directional combo map
                   </span>
-                  <span className="text-[11px] text-[#6B7280]">
+                  <span className="text-[11px] text-ink-3">
                     {currentConsensus.parameters?.lookback_days || 0}D • {currentConsensus.parameters?.bucket_minutes || 0}m
                   </span>
                 </div>
@@ -585,11 +585,11 @@ export default function MetaEnginePanel({ symbol }: MetaEnginePanelProps) {
             {/* Row 2: Technical Score + Conditions */}
             <div className="rounded-xl bg-white/[0.03] border border-white/[0.04] p-3">
               <div className="flex items-center justify-between mb-2.5">
-                <span className="text-[10px] uppercase tracking-[0.15em] text-[#6B7280] font-medium">
+                <span className="text-[10px] uppercase tracking-[0.15em] text-ink-3 font-medium">
                   {t("meta_engine.tech_validation")}
                 </span>
                 <span className="text-sm font-bold" style={{
-                  color: (currentSignal.technical_score || 0) >= 0.6 ? "#16C784" : (currentSignal.technical_score || 0) >= 0.4 ? "#F5A623" : "#EA3943"
+                  color: (currentSignal.technical_score || 0) >= 0.6 ? "#2ED49A" : (currentSignal.technical_score || 0) >= 0.4 ? "#F0B44C" : "#FF5C6C"
                 }}>
                   {Math.round((currentSignal.technical_score || 0) * 100)}%
                 </span>
@@ -601,7 +601,7 @@ export default function MetaEnginePanel({ symbol }: MetaEnginePanelProps) {
                   className="h-1.5 rounded-full transition-all duration-700"
                   style={{
                     width: `${Math.round((currentSignal.technical_score || 0) * 100)}%`,
-                    backgroundColor: (currentSignal.technical_score || 0) >= 0.6 ? "#16C784" : (currentSignal.technical_score || 0) >= 0.4 ? "#F5A623" : "#EA3943",
+                    backgroundColor: (currentSignal.technical_score || 0) >= 0.6 ? "#2ED49A" : (currentSignal.technical_score || 0) >= 0.4 ? "#F0B44C" : "#FF5C6C",
                   }}
                 />
               </div>
@@ -621,19 +621,19 @@ export default function MetaEnginePanel({ symbol }: MetaEnginePanelProps) {
             {/* Row 3: Risk Parameters */}
             {currentSignal.direction !== "HOLD" && currentSignal.entry_price > 0 && (
               <div className="rounded-xl bg-white/[0.03] border border-white/[0.04] p-3">
-                <span className="text-[10px] uppercase tracking-[0.15em] text-[#6B7280] font-medium block mb-2">
+                <span className="text-[10px] uppercase tracking-[0.15em] text-ink-3 font-medium block mb-2">
                   {t("meta_engine.risk_params")}
                 </span>
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
                   {[
-                    { label: "Entry", value: currentSignal.entry_price, color: "#E6EDF3" },
-                    { label: "TP1", value: currentSignal.take_profit_1, color: "#16C784" },
-                    { label: "TP2", value: currentSignal.take_profit_2, color: "#16C784" },
-                    { label: "SL", value: currentSignal.stop_loss, color: "#EA3943" },
-                    { label: "R:R", value: currentSignal.risk_reward, color: "#4F8CFF" },
+                    { label: "Entry", value: currentSignal.entry_price, color: "#F3F5F8" },
+                    { label: "TP1", value: currentSignal.take_profit_1, color: "#2ED49A" },
+                    { label: "TP2", value: currentSignal.take_profit_2, color: "#2ED49A" },
+                    { label: "SL", value: currentSignal.stop_loss, color: "#FF5C6C" },
+                    { label: "R:R", value: currentSignal.risk_reward, color: "#5E96FF" },
                   ].map((item) => (
                     <div key={item.label} className="text-center">
-                      <div className="text-[9px] text-[#6B7280] mb-0.5">{item.label}</div>
+                      <div className="text-[9px] text-ink-3 mb-0.5">{item.label}</div>
                       <div className="text-xs font-bold font-mono" style={{ color: item.color }}>
                         {item.label === "R:R"
                           ? `${item.value}x`
@@ -649,15 +649,15 @@ export default function MetaEnginePanel({ symbol }: MetaEnginePanelProps) {
             {/* Row 4: Alternative Combos */}
             {currentSignal.alternatives && currentSignal.alternatives.length > 0 && (
               <div className="space-y-1.5">
-                <span className="text-[10px] uppercase tracking-[0.15em] text-[#6B7280] font-medium">
+                <span className="text-[10px] uppercase tracking-[0.15em] text-ink-3 font-medium">
                   {t("meta_engine.alt_combos")}
                 </span>
                 {currentSignal.alternatives.map((alt, i) => (
                   <div key={i} className="flex items-center justify-between px-3 py-1.5 rounded-lg bg-white/[0.02] border border-white/[0.03]">
-                    <span className="text-[11px] font-mono text-[#9AA4B2]">{alt.combo_key}</span>
+                    <span className="text-[11px] font-mono text-ink-2">{alt.combo_key}</span>
                     <div className="flex items-center gap-3 text-[11px]">
-                      <span className="text-[#6B7280]">{alt.total_signals} {t("meta_engine.signals")}</span>
-                      <span className="font-semibold" style={{ color: (alt.win_rate || 0) >= 0.6 ? "#16C784" : "#F5A623" }}>
+                      <span className="text-ink-3">{alt.total_signals} {t("meta_engine.signals")}</span>
+                      <span className="font-semibold" style={{ color: (alt.win_rate || 0) >= 0.6 ? "#2ED49A" : "#F0B44C" }}>
                         {Math.round((alt.win_rate || 0) * 100)}% WR
                       </span>
                     </div>
@@ -693,7 +693,7 @@ function computePanelBorderStyle(alerts?: PatternAlerts, direction?: string) {
   } else if (alerts.alert_level === "caution") {
     accent = "#F59E0B";          // amber — universal warning
   } else if (alerts.alert_level === "trusted") {
-    accent = direction === "SELL" ? "#EF4444" : "#16C784";
+    accent = direction === "SELL" ? "#EF4444" : "#2ED49A";
   }
   const css = `
     @keyframes ${animationName} {
@@ -734,11 +734,11 @@ function PatternAlertBanner({ alerts, direction }: {
   const accent = isBlocked ? "#A855F7"     // magenta: extreme toxic
               : isCaution ? "#F59E0B"     // amber: warning
               : isSell ? "#EF4444"          // red: trusted SELL (SELL direction)
-              : "#16C784";                  // green: trusted BUY (BUY direction)
+              : "#2ED49A";                  // green: trusted BUY (BUY direction)
   const bg = isBlocked ? "rgba(168,85,247,0.10)"
             : isCaution ? "rgba(245,158,11,0.10)"
             : isSell ? "rgba(239,68,68,0.10)"
-            : "rgba(22,199,132,0.10)";
+            : "rgba(46,212,154,0.10)";
   const emoji = isBlocked ? "⛔" : isCaution ? "⚠️" : isTrusted ? (isSell ? "🔻" : "🔺") : "✅";
   const label = isBlocked ? "BLOCK SETUP — DİKKAT"
               : isCaution ? "RİSKLİ KURULUM"
@@ -782,9 +782,9 @@ function PatternAlertBanner({ alerts, direction }: {
                 {label}
               </span>
             </div>
-            <div className="text-sm text-[#E6EDF3] mb-2">{headline}</div>
+            <div className="text-sm text-ink mb-2">{headline}</div>
             {top && (
-              <div className="text-[11px] text-[#9AA4B2]">
+              <div className="text-[11px] text-ink-2">
                 <span style={{ color: accent, fontWeight: 600 }}>
                   {top.win_rate.toFixed(1)}%
                 </span>
@@ -814,7 +814,7 @@ function PatternAlertBanner({ alerts, direction }: {
               <div style={{ color: accent, fontSize: 18, fontWeight: 700, lineHeight: 1 }}>
                 {isTrusted ? alerts.total_winning : alerts.total_avoid}
               </div>
-              <div style={{ fontSize: 9, color: "#6B7280", marginTop: 2 }}>
+              <div style={{ fontSize: 9, color: "#7D8594", marginTop: 2 }}>
                 pattern
               </div>
             </div>

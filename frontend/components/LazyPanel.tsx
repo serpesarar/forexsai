@@ -63,7 +63,7 @@ function LazyPanelInner({
                 className="flex items-center justify-center rounded-xl border border-white/5 bg-white/[0.02]"
                 style={{ minHeight: fallbackHeight }}
               >
-                <Loader2 className="h-6 w-6 animate-spin text-white/20" />
+                <Loader2 className="h-6 w-6 animate-spin text-white/45" />
               </div>
             }
           >

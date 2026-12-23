@@ -16,7 +16,7 @@ const OilBalticPanel = lazy(() => import("@/components/panels/OilBalticPanel"));
 function OilMapInner() {
   const { L } = useNeuralLocale();
   return (
-    <div className="min-h-screen bg-[#05070d] font-sans text-white">
+    <div className="min-h-screen bg-canvas font-sans text-white">
       <NeuralNav />
       <main className="relative mx-auto max-w-[1500px] px-4 pb-16 md:px-8">
         <div className="pb-6 pt-10 text-center">
@@ -43,7 +43,7 @@ function OilMapInner() {
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.3, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-          className="rounded-2xl border border-white/[0.07] bg-[#0a0f1c]/80 p-3 backdrop-blur-md md:p-5"
+          className="rounded-2xl border border-white/[0.07] bg-canvas/80 p-3 backdrop-blur-md md:p-5"
         >
           <Suspense
             fallback={

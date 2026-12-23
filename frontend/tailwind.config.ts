@@ -1,5 +1,20 @@
 import type { Config } from "tailwindcss";
 
+const GRAPHITE = {
+  50: "#F4F6FA",
+  100: "#E9ECF2",
+  200: "#D9DEE7",
+  300: "#C0C7D3",
+  400: "#9CA4B3",
+  500: "#7F8797",
+  600: "#4C5362",
+  700: "#30353F",
+  800: "#1D2129",
+  900: "#15181E",
+  950: "#0E1015",
+};
+const GRAPHITE_TEXT = { 200: "#E3E7EE", 300: "#CDD3DD", 400: "#A6AEBB", 500: "#858D9C", 600: "#747C8B", 700: "#6A7281", 800: "#5E6675" };
+
 const config: Config = {
   content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}", "./lib/**/*.{ts,tsx}"],
   theme: {
@@ -18,13 +33,42 @@ const config: Config = {
     },
     extend: {
       colors: {
-        background: "var(--bg-primary)",
+        // Calm Contrast roles (values live in app/theme.tokens.css)
+        canvas: "rgb(var(--fx-canvas) / <alpha-value>)",
+        panel: "rgb(var(--fx-panel) / <alpha-value>)",
+        raised: "rgb(var(--fx-raised) / <alpha-value>)",
+        ink: {
+          DEFAULT: "rgb(var(--fx-ink) / <alpha-value>)",
+          2: "rgb(var(--fx-ink-2) / <alpha-value>)",
+          3: "rgb(var(--fx-ink-3) / <alpha-value>)",
+        },
+        up: "rgb(var(--fx-up) / <alpha-value>)",
+        down: "rgb(var(--fx-down) / <alpha-value>)",
+        info: "rgb(var(--fx-info) / <alpha-value>)",
+        warn: "rgb(var(--fx-warn) / <alpha-value>)",
+        // Every neutral family resolves to one graphite ramp so pages stop drifting between blue, grey and black.
+        gray: GRAPHITE,
+        slate: GRAPHITE,
+        zinc: GRAPHITE,
+        neutral: GRAPHITE,
+        background: "rgb(var(--fx-canvas) / <alpha-value>)",
         card: "var(--bg-card)",
         accent: "var(--accent)",
         success: "var(--success)",
         danger: "var(--danger)",
         textPrimary: "var(--text-primary)",
         textSecondary: "var(--text-secondary)",
+      },
+      // Text needs its own steps: brighter than the same step used as a surface, and no pure white glare.
+      textColor: {
+        white: "#F7F9FC",
+        gray: GRAPHITE_TEXT,
+        slate: GRAPHITE_TEXT,
+        zinc: GRAPHITE_TEXT,
+        neutral: GRAPHITE_TEXT,
+      },
+      backgroundColor: {
+        black: "#0B0D11",
       },
       boxShadow: {
         glass: "0 18px 35px rgba(0, 0, 0, 0.5), 0 0 15px rgba(79, 140, 255, 0.03)",

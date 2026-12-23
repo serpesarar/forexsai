@@ -24,7 +24,7 @@ export function modelColor(name: string): string {
   if (n.includes("smc")) return "#5EEAD4";
   if (n.includes("ai_panel")) return "#FCD34D";
   if (n.includes("meta")) return "#F9A8D4";
-  return "#94A3B8";
+  return "#A6AEBB";
 }
 
 export const CATEGORY_LABELS: Record<string, string> = {

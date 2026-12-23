@@ -304,7 +304,7 @@ export default function LearningDashboardPanel({ symbol }: LearningDashboardPane
                 {modelAccuracy.models.map((model: any) => {
                   const modelKey = getModelKey(model.strategy);
                   const config = MODEL_CONFIG[model.strategy] || MODEL_CONFIG[modelKey] || {
-                    label: model.strategy, labelEn: model.strategy, color: "#6B7280",
+                    label: model.strategy, labelEn: model.strategy, color: "#7D8594",
                     barColor: "bg-zinc-500", textColor: "text-zinc-400", timeframes: ["1h"],
                   };
                   const isExpanded = expandedModels[modelKey] || false;

@@ -32,7 +32,7 @@ export function HowItWorks() {
           <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
             {t("howItWorks.title")}
           </h2>
-          <p className="text-lg text-[#E5E7EB]/70 max-w-2xl mx-auto">
+          <p className="text-lg text-ink/70 max-w-2xl mx-auto">
             {t("howItWorks.subtitle")}
           </p>
         </motion.div>
@@ -76,7 +76,7 @@ export function HowItWorks() {
                       <h3 className="text-lg font-semibold text-white mb-2">
                         {t(`howItWorks.steps.${step.key}.title`)}
                       </h3>
-                      <p className="text-[#E5E7EB]/60 text-sm leading-relaxed">
+                      <p className="text-ink/60 text-sm leading-relaxed">
                         {t(`howItWorks.steps.${step.key}.description`)}
                       </p>
                     </div>

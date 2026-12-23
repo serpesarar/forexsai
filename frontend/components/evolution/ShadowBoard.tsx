@@ -40,10 +40,10 @@ import { Badge, GlassCard, Section, Skeleton, cx, timeAgo } from "./ui";
 
 /** Renk KAYNAĞI beklentidir — WR değil. Bilerek böyle. */
 function rColor(v: number | null | undefined): string {
-  if (v === null || v === undefined) return "#64748B";
+  if (v === null || v === undefined) return "#7D8594";
   if (v > 0.05) return "#34D399";
   if (v < -0.05) return "#FB7185";
-  return "#94A3B8";
+  return "#A6AEBB";
 }
 
 function fmtR(v: number | null | undefined, digits = 3): string {

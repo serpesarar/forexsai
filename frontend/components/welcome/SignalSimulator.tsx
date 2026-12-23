@@ -57,7 +57,7 @@ function SignalCard({ s }: { s: DemoSignal }) {
   const buy = s.dir === "BUY";
   const stroke = buy ? "#34d399" : "#f87171";
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#080c16]/90 backdrop-blur-xl p-6 md:p-7 shadow-[0_30px_60px_-20px_rgba(0,0,0,0.8)]">
+    <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-canvas/90 backdrop-blur-xl p-6 md:p-7 shadow-[0_30px_60px_-20px_rgba(0,0,0,0.8)]">
       {/* sweep shine */}
       <motion.div
         aria-hidden

@@ -198,7 +198,7 @@ export default function CommandPalette({ onOpenRun }: { onOpenRun?: (runId: stri
               animate={{ y: 0, opacity: 1, scale: 1 }}
               exit={{ y: -16, opacity: 0, scale: 0.98 }}
               transition={{ type: "spring", damping: 26, stiffness: 340 }}
-              className="w-full max-w-xl overflow-hidden rounded-3xl border border-white/10 bg-[#0B0F17] shadow-2xl"
+              className="w-full max-w-xl overflow-hidden rounded-3xl border border-white/10 bg-canvas shadow-2xl"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-center gap-3 border-b border-white/[0.07] px-4 py-3.5">

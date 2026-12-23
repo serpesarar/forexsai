@@ -293,7 +293,7 @@ function PhysicalOilSummary({ data, t }: { data: any; t: (key: string) => string
   const chokepoints = (data.chokepoints || []).filter((cp: any) => cp && cp.label);
 
   return (
-    <div className="rounded-3xl p-5 md:p-6" style={{ background: "var(--accent-info-06, rgba(79,140,255,0.06))", border: "1px solid var(--accent-info-12, rgba(79,140,255,0.12))" }}>
+    <div className="rounded-3xl p-5 md:p-6" style={{ background: "var(--accent-info-06, rgba(94,150,255,0.06))", border: "1px solid var(--accent-info-12, rgba(94,150,255,0.12))" }}>
       <div className="mb-5 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <Anchor className="h-4 w-4" style={{ color: P.accent }} />

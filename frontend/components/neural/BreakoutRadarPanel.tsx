@@ -211,7 +211,7 @@ function CandleRadarChart({ data }: { data: Assessment }) {
   };
 
   return (
-    <div className="rounded-2xl border border-white/[0.06] bg-gradient-to-b from-[#0a1020] to-[#060a14] p-1.5">
+    <div className="rounded-2xl border border-white/[0.06] bg-gradient-to-b from-canvas to-canvas p-1.5">
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full">
         <defs>
           <filter id="brp-glow" x="-40%" y="-40%" width="180%" height="180%">

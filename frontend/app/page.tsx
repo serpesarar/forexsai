@@ -46,9 +46,9 @@ const AetherChartStudio = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="flex h-full w-full items-center justify-center bg-[#111113] text-[#9AA4B2]">
-        <div className="flex items-center gap-3 rounded-xl border border-white/[0.07] bg-[#17171A] px-5 py-3 text-xs font-medium tracking-wide">
-          <span className="h-2 w-2 rounded-full bg-[#4F8CFF] animate-pulse" />
+      <div className="flex h-full w-full items-center justify-center bg-[#111113] text-ink-2">
+        <div className="flex items-center gap-3 rounded-xl border border-white/[0.07] bg-panel px-5 py-3 text-xs font-medium tracking-wide">
+          <span className="h-2 w-2 rounded-full bg-info animate-pulse" />
           <span>Aether Studio…</span>
         </div>
       </div>
@@ -199,16 +199,16 @@ function CommandSymbolCard({
       transition={{ delay: Math.min(0.24, i * 0.03), duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
       className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl border p-4 transition-all duration-150 ${
         isActive
-          ? "border-[#4F8CFF]/45 bg-[#171B24] shadow-[0_0_8px_rgba(79,140,255,0.18)]"
-          : "border-white/[0.065] bg-[#141821] hover:border-white/[0.14] hover:bg-[#171C27]"
+          ? "border-info/45 bg-panel shadow-[0_0_8px_rgba(94,150,255,0.18)]"
+          : "border-white/[0.065] bg-panel hover:border-white/[0.14] hover:bg-raised"
       }`}
     >
       <div className="mb-4 flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <div className="truncate text-[14.5px] font-semibold tracking-tight text-[#E6EDF3]">
+          <div className="truncate text-[14.5px] font-semibold tracking-tight text-ink">
             {displayName}
           </div>
-          <div className="mt-0.5 flex items-center gap-1.5 font-mono text-[10px] tracking-[0.14em] text-[#6B7280]">
+          <div className="mt-0.5 flex items-center gap-1.5 font-mono text-[10px] tracking-[0.14em] text-ink-3">
             <span className="h-1.5 w-1.5 rounded-full" style={{ background: accent }} />
             <span>{item.symbol}</span>
           </div>
@@ -219,8 +219,8 @@ function CommandSymbolCard({
           title={isFav ? L("Favorilerden çıkar", "Remove from favorites") : L("Üst şeride sabitle", "Pin to top bar")}
           className={`rounded-lg p-1.5 transition cursor-pointer ${
             isFav
-              ? "text-[#F5A623] hover:bg-[#F5A623]/10"
-              : "text-[#6B7280] hover:bg-white/[0.06] hover:text-[#E6EDF3]"
+              ? "text-warn hover:bg-warn/10"
+              : "text-ink-3 hover:bg-white/[0.06] hover:text-ink"
           }`}
         >
           <Star size={14} fill={isFav ? "currentColor" : "none"} />
@@ -228,16 +228,16 @@ function CommandSymbolCard({
       </div>
 
       <div className="mb-4">
-        <div className="font-mono text-[23px] font-bold tracking-tight text-[#E6EDF3] tabular-nums">
+        <div className="font-mono text-[23px] font-bold tracking-tight text-ink tabular-nums">
           {q && typeof q.price === "number" && q.price > 0 ? formatPrice(q.price, item.decimals) : "—"}
         </div>
         {q && typeof q.change_pct === "number" ? (
-          <div className={`mt-1 font-mono text-xs font-medium ${q.change_pct >= 0 ? "text-[#16C784]" : "text-[#EA3943]"}`}>
+          <div className={`mt-1 font-mono text-xs font-medium ${q.change_pct >= 0 ? "text-up" : "text-down"}`}>
             {q.change_pct >= 0 ? "▲ +" : "▼ "}
             {Math.abs(q.change_pct).toFixed(2)}%
           </div>
         ) : (
-          <div className="mt-1 font-mono text-[10px] tracking-[0.14em] text-[#6B7280]">
+          <div className="mt-1 font-mono text-[10px] tracking-[0.14em] text-ink-3">
             {L("MT5 CANLI AKIŞ", "MT5 LIVE FEED")}
           </div>
         )}
@@ -247,15 +247,15 @@ function CommandSymbolCard({
         <button
           type="button"
           onClick={() => onOpenInChart(item.symbol)}
-          className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#4F8CFF]/35 bg-[#4F8CFF]/12 px-3 py-1.5 text-[11.5px] font-medium text-[#E6EDF3] transition hover:bg-[#4F8CFF]/22 cursor-pointer"
+          className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-info/35 bg-info/[0.12] px-3 py-1.5 text-[11.5px] font-medium text-ink transition hover:bg-info/[0.22] cursor-pointer"
         >
-          <CandlestickChart size={13} className="text-[#4F8CFF]" />
+          <CandlestickChart size={13} className="text-info" />
           <span>{L("Grafikte Aç", "Open Chart")}</span>
         </button>
         {neuralSlug && (
           <Link
             href={`/neural/${neuralSlug}`}
-            className="flex items-center gap-1 rounded-lg border border-white/[0.08] bg-white/[0.03] px-2.5 py-1.5 text-[11.5px] font-medium text-[#9AA4B2] transition hover:border-white/[0.16] hover:text-[#E6EDF3]"
+            className="flex items-center gap-1 rounded-lg border border-white/[0.08] bg-white/[0.03] px-2.5 py-1.5 text-[11.5px] font-medium text-ink-2 transition hover:border-white/[0.16] hover:text-ink"
             title={L("Derin Sembol Paneli", "Deep Symbol Panel")}
           >
             <span>{L("Detay", "Details")}</span>
@@ -361,7 +361,7 @@ function HomeInner() {
         "Kanallardan geçen tankerler ve fiziksel petrol piyasası istihbaratı.",
         "Tankers passing key chokepoints and physical oil-market intelligence."
       ),
-      accent: "text-[#16C784]",
+      accent: "text-up",
     },
     {
       href: "/evolution",
@@ -381,7 +381,7 @@ function HomeInner() {
         "7 modelin mum mum ürettiği canlı sinyal akışı ve konsensüs.",
         "Candle-by-candle live signal stream and consensus across 7 models."
       ),
-      accent: "text-[#4F8CFF]",
+      accent: "text-info",
     },
     {
       href: "/news-correlation",
@@ -391,7 +391,7 @@ function HomeInner() {
         "Makro haberleri grafikteki fiyat hareketleriyle eşleştiren korelasyon.",
         "Correlation engine matching macro news directly to price moves."
       ),
-      accent: "text-[#F5A623]",
+      accent: "text-warn",
     },
   ];
 
@@ -404,35 +404,40 @@ function HomeInner() {
     { key: "commodity", label: L("Emtia & Metal", "Metals & Energy") },
   ];
 
+  const chartScene = viewMode === "chart";
+
+  // On phones and tablets the chart scene owns the viewport: the page behind it must not scroll.
+  useEffect(() => {
+    document.documentElement.classList.toggle("chart-lock", chartScene);
+    if (chartScene) window.scrollTo(0, 0);
+    return () => document.documentElement.classList.remove("chart-lock");
+  }, [chartScene]);
+
   return (
-    <div className="min-h-screen bg-[#111113] font-sans text-[#E6EDF3]">
-      {/* Unified Space Black Matte Command Bar */}
+    <div
+      className={`bg-canvas font-sans text-ink ${
+        chartScene
+          ? "flex h-[calc(100dvh-54px-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex-col overflow-hidden md:h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom))] lg:block lg:h-auto lg:min-h-screen lg:overflow-visible"
+          : "min-h-screen"
+      }`}
+    >
+      {/* Unified 2026 Liquid Glass Space Graphite Command Bar */}
       <NeuralNav viewMode={viewMode} onViewModeChange={setViewMode} />
 
       <AnimatePresence mode="wait">
         {viewMode === "chart" ? (
           <motion.div
             key="scene-chart"
-            initial={{ opacity: 0, scale: 0.992 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.992 }}
-            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="flex flex-col"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+            className="flex min-h-0 flex-1 flex-col"
           >
-            {/* Compact Pinned Favorites Live Ticker Strip + 19-Instrument ⌘K Picker */}
-            <div className="border-b border-white/[0.06] bg-[#141417]">
-              <div className="mx-auto flex max-w-[1680px] items-center justify-between gap-2 overflow-x-auto px-3.5 py-1.5 md:px-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {/* Desktop-only Pinned Favorites Ticker Strip (hidden on mobile so chart stays clutter-free!) */}
+            <div className="hidden lg:block border-b border-white/[0.08] bg-panel">
+              <div className="mx-auto flex max-w-[1680px] items-center justify-between gap-2 overflow-x-auto px-6 py-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                 <div className="flex items-center gap-1.5">
-                  <SymbolPickerPopover
-                    registry={registry}
-                    activeSymbol={activeSymbol}
-                    onSelect={setActiveSymbol}
-                    quotes={quotes}
-                    lang={lang}
-                    compactTrigger
-                    enableShortcut
-                  />
-
                   {stripSymbols.map((item, idx) => {
                     const q = quotes[item.symbol];
                     const isSelected = activeSymbol === item.symbol;
@@ -441,26 +446,26 @@ function HomeInner() {
                     return (
                       <div
                         key={item.symbol}
-                        className={`flex shrink-0 items-center rounded-[9px] border transition-all duration-150 ${
+                        className={`flex shrink-0 items-center rounded-[8px] border transition-all duration-150 ${
                           isSelected
-                            ? "border-[#4F8CFF]/40 bg-[#1E222B] shadow-[0_0_8px_rgba(79,140,255,0.16)]"
-                            : "border-white/[0.06] bg-[#18181C] hover:border-white/[0.12]"
+                            ? "border-[#F0B44C]/45 bg-gradient-to-b from-[#2A2F3D] to-[#1D212B] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_2px_8px_rgba(0,0,0,0.35)]"
+                            : "border-white/[0.08] bg-raised text-ink hover:border-white/[0.18]"
                         }`}
                       >
                         <button
                           type="button"
                           onClick={() => setActiveSymbol(item.symbol)}
                           title={`${item.full_name} (${L("Kısayol", "Shortcut")}: ${idx + 1})`}
-                          className="flex items-center gap-1.5 px-2.5 py-1 text-left cursor-pointer"
+                          className="flex items-center gap-1.5 px-3 py-1 text-left cursor-pointer"
                         >
                           <span
                             className="h-1.5 w-1.5 rounded-full shrink-0"
                             style={{ background: accent }}
                           />
-                          <span className="text-[11px] font-semibold tracking-tight text-[#E6EDF3]">
+                          <span className="text-[11px] font-semibold tracking-tight">
                             {item.label}
                           </span>
-                          <span className="font-mono text-[11px] font-semibold text-[#E6EDF3] tabular-nums">
+                          <span className="font-mono text-[11px] font-semibold tabular-nums">
                             {q && typeof q.price === "number" && q.price > 0
                               ? formatPrice(q.price, item.decimals)
                               : "—"}
@@ -468,10 +473,16 @@ function HomeInner() {
                           {q && typeof q.change_pct === "number" && (
                             <span
                               className={`font-mono text-[10px] font-medium tabular-nums ${
-                                q.change_pct >= 0 ? "text-[#16C784]" : "text-[#EA3943]"
+                                q.change_pct >= 0
+                                  ? isSelected
+                                    ? "text-[#0B845E]"
+                                    : "text-[#2DD4A0]"
+                                  : isSelected
+                                    ? "text-[#C93346]"
+                                    : "text-[#F26470]"
                               }`}
                             >
-                              {q.change_pct >= 0 ? "▲+" : "▼"}
+                              {q.change_pct >= 0 ? "+" : "-"}
                               {Math.abs(q.change_pct).toFixed(2)}%
                             </span>
                           )}
@@ -480,7 +491,11 @@ function HomeInner() {
                           <Link
                             href={`/neural/${neuralSlug}`}
                             title={L(`${item.full_name} Neural Paneli`, `Open ${item.full_name} Neural Panel`)}
-                            className="flex h-full items-center border-l border-white/[0.06] px-1.5 py-1 text-[#6B7280] transition hover:text-[#4F8CFF]"
+                            className={`flex h-full items-center border-l px-2 py-1 transition ${
+                              isSelected
+                                ? "border-[#071022]/15 text-[#071022]/70 hover:text-[#071022]"
+                                : "border-white/[0.08] text-ink-2 hover:text-white"
+                            }`}
                           >
                             <ArrowUpRight size={12} />
                           </Link>
@@ -491,11 +506,11 @@ function HomeInner() {
                 </div>
 
                 {/* Right utility: Fullscreen Studio & Smooth scroll to Modules */}
-                <div className="hidden lg:flex shrink-0 items-center gap-2">
+                <div className="flex shrink-0 items-center gap-2">
                   <button
                     type="button"
                     onClick={scrollToModules}
-                    className="flex items-center gap-1 rounded-[8px] border border-white/[0.065] bg-[#1A1A1E] px-2.5 py-1 text-[11px] font-medium text-[#9AA4B2] transition hover:border-white/[0.14] hover:text-[#E6EDF3] cursor-pointer"
+                    className="flex items-center gap-1 rounded-full border border-white/[0.1] bg-white/[0.04] px-3 py-1 text-[11px] font-medium text-ink-2 transition hover:border-white/[0.22] hover:text-white cursor-pointer"
                   >
                     <span>{L("Modüller", "Modules")}</span>
                     <ChevronDown size={12} />
@@ -503,7 +518,7 @@ function HomeInner() {
                   <Link
                     href="/aether-studio"
                     title={L("Tam Ekran Aether Studio", "Full-Screen Aether Studio")}
-                    className="flex items-center gap-1 rounded-[8px] border border-white/[0.065] bg-[#1A1A1E] px-2.5 py-1 text-[11px] font-medium text-[#9AA4B2] transition hover:border-[#4F8CFF]/35 hover:text-[#E6EDF3]"
+                    className="flex items-center gap-1 rounded-full border border-white/[0.1] bg-white/[0.04] px-3 py-1 text-[11px] font-medium text-ink-2 transition hover:border-white/[0.22] hover:text-white"
                   >
                     <Maximize2 size={11} />
                     <span>{L("Tam Ekran", "Full Screen")}</span>
@@ -512,10 +527,10 @@ function HomeInner() {
               </div>
             </div>
 
-            {/* Primary Viewport: Embedded Aether Studio */}
+            {/* Primary Viewport: Edge-to-Edge Chart Workspace (Portrait & Landscape Safe!) */}
             <section
               aria-label={L("Canlı Ana Grafik Çalışma Alanı", "Live Main Chart Workspace")}
-              className="w-full h-[calc(100vh-100px)] min-h-[540px] max-h-[1100px] border-b border-white/[0.065]"
+              className="min-h-0 w-full flex-1 lg:h-[calc(100vh-88px)] lg:max-h-[1120px] lg:min-h-[560px] lg:flex-none lg:border-b lg:border-white/[0.08]"
             >
               <AetherChartStudio
                 embedded
@@ -528,21 +543,21 @@ function HomeInner() {
             <section
               ref={bentoRef}
               aria-label={L("Hızlı Erişim Modülleri", "Quick Access Modules")}
-              className="mx-auto w-full max-w-[1680px] px-4 py-8 md:px-6"
+              className="mx-auto hidden w-full max-w-[1680px] px-4 py-8 md:px-6 lg:block"
             >
               <div className="mb-4 flex items-center justify-between">
                 <div>
-                  <p className="font-mono text-[10.5px] font-medium uppercase tracking-[0.14em] text-[#6B7280]">
+                  <p className="font-mono text-[10.5px] font-medium uppercase tracking-[0.14em] text-ink-3">
                     {L("MODÜLLER & İSTİHBARAT", "MODULES & INTELLIGENCE")}
                   </p>
-                  <h2 className="mt-0.5 text-[16px] font-semibold text-[#E6EDF3]">
+                  <h2 className="mt-0.5 text-[16px] font-semibold text-ink">
                     {L("Komuta Araçları", "Command Tools")}
                   </h2>
                 </div>
                 <button
                   type="button"
                   onClick={() => setViewMode("command")}
-                  className="flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-[#18181C] px-3 py-1.5 text-[11.5px] font-medium text-[#9AA4B2] transition hover:border-[#4F8CFF]/35 hover:text-[#E6EDF3] cursor-pointer"
+                  className="flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-panel px-3 py-1.5 text-[11.5px] font-medium text-ink-2 transition hover:border-info/35 hover:text-ink cursor-pointer"
                 >
                   <span>{L("Tüm Piyasalar & Komuta Merkezi", "All Markets & Command Center")}</span>
                   <ArrowRight size={12} />
@@ -554,22 +569,22 @@ function HomeInner() {
                   <Link
                     key={qk.href}
                     href={qk.href}
-                    className="group flex h-full items-start gap-3.5 rounded-2xl border border-white/[0.065] bg-[#15171D] p-4 transition-all duration-150 hover:border-[#4F8CFF]/30 hover:bg-[#191C24]"
+                    className="group flex h-full items-start gap-3.5 rounded-2xl border border-white/[0.065] bg-panel p-4 transition-all duration-150 hover:border-info/30 hover:bg-raised"
                   >
                     <span
-                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/[0.07] bg-[#1D2028] ${qk.accent}`}
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/[0.07] bg-raised ${qk.accent}`}
                     >
                       {qk.icon}
                     </span>
                     <span className="min-w-0">
-                      <span className="flex items-center gap-1 text-[13.5px] font-semibold text-[#E6EDF3]">
+                      <span className="flex items-center gap-1 text-[13.5px] font-semibold text-ink">
                         <span>{qk.title}</span>
                         <ArrowUpRight
                           size={12}
-                          className="text-[#6B7280] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#4F8CFF]"
+                          className="text-ink-3 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-info"
                         />
                       </span>
-                      <span className="mt-1 block text-[12px] leading-relaxed text-[#9AA4B2]">
+                      <span className="mt-1 block text-[12px] leading-relaxed text-ink-2">
                         {qk.desc}
                       </span>
                     </span>
@@ -589,14 +604,14 @@ function HomeInner() {
             className="mx-auto max-w-[1360px] px-4 pb-16 md:px-8"
           >
             <div className="pb-7 pt-9 text-center md:pt-12">
-              <p className="font-mono text-[10.5px] font-medium uppercase tracking-[0.28em] text-[#4F8CFF]">
+              <p className="font-mono text-[10.5px] font-medium uppercase tracking-[0.28em] text-info">
                 {L("Komuta Merkezi", "Command Center")}
               </p>
-              <h1 className="mt-2 text-2xl font-medium tracking-tight text-[#E6EDF3] md:text-3xl">
+              <h1 className="mt-2 text-2xl font-medium tracking-tight text-ink md:text-3xl">
                 {L("19 Küresel Enstrüman — ", "19 Global Instruments — ")}
                 <span className="font-semibold text-white">ForexSAI Core</span>
               </h1>
-              <p className="mt-2 text-xs text-[#9AA4B2]">
+              <p className="mt-2 text-xs text-ink-2">
                 {L(
                   "Yıldız ile favorilerini üst şeride sabitle, 'Grafikte Aç' ile anında canlı Aether Studio'ya geç (Kısayol: G veya ⌘K).",
                   "Star favorites to pin to the top strip, or click 'Open Chart' to morph into live Aether Studio (Shortcut: G or ⌘K)."
@@ -614,8 +629,8 @@ function HomeInner() {
                       onClick={() => setCmdCategory(c.key)}
                       className={`rounded-xl border px-3 py-1.5 text-[11.5px] font-medium transition cursor-pointer ${
                         active
-                          ? "border-[#4F8CFF]/45 bg-[#4F8CFF]/15 text-[#E6EDF3]"
-                          : "border-white/[0.07] bg-[#161820] text-[#9AA4B2] hover:border-white/[0.15] hover:text-[#E6EDF3]"
+                          ? "border-info/45 bg-info/15 text-ink"
+                          : "border-white/[0.07] bg-panel text-ink-2 hover:border-white/[0.15] hover:text-ink"
                       }`}
                     >
                       {c.label}
@@ -652,16 +667,16 @@ function HomeInner() {
                 >
                   <Link
                     href={qk.href}
-                    className="group flex h-full items-start gap-3.5 rounded-2xl border border-white/[0.065] bg-[#141821] p-5 transition-all duration-150 hover:border-[#4F8CFF]/30 hover:bg-[#171C27]"
+                    className="group flex h-full items-start gap-3.5 rounded-2xl border border-white/[0.065] bg-panel p-5 transition-all duration-150 hover:border-info/30 hover:bg-raised"
                   >
                     <span
-                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/[0.07] bg-[#1C2029] ${qk.accent}`}
+                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/[0.07] bg-raised ${qk.accent}`}
                     >
                       {qk.icon}
                     </span>
                     <span>
-                      <span className="block text-sm font-semibold text-[#E6EDF3]">{qk.title}</span>
-                      <span className="mt-1 block text-xs leading-relaxed text-[#9AA4B2]">
+                      <span className="block text-sm font-semibold text-ink">{qk.title}</span>
+                      <span className="mt-1 block text-xs leading-relaxed text-ink-2">
                         {qk.desc}
                       </span>
                     </span>
@@ -670,7 +685,7 @@ function HomeInner() {
               ))}
             </div>
 
-            <p className="mt-12 text-center font-mono text-[10px] tracking-[0.22em] text-[#6B7280]">
+            <p className="mt-12 text-center font-mono text-[10px] tracking-[0.22em] text-ink-3">
               {L("7 MODEL · 19 ENSTRÜMAN · TEK ÇEKİRDEK", "7 MODELS · 19 INSTRUMENTS · ONE CORE")}
             </p>
           </motion.main>

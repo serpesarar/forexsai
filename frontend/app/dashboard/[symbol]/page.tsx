@@ -12,6 +12,10 @@ const SLUG_MAP: Record<string, string> = {
   usoil: "usoil",
 };
 
+export function generateStaticParams() {
+  return Object.keys(SLUG_MAP).map((symbol) => ({ symbol }));
+}
+
 export default function DashboardSymbolRedirect({ params }: { params: { symbol: string } }) {
   redirect(`/neural/${SLUG_MAP[params.symbol.toLowerCase()] ?? "ndx"}`);
 }

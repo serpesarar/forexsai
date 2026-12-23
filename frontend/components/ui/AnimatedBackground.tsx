@@ -6,7 +6,7 @@ export default function AnimatedBackground() {
   return (
     <div className="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
       {/* Base gradient */}
-      <div className="absolute inset-0 bg-gradient-to-br from-[#0a0a1a] via-[#0f0f2a] to-[#0a0a1a]" />
+      <div className="absolute inset-0 bg-gradient-to-br from-canvas via-[#0f0f2a] to-canvas" />
       
       {/* Animated mesh gradient blobs */}
       <motion.div

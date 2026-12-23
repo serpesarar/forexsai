@@ -91,18 +91,18 @@ export function matchSymbolCategory(item: SymbolRegistryItem, cat: SymbolCategor
 export function getAssetAccent(assetClass: string): string {
   switch (assetClass) {
     case "index":
-      return "#4F8CFF";
+      return "#5E96FF";
     case "metal":
-      return "#F5A623";
+      return "#F0B44C";
     case "energy":
-      return "#16C784";
+      return "#2ED49A";
     case "crypto":
       return "#9E86F0";
     case "fx":
     case "jpy_fx":
       return "#38BDF8";
     default:
-      return "#9AA4B2";
+      return "#A6AEBB";
   }
 }
 
@@ -115,6 +115,7 @@ export interface SymbolPickerPopoverProps {
   isLight?: boolean;
   compactTrigger?: boolean;
   enableShortcut?: boolean;
+  renderTrigger?: (openPicker: () => void) => React.ReactNode;
 }
 
 export function SymbolPickerPopover({
@@ -126,6 +127,7 @@ export function SymbolPickerPopover({
   isLight = false,
   compactTrigger = false,
   enableShortcut = true,
+  renderTrigger,
 }: SymbolPickerPopoverProps) {
   const dict = AETHER_I18N[lang];
   const { favorites, toggleFavorite, isFavorite } = useFavoriteSymbols();
@@ -186,33 +188,37 @@ export function SymbolPickerPopover({
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        title={`${dict.allMarketsBtn} (${registry.length}) ⌘K`}
-        className={`flex shrink-0 items-center gap-1.5 rounded-[8px] border px-2.5 transition cursor-pointer ${
-          compactTrigger ? "h-7 text-[11px]" : "h-7.5 text-[11.5px]"
-        } font-medium ${
-          isLight
-            ? "border-black/[0.08] bg-[#F2F2F7] text-[#1D1D1F] hover:bg-[#E6E6EC]"
-            : "border-white/[0.08] bg-[#1D1E24] text-[#E6EDF3] hover:border-[#4F8CFF]/45 hover:bg-[#23252E]"
-        }`}
-      >
-        <Search className="h-3.5 w-3.5 text-[#4F8CFF]" />
-        <span>{dict.allMarketsBtn}</span>
-        <span
-          className={`rounded-[5px] px-1 py-0.5 font-mono text-[9.5px] ${
-            isLight ? "bg-black/[0.06] text-[#6E6E73]" : "bg-white/[0.06] text-[#9AA4B2]"
+      {renderTrigger ? (
+        renderTrigger(() => setOpen(true))
+      ) : (
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          title={`${dict.allMarketsBtn} (${registry.length}) ⌘K`}
+          className={`flex shrink-0 items-center gap-1.5 rounded-[7px] border px-2.5 transition cursor-pointer ${
+            compactTrigger ? "h-7 text-[11px]" : "h-7.5 text-[11.5px]"
+          } font-medium ${
+            isLight
+              ? "border-black/[0.12] bg-black/[0.04] text-[#111113] hover:bg-black/[0.08]"
+              : "border-white/[0.1] bg-raised text-ink hover:border-white/[0.2] hover:bg-raised"
           }`}
         >
-          {registry.length}
-        </span>
-        <ChevronDown className="h-3 w-3 opacity-60" />
-      </button>
+          <Search className="h-3 w-3 opacity-80" />
+          <span>{dict.allMarketsBtn}</span>
+          <span
+            className={`rounded-[4px] px-1.5 py-0.5 font-mono text-[9.5px] ${
+              isLight ? "bg-black/[0.08] text-[#6E6E73]" : "bg-white/[0.08] text-ink-2"
+            }`}
+          >
+            {registry.length}
+          </span>
+          <ChevronDown className="h-3 w-3 opacity-60" />
+        </button>
+      )}
 
       {open && (
         <div
-          className="fixed inset-0 z-[100] flex items-start justify-center bg-black/55 p-3 pt-14 backdrop-blur-sm sm:pt-20"
+          className="fixed inset-0 z-[100] flex items-start justify-center bg-black/70 px-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md sm:pt-12"
           onClick={() => setOpen(false)}
         >
           <div
@@ -220,40 +226,47 @@ export function SymbolPickerPopover({
             aria-modal="true"
             aria-label={dict.allMarketsBtn}
             onClick={(e) => e.stopPropagation()}
-            className={`w-full max-w-[660px] overflow-hidden rounded-2xl border shadow-2xl ${
+            className={`w-full max-w-[640px] overflow-hidden rounded-[14px] border shadow-2xl ${
               isLight
-                ? "border-black/[0.1] bg-[#FAFAFC] text-[#1D1D1F]"
-                : "border-white/[0.1] bg-[#14161D] text-[#E6EDF3]"
+                ? "border-black/[0.12] bg-[#FFFFFF] text-[#111113]"
+                : "border-white/[0.12] bg-panel/[0.96] text-ink backdrop-blur-2xl"
             }`}
           >
             {/* Search Header */}
             <div
-              className={`flex items-center gap-2.5 border-b px-4 py-3 ${
-                isLight ? "border-black/[0.07]" : "border-white/[0.07]"
+              className={`flex items-center gap-2.5 border-b px-3.5 py-2.5 ${
+                isLight ? "border-black/[0.08]" : "border-white/[0.08]"
               }`}
             >
-              <Search className="h-4 w-4 shrink-0 text-[#4F8CFF]" />
+              <Search className="h-3.5 w-3.5 shrink-0 text-ink-2" />
               <input
                 ref={inputRef}
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && filtered.length > 0) {
+                    e.preventDefault();
+                    onSelect(filtered[0].symbol);
+                    setOpen(false);
+                  }
+                }}
                 placeholder={dict.searchInstruments}
-                className="w-full bg-transparent text-[13.5px] outline-none placeholder:text-[#6B7280]"
+                className="w-full bg-transparent text-[13px] outline-none placeholder:text-ink-3"
               />
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="rounded-lg p-1 text-[#9AA4B2] transition hover:bg-white/[0.07] hover:text-current cursor-pointer"
+                className="rounded-md p-1 text-ink-2 transition hover:bg-white/[0.08] hover:text-current cursor-pointer"
               >
-                <X className="h-4 w-4" />
+                <X className="h-3.5 w-3.5" />
               </button>
             </div>
 
             {/* Category Tabs */}
             <div
-              className={`flex items-center gap-1.5 overflow-x-auto border-b px-4 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
-                isLight ? "border-black/[0.06] bg-[#F4F4F6]" : "border-white/[0.06] bg-[#111319]"
+              className={`flex items-center gap-1 overflow-x-auto border-b px-3.5 py-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
+                isLight ? "border-black/[0.07] bg-[#F5F5F7]" : "border-white/[0.07] bg-canvas"
               }`}
             >
               {categories.map((c) => {
@@ -263,12 +276,14 @@ export function SymbolPickerPopover({
                     key={c.key}
                     type="button"
                     onClick={() => setCategory(c.key)}
-                    className={`shrink-0 rounded-lg px-2.5 py-1 text-[11px] font-medium transition cursor-pointer ${
+                    className={`shrink-0 rounded-[7px] px-2.5 py-1 text-[10.5px] font-medium transition cursor-pointer ${
                       active
-                        ? "border border-[#4F8CFF]/40 bg-[#4F8CFF]/15 text-[#4F8CFF]"
+                        ? isLight
+                          ? "bg-[#14161C] text-white font-semibold"
+                          : "border border-[#F0B44C]/45 bg-gradient-to-b from-[#2B303E] to-[#1E222D] text-[#F0B44C] font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]"
                         : isLight
-                        ? "border border-transparent text-[#6E6E73] hover:bg-black/[0.04]"
-                        : "border border-transparent text-[#9AA4B2] hover:bg-white/[0.04] hover:text-[#E6EDF3]"
+                        ? "text-[#606675] hover:bg-black/[0.05]"
+                        : "text-ink-2 hover:bg-white/[0.07] hover:text-ink"
                     }`}
                   >
                     {c.label}
@@ -278,9 +293,9 @@ export function SymbolPickerPopover({
             </div>
 
             {/* Instrument List */}
-            <div className="max-h-[60vh] overflow-y-auto p-2">
+            <div className="max-h-[min(60dvh,calc(100dvh-130px))] overflow-y-auto p-2">
               {filtered.length === 0 ? (
-                <div className="py-10 text-center text-xs text-[#6B7280]">{dict.noInstrumentMatch}</div>
+                <div className="py-10 text-center text-xs text-ink-3">{dict.noInstrumentMatch}</div>
               ) : (
                 <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
                   {filtered.map((item) => {
@@ -291,12 +306,14 @@ export function SymbolPickerPopover({
                     return (
                       <div
                         key={item.symbol}
-                        className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2 transition ${
+                        className={`flex items-center justify-between gap-2 rounded-[9px] border px-2.5 py-1.5 transition ${
                           isSelected
-                            ? "border-[#4F8CFF]/45 bg-[#4F8CFF]/10"
+                            ? isLight
+                              ? "border-black/25 bg-black/[0.06]"
+                              : "border-white/25 bg-[#2C2C2E]"
                             : isLight
                             ? "border-transparent hover:border-black/[0.08] hover:bg-black/[0.03]"
-                            : "border-transparent hover:border-white/[0.08] hover:bg-white/[0.04]"
+                            : "border-transparent hover:border-white/[0.08] hover:bg-raised"
                         }`}
                       >
                         <button
@@ -316,11 +333,24 @@ export function SymbolPickerPopover({
                               <span className="truncate text-[12.5px] font-semibold">
                                 {item.label}
                               </span>
-                              <span className="font-mono text-[9.5px] uppercase text-[#6B7280]">
-                                {item.asset_class}
+                              <span className="font-mono text-[9.5px] tracking-wide text-ink-3">
+                                {(() => {
+                                  const map: Record<string, [string, string]> = {
+                                    index: ["ENDEKS", "INDEX"],
+                                    metal: ["METAL", "METAL"],
+                                    energy: ["ENERJİ", "ENERGY"],
+                                    fx: ["FX", "FX"],
+                                    jpy_fx: ["JPY FX", "JPY FX"],
+                                    crypto: ["KRİPTO", "CRYPTO"],
+                                    equity: ["HİSSE", "EQUITY"],
+                                    custom: ["ÖZEL", "CUSTOM"],
+                                  };
+                                  const pair = map[item.asset_class?.toLowerCase()];
+                                  return pair ? (lang === "tr" ? pair[0] : pair[1]) : item.asset_class.toUpperCase();
+                                })()}
                               </span>
                             </div>
-                            <div className="truncate text-[10.5px] text-[#9AA4B2]">
+                            <div className="truncate text-[10.5px] text-ink-2">
                               {item.full_name}
                             </div>
                           </div>
@@ -332,7 +362,7 @@ export function SymbolPickerPopover({
                               {typeof q.change_pct === "number" && (
                                 <div
                                   className={`font-mono text-[10px] font-medium tabular-nums ${
-                                    q.change_pct >= 0 ? "text-[#16C784]" : "text-[#EA3943]"
+                                    q.change_pct >= 0 ? "text-up" : "text-down"
                                   }`}
                                 >
                                   {q.change_pct >= 0 ? "▲+" : "▼"}
@@ -349,8 +379,8 @@ export function SymbolPickerPopover({
                           title={fav ? dict.unpinFavorite : dict.pinFavorite}
                           className={`shrink-0 rounded-md p-1 transition cursor-pointer ${
                             fav
-                              ? "text-[#F5A623] hover:bg-[#F5A623]/10"
-                              : "text-[#6B7280] hover:bg-white/[0.06] hover:text-[#E6EDF3]"
+                              ? "text-warn hover:bg-warn/10"
+                              : "text-ink-3 hover:bg-white/[0.06] hover:text-ink"
                           }`}
                         >
                           <Star className="h-3.5 w-3.5" fill={fav ? "currentColor" : "none"} />

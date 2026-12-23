@@ -169,7 +169,7 @@ export default function AlertsPage() {
   const last = data?.service.last_run;
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] p-4 text-white sm:p-6">
+    <div className="min-h-screen bg-canvas p-4 text-white sm:p-6">
       <div className="mx-auto max-w-6xl">
         <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
           <div>

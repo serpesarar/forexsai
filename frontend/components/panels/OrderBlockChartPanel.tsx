@@ -247,7 +247,7 @@ export default function OrderBlockChartPanel({ timeframe: timeframeProp, onTimef
     const chart = createChart(container, {
       layout: {
         background: { type: ColorType.Solid, color: "#0a0e17" },
-        textColor: "#9ca3af",
+        textColor: "#A6AEBB",
       },
       grid: {
         vertLines: { color: "rgba(42,46,57,0.3)" },

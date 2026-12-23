@@ -26,7 +26,7 @@ export function Footer() {
               </div>
               <span className="text-xl font-bold text-white">ForexsAi</span>
             </Link>
-            <p className="text-sm text-[#E5E7EB]/60 leading-relaxed">
+            <p className="text-sm text-ink/60 leading-relaxed">
               {t("footer.tagline")}
             </p>
           </div>
@@ -39,7 +39,7 @@ export function Footer() {
                 <li key={key}>
                   <Link
                     href={`/${key}`}
-                    className="text-sm text-[#E5E7EB]/60 hover:text-white transition-colors"
+                    className="text-sm text-ink/60 hover:text-white transition-colors"
                   >
                     {t(`footer.links.${key}`)}
                   </Link>
@@ -56,7 +56,7 @@ export function Footer() {
                 <li key={key}>
                   <Link
                     href={`/${key}`}
-                    className="text-sm text-[#E5E7EB]/60 hover:text-white transition-colors"
+                    className="text-sm text-ink/60 hover:text-white transition-colors"
                   >
                     {t(`footer.links.${key}`)}
                   </Link>
@@ -73,7 +73,7 @@ export function Footer() {
                 <li key={key}>
                   <Link
                     href={`/${key}`}
-                    className="text-sm text-[#E5E7EB]/60 hover:text-white transition-colors"
+                    className="text-sm text-ink/60 hover:text-white transition-colors"
                   >
                     {t(`footer.links.${key}`)}
                   </Link>
@@ -91,10 +91,10 @@ export function Footer() {
           transition={{ duration: 0.5 }}
           className="pt-8 border-t border-white/10 flex flex-col md:flex-row items-center justify-between gap-4"
         >
-          <p className="text-sm text-[#E5E7EB]/40">
+          <p className="text-sm text-ink/55">
             © {year} ForexsAi. {t("footer.copyright")}
           </p>
-          <p className="text-xs text-[#E5E7EB]/30">
+          <p className="text-xs text-ink/55">
             Not financial advice. Trade responsibly.
           </p>
         </motion.div>

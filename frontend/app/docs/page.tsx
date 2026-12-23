@@ -67,7 +67,7 @@ export default function DocsPage() {
   const [expandedSection, setExpandedSection] = useState<string | null>("Getting Started");
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] text-white p-6">
+    <div className="min-h-screen bg-canvas text-white p-6">
       <div className="max-w-6xl mx-auto">
         {/* Header */}
         <div className="text-center mb-12">

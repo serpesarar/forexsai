@@ -73,7 +73,7 @@ export function NeuralCard({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-40px" }}
       transition={{ duration: 0.65, delay, ease: [0.22, 1, 0.36, 1] }}
-      className={`relative overflow-hidden rounded-2xl border border-white/[0.07] bg-[#0a0f1c]/80 backdrop-blur-md ${className}`}
+      className={`relative overflow-hidden rounded-2xl border border-white/[0.07] bg-canvas/80 backdrop-blur-md ${className}`}
     >
       {/* top energy line */}
       <motion.div
@@ -466,7 +466,7 @@ export function DecisionTimeline({ points }: { points: { t: string; dir: Dir; co
               transition={{ delay: i * 0.1, duration: 0.5 }}
               className="relative flex min-w-[70px] flex-col items-center gap-2"
             >
-              <span className={`relative z-10 h-[18px] w-[18px] rounded-full border-2 ${last ? "border-cyan-300 bg-cyan-500/30" : "border-white/20 bg-[#0a0f1c]"}`}>
+              <span className={`relative z-10 h-[18px] w-[18px] rounded-full border-2 ${last ? "border-cyan-300 bg-cyan-500/30" : "border-white/20 bg-canvas"}`}>
                 {last && (
                   <motion.span
                     className="absolute inset-[-6px] rounded-full border border-cyan-400/50"

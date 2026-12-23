@@ -31,9 +31,32 @@ export function normalizeApiBase(rawValue?: string | null): string {
   return trimTrailingSlash(`${protocol}://${sanitized}`);
 }
 
+function isCapacitorNativeRuntime(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    const cap = (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor;
+    if (cap?.isNativePlatform?.()) return true;
+    const proto = window.location?.protocol || "";
+    if (proto === "capacitor:" || proto === "ionic:") return true;
+  } catch {
+    // ignore
+  }
+  return false;
+}
+
 export function getApiBase(): string {
-  if ((process.env.NEXT_PUBLIC_API_URL ?? "").trim()) {
-    return normalizeApiBase(process.env.NEXT_PUBLIC_API_URL);
+  const rawEnv = (process.env.NEXT_PUBLIC_API_URL ?? "").trim();
+
+  // In native iOS/Android builds, never fall back to unreachable device-local localhost:8000
+  if (isCapacitorNativeRuntime()) {
+    if (rawEnv && !LOCAL_HOST_PATTERN.test(rawEnv.replace(/^https?:\/\//i, ""))) {
+      return normalizeApiBase(rawEnv);
+    }
+    return FALLBACK_API_BASE;
+  }
+
+  if (rawEnv) {
+    return normalizeApiBase(rawEnv);
   }
 
   if (process.env.NODE_ENV === "development") {

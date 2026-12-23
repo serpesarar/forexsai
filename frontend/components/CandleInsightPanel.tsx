@@ -183,7 +183,7 @@ export default function CandleInsightPanel({
   const flat = candle?.direction === "flat";
 
   return (
-    <div className="absolute top-16 right-4 bottom-4 z-20 w-[380px] max-w-[calc(100%-2rem)] flex flex-col bg-[#0d0d12]/97 backdrop-blur-xl border border-gray-800 rounded-2xl shadow-[0_16px_60px_rgba(0,0,0,0.6)] overflow-hidden">
+    <div className="absolute top-16 right-4 bottom-4 z-20 w-[380px] max-w-[calc(100%-2rem)] flex flex-col bg-panel/[0.97] backdrop-blur-xl border border-gray-800 rounded-2xl shadow-[0_16px_60px_rgba(0,0,0,0.6)] overflow-hidden">
       {/* Üst şerit — yön rengiyle degrade */}
       <div className={cn(
         "h-1 w-full",

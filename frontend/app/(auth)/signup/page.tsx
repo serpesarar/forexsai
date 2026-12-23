@@ -282,14 +282,14 @@ function SignupForm() {
 
         {/* STEP 1: Registration Form */}
         {step === "form" && (
-          <div className="bg-white/[0.03] backdrop-blur-2xl rounded-2xl border border-white/8 p-6 sm:p-8 shadow-2xl">
+          <div className="bg-white/[0.03] backdrop-blur-2xl rounded-2xl border border-white/[0.08] p-6 sm:p-8 shadow-2xl">
             <div className="mb-8">
               <p className="text-xs uppercase tracking-[0.3em] text-gray-500 mb-2">{t("auth.signup.start") || "Get Started"}</p>
               <h2 className="text-2xl font-light text-white">{t("auth.signup.createAccount") || "Create Account"}</h2>
             </div>
 
             {error && (
-              <div className="mb-6 p-4 rounded-xl bg-red-500/8 border border-red-500/20">
+              <div className="mb-6 p-4 rounded-xl bg-red-500/[0.08] border border-red-500/20">
                 <span className="text-red-400 text-sm font-light">{error}</span>
               </div>
             )}
@@ -303,7 +303,7 @@ function SignupForm() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
-                  className="w-full px-4 py-3.5 rounded-lg bg-white/[0.04] border border-white/8 text-white placeholder-gray-600 text-sm font-light focus:outline-none focus:border-cyan-500/50 transition-all"
+                  className="w-full px-4 py-3.5 rounded-lg bg-white/[0.04] border border-white/[0.08] text-white placeholder-gray-600 text-sm font-light focus:outline-none focus:border-cyan-500/50 transition-all"
                 />
               </div>
 
@@ -315,7 +315,7 @@ function SignupForm() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full px-4 py-3.5 rounded-lg bg-white/[0.04] border border-white/8 text-white placeholder-gray-600 text-sm font-light focus:outline-none focus:border-cyan-500/50 transition-all"
+                  className="w-full px-4 py-3.5 rounded-lg bg-white/[0.04] border border-white/[0.08] text-white placeholder-gray-600 text-sm font-light focus:outline-none focus:border-cyan-500/50 transition-all"
                 />
                 <p className="mt-1 text-xs text-gray-600">{t("auth.signup.passwordHint") || "At least 5 characters"}</p>
               </div>
@@ -328,7 +328,7 @@ function SignupForm() {
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="John Doe"
-                  className="w-full px-4 py-3.5 rounded-lg bg-white/[0.04] border border-white/8 text-white placeholder-gray-600 text-sm font-light focus:outline-none focus:border-cyan-500/50 transition-all"
+                  className="w-full px-4 py-3.5 rounded-lg bg-white/[0.04] border border-white/[0.08] text-white placeholder-gray-600 text-sm font-light focus:outline-none focus:border-cyan-500/50 transition-all"
                 />
               </div>
 
@@ -340,7 +340,7 @@ function SignupForm() {
                   value={referralCode}
                   onChange={(e) => setReferralCode(e.target.value.toUpperCase())}
                   placeholder="ABCD1234"
-                  className="w-full px-4 py-3.5 rounded-lg bg-white/[0.04] border border-white/8 text-white placeholder-gray-600 text-sm font-mono uppercase tracking-wider focus:outline-none focus:border-cyan-500/50 transition-all"
+                  className="w-full px-4 py-3.5 rounded-lg bg-white/[0.04] border border-white/[0.08] text-white placeholder-gray-600 text-sm font-mono uppercase tracking-wider focus:outline-none focus:border-cyan-500/50 transition-all"
                 />
               </div>
 
@@ -375,7 +375,7 @@ function SignupForm() {
 
         {/* STEP 2: OTP Verification */}
         {step === "otp" && (
-          <div className="bg-white/[0.03] backdrop-blur-2xl rounded-2xl border border-white/8 p-6 sm:p-8 shadow-2xl text-center">
+          <div className="bg-white/[0.03] backdrop-blur-2xl rounded-2xl border border-white/[0.08] p-6 sm:p-8 shadow-2xl text-center">
             <div className="w-16 h-16 mx-auto mb-6 rounded-full bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center">
               <svg className="w-8 h-8 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
                 <path d="M22 17H2a3 3 0 0 0 3-3V9a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v5a3 3 0 0 0 3 3z"/>
@@ -390,7 +390,7 @@ function SignupForm() {
             </p>
 
             {error && (
-              <div className="mb-6 p-3 rounded-xl bg-red-500/8 border border-red-500/20">
+              <div className="mb-6 p-3 rounded-xl bg-red-500/[0.08] border border-red-500/20">
                 <span className="text-red-400 text-sm">{error}</span>
               </div>
             )}
@@ -407,7 +407,7 @@ function SignupForm() {
                   value={digit}
                   onChange={(e) => handleOtpChange(index, e.target.value)}
                   onKeyDown={(e) => handleOtpKeyDown(index, e)}
-                  className="w-12 h-14 text-center text-2xl font-bold bg-white/[0.04] border border-white/8 rounded-lg text-white focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 transition-all"
+                  className="w-12 h-14 text-center text-2xl font-bold bg-white/[0.04] border border-white/[0.08] rounded-lg text-white focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 transition-all"
                 />
               ))}
             </div>
@@ -432,7 +432,7 @@ function SignupForm() {
 
         {/* STEP 3: Success */}
         {step === "success" && (
-          <div className="bg-white/[0.03] backdrop-blur-2xl rounded-2xl border border-white/8 p-6 sm:p-8 shadow-2xl text-center">
+          <div className="bg-white/[0.03] backdrop-blur-2xl rounded-2xl border border-white/[0.08] p-6 sm:p-8 shadow-2xl text-center">
             <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-green-500/10 border border-green-500/30 flex items-center justify-center animate-bounce">
               <svg className="w-10 h-10 text-green-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <polyline points="20 6 9 17 4 12" />
@@ -445,7 +445,7 @@ function SignupForm() {
             </p>
 
             {newReferralCode && (
-              <div className="p-4 rounded-xl bg-white/[0.03] border border-white/8 mb-6">
+              <div className="p-4 rounded-xl bg-white/[0.03] border border-white/[0.08] mb-6">
                 <p className="text-xs uppercase tracking-[0.2em] text-gray-500 mb-2">{t("auth.signup.yourInviteCode") || "Your Invite Code"}</p>
                 <div className="flex items-center justify-center gap-3">
                   <code className="text-2xl font-mono font-bold text-white/80 tracking-wider">{newReferralCode}</code>

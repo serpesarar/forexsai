@@ -3,6 +3,22 @@ export type CanonicalSymbol = string;
 
 export type AetherTimeframe = "5m" | "15m" | "30m" | "1h" | "4h" | "1d";
 
+export interface AssetClassCalibration {
+  smc_min_displacement_atr?: number;
+  smc_max_distance_atr?: number;
+  sr_swing_window?: number;
+  sr_cluster_atr_mult?: number;
+  sr_zone_band_atr?: number;
+  fibo_lookback_mult?: number;
+  mp_lookback_bars?: number;
+  harmonic_dev_mult?: number;
+  channel_lookback_mult?: number;
+  confluence_tol_atr?: number;
+  signal_sl_atr?: number;
+  signal_tp1_atr?: number;
+  signal_tp2_atr?: number;
+}
+
 export interface SymbolRegistryItem {
   symbol: string;
   label: string;
@@ -12,6 +28,7 @@ export interface SymbolRegistryItem {
   threshold_pct: number;
   has_gex: boolean;
   news_aliases?: string[];
+  calibration?: AssetClassCalibration;
 }
 
 export type ChartType =
@@ -30,6 +47,7 @@ export type LayerKey =
   | "smc_struct"
   | "harmonic"
   | "sr_fakeout"
+  | "hist_sr"
   | "fibo"
   | "channel"
   | "timemachine"
@@ -82,6 +100,9 @@ export interface SrZoneItem {
   band: number;
   touches: number;
   fakeoutTag?: string;
+  isHistorical?: boolean;
+  originIdx?: number;
+  ageBars?: number;
 }
 
 export interface HarmonicOverlay {
@@ -90,7 +111,7 @@ export interface HarmonicOverlay {
   dir: "bull" | "bear";
   confidence: number;
   status?: string;
-  points: { tag: string; i: number; p: number }[];
+  points: { tag: string; i: number; p: number; projected?: boolean }[];
   ratios: { a: number; b: number; txt: string }[];
 }
 
@@ -106,6 +127,16 @@ export interface TrendChannelOverlay {
   intercept: number;
   dev: number;
   r2: number;
+  span?: number;
+  containment?: number;
+  positionPct?: number;
+  upperNow?: number;
+  midNow?: number;
+  lowerNow?: number;
+  isManual?: boolean;
+  method?: "pivot_high" | "pivot_low" | "joint_ols" | "adaptive_lr" | "fallback_lr";
+  upperTouches?: number[];
+  lowerTouches?: number[];
 }
 
 export interface MarketProfileOverlay {
@@ -175,6 +206,7 @@ export interface NewsMarkerItem {
   candle_index: number | null;
   status: "permanent" | "confirmed" | "pending" | "info";
   direction: "up" | "down" | "neutral";
+  news_tone?: "positive" | "negative" | "neutral";
   move_pct: number;
   threshold_pct: number;
   score: number;
@@ -211,6 +243,8 @@ export interface AetherBundleResponse {
     total_detected: number;
   };
   support_resistance: any[];
+  historical_sr?: any[];
+  analysis_windows?: Record<string, number | string>;
   fakeout: any;
   fibonacci: {
     start_index?: number;
@@ -218,6 +252,7 @@ export interface AetherBundleResponse {
     levels: { ratio: number | string; price: number; kind: string }[];
   };
   market_profile: MarketProfileOverlay | null;
+  trend_channel?: TrendChannelOverlay | null;
   time_machine: any;
   gex: {
     call_wall?: number;

@@ -64,7 +64,7 @@ export function TopNav() {
                   <Link
                     key={link.href}
                     href={link.href}
-                    className={`relative px-4 py-2 text-xs uppercase tracking-[0.2em] font-light transition-colors duration-200 rounded-lg ${isActive(link.href) ? "text-white bg-white/[0.06] border border-white/8" : "text-gray-500 hover:text-gray-200 hover:bg-white/[0.04]"
+                    className={`relative px-4 py-2 text-xs uppercase tracking-[0.2em] font-light transition-colors duration-200 rounded-lg ${isActive(link.href) ? "text-white bg-white/[0.06] border border-white/[0.08]" : "text-gray-500 hover:text-gray-200 hover:bg-white/[0.04]"
                       }`}
                   >
                     {link.label}
@@ -83,7 +83,7 @@ export function TopNav() {
                   <span className="text-xs font-light tracking-widest uppercase hidden lg:block">Report</span>
                 </button>
 
-                <div className="w-px h-5 bg-white/8" />
+                <div className="w-px h-5 bg-white/[0.08]" />
                 <div className="hidden md:block"><LanguageSwitcher /></div>
 
                 <Link href="/login" className="px-4 py-2 text-xs text-gray-500 hover:text-white transition-colors font-light tracking-widest uppercase">
@@ -122,10 +122,10 @@ export function TopNav() {
             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
             className="md:hidden overflow-hidden mt-3"
           >
-            <div className="max-w-7xl mx-auto rounded-xl bg-black/95 backdrop-blur-xl border border-white/8 p-4 space-y-1">
+            <div className="max-w-7xl mx-auto rounded-xl bg-black/95 backdrop-blur-xl border border-white/[0.08] p-4 space-y-1">
               <button
                 onClick={() => { setFeedbackOpen(true); setMobileMenuOpen(false); }}
-                className="w-full flex items-center gap-3 px-4 py-3 text-gray-400 hover:text-white hover:bg-white/5 rounded-lg transition-colors font-light border border-red-500/10 bg-red-500/3 mb-2"
+                className="w-full flex items-center gap-3 px-4 py-3 text-gray-400 hover:text-white hover:bg-white/5 rounded-lg transition-colors font-light border border-red-500/10 bg-red-500/[0.03] mb-2"
               >
                 <MessageSquareWarning className="w-4 h-4 text-red-400/60" />
                 <span className="uppercase tracking-widest text-xs">Report Issue</span>
@@ -149,7 +149,7 @@ export function TopNav() {
               ))}
 
               <div className="pt-3 mt-3 border-t border-white/5 flex items-center justify-between">
-                <div className="flex items-center p-1 rounded-full bg-white/[0.04] border border-white/6">
+                <div className="flex items-center p-1 rounded-full bg-white/[0.04] border border-white/[0.06]">
                   {(["en", "tr"] as const).map((lang) => (
                     <button
                       key={lang}

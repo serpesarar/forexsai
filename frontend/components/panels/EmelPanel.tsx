@@ -323,7 +323,7 @@ export default function EmelPanel({ symbol: initialSymbol = "NDX.INDX", onSwitch
 
   if (loading && !data) {
     return (
-      <div className="animate-pulse p-6 bg-[#0B0F17] rounded-xl border border-white/5">
+      <div className="animate-pulse p-6 bg-canvas rounded-xl border border-white/5">
         <div className="h-12 w-1/3 bg-white/5 rounded-lg mb-6" />
         <div className="grid grid-cols-12 gap-[1px] bg-white/5 h-64 rounded-xl" />
       </div>

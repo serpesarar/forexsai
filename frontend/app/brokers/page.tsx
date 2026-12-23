@@ -52,7 +52,7 @@ const brokers: Broker[] = [
 
 export default function BrokersPage() {
   return (
-    <div className="min-h-screen bg-[#0a0a0a] text-white p-6">
+    <div className="min-h-screen bg-canvas text-white p-4 md:p-6">
       <div className="max-w-6xl mx-auto">
         {/* Header */}
         <div className="text-center mb-12">
@@ -71,7 +71,7 @@ export default function BrokersPage() {
             <div
               key={broker.id}
               className={cn(
-                "bg-gray-900/50 border rounded-xl p-6 flex items-center gap-6",
+                "bg-gray-900/50 border rounded-xl p-4 flex flex-col items-stretch gap-4 md:flex-row md:items-center md:gap-6 md:p-6",
                 broker.recommended 
                   ? "border-purple-500/30 bg-purple-500/5" 
                   : "border-gray-800 hover:border-gray-700"
@@ -92,7 +92,7 @@ export default function BrokersPage() {
                     </span>
                   )}
                 </div>
-                <div className="flex items-center gap-6 text-sm text-gray-400">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-gray-400 md:gap-x-6">
                   <span className="flex items-center gap-1">
                     <Star className="w-4 h-4 text-yellow-400 fill-current" />
                     {broker.rating}
@@ -122,7 +122,7 @@ export default function BrokersPage() {
               </div>
 
               {/* CTA */}
-              <button className="px-6 py-2 bg-green-500 hover:bg-green-600 rounded-lg font-medium transition-colors flex items-center gap-2">
+              <button className="px-6 py-2 bg-green-500 hover:bg-green-600 rounded-lg font-medium transition-colors flex items-center justify-center gap-2">
                 Open Account
                 <ExternalLink className="w-4 h-4" />
               </button>

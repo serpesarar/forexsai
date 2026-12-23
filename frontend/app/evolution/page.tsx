@@ -115,7 +115,7 @@ function EvolutionPageInner() {
   }, []);
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[#070A11] text-slate-200">
+    <div className="relative min-h-screen overflow-hidden bg-canvas text-slate-200">
       {/* ── Aurora arka plan (sabit, blur'lu — scroll'da kompozitörü kilitlemez) ── */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
         <motion.div
@@ -131,12 +131,12 @@ function EvolutionPageInner() {
         <motion.div
           animate={{ x: [0, 30, 0], y: [0, -20, 0] }}
           transition={{ duration: 26, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute bottom-0 left-1/4 h-[480px] w-[480px] rounded-full bg-emerald-600/12 blur-[130px]"
+          className="absolute bottom-0 left-1/4 h-[480px] w-[480px] rounded-full bg-emerald-600/[0.12] blur-[130px]"
         />
       </div>
 
       {/* ── Sticky nav ── */}
-      <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-[#070A11]/85 backdrop-blur-xl">
+      <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-canvas/85 backdrop-blur-xl">
         {/* okuma ilerlemesi */}
         <motion.span
           aria-hidden
@@ -288,7 +288,7 @@ function EvolutionPageInner() {
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.8 }}
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-            className="fixed bottom-5 left-5 z-40 flex h-11 w-11 items-center justify-center rounded-2xl border border-white/10 bg-[#0D1119]/90 text-slate-400 shadow-xl backdrop-blur-sm transition hover:text-white"
+            className="fixed bottom-5 left-5 z-40 flex h-11 w-11 items-center justify-center rounded-2xl border border-white/10 bg-canvas/90 text-slate-400 shadow-xl backdrop-blur-sm transition hover:text-white"
             title="Yukarı dön"
           >
             <ArrowUp size={17} />

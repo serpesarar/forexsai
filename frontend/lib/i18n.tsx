@@ -20,36 +20,36 @@ interface I18nContextType {
 const I18nContext = createContext<I18nContextType | null>(null);
 
 export function I18nProvider({ children }: { children: ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>("en");
+  // Single source of truth: ride Zustand useI18nStore so NeuralNav, AetherChartStudio,
+  // MobileBottomNav, and all legacy panels remain 100% synchronized on load and toggle.
+  const locale = useI18nStore((s) => s.locale);
+  const setStoreLocale = useI18nStore((s) => s.setLocale);
   const [messages, setMessages] = useState<any>({});
 
-  // Subscribe to Zustand store so LanguageSwitcher changes propagate here
-  const storeLocale = useI18nStore((s) => s.locale);
-
   useEffect(() => {
-    const saved = localStorage.getItem("locale") as Locale;
-    if (saved && (saved === "en" || saved === "tr")) {
-      setLocaleState(saved);
+    try {
+      const saved = localStorage.getItem("locale");
+      if ((saved === "en" || saved === "tr") && saved !== useI18nStore.getState().locale) {
+        setStoreLocale(saved);
+      }
+    } catch {
+      // ignore restricted WebView storage errors
     }
-  }, []);
-
-  // Sync when Zustand store locale changes (e.g. LanguageSwitcher)
-  useEffect(() => {
-    if (storeLocale && storeLocale !== locale) {
-      setLocaleState(storeLocale);
-    }
-  }, [storeLocale]);
+  }, [setStoreLocale]);
 
   useEffect(() => {
-    translations[locale]().then((msgs) => setMessages(msgs));
-    localStorage.setItem("locale", locale);
+    let active = true;
+    translations[locale]().then((msgs) => {
+      if (active) setMessages(msgs);
+    });
     document.documentElement.lang = locale;
+    return () => {
+      active = false;
+    };
   }, [locale]);
 
   const setLocale = (newLocale: Locale) => {
-    setLocaleState(newLocale);
-    // Also sync to Zustand store
-    useI18nStore.getState().setLocale(newLocale);
+    setStoreLocale(newLocale);
   };
 
   const t = (key: string): any => {

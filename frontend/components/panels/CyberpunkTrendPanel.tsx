@@ -118,7 +118,7 @@ function HorizontalStrengthBar({ percent, direction }: { percent: number; direct
   return (
     <div className="w-full">
       <div className="flex items-center justify-between mb-1">
-        <span className="text-[9px] uppercase tracking-widest text-white/30 font-mono">Trend Power</span>
+        <span className="text-[9px] uppercase tracking-widest text-white/45 font-mono">Trend Power</span>
         <span className="text-xs font-bold font-mono" style={{ color, textShadow: `0 0 6px ${color}60` }}>
           {clamped}%
         </span>
@@ -358,7 +358,7 @@ export default function CyberpunkTrendPanel({ symbol: initialSymbol = "NDX.INDX"
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5 }}
-      className={`relative rounded-none overflow-hidden ${isFullscreen ? 'fixed inset-0 z-[9999] flex flex-col bg-[#060a1f]' : ''}`}
+      className={`relative rounded-none overflow-hidden ${isFullscreen ? 'fixed inset-0 z-[9999] flex flex-col bg-canvas' : ''}`}
       style={{
         background: isFullscreen ? "#060a1f" : "transparent",
         backdropFilter: isFullscreen ? "none" : "blur(24px)",
@@ -465,7 +465,7 @@ export default function CyberpunkTrendPanel({ symbol: initialSymbol = "NDX.INDX"
             </div>
           ) : (
             <div className="h-64 rounded-2xl flex items-center justify-center" style={{ background: P.border }}>
-              <p className="text-white/20 text-sm font-mono">Loading chart data...</p>
+              <p className="text-white/45 text-sm font-mono">Loading chart data...</p>
             </div>
           )}
 
@@ -488,7 +488,7 @@ export default function CyberpunkTrendPanel({ symbol: initialSymbol = "NDX.INDX"
               <SecurityShieldIcon size={14} style={{ color: P.accent }} />
               Support & Resistance
             </h3>
-            <button onClick={() => openExplanation("support", "Support & Resistance")} className="text-white/20 hover:text-white/40 transition-colors">
+            <button onClick={() => openExplanation("support", "Support & Resistance")} className="text-white/45 hover:text-white/40 transition-colors">
               <InfoIcon size={12} />
             </button>
           </div>
@@ -561,7 +561,7 @@ export default function CyberpunkTrendPanel({ symbol: initialSymbol = "NDX.INDX"
             {d.trade_zones.target != null && d.trade_zones.stop != null && (
               <div className="grid grid-cols-2 gap-2">
                 <div className="text-center rounded-lg py-2" style={{ background: `${P.green}05`, border: `1px solid ${P.green}10` }}>
-                  <div className="text-[8px] text-white/25 font-mono uppercase tracking-wider mb-0.5">
+                  <div className="text-[8px] text-white/45 font-mono uppercase tracking-wider mb-0.5">
                     <TargetIcon size={10} className="inline mr-0.5" style={{ color: P.green }} />Target
                   </div>
                   <div className="text-base font-bold font-mono" style={{ color: P.green, textShadow: `0 0 6px ${P.green}30` }}>
@@ -569,7 +569,7 @@ export default function CyberpunkTrendPanel({ symbol: initialSymbol = "NDX.INDX"
                   </div>
                 </div>
                 <div className="text-center rounded-lg py-2" style={{ background: `${P.red}05`, border: `1px solid ${P.red}10` }}>
-                  <div className="text-[8px] text-white/25 font-mono uppercase tracking-wider mb-0.5">
+                  <div className="text-[8px] text-white/45 font-mono uppercase tracking-wider mb-0.5">
                     <SecurityShieldIcon size={10} className="inline mr-0.5" style={{ color: P.red }} />Stop
                   </div>
                   <div className="text-base font-bold font-mono" style={{ color: P.red, textShadow: `0 0 6px ${P.red}30` }}>
@@ -599,7 +599,7 @@ export default function CyberpunkTrendPanel({ symbol: initialSymbol = "NDX.INDX"
             >
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-base font-bold font-mono" style={{ color: P.green }}>{explanationModal.title}</h3>
-                <button onClick={() => setExplanationModal(null)} className="text-white/40 hover:text-white"><CloseIcon size={20} /></button>
+                <button onClick={() => setExplanationModal(null)} className="text-white/55 hover:text-white"><CloseIcon size={20} /></button>
               </div>
               <p className="text-sm text-white/60 leading-relaxed">{explanationModal.content}</p>
               <button onClick={() => setExplanationModal(null)} className="mt-5 w-full py-2 rounded-xl text-sm font-bold font-mono"

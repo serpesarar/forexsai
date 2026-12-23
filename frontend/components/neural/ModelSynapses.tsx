@@ -15,7 +15,7 @@ import { useNeuralLocale } from "./i18n";
 const DIR_STYLE: Record<Dir, { text: string; ring: string; bg: string; pulse: string }> = {
   BUY: { text: "text-emerald-300", ring: "border-emerald-500/40", bg: "bg-emerald-500/[0.07]", pulse: "#34d399" },
   SELL: { text: "text-red-300", ring: "border-red-500/40", bg: "bg-red-500/[0.07]", pulse: "#f87171" },
-  HOLD: { text: "text-gray-400", ring: "border-white/10", bg: "bg-white/[0.03]", pulse: "#6b7280" },
+  HOLD: { text: "text-gray-400", ring: "border-white/10", bg: "bg-white/[0.03]", pulse: "#7D8594" },
 };
 
 function VoteNode({

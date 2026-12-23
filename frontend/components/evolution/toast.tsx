@@ -64,7 +64,7 @@ export function Toaster() {
               animate={{ opacity: 1, x: 0, scale: 1 }}
               exit={{ opacity: 0, x: 40, scale: 0.95 }}
               transition={{ type: "spring", damping: 24, stiffness: 300 }}
-              className={`pointer-events-auto flex max-w-sm items-center gap-2.5 rounded-2xl border border-white/10 bg-[#0D1119]/95 px-4 py-3 shadow-2xl ring-1 backdrop-blur-sm ${s.ring}`}
+              className={`pointer-events-auto flex max-w-sm items-center gap-2.5 rounded-2xl border border-white/10 bg-canvas/95 px-4 py-3 shadow-2xl ring-1 backdrop-blur-sm ${s.ring}`}
             >
               {s.icon}
               <span className="text-[12px] leading-snug text-slate-200">{t.text}</span>

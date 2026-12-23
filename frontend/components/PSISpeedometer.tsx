@@ -316,7 +316,7 @@ export default function PSISpeedometer() {
             >
               <polygon
                 points={`${CX - 2.5},${CY + 6} ${CX + 2.5},${CY + 6} ${CX + 0.8},${CY - R + 6} ${CX - 0.8},${CY - R + 6}`}
-                fill={isOffline ? "#6b7280" : color}
+                fill={isOffline ? "#7D8594" : color}
                 opacity="0.95"
                 style={{ filter: isOffline ? "none" : `drop-shadow(0 0 4px ${color})` }}
               />
@@ -324,8 +324,8 @@ export default function PSISpeedometer() {
             </g>
 
             {/* Hub — center cap */}
-            <circle cx={CX} cy={CY} r="9" fill="#0a0a0a" stroke={isOffline ? "#374151" : color} strokeWidth="2" />
-            <circle cx={CX} cy={CY} r="3.5" fill={isOffline ? "#374151" : color} />
+            <circle cx={CX} cy={CY} r="9" fill="#0E1015" stroke={isOffline ? "#30353F" : color} strokeWidth="2" />
+            <circle cx={CX} cy={CY} r="3.5" fill={isOffline ? "#30353F" : color} />
           </svg>
 
           {/* Score readout below the hub */}
@@ -333,7 +333,7 @@ export default function PSISpeedometer() {
             <div
               className="text-[22px] font-extrabold tabular-nums leading-none"
               style={{
-                color: isOffline ? "#9ca3af" : color,
+                color: isOffline ? "#A6AEBB" : color,
                 textShadow: isOffline ? "none" : `0 0 12px ${color}55`,
               }}
             >
@@ -353,7 +353,7 @@ export default function PSISpeedometer() {
           </div>
           <div
             className="text-base sm:text-lg font-extrabold tracking-wide leading-tight"
-            style={{ color: isOffline ? "#9ca3af" : color }}
+            style={{ color: isOffline ? "#A6AEBB" : color }}
           >
             {isLoading ? "LOADING…" : isWarming ? "WARMING UP" : isOffline ? "OFFLINE" : LEVEL_LABELS[level]}
           </div>

@@ -29,7 +29,7 @@ function Counter({ value, label, suffix = "" }: { value: number; label: string; 
     }, [isInView, value]);
 
     return (
-        <div ref={ref} className="text-center p-6 rounded-xl bg-white/[0.03] border border-white/8 backdrop-blur-sm">
+        <div ref={ref} className="text-center p-6 rounded-xl bg-white/[0.03] border border-white/[0.08] backdrop-blur-sm">
             <div className="text-4xl md:text-5xl font-bold bg-gradient-to-br from-gray-100 to-gray-400 bg-clip-text text-transparent mb-2 tracking-tight">
                 {count.toLocaleString()}{suffix}
             </div>
@@ -95,8 +95,8 @@ export default function AboutPage() {
 
             {/* Subtle background */}
             <div className="fixed inset-0 pointer-events-none">
-                <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-cyan-500/3 blur-3xl rounded-full" />
-                <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-purple-500/3 blur-3xl rounded-full" />
+                <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-cyan-500/[0.03] blur-3xl rounded-full" />
+                <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-purple-500/[0.03] blur-3xl rounded-full" />
             </div>
 
             <div className="relative pt-36 pb-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
@@ -158,17 +158,17 @@ export default function AboutPage() {
                         whileInView={{ opacity: 1, x: 0 }}
                         viewport={{ once: true }}
                         transition={{ duration: 0.8 }}
-                        className="relative h-[400px] rounded-2xl overflow-hidden border border-white/8"
+                        className="relative h-[400px] rounded-2xl overflow-hidden border border-white/[0.08]"
                     >
                         <div className="absolute inset-0 bg-gradient-to-br from-black to-gray-950">
                             <div className="absolute inset-0 opacity-10"
                                 style={{ backgroundImage: `linear-gradient(rgba(255,255,255,0.3) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.3) 1px, transparent 1px)`, backgroundSize: '40px 40px' }} />
                             <svg className="absolute inset-0 w-full h-full opacity-20" viewBox="0 0 100 100" preserveAspectRatio="none">
                                 <path d="M0,80 C20,70 40,90 60,60 S80,40 100,20" fill="none" stroke="#06b6d4" strokeWidth="0.5" />
-                                <path d="M0,90 C30,80 50,85 70,50 S90,30 100,10" fill="none" stroke="#9ca3af" strokeWidth="0.5" />
+                                <path d="M0,90 C30,80 50,85 70,50 S90,30 100,10" fill="none" stroke="#A6AEBB" strokeWidth="0.5" />
                             </svg>
                             <div className="absolute bottom-6 left-6 right-6">
-                                <div className="p-4 rounded-xl bg-black/70 backdrop-blur-md border border-white/8">
+                                <div className="p-4 rounded-xl bg-black/70 backdrop-blur-md border border-white/[0.08]">
                                     <div className="flex justify-between items-center">
                                         <div>
                                             <div className="text-xs text-cyan-400 font-mono mb-1 uppercase tracking-wider">Model V3.4.1</div>
@@ -204,7 +204,7 @@ export default function AboutPage() {
                             whileInView={{ opacity: 1, y: 0 }}
                             viewport={{ once: true }}
                             transition={{ duration: 0.6 }}
-                            className="bg-white/[0.03] backdrop-blur-sm border border-white/8 rounded-2xl p-8"
+                            className="bg-white/[0.03] backdrop-blur-sm border border-white/[0.08] rounded-2xl p-8"
                         >
                             <p className="text-xs uppercase tracking-[0.3em] text-gray-600 mb-4">{item.tag}</p>
                             <h3 className="text-xl font-light text-white mb-5">{item.title}</h3>
@@ -249,7 +249,7 @@ export default function AboutPage() {
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
                     transition={{ duration: 0.6 }}
-                    className="bg-white/[0.02] backdrop-blur-sm border border-white/8 rounded-3xl p-10"
+                    className="bg-white/[0.02] backdrop-blur-sm border border-white/[0.08] rounded-3xl p-10"
                 >
                     <div className="text-center mb-12">
                         <p className="text-xs uppercase tracking-[0.3em] text-gray-600 mb-3">Under the Hood</p>
@@ -260,7 +260,7 @@ export default function AboutPage() {
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                         {techStack.map((item) => (
-                            <div key={item.label} className="flex items-start gap-4 p-5 rounded-xl bg-white/[0.03] border border-white/6 hover:border-white/12 transition-colors">
+                            <div key={item.label} className="flex items-start gap-4 p-5 rounded-xl bg-white/[0.03] border border-white/[0.06] hover:border-white/[0.12] transition-colors">
                                 <span className="text-xs font-mono uppercase tracking-wider text-cyan-400/70 mt-0.5 shrink-0 w-20">{item.label}</span>
                                 <p className="text-xs text-gray-600 font-light leading-relaxed">{item.desc}</p>
                             </div>

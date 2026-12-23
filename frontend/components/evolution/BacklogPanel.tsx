@@ -41,7 +41,7 @@ function ItemRow({ item, index }: { item: BacklogItem; index: number }) {
       layout
       className={cx(
         "group rounded-2xl border px-4 py-3 transition-colors",
-        done ? "border-white/[0.04] opacity-45" : "border-white/[0.07] bg-white/[0.02] hover:border-white/12"
+        done ? "border-white/[0.04] opacity-45" : "border-white/[0.07] bg-white/[0.02] hover:border-white/[0.12]"
       )}
     >
       <div className="flex items-start gap-3">

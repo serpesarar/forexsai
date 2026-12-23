@@ -20,7 +20,7 @@ export function GlassCard({ children, className = "", hover = false, glow = "non
         <div
             className={`
         bg-white/5 backdrop-blur-xl border border-white/10 rounded-xl shadow-2xl
-        ${hover ? "transition-all duration-300 hover:bg-white/8 hover:scale-[1.01] cursor-pointer" : ""}
+        ${hover ? "transition-all duration-300 hover:bg-white/[0.08] hover:scale-[1.01] cursor-pointer" : ""}
         ${glowClass}
         ${className}
       `}

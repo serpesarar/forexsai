@@ -10,9 +10,29 @@
     "build": "next build",
     "start": "next start -p $PORT",
     "lint": "next lint",
-    "test": "vitest run"
+    "test": "vitest run",
+    "mobile:build": "MOBILE_BUILD=true NEXT_PUBLIC_API_URL=https://upbeat-flow-production.up.railway.app next build",
+    "mobile:sync": "MOBILE_BUILD=true NEXT_PUBLIC_API_URL=https://upbeat-flow-production.up.railway.app next build && npx cap sync",
+    "mobile:ios": "MOBILE_BUILD=true NEXT_PUBLIC_API_URL=https://upbeat-flow-production.up.railway.app next build && npx cap sync ios && npx cap open ios",
+    "mobile:android": "MOBILE_BUILD=true NEXT_PUBLIC_API_URL=https://upbeat-flow-production.up.railway.app next build && npx cap sync android && npx cap open android"
   },
   "dependencies": {
+    "@capacitor-community/keep-awake": "^8.0.1",
+    "@capacitor/android": "^9.1.0",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/core": "^9.1.0",
+    "@capacitor/device": "^9.0.2",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/haptics": "^9.0.0",
+    "@capacitor/ios": "^9.1.0",
+    "@capacitor/network": "^9.0.2",
+    "@capacitor/preferences": "^9.0.2",
+    "@capacitor/push-notifications": "^9.0.2",
+    "@capacitor/screen-orientation": "^9.0.2",
+    "@capacitor/share": "^9.0.2",
+    "@capacitor/splash-screen": "^9.0.2",
+    "@capacitor/status-bar": "^9.0.2",
+    "@capgo/capacitor-native-biometric": "^9.0.0",
     "@dnd-kit/core": "^6.3.1",
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
@@ -38,6 +58,7 @@
     "zustand": "4.5.4"
   },
   "devDependencies": {
+    "@capacitor/cli": "^9.1.0",
     "@testing-library/jest-dom": "6.4.6",
     "@testing-library/react": "16.0.0",
     "@types/node": "20.14.11",

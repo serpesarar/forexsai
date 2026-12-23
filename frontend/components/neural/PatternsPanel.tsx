@@ -489,7 +489,7 @@ function PatternChart({ pat }: { pat: DetectedPattern }) {
         <text x={toX(pat.projected.i) + 12} y={toY(pat.projected.p) - 10} fill={pat.dirUp ? "#6ee7b7" : "#fca5a5"} fontSize="10" fontFamily="monospace" fontWeight="700" letterSpacing="0.08em">
           {isProjection ? "D?" : "D"} {fmtP(pat.projected.p)}
         </text>
-        <text x={toX(pat.projected.i) + 12} y={toY(pat.projected.p) + 4} fill="#64748b" fontSize="8" fontFamily="monospace">
+        <text x={toX(pat.projected.i) + 12} y={toY(pat.projected.p) + 4} fill="#7D8594" fontSize="8" fontFamily="monospace">
           {isProjection ? L("dönüş beklenen bölge (PRZ)", "expected reversal zone (PRZ)") : L("tamamlandı", "completed")}
         </text>
       </g>
@@ -575,7 +575,7 @@ function PatternChart({ pat }: { pat: DetectedPattern }) {
         const mx = (toX(a.i) + toX(b.i)) / 2;
         const my = (toY(a.p) + toY(b.p)) / 2;
         return (
-          <motion.text key={r.label} x={mx} y={my - 8} textAnchor="middle" fill="#94a3b8" fontSize="8.5" fontFamily="monospace"
+          <motion.text key={r.label} x={mx} y={my - 8} textAnchor="middle" fill="#A6AEBB" fontSize="8.5" fontFamily="monospace"
             initial={{ opacity: 0 }} animate={{ opacity: 0.9 }} transition={{ delay: 1.3 + i * 0.15 }}>
             {r.label}
           </motion.text>
@@ -746,10 +746,10 @@ export default function PatternsPanel({ live, symbol }: { live?: DetectedPattern
               exit={{ opacity: 0, scale: 0.95, y: 12 }}
               transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
               onClick={(e) => e.stopPropagation()}
-              className="w-[min(96vw,1100px)] max-h-[92vh] overflow-y-auto rounded-2xl border border-white/10 bg-[#080c16]"
+              className="w-[min(96vw,1100px)] max-h-[92vh] overflow-y-auto rounded-2xl border border-white/10 bg-canvas"
               style={{ boxShadow: `0 0 60px -18px ${sel.dirUp ? "rgba(52,211,153,0.35)" : "rgba(248,113,113,0.35)"}, 0 50px 120px -30px rgba(0,0,0,1)` }}
             >
-              <div className="sticky top-0 z-10 flex items-center gap-3 border-b border-white/[0.07] bg-[#080c16]/95 backdrop-blur px-5 py-4">
+              <div className="sticky top-0 z-10 flex items-center gap-3 border-b border-white/[0.07] bg-canvas/95 backdrop-blur px-5 py-4">
                 <span className={`h-2.5 w-2.5 rounded-full ${sel.dirUp ? "bg-emerald-400" : "bg-red-400"}`} style={{ boxShadow: `0 0 10px ${sel.dirUp ? "#34d399" : "#f87171"}` }} />
                 <h2 className="flex-1 text-sm font-bold tracking-wide text-white">
                   {sel.name(L)} <span className="ml-1.5 font-mono text-[10px] text-gray-500">{sel.tf}</span>
