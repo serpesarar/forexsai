@@ -174,13 +174,17 @@ def shadow_prompt_block(symbol: str) -> str:
         return ""
 
 
+def _detector_grade(assessment: dict) -> str:
+    if assessment.get("detector_verified"):
+        return "OOS-validated for this symbol, both calls ≥70% on held-out data"
+    return "WEAK evidence: below the 70/70 out-of-sample bar for this symbol"
+
+
 async def fakeout_prompt_block(symbol: str) -> str:
     """OOS doğrulanmış sahte-kırılım dedektörünün ŞU ANKİ çağrısı.
 
-    Dedektör 4 sembolde de kronolojik OOS testinde %70+ isabet tutturdu ve
-    deploy edilen artefakt test edilenin ta kendisi (bkz. CLAUDE.md Fakeout
-    Radar). Tartışmaya hiç bağlı değildi — sistemin en sıkı doğrulanmış
-    bileşeni prompt'ta yoktu.
+    2026-08-12 yeniden ölçümünde %70/%70 çıtasını yalnız NDX geçti; diğer
+    semboller prompt'a "zayıf kanıt" olarak yazılır.
     """
     try:
         from services.fakeout_service import assess_symbol
@@ -190,8 +194,8 @@ async def fakeout_prompt_block(symbol: str) -> str:
             pf = r.get("pre_forecast") or {}
             if not pf:
                 return ""
-            return ("FAKEOUT DETECTOR (OOS-validated, 4/4 symbols ≥70% on held-out "
-                    "test): no fresh S/R or channel breakout right now. "
+            return (f"FAKEOUT DETECTOR ({_detector_grade(r)}): "
+                    "no fresh S/R or channel breakout right now. "
                     f"Pre-breakout forecast if one happens: {pf}")
         if status != "assessed":
             return ""
@@ -204,9 +208,8 @@ async def fakeout_prompt_block(symbol: str) -> str:
             return ""
         call, stage = det.get("call"), det.get("stage")
         oos = det.get("oos") or {}
-        head = ("FAKEOUT DETECTOR (OOS-validated LightGBM; the deployed artifact IS "
-                "the tested one — this system's most rigorously validated component):")
-        side = "UP" if bo.get("direction", 0) > 0 else "DOWN"
+        head = f"FAKEOUT DETECTOR ({_detector_grade(r)}):"
+        side = "UP" if bo.get("direction") == "up" else "DOWN"
         lines = [
             f"  fresh breakout: {side} through {bo.get('level_kind')} @ "
             f"{bo.get('level_price')} ({bo.get('touches')} touches, "

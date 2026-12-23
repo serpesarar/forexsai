@@ -15,7 +15,7 @@ import { useOverlayFeedback } from "@/lib/feedback";
 import { DURATION, SPRING } from "@/lib/feedback/tokens";
 import { Shapes, X } from "lucide-react";
 import { useNeuralLocale, type LFn } from "./i18n";
-import type { LivePatternRaw, LiveCandle } from "@/lib/api/neural";
+import type { LivePatternRaw, LiveCandle, PatternLifecycle } from "@/lib/api/neural";
 import { NoData } from "./panels";
 import ShadowAccuracyCard from "@/components/neural/ShadowAccuracyCard";
 
@@ -27,8 +27,13 @@ export interface DetectedPattern {
   name: (L: LFn) => string;
   tf: string;
   dirUp: boolean;
-  completion: number; // 0-100
+  /** 0-100: pivotların ideal ölçülere yakınlığı. Başarı olasılığı DEĞİLDİR. */
+  fit: number;
+  state: PatternLifecycle;
+  /** D ayağı henüz oluşmadı → tahmini bölge çizilir. */
+  isProjection: boolean;
   status: (L: LFn) => string;
+  priceLabel: (L: LFn) => string;
   targetPrice: string;
   targetNote: (L: LFn) => string;
   pivots: PivotPt[]; // indices into its candle series
@@ -48,6 +53,8 @@ export interface DetectedPattern {
    *  Oluşan formasyonda hedef, D tamamlanmadan bilinmez; targetPrice o zaman
    *  D bölgesini gösterir ve kart etiketi "D BÖLGESİ (PRZ)" olur. */
   targetLevel?: number;
+  /** klasik formasyonda boyun/kenar kırılım seviyesi */
+  breakoutLevel?: number;
 }
 
 /** tf etiketi → dakika ("4H"→240). */
@@ -68,118 +75,141 @@ const fmtT = (epochS: number) => {
 const fmtP = (p: number) =>
   p >= 1000 ? p.toLocaleString("en-US", { maximumFractionDigits: 0 }) : p.toFixed(2);
 
-/** Pick the most interesting patterns: forming harmonics first, then top completed. */
-export function mapLivePatterns(raws: LivePatternRaw[], candles: LiveCandle[]): DetectedPattern[] {
+const MAX_LIVE = 5;
+const MAX_FINISHED = 2;
+const CONTEXT_BARS = 3;
+
+const FINISHED: ReadonlySet<PatternLifecycle> = new Set<PatternLifecycle>(["target_hit", "stopped", "expired"]);
+
+/** Eski sunucu sürümü `lifecycle` göndermez; durumdan en yakın karşılığı türetilir. */
+const lifecycleOf = (p: LivePatternRaw): PatternLifecycle =>
+  p.lifecycle ?? (p.invalidated ? "stopped" : p.status === "FORMING" ? "awaiting_d" : "active");
+
+/** Geçerli formasyonlar (sunucu sırasıyla) + kısa bir sonuç geçmişi. */
+function pickPatterns(raws: LivePatternRaw[]): LivePatternRaw[] {
+  const live = raws.filter((p) => !FINISHED.has(lifecycleOf(p))).slice(0, MAX_LIVE);
+  const finished = raws.filter((p) => FINISHED.has(lifecycleOf(p))).slice(0, MAX_FINISHED);
+  return [...live, ...finished];
+}
+
+const STATUS_TEXT: Record<PatternLifecycle, [string, string]> = {
+  active: ["TEYİTLİ · GEÇERLİ", "CONFIRMED · ACTIVE"],
+  awaiting_breakout: ["KIRILIM BEKLENİYOR", "AWAITING BREAKOUT"],
+  awaiting_d: ["D AYAĞI BEKLENİYOR", "AWAITING D LEG"],
+  in_zone: ["FİYAT D BÖLGESİNDE", "PRICE IN D ZONE"],
+  target_hit: ["HEDEFE ULAŞTI ✓", "TARGET REACHED ✓"],
+  stopped: ["BOZULDU ✗", "BROKEN ✗"],
+  expired: ["SÜRESİ DOLDU", "EXPIRED"],
+};
+
+/** Karttaki ana fiyatın ne olduğu. */
+const PRICE_LABEL = (state: PatternLifecycle): [string, string] =>
+  state === "awaiting_d" || state === "in_zone" ? ["D BÖLGESİ", "D ZONE"]
+    : state === "awaiting_breakout" ? ["KIRILIM SEVİYESİ", "BREAK LEVEL"] : ["HEDEF", "TARGET"];
+
+function noteFor(p: LivePatternRaw, state: PatternLifecycle, prz: { low: number; high: number }, barsAway: number): (L: LFn) => string {
+  const target = p.targetPrice !== undefined ? fmtP(p.targetPrice) : "—";
+  const stop = p.stopLoss !== undefined ? fmtP(p.stopLoss) : "—";
+  const level = p.breakoutLevel !== undefined ? fmtP(p.breakoutLevel) : "—";
+  const above = p.signal === "bullish";
+  switch (state) {
+    case "awaiting_d":
+    case "in_zone":
+      return (L) => L(
+        `D bölgesi ${fmtP(prz.low)}–${fmtP(prz.high)}${barsAway ? `, bacak simetrisine göre yaklaşık ${barsAway} mum sonra` : ""}. Bu bir kâr hedefi değil, dönüş aranan bölgedir; dönüş pivotu oluşmadan formasyon tamamlanmış sayılmaz.`,
+        `D zone ${fmtP(prz.low)}–${fmtP(prz.high)}${barsAway ? `, roughly ${barsAway} candles away by leg symmetry` : ""}. This is where a reversal is sought, not a profit target; the pattern is not complete until a reversal pivot forms.`,
+      );
+    case "awaiting_breakout":
+      return (L) => L(
+        `Şekil hazır ama teyitsiz: 4 saatlik kapanış ${level} seviyesinin ${above ? "üstüne çıkmadan" : "altına inmeden"} formasyon tamamlanmaz. Kırılırsa ölçülen hedef ${target}, stop ${stop}.`,
+        `The shape is there but unconfirmed: it completes only on a 4-hour close ${above ? "above" : "below"} ${level}. If it breaks, measured target ${target}, stop ${stop}.`,
+      );
+    case "active":
+      return (L) => L(`Teyitli ve hâlâ geçerli. Hedef ${target}, stop ${stop}.`, `Confirmed and still valid. Target ${target}, stop ${stop}.`);
+    case "target_hit":
+      return (L) => L(`Sonuçlandı: fiyat ${target} hedefini gördü. Yeni işlem kanıtı değildir.`, `Resolved: price reached the ${target} target. Not evidence for a new trade.`);
+    case "stopped":
+      return (L) => L(`Sonuçlandı: kapanış ${stop} stop seviyesini geçti.`, `Resolved: a close crossed the ${stop} stop.`);
+    case "expired":
+      return (L) => L("Ne hedef ne stop beklenen sürede görüldü; formasyon bayatladı.", "Neither target nor stop was reached in time; the pattern is stale.");
+  }
+}
+
+function ratioLabels(p: LivePatternRaw, isForming: boolean): DetectedPattern["ratios"] {
+  const r = p.ratios;
+  if (!r) return [];
+  const out: DetectedPattern["ratios"] = [];
+  if (r.ab) out.push({ legFrom: 1, legTo: 2, label: `AB=${r.ab.toFixed(2)}·XA` });
+  if (r.bc) out.push({ legFrom: 2, legTo: 3, label: `BC=${r.bc.toFixed(2)}·AB` });
+  // Oluşan formasyonda CD bacağı ölçülmemiştir; yalnız D'nin ideal XA (Cypher: XC) oranı bilinir
+  if (r.xd) out.push({ legFrom: 3, legTo: 4, label: `D${isForming ? "≈" : "="}${r.xd.toFixed(2)}·${p.name === "Cypher" ? "XC" : "XA"}` });
+  return out;
+}
+
+/** Backend formasyonları → grafik modeli. `livePrice` yoksa son 4 saatlik kapanış kullanılır. */
+export function mapLivePatterns(raws: LivePatternRaw[], candles: LiveCandle[], livePrice?: number): DetectedPattern[] {
   if (!raws.length || candles.length < 20) return [];
 
-  const seen = new Set<string>();
-  const pick: LivePatternRaw[] = [];
-  const forming = raws
-    .filter((p) => p.status === "FORMING" && p.projected)
-    .sort((a, b) => b.confidence - a.confidence);
-  const completed = raws
-    .filter((p) => p.status === "COMPLETED")
-    .sort((a, b) => b.confidence - a.confidence);
-  for (const p of [...forming, ...completed]) {
-    if (pick.length >= 4) break;
-    if (seen.has(p.name)) continue;
-    seen.add(p.name);
-    pick.push(p);
-  }
-
-  // Pivotları mumlara ZAMAN ile eşle (backend'in candle dizisi ile buradaki
-  // /api/data/ohlcv dizisi ayrı isteklerdir; ham index 1-2 bar kayabilir).
+  // Pivotları mumlara ZAMAN ile eşle (backend'in mum dizisi ile buradaki /api/data/ohlcv dizisi
+  // ayrı isteklerdir; ham index kayabilir). Son mumdan ilerideki D, bar sayısına çevrilir.
   const tsToIdx = new Map<number, number>();
   candles.forEach((c, i) => tsToIdx.set(Math.round(c.ts / 1000), i));
-  const alignIdx = (v: { index: number; time?: number }): number => {
-    const t = Number(v.time ?? 0);
-    if (t > 0 && tsToIdx.has(t)) return tsToIdx.get(t)!;
-    return v.index;
-  };
-  const lastPrice = candles[candles.length - 1].c;
+  const lastIdx = candles.length - 1;
+  const lastTs = Math.round(candles[lastIdx].ts / 1000);
+  const lastPrice = livePrice ?? candles[lastIdx].c;
 
-  return pick.map((p, pi): DetectedPattern => {
+  return pickPatterns(raws).map((p, pi): DetectedPattern => {
+    const tfSec = tfMinutes(p.timeframe) * 60;
+    const alignIdx = (v: { index: number; time?: number }): number => {
+      const t = Number(v.time ?? 0);
+      if (t > lastTs) return lastIdx + Math.max(1, Math.round((t - lastTs) / tfSec));
+      return tsToIdx.get(t) ?? v.index;
+    };
+    const state = lifecycleOf(p);
+    const isForming = state === "awaiting_d" || state === "in_zone";
     const entries = Object.entries(p.points)
       .filter(([, v]) => Number.isFinite(v.index) && v.price > 0)
-      .map(([k, v]) => [k, { ...v, index: alignIdx(v) }] as [string, { index: number; price: number; time?: number }]);
-    const isForming = p.status === "FORMING";
-    const pivotEntries = isForming ? entries.filter(([k]) => k !== "D") : entries;
-    const idxs = entries.map(([, v]) => v.index);
-
-    // projected index: for forming use D point's index (synthetic), else last pivot
+      .map(([k, v]) => [k, { ...v, index: alignIdx(v) }] as [string, { index: number; price: number }]);
+    const pivotEntries = (isForming ? entries.filter(([k]) => k !== "D") : entries).sort((a, b) => a[1].index - b[1].index);
     const dPoint = entries.find(([k]) => k === "D")?.[1];
-    const projIdxRaw = dPoint ? dPoint.index : Math.max(...idxs);
-    const projPrice = p.projected?.price ?? dPoint?.price ?? p.targetPrice ?? 0;
+    const lastPivot = pivotEntries[pivotEntries.length - 1][1];
 
-    const start = Math.max(0, Math.min(...idxs) - 3);
-    const endData = Math.min(candles.length - 1, Math.max(...idxs) + 3);
-    const slice = candles
-      .slice(start, endData + 1)
-      .map(({ o, h, l, c, ts }) => ({ o, h, l, c, t: Math.round(ts / 1000) }));
+    const start = Math.max(0, pivotEntries[0][1].index - CONTEXT_BARS);
+    const resolvedIdx = p.resolvedAt !== undefined ? tsToIdx.get(p.resolvedAt) : undefined;
+    // Geçerli formasyonda grafik bugüne kadar uzanır; sonuçlananda sonucun görüldüğü bara kadar
+    const end = Math.min(lastIdx, resolvedIdx !== undefined ? resolvedIdx + CONTEXT_BARS : lastIdx);
+    const projIdx = isForming && dPoint ? dPoint.index : lastPivot.index;
+    const projPrice = p.projected?.price ?? dPoint?.price ?? lastPivot.price;
+    const prz = p.prz ?? { low: projPrice, high: projPrice };
 
-    const pivots = pivotEntries
-      .sort((a, b) => a[1].index - b[1].index)
-      .map(([tag, v]) => ({ i: v.index - start, p: v.price, tag }));
-
-    const projectedI = Math.max(projIdxRaw - start, (pivots[pivots.length - 1]?.i ?? 0) + 4);
-
-    const ratios: DetectedPattern["ratios"] = [];
-    if (p.ratios) {
-      const r = p.ratios;
-      if (r.ab) ratios.push({ legFrom: 1, legTo: 2, label: `AB=${r.ab.toFixed(2)}·XA` });
-      if (r.bc) ratios.push({ legFrom: 2, legTo: 3, label: `BC=${r.bc.toFixed(2)}·AB` });
-      const cd = r.cd || r.xd;
-      if (cd) ratios.push({ legFrom: 3, legTo: 4, label: `CD≈${cd.toFixed(2)}·BC` });
-    }
-
-    // Ayrım: projPrice = D tamamlanma bölgesi; p.targetPrice = GERÇEK işlem
-    // hedefi (yalnız tamamlanmışta var). Oluşan formasyonda karta D bölgesi
-    // yazılır ve etiketi "D BÖLGESİ (PRZ)" olur — "HEDEF" değil (yanıltıcıydı).
-    const realTarget = !isForming && Number.isFinite(Number(p.targetPrice))
-      ? Number(p.targetPrice)
-      : undefined;
-    const target = fmtP(realTarget ?? projPrice);
-    const barsAway = Math.max(0, projIdxRaw - endData);
-
-    const invalidation = Number.isFinite(Number(p.invalidation)) ? Number(p.invalidation) : undefined;
-    const broken =
-      p.invalidated === true ||
-      (invalidation !== undefined &&
-        (p.signal === "bullish" ? lastPrice < invalidation : lastPrice > invalidation));
+    const invalidation = p.invalidation ?? p.stopLoss;
+    // Bozulma kapanışla ölçülür (sunucu); koşan mumun anlık fiyatı tek başına bozmaz
+    const broken = state === "stopped";
+    const cardPrice = isForming ? projPrice : state === "awaiting_breakout" ? p.breakoutLevel : p.targetPrice;
 
     return {
-      id: `${p.name}-${pi}`,
+      id: `${p.name}-${p.signal}-${lastPivot.index}-${pi}`,
       name: (L) => L(p.nameTr, p.name),
       tf: p.timeframe,
       dirUp: p.signal === "bullish",
-      completion: isForming ? Math.min(95, Math.max(50, p.confidence)) : 100,
-      status: (L) =>
-        broken
-          ? L("BOZULDU ✗", "PATTERN BROKE ✗")
-          : isForming
-          ? L("D AYAĞI BEKLENİYOR", "AWAITING D LEG")
-          : L("TAMAMLANDI ✓", "COMPLETED ✓"),
-      targetPrice: target,
-      targetNote: (L) =>
-        isForming
-          ? L(
-              `Tahmini tamamlanma: ${fmtP(projPrice)} bölgesi${barsAway ? ` (~${barsAway} mum içinde)` : ""} — motor güveni %${p.confidence}. D bölgesi bir kâr hedefi değil, fiyatın dönmesi beklenen bölgedir.`,
-              `Expected completion: ${fmtP(projPrice)} zone${barsAway ? ` (~${barsAway} candles)` : ""} — engine confidence ${p.confidence}%. The D zone is not a profit target; it is where price is expected to reverse.`
-            )
-          : L(
-              `Formasyon tamamlandı. Hedef: ${target}${p.stopLoss ? ` · Stop: ${fmtP(p.stopLoss)}` : ""}.`,
-              `Pattern completed. Target: ${target}${p.stopLoss ? ` · Stop: ${fmtP(p.stopLoss)}` : ""}.`
-            ),
-      pivots,
-      projected: { i: projectedI, p: projPrice },
-      przLow: projPrice * 0.9965,
-      przHigh: projPrice * 1.0035,
-      ratios,
-      candles: slice,
+      fit: Math.max(0, Math.min(100, p.confidence)),
+      state,
+      isProjection: isForming,
+      status: (L) => L(...STATUS_TEXT[state]),
+      priceLabel: (L) => L(...PRICE_LABEL(state)),
+      targetPrice: cardPrice !== undefined ? fmtP(cardPrice) : "—",
+      targetNote: noteFor(p, state, prz, Math.max(0, projIdx - lastIdx)),
+      pivots: pivotEntries.map(([tag, v]) => ({ i: v.index - start, p: v.price, tag })),
+      projected: { i: projIdx - start, p: projPrice },
+      przLow: prz.low,
+      przHigh: prz.high,
+      ratios: ratioLabels(p, isForming),
+      candles: candles.slice(start, end + 1).map(({ o, h, l, c, ts }) => ({ o, h, l, c, t: Math.round(ts / 1000) })),
       invalidation,
       broken,
-      lastPrice,
-      targetLevel: realTarget,
+      lastPrice: FINISHED.has(state) ? undefined : lastPrice,
+      targetLevel: isForming ? undefined : p.targetPrice,
+      breakoutLevel: p.breakoutLevel,
     };
   });
 }
@@ -189,13 +219,14 @@ export function mapLivePatterns(raws: LivePatternRaw[], candles: LiveCandle[]): 
 function PatternChart({ pat }: { pat: DetectedPattern }) {
   const { L } = useNeuralLocale();
   const W = 860, H = 380, PAD = 16, PAD_R = 104;
-  const total = Math.max(pat.projected.i + 4, pat.candles.length + 2);
+  const { isProjection } = pat;
+  const total = Math.max(isProjection ? pat.projected.i + 4 : 0, pat.candles.length + 2);
   const [hover, setHover] = useState<{ x: number; y: number } | null>(null);
 
-  let lo = Math.min(...pat.candles.map((c) => c.l), pat.przLow);
-  let hi = Math.max(...pat.candles.map((c) => c.h), pat.przHigh);
+  let lo = Math.min(...pat.candles.map((c) => c.l), isProjection ? pat.przLow : Infinity);
+  let hi = Math.max(...pat.candles.map((c) => c.h), isProjection ? pat.przHigh : -Infinity);
   // bozulma + gerçek hedef çizgileri görünür kalsın; aralığı en fazla %35 genişletsinler
-  for (const lvl of [pat.invalidation, pat.targetLevel]) {
+  for (const lvl of [pat.invalidation, pat.targetLevel, pat.breakoutLevel]) {
     if (Number.isFinite(lvl)) {
       const range = hi - lo || 1;
       if (lvl! < lo) lo = Math.max(lvl!, lo - range * 0.35);
@@ -211,7 +242,6 @@ function PatternChart({ pat }: { pat: DetectedPattern }) {
   const fromX = (x: number) => ((x - PAD) / (W - PAD - PAD_R)) * total;
 
   const lastPivot = pat.pivots[pat.pivots.length - 1];
-  const isProjection = pat.completion < 100;
   const invY = Number.isFinite(pat.invalidation) ? toY(pat.invalidation!) : null;
   const tpY =
     Number.isFinite(pat.targetLevel) && pat.targetLevel! > lo && pat.targetLevel! < hi
@@ -221,6 +251,8 @@ function PatternChart({ pat }: { pat: DetectedPattern }) {
     Number.isFinite(pat.lastPrice) && pat.lastPrice! > lo && pat.lastPrice! < hi
       ? toY(pat.lastPrice!)
       : null;
+
+  const breakY = Number.isFinite(pat.breakoutLevel) ? toY(pat.breakoutLevel!) : null;
 
   // Demo mumlarında zaman yoksa sentetik üret (son bar = şimdi varsayımı)
   const tfSec = tfMinutes(pat.tf) * 60;
@@ -275,12 +307,12 @@ function PatternChart({ pat }: { pat: DetectedPattern }) {
         );
       })}
 
-      {/* PRZ zone */}
-      <motion.rect
+      {/* PRZ zone (yalnız D beklenirken) */}
+      {isProjection && <motion.rect
         x={toX(pat.projected.i) - 34}
         y={toY(pat.przHigh)}
         width={68}
-        height={toY(pat.przLow) - toY(pat.przHigh)}
+        height={Math.max(3, toY(pat.przLow) - toY(pat.przHigh))}
         rx="4"
         fill={pat.dirUp ? "rgba(52,211,153,0.12)" : "rgba(248,113,113,0.12)"}
         stroke={pat.dirUp ? "#34d399" : "#f87171"}
@@ -289,7 +321,7 @@ function PatternChart({ pat }: { pat: DetectedPattern }) {
         initial={{ opacity: 0, scale: 0.8 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ delay: 1.2, duration: 0.5 }}
-      />
+      />}
 
       {/* pivot legs */}
       <motion.path
@@ -305,16 +337,16 @@ function PatternChart({ pat }: { pat: DetectedPattern }) {
       />
 
       {/* projected leg */}
-      <motion.path
+      {isProjection && <motion.path
         d={projPath}
         fill="none"
         stroke={pat.dirUp ? "#34d399" : "#f87171"}
         strokeWidth="1.6"
         strokeDasharray="6 5"
         initial={{ pathLength: 0, opacity: 0 }}
-        animate={{ pathLength: 1, opacity: isProjection ? 0.9 : 0.5 }}
+        animate={{ pathLength: 1, opacity: 0.9 }}
         transition={{ delay: 1.1, duration: 0.8 }}
-      />
+      />}
 
       {/* comet gliding toward D (only for forming patterns) */}
       {isProjection && (
@@ -347,8 +379,7 @@ function PatternChart({ pat }: { pat: DetectedPattern }) {
       )}
 
       {/* D target: pulsing rings + label */}
-      <g>
-        {isProjection && (
+      {isProjection && <g>
           <>
             <motion.circle
               cx={toX(pat.projected.i)} cy={toY(pat.projected.p)} r="7" fill="none"
@@ -363,15 +394,24 @@ function PatternChart({ pat }: { pat: DetectedPattern }) {
               transition={{ repeat: Infinity, duration: 1.8, delay: 2.1 }}
             />
           </>
-        )}
         <circle cx={toX(pat.projected.i)} cy={toY(pat.projected.p)} r="4.5" fill={pat.dirUp ? "#34d399" : "#f87171"} style={{ filter: `drop-shadow(0 0 8px ${pat.dirUp ? "#34d399" : "#f87171"})` }} />
         <text x={toX(pat.projected.i) + 12} y={toY(pat.projected.p) - 10} fill={pat.dirUp ? "#6ee7b7" : "#fca5a5"} fontSize="10" fontFamily="monospace" fontWeight="700" letterSpacing="0.08em">
-          {isProjection ? "D?" : "D"} {fmtP(pat.projected.p)}
+          D? {fmtP(pat.projected.p)}
         </text>
         <text x={toX(pat.projected.i) + 12} y={toY(pat.projected.p) + 4} fill="#8B93A3" fontSize="8" fontFamily="monospace">
-          {isProjection ? L("dönüş beklenen bölge (PRZ)", "expected reversal zone (PRZ)") : L("tamamlandı", "completed")}
+          {L("dönüş bölgesi (PRZ)", "reversal zone")}
         </text>
-      </g>
+      </g>}
+
+      {/* boyun / kenar: formasyonu tamamlayan (tamamlamış) kırılım seviyesi */}
+      {breakY !== null && (
+        <g>
+          <line x1={PAD} x2={W - PAD_R + 62} y1={breakY} y2={breakY} stroke="#fbbf24" strokeOpacity="0.8" strokeWidth="1.2" strokeDasharray="6 4" />
+          <text x={W - PAD_R - 4} y={breakY - 5} textAnchor="end" fill="#fcd34d" fontSize="9" fontFamily="monospace">
+            {L("KIRILIM SEVİYESİ", "BREAK LEVEL")} {fmtP(pat.breakoutLevel!)}
+          </text>
+        </g>
+      )}
 
       {/* GERÇEK HEDEF çizgisi (yalnız tamamlanmış formasyon — D bölgesi değil) */}
       {tpY !== null && (
@@ -407,7 +447,7 @@ function PatternChart({ pat }: { pat: DetectedPattern }) {
       {nowY !== null && (
         <g>
           <line x1={PAD} x2={W - PAD_R + 62} y1={nowY} y2={nowY} stroke="#67e8f9" strokeOpacity="0.35" strokeWidth="1" strokeDasharray="2 4" />
-          <text x={W - PAD_R + 66} y={nowY + 3} fill="#67e8f9" fillOpacity="0.75" fontSize="8" fontFamily="monospace" letterSpacing="0.1em">
+          <text x={W - 4} y={nowY - 4} textAnchor="end" fill="#67e8f9" fillOpacity="0.75" fontSize="8" fontFamily="monospace">
             {L("ŞİMDİ", "NOW")} {fmtP(pat.lastPrice!)}
           </text>
         </g>
@@ -440,8 +480,8 @@ function PatternChart({ pat }: { pat: DetectedPattern }) {
             <rect x={PAD + 2} y={invY - 22} width={pat.broken ? 168 : 208} height={16} rx="3" fill="rgba(127,29,29,0.55)" stroke="#ef4444" strokeOpacity="0.6" strokeWidth="0.6" />
             <text x={PAD + 8} y={invY - 10.5} fill="#fecaca" fontSize="9" fontFamily="monospace" fontWeight="700" letterSpacing="0.08em">
               {pat.broken
-                ? `✗ PATTERN BROKE · ${fmtP(pat.invalidation!)}`
-                : `⚠ ${fmtP(pat.invalidation!)} ${pat.dirUp ? L("ALTI", "BELOW") : L("ÜSTÜ", "ABOVE")} = PATTERN BROKE`}
+                ? `✗ ${L("BOZULDU", "BROKEN")} · ${fmtP(pat.invalidation!)}`
+                : `⚠ ${fmtP(pat.invalidation!)} ${pat.dirUp ? L("ALTI", "BELOW") : L("ÜSTÜ", "ABOVE")} = ${L("BOZULUR", "BROKEN")}`}
             </text>
           </motion.g>
         </g>
@@ -524,7 +564,7 @@ function PatternChart({ pat }: { pat: DetectedPattern }) {
 
 // ── List + modal ───────────────────────────────────────────────────────────
 
-export default function PatternsPanel({ patterns, loading, symbol }: { patterns: DetectedPattern[]; loading?: boolean; symbol?: string }) {
+export default function PatternsPanel({ patterns, scanned, loading, symbol }: { patterns: DetectedPattern[]; scanned: boolean; loading?: boolean; symbol?: string }) {
   const { L } = useNeuralLocale();
   const [sel, setSel] = useState<DetectedPattern | null>(null);
   useOverlayFeedback(sel !== null);
@@ -543,7 +583,9 @@ export default function PatternsPanel({ patterns, loading, symbol }: { patterns:
     <>
       <div className="space-y-2.5">
         {patterns.length === 0 && (
-          <NoData loading={loading}>{L("4 saatlik grafikte şu an tespit edilen formasyon yok.", "No pattern is detected on the 4-hour chart right now.")}</NoData>
+          <NoData loading={loading}>
+            {scanned ? L("4 saatlik grafikte şu an tespit edilen formasyon yok.", "No pattern is detected on the 4-hour chart right now.") : undefined}
+          </NoData>
         )}
         {patterns.map((p, i) => (
           <motion.button
@@ -572,13 +614,13 @@ export default function PatternsPanel({ patterns, loading, symbol }: { patterns:
                   <motion.span
                     className={`block h-full rounded-full ${p.dirUp ? "bg-emerald-400/80" : "bg-red-400/80"}`}
                     initial={{ width: 0 }}
-                    whileInView={{ width: `${p.completion}%` }}
+                    whileInView={{ width: `${p.fit}%` }}
                     viewport={{ once: true }}
                     transition={{ duration: 0.9, delay: 0.3 + i * 0.1 }}
                   />
                 </span>
-                <span className="font-mono text-[9px] text-gray-600">%{p.completion}</span>
-                <span className={`font-mono text-[8px] tracking-[0.2em] ${p.broken ? "text-red-400" : p.completion === 100 ? "text-gray-500" : p.dirUp ? "text-emerald-500/80" : "text-red-500/80"}`}>
+                <span className="font-mono text-[9px] text-gray-600">{L("uyum", "fit")} %{p.fit}</span>
+                <span className={`font-mono text-[8px] tracking-[0.2em] ${p.broken ? "text-red-400" : FINISHED.has(p.state) ? "text-gray-500" : p.state === "active" ? "text-cyan-300" : "text-amber-300/80"}`}>
                   {p.status(L)}
                 </span>
               </span>
@@ -586,7 +628,7 @@ export default function PatternsPanel({ patterns, loading, symbol }: { patterns:
             <span className="text-right shrink-0">
               <span className="block font-mono text-xs text-gray-300">{p.targetPrice}</span>
               <span className="font-mono text-[8px] tracking-[0.2em] text-gray-600">
-                {p.completion < 100 ? L("D BÖLGESİ", "D ZONE") : L("HEDEF", "TARGET")}
+                {p.priceLabel(L)}
               </span>
             </span>
             <span className="font-mono text-[10px] text-cyan-400/0 group-hover:text-cyan-400/90 transition-colors shrink-0" aria-hidden>↗</span>
@@ -595,7 +637,7 @@ export default function PatternsPanel({ patterns, loading, symbol }: { patterns:
       </div>
       <p className="mt-3 text-[13px] font-light text-gray-400">
         <span className="mr-1.5 text-cyan-500/70">◆</span>
-        {L("Formasyona tıkla — grafikte tespit noktaları ve tahmini tamamlanma ayağı animasyonla açılır.", "Click a pattern — the chart opens with detection points and the projected completion leg animated.")}
+        {L("Formasyona tıkla: tespit noktaları, kırılım seviyesi ve beklenen D bölgesi grafikte açılır.", "Click a pattern to see its pivots, break level and expected D zone on the chart.")}
       </p>
 
       {/* %60+ formasyonların sızıntısız sanal-işlem doğrulama karnesi */}
@@ -653,10 +695,10 @@ export default function PatternsPanel({ patterns, loading, symbol }: { patterns:
                 <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
                   <div className="rounded-lg border border-white/[0.06] bg-white/[0.02] px-3 py-2">
                     <div className="font-mono text-[8px] tracking-[0.2em] text-gray-600">
-                      {sel.completion < 100 ? L("D BÖLGESİ (PRZ)", "D ZONE (PRZ)") : L("HEDEF", "TARGET")}
+                      {sel.priceLabel(L)}
                     </div>
                     <div className={`mt-0.5 font-mono text-sm ${sel.dirUp ? "text-emerald-300" : "text-red-300"}`}>{sel.targetPrice}</div>
-                    {sel.completion < 100 && (
+                    {sel.isProjection && (
                       <div className="font-mono text-[7.5px] text-gray-600">
                         {L("dönüş beklenen bölge — kâr hedefi değil", "expected reversal zone — not a profit target")}
                       </div>
@@ -669,8 +711,9 @@ export default function PatternsPanel({ patterns, loading, symbol }: { patterns:
                     </div>
                   </div>
                   <div className="rounded-lg border border-white/[0.06] bg-white/[0.02] px-3 py-2">
-                    <div className="font-mono text-[8px] tracking-[0.2em] text-gray-600">{L("GÜVEN", "CONFIDENCE")}</div>
-                    <div className="mt-0.5 font-mono text-sm text-cyan-300">%{sel.completion}</div>
+                    <div className="font-mono text-[8px] tracking-[0.2em] text-gray-600">{L("GEOMETRİ UYUMU", "GEOMETRY FIT")}</div>
+                    <div className="mt-0.5 font-mono text-sm text-cyan-300">%{sel.fit}</div>
+                    <div className="font-mono text-[7.5px] text-gray-600">{L("başarı olasılığı değildir", "not a success probability")}</div>
                   </div>
                   <div className="rounded-lg border border-white/[0.06] bg-white/[0.02] px-3 py-2">
                     <div className="font-mono text-[8px] tracking-[0.2em] text-gray-600">{L("ŞİMDİKİ FİYAT", "CURRENT PRICE")}</div>
@@ -696,11 +739,11 @@ export default function PatternsPanel({ patterns, loading, symbol }: { patterns:
                 <p className="mt-4 text-[13px] font-light leading-relaxed text-gray-400">
                   <span className="mr-1.5 text-cyan-500/70">◆</span>
                   {sel.targetNote(L)}
-                  {sel.invalidation !== undefined && !sel.broken && (
+                  {sel.invalidation !== undefined && !sel.broken && !FINISHED.has(sel.state) && (
                     <span className="text-red-300/80">
                       {" "}{L(
-                        `Fiyat ${fmtP(sel.invalidation)} seviyesinin ${sel.dirUp ? "altına inerse" : "üstüne çıkarsa"} formasyon kesin bozulur (kırmızı çizgi).`,
-                        `If price moves ${sel.dirUp ? "below" : "above"} ${fmtP(sel.invalidation)}, the pattern is definitively broken (red line).`
+                        `4 saatlik mum ${fmtP(sel.invalidation)} seviyesinin ${sel.dirUp ? "altında" : "üstünde"} kapanırsa formasyon bozulur (kırmızı çizgi); fitil yetmez.`,
+                        `A 4-hour close ${sel.dirUp ? "below" : "above"} ${fmtP(sel.invalidation)} breaks the pattern (red line); a wick is not enough.`
                       )}
                     </span>
                   )}

@@ -125,7 +125,8 @@ def test_persist_eod_yahoo_kabul(monkeypatch):
     db = _DB()
     monkeypatch.setattr(store, "_get_db", lambda: db)
     monkeypatch.setattr(store, "_source_column_known", None)
-    bar = {"timestamp": 1793664000000, "open": 1, "high": 1, "low": 1, "close": 29290.773438, "volume": 1}
+    # 2026-11-03 09:30 New York: Yahoo'nun kalıcı günlük damgası
+    bar = {"timestamp": 1793716200000, "open": 1, "high": 1, "low": 1, "close": 29290.773438, "volume": 1}
     assert store.persist_candles("NDX.INDX", "eod", [bar], source="upstream_eod") == 1
 
 

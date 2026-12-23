@@ -337,6 +337,8 @@ async def scan_patterns(now: Optional[datetime] = None) -> int:
                 conf = float(p.get("confidence", 0))
                 if conf < MIN_CONFIDENCE or p.get("status") != "COMPLETED":
                     continue
+                if p.get("lifecycle", "active") != "active":
+                    continue  # hedefini bulmuş/bozulmuş formasyona sonradan girilmez
                 tp = p.get("target_price")
                 sl = p.get("stop_loss") or p.get("invalidation_price")
                 if tp is None or sl is None:
@@ -349,7 +351,8 @@ async def scan_patterns(now: Optional[datetime] = None) -> int:
                 # Tazelik: son pivot (bar açılışı) + 1 bar = pivotun kapanışı;
                 # şimdiden en fazla FRESH_BARS bar geride olmalı. Bayat
                 # tamamlanmış formasyonla işlem açmak hindsight olurdu.
-                anchor = max(pivot_times)
+                # Klasik formasyonlarda karar anı son pivot değil, boynun kırıldığı bardır.
+                anchor = _parse_ts(p.get("confirmed_at")) or max(pivot_times)
                 age_sec = (now - anchor).total_seconds() - tf_sec
                 if age_sec < 0 or age_sec > PATTERN_FRESH_BARS * tf_sec:
                     continue
@@ -366,6 +369,7 @@ async def scan_patterns(now: Optional[datetime] = None) -> int:
                     expiry_hours=PATTERN_EXPIRY_HOURS.get(tf, 72.0),
                     details={
                         "category": p.get("category"),
+                        "engine_version": p.get("engine_version", 1),
                         "fib_ratios": p.get("fib_ratios"),
                         "invalidation_price": p.get("invalidation_price"),
                         "points": {k: v.get("price") for k, v in points.items()},

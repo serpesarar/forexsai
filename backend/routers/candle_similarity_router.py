@@ -8,7 +8,7 @@ import logging
 
 from fastapi import APIRouter, HTTPException, Query
 
-from services.candle_similarity_service import get_similarity, load_reliability
+from services.candle_similarity_service import HistoryUnavailable, get_similarity, load_reliability
 
 router = APIRouter(prefix="/api/candle-similarity", tags=["candle-similarity"])
 logger = logging.getLogger(__name__)
@@ -28,8 +28,10 @@ async def similarity(
 ):
     try:
         return await get_similarity(symbol, tf, n, k)
-    except (ValueError, FileNotFoundError) as e:
+    except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
+    except HistoryUnavailable as e:
+        raise HTTPException(status_code=503, detail=str(e))
     except Exception as e:
         logger.exception("candle-similarity failed %s %s n=%s", symbol, tf, n)
         raise HTTPException(status_code=500, detail=str(e))

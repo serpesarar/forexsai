@@ -6508,5 +6508,38 @@
     "source": "session",
     "created_at": "2026-12-23T04:38:08.547677+00:00",
     "updated_at": "2026-12-23T04:38:08.547698+00:00"
+  },
+  {
+    "id": "bl_9be983bde7",
+    "title": "Rejim yönü DI ile çelişebiliyor",
+    "detail": "market_regime_service STRONG_TREND yönünü yalnız gecikmeli swing yapısından alıyor; son 400 saatlik pencerede güçlü trend etiketinin DAX 18/33, USOIL 18/100, NDX 7/25, XAU 3/34'ü +DI/-DI ile ters. allowed_directions'ı da belirliyor; canlı sinyali değiştireceği için önce geriye dönük ölçüm",
+    "category": "experiment",
+    "priority": "high",
+    "status": "pending",
+    "source": "session",
+    "created_at": "2026-12-23T08:45:27.081329+00:00",
+    "updated_at": "2026-12-23T08:45:27.120017+00:00"
+  },
+  {
+    "id": "bl_22dc8a00fa",
+    "title": "Formasyon motoru v2 gölge karnesi",
+    "detail": "shadow_pattern_trades details.engine_version=2 ile en az 100 çözülmüş işlem birikince v1 ile kıyasla",
+    "category": "experiment",
+    "priority": "medium",
+    "status": "pending",
+    "source": "session",
+    "created_at": "2026-12-23T08:45:27.440501+00:00",
+    "updated_at": "2026-12-23T08:45:27.440524+00:00"
+  },
+  {
+    "id": "bl_9bc90f733d",
+    "title": "XAU/USOIL günlük mum kaynağı",
+    "detail": "Günlük seri Yahoo vadelisi, broker spotundan baz farkı taşıyor; temiz broker günlük serisi üret (NY 17:00 günü)",
+    "category": "wiring",
+    "priority": "medium",
+    "status": "pending",
+    "source": "session",
+    "created_at": "2026-12-23T08:45:27.540548+00:00",
+    "updated_at": "2026-12-23T08:45:27.540965+00:00"
   }
 ]

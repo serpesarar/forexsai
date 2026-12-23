@@ -601,6 +601,16 @@ async def get_predictions(
     return {"predictions": predictions, "count": len(predictions)}
 
 
+@router.get("/signal-map")
+async def get_hourly_signal_map(
+    symbol: str = Query(..., description="NDX.INDX | GDAXI.INDX | XAUUSD | USOIL.FOREX"),
+    hours: int = Query(168, ge=1, le=336),
+):
+    """Saat başına AL/SAT sinyal sayısı (panel sinyal haritası)."""
+    from services.signal_map_service import get_signal_map
+    return await get_signal_map(symbol, hours)
+
+
 @router.post("/check-outcomes", response_model=OutcomeCheckResponse)
 async def trigger_outcome_check(
     check_interval: str = Query("24h", description="Interval to check: 1h, 4h, 24h, 48h, 7d")

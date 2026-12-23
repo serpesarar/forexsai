@@ -355,7 +355,12 @@ def _pattern_signal_value(pattern: Dict[str, Any]) -> str:
 
 
 def _extract_shared_patterns(patterns: Any) -> List[Dict[str, Any]]:
-    items = [pattern for pattern in (patterns or []) if isinstance(pattern, dict)]
+    # Yalnız geçerli formasyon kanıttır: boynu kırılmamış, hedefini bulmuş veya bozulmuş olanlar
+    # `lifecycle` ile ayrılır (alanı taşımayan eski kaynaklar etkilenmez).
+    items = [
+        pattern for pattern in (patterns or [])
+        if isinstance(pattern, dict) and pattern.get("lifecycle", "active") == "active"
+    ]
     shared = [
         pattern
         for pattern in items

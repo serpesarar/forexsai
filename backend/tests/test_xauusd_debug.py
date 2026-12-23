@@ -4,10 +4,11 @@ Verifies: price fetching, pip calculation, and lifecycle tracking for XAUUSD
 """
 import pytest
 import sys
+from pathlib import Path
 from unittest.mock import AsyncMock, patch, MagicMock
 
 # Ensure backend is in path
-sys.path.insert(0, "/Users/melihcanodacioglu/Desktop/panel/backend")
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 
 class TestXAUUSDPipCalculation:

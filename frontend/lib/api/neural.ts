@@ -18,6 +18,7 @@
  *  active sig   GET /api/signals/active
  *  candles      GET /api/data/ohlcv?symbol=&timeframe=1h&limit=600
  *  history      GET /api/learning/predictions?symbol=&limit=200
+ *  signal map   GET /api/learning/signal-map?symbol=&hours=
  *  patterns     GET /api/patterns/{symbol}?timeframe=4h  (+4h candles)
  *  debate       GET /api/bias-test/recent-runs
  *  whale/COT    GET /api/whale/dashboard
@@ -28,10 +29,15 @@ import { useEffect, useState } from "react";
 import { buildApiUrl } from "./base";
 import { fetchLiveCalendar, type CalendarEvent } from "./liveCalendar";
 import { changeFromPreviousDay, ema, rsi } from "@/lib/market/indicators";
+import { bucketSignals, buildSignalSegments, type MapSegment, type SignalHour } from "@/lib/market/signalMap";
 
 const TIMEOUT_MS = 15_000;
 /** Sinyal haritasında gösterilen 1 saatlik mum sayısı. */
 const CHART_BARS = 64;
+/** 64 işlem saatini hafta sonu ve tatille birlikte kapsayan takvim süresi. */
+const SIGNAL_MAP_HOURS = 168;
+/** /predictions tek yanıtta en çok bu kadar satır döner. */
+const PREDICTIONS_LIMIT = 200;
 /** EMA200'ün oturması için gereken en az saatlik mum. */
 const EMA_MIN_BARS = 400;
 /** Tartışma kararı bu kadar günden eskiyse "bugünün kararı" diye gösterilmez. */
@@ -105,7 +111,6 @@ export interface LiveNews {
   sentiment: "pos" | "neg" | "neu"; impact: 1 | 2 | 3; source: string; url?: string;
 }
 export interface LiveCandle { o: number; h: number; l: number; c: number; ts: number }
-export interface LiveSegment { from: number; to: number; dir: LiveDir }
 export interface LiveActive {
   dir: LiveDir; entry: number; tps: number[]; sl: number; conf: number;
   targetsHit: boolean[]; model: string;
@@ -134,6 +139,10 @@ export interface LiveDetails {
   smc?: { trend: string; orderBlocks: LiveZone[]; fvgs: LiveZone[]; bos: LiveBreak[]; choch: LiveBreak[] };
 }
 
+/** Formasyonun bugünkü hâli (backend `lifecycle`). */
+export type PatternLifecycle =
+  | "active" | "awaiting_breakout" | "awaiting_d" | "in_zone" | "target_hit" | "stopped" | "expired";
+
 export interface LivePatternPoint { index: number; price: number; time?: number }
 export interface LivePatternRaw {
   name: string;
@@ -149,6 +158,13 @@ export interface LivePatternRaw {
   stopLoss?: number;
   invalidation?: number;
   invalidated?: boolean;
+  lifecycle?: PatternLifecycle;
+  /** Harmonik D bölgesinin gerçek sınırları (Fibonacci aralığı). */
+  prz?: { low: number; high: number };
+  /** Klasik formasyonda kapanışla kırılması gereken boyun/kenar. */
+  breakoutLevel?: number;
+  /** Sonuçlandığı barın açılışı (epoch sn). */
+  resolvedAt?: number;
   ratios?: Record<string, number>;
 }
 
@@ -220,7 +236,7 @@ export interface NeuralLive {
   /** null → takvim kaynağına ulaşılamadı. */
   calendar?: CalendarEvent[] | null;
   details?: LiveDetails;
-  segments?: LiveSegment[];
+  segments?: MapSegment[];
   patterns?: LivePatternRaw[];
   patternCandles?: LiveCandle[];
   debate?: LiveDebate;
@@ -266,6 +282,20 @@ function hourlyTa(bars: LiveCandle[]): LiveTa | undefined {
   return ta;
 }
 
+/** Saatlik sinyal şeridi; iki kaynak da yoksa undefined. */
+function parseSignalMap(raw: any, history: any[], candles: LiveCandle[]): MapSegment[] | undefined {
+  if (raw?.available && Array.isArray(raw.hours)) {
+    return buildSignalSegments(candles, raw.hours as SignalHour[], Number(raw.covered_from));
+  }
+  if (!Array.isArray(history) || !history.length) return undefined;
+  const events = history
+    .map((h) => ({ ts: Date.parse(h.created_at ?? ""), dir: normDir(h.ml_direction) }))
+    .filter((e) => Number.isFinite(e.ts));
+  if (!events.length) return undefined;
+  const oldest = Math.min(...events.map((e) => e.ts)) / 1000;
+  return buildSignalSegments(candles, bucketSignals(events), events.length < PREDICTIONS_LIMIT ? 0 : oldest);
+}
+
 function parseSignalEvents(rows: any[]): LiveSignalEvent[] {
   if (!Array.isArray(rows)) return [];
   return rows
@@ -308,7 +338,10 @@ const kindOf = (v: unknown): "bullish" | "bearish" => (String(v) === "bearish" ?
 function parseSmc(raw: any): LiveDetails["smc"] {
   if (!raw?.structure) return undefined;
   const breaks = (v: any): LiveBreak[] =>
-    (Array.isArray(v) ? v : []).map((b: any) => ({ kind: kindOf(b.type), price: Number(b.price), i: Number(b.index) }))
+    (Array.isArray(v) ? v : []).map((b: any) => ({
+      // Kırılan seviye gösterilir; kırılım barının kapanışı değil
+      kind: kindOf(b.type), price: Number(b.broken_level ?? b.prev_swing ?? b.price), i: Number(b.index),
+    }))
       .filter((b) => Number.isFinite(b.price)).sort((a, b) => b.i - a.i).slice(0, 3);
   return {
     trend: String(raw.trend ?? ""),
@@ -375,7 +408,7 @@ function requestSources(code: string): Promise<any>[] {
     get(`/api/newsfeed/latest?symbol=${enc}&min_relevance=50&limit=6`),
     get(`/api/signals/active`),
     get(`/api/data/ohlcv?symbol=${enc}&timeframe=1h&limit=600`),
-    get(`/api/learning/predictions?symbol=${enc}&limit=200`),
+    get(`/api/learning/predictions?symbol=${enc}&limit=${PREDICTIONS_LIMIT}`),
     get(`/api/patterns/${enc}?timeframe=4h&limit=260`),
     get(`/api/data/ohlcv?symbol=${enc}&timeframe=4h&limit=260`),
     get(`/api/bias-test/recent-runs?limit=8`),
@@ -389,6 +422,7 @@ function requestSources(code: string): Promise<any>[] {
     get(`/api/meta/history?symbol=${enc}&limit=12`),
     get(`/api/datahub/status`),
     fetchLiveCalendar(code).catch(() => null),
+    get(`/api/learning/signal-map?symbol=${enc}&hours=${SIGNAL_MAP_HOURS}`),
   ];
 }
 
@@ -418,7 +452,7 @@ function assembleSnapshot(code: string, results: any[]): NeuralSnapshot {
   const [
     cached, regime, emel, pulse, pulseMl, pulseV3, smc, gauges, newsRes, activeRes,
     ohlcv, history, patternsRes, patternOhlcv, recentRuns, whaleRes, oilRes,
-    mlPred, metaRes, metaHistory, feedStatus, calendar,
+    mlPred, metaRes, metaHistory, feedStatus, calendar, signalMap,
   ] = results;
 
   const out: NeuralSnapshot = { sourcesOk: 0, sourcesTotal: isOil ? 16 : 15 };
@@ -578,36 +612,11 @@ function assembleSnapshot(code: string, results: any[]): NeuralSnapshot {
   out.candles = out.hourly?.slice(-CHART_BARS);
   if (out.candles) out.sourcesOk++;
 
-  // prediction history → signal wave segments
+  // signal map: saatlik sunucu özeti; yoksa son tahminlerden (kapsamadığı kısım "bilinmiyor" kalır)
   const hist: any[] = (history as any)?.predictions ?? (history as any)?.data ?? (history as any)?.items ?? [];
-  if (out.candles && Array.isArray(hist) && hist.length) {
-    const events = hist
-      .map((h) => ({
-        ts: Date.parse(h.created_at ?? h.timestamp ?? h.time ?? ""),
-        dir: normDir(h.ml_direction ?? h.direction ?? h.signal),
-      }))
-      .filter((e) => Number.isFinite(e.ts) && e.dir) as { ts: number; dir: LiveDir }[];
-    events.sort((a, b) => a.ts - b.ts);
-    if (events.length) {
-      const dirs: LiveDir[] = out.candles.map((c) => {
-        let cur: LiveDir = "HOLD";
-        for (const e of events) {
-          if (e.ts <= c.ts + 3600_000) cur = e.dir;
-          else break;
-        }
-        return cur;
-      });
-      const segments: LiveSegment[] = [];
-      let start = 0;
-      for (let i = 1; i <= dirs.length; i++) {
-        if (i === dirs.length || dirs[i] !== dirs[start]) {
-          segments.push({ from: start, to: i - 1, dir: dirs[start] });
-          start = i;
-        }
-      }
-      out.segments = segments;
-      out.sourcesOk++;
-    }
+  if (out.candles) {
+    out.segments = parseSignalMap(signalMap, hist, out.candles);
+    if (out.segments) out.sourcesOk++;
   }
 
   out.signalEvents = parseSignalEvents(hist);
@@ -620,7 +629,13 @@ function assembleSnapshot(code: string, results: any[]): NeuralSnapshot {
   out.details = parseDetails({ mlPred, emel, pulse, pulseMl, pulseV3, smc });
 
   // chart patterns (4h) + matching candle series
+  // Boş liste = tarandı, formasyon yok. undefined = tarama sonucu gelmedi (iki durum ekranda ayrılır).
+  const scanned = (patternsRes as any)?.success === true && !(patternsRes as any).error && !!out.patternCandles;
   const rawPatterns: any[] = (patternsRes as any)?.patterns ?? [];
+  if (scanned) {
+    out.patterns = [];
+    out.sourcesOk++;
+  }
   out.patternCandles = parseCandles(patternOhlcv);
   if (Array.isArray(rawPatterns) && rawPatterns.length && out.patternCandles) {
     out.patterns = rawPatterns
@@ -646,9 +661,12 @@ function assembleSnapshot(code: string, results: any[]): NeuralSnapshot {
         stopLoss: Number.isFinite(Number(p.stop_loss)) ? Number(p.stop_loss) : undefined,
         invalidation: Number.isFinite(Number(p.invalidation_price)) ? Number(p.invalidation_price) : undefined,
         invalidated: p.invalidated === true,
-        ratios: p.ratios ?? undefined,
+        lifecycle: p.lifecycle ?? undefined,
+        prz: p.prz ? { low: Number(p.prz.low), high: Number(p.prz.high) } : undefined,
+        breakoutLevel: Number.isFinite(p.breakout_level) ? Number(p.breakout_level) : undefined,
+        resolvedAt: Number.isFinite(p.resolved_at) ? Number(p.resolved_at) : undefined,
+        ratios: p.fib_ratios ?? undefined,
       }));
-    out.sourcesOk++;
   }
 
   // debate council (latest CIO run for this symbol)

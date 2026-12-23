@@ -204,6 +204,12 @@ class MarketStructure:
         }
 
 
+def _bar_interval(candles: List[Candle]) -> float:
+    """Medyan bar aralığı; ilk çift hafta sonu boşluğuna denk gelse de bozulmaz."""
+    diffs = sorted(b.timestamp - a.timestamp for a, b in zip(candles, candles[1:]) if b.timestamp > a.timestamp)
+    return diffs[len(diffs) // 2] if diffs else 0.0
+
+
 class SwingDetector:
     """Swing Point Detection using Fractals"""
     
@@ -239,79 +245,63 @@ class SwingDetector:
         return swings
 
 
-class CHoCHDetector:
+class StructureDetector:
     """
-    CHoCH (Change of Character) Detection
-    ======================================
-    Detects when price breaks structure against the current trend.
-    
-    Bullish CHoCH: In a downtrend, price makes a higher high (breaks above previous lower high)
-    Bearish CHoCH: In an uptrend, price makes a lower low (breaks below previous higher low)
-    
-    Now validates trend context: a CHoCH must occur AGAINST the prevailing micro-trend.
+    Piyasa yapısı kırılımları (BOS / CHoCH)
+    =======================================
+    Barlar soldan sağa bir kez okunur. Kırılım, KAPANIŞIN son teyitli swing seviyesini geçtiği bardır:
+    trend yönündeyse BOS (devam), trende karşıysa CHoCH (karakter değişimi). Swing, sağındaki
+    `period` bar kapanmadan bilinemez; o yüzden seviye ancak o zaman kullanılır (geleceğe bakmaz).
+    Her seviye bir kez kırılır.
     """
-    
+
+    _STRONG_ATR, _MODERATE_ATR = 1.0, 0.4     # kapanışın seviyeyi aşma miktarı (ATR)
+
     @staticmethod
-    def detect(candles: List[Candle], swings: List[SwingPoint]) -> List[CHoCH]:
-        if len(swings) < 4 or len(candles) < 20:
-            return []
-        
-        choch_list = []
-        
-        highs = [s for s in swings if s.type == "high"]
-        lows = [s for s in swings if s.type == "low"]
-        
-        if len(highs) < 2 or len(lows) < 2:
-            return []
-        
-        # Compute a quick EMA-based micro-trend at each swing
-        closes = np.array([c.close for c in candles])
-        ema_fast = CHoCHDetector._ema(closes, 10)
-        ema_slow = CHoCHDetector._ema(closes, 30)
-        
-        # Detect CHoCH by analyzing swing sequences WITH trend context
-        for i in range(1, min(len(highs), len(lows))):
-            # Bullish CHoCH: Higher high after lower highs — must be in a prior downtrend
-            if i >= 2 and highs[i].price > highs[i-1].price:
-                idx = highs[i].index
-                # Validate prior downtrend: EMA fast < EMA slow before this swing
-                lookback_idx = max(0, idx - 5)
-                prior_downtrend = ema_fast[lookback_idx] < ema_slow[lookback_idx]
-                
-                if prior_downtrend:
-                    displacement = (highs[i].price - highs[i-1].price) / highs[i-1].price * 100
-                    strength = "strong" if displacement > 0.8 else "moderate" if displacement > 0.3 else "weak"
-                    
-                    choch_list.append(CHoCH(
-                        index=idx,
-                        type="bullish",
-                        price=highs[i].price,
-                        prev_swing=highs[i-1].price,
-                        strength=strength,
-                        candle_index_ago=len(candles) - 1 - idx
-                    ))
-            
-            # Bearish CHoCH: Lower low after higher lows — must be in a prior uptrend
-            if i >= 2 and lows[i].price < lows[i-1].price:
-                idx = lows[i].index
-                lookback_idx = max(0, idx - 5)
-                prior_uptrend = ema_fast[lookback_idx] > ema_slow[lookback_idx]
-                
-                if prior_uptrend:
-                    displacement = (lows[i-1].price - lows[i].price) / lows[i-1].price * 100
-                    strength = "strong" if displacement > 0.8 else "moderate" if displacement > 0.3 else "weak"
-                    
-                    choch_list.append(CHoCH(
-                        index=idx,
-                        type="bearish",
-                        price=lows[i].price,
-                        prev_swing=lows[i-1].price,
-                        strength=strength,
-                        candle_index_ago=len(candles) - 1 - idx
-                    ))
-        
-        return choch_list
-    
+    def detect(candles: List[Candle], swings: List[SwingPoint], period: int = 3) -> Tuple[List[CHoCH], List[BOS]]:
+        """Zaman sırasında (CHoCH listesi, BOS listesi)."""
+        if len(swings) < 2 or len(candles) < 10:
+            return [], []
+        atr = StructureDetector._calculate_atr(candles, 14)
+        known_at = {s.index + period: s for s in swings}
+        level: Dict[str, Optional[float]] = {"high": None, "low": None}
+        chochs: List[CHoCH] = []
+        bosses: List[BOS] = []
+        trend: Optional[str] = None
+        for idx, candle in enumerate(candles):
+            swing = known_at.get(idx)
+            if swing is not None:
+                level[swing.type] = swing.price
+            side = StructureDetector._broken_side(candle.close, level)
+            if side is None:
+                continue
+            broken, level[side] = float(level[side] or 0.0), None
+            direction = "bullish" if side == "high" else "bearish"
+            if trend == direction:
+                bosses.append(BOS(index=idx, type=direction, price=candle.close, broken_level=broken, confirmation=True))
+            elif trend is not None:
+                chochs.append(CHoCH(
+                    index=idx, type=direction, price=candle.close, prev_swing=broken,
+                    strength=StructureDetector._strength(abs(candle.close - broken) / atr),
+                    candle_index_ago=len(candles) - 1 - idx,
+                ))
+            trend = direction
+        return chochs, bosses
+
+    @staticmethod
+    def _broken_side(close: float, level: Dict[str, Optional[float]]) -> Optional[str]:
+        if level["high"] is not None and close > level["high"]:
+            return "high"
+        if level["low"] is not None and close < level["low"]:
+            return "low"
+        return None
+
+    @staticmethod
+    def _strength(excess_atr: float) -> str:
+        if excess_atr > StructureDetector._STRONG_ATR:
+            return "strong"
+        return "moderate" if excess_atr > StructureDetector._MODERATE_ATR else "weak"
+
     @staticmethod
     def _ema(data: np.ndarray, period: int) -> np.ndarray:
         """Simple EMA calculation."""
@@ -324,80 +314,6 @@ class CHoCHDetector:
             ema[i] = data[i] * k + ema[i-1] * (1 - k)
         return ema
 
-
-class BOSDetector:
-    """
-    BOS (Break of Structure) Detection
-    ==================================
-    Detects when price continues in trend direction.
-    
-    Bullish BOS: Higher high in uptrend (close must confirm above previous swing high)
-    Bearish BOS: Lower low in downtrend (close must confirm below previous swing low)
-    
-    Validates trend direction before flagging BOS to avoid noise in ranging markets.
-    """
-    
-    @staticmethod
-    def detect(candles: List[Candle], swings: List[SwingPoint]) -> List[BOS]:
-        if len(swings) < 4 or len(candles) < 10:
-            return []
-        
-        bos_list = []
-        
-        # Calculate ATR for minimum displacement filter
-        atr = BOSDetector._calculate_atr(candles, 14)
-        min_displacement = atr * 0.15  # BOS must break by at least 15% of ATR
-        
-        highs = [s for s in swings if s.type == "high"]
-        lows = [s for s in swings if s.type == "low"]
-        
-        # Bullish BOS: Consecutive higher highs in an uptrend context
-        for i in range(1, len(highs)):
-            displacement = highs[i].price - highs[i-1].price
-            if displacement > min_displacement:
-                candle = candles[highs[i].index]
-                # Close must confirm break above previous swing high
-                confirmation = candle.close > highs[i-1].price
-                
-                # Check for uptrend context: recent lows are also rising
-                relevant_lows = [l for l in lows if l.index < highs[i].index]
-                trend_ok = True
-                if len(relevant_lows) >= 2:
-                    trend_ok = relevant_lows[-1].price >= relevant_lows[-2].price
-                
-                if trend_ok:
-                    bos_list.append(BOS(
-                        index=highs[i].index,
-                        type="bullish",
-                        price=highs[i].price,
-                        broken_level=highs[i-1].price,
-                        confirmation=confirmation
-                    ))
-        
-        # Bearish BOS: Consecutive lower lows in a downtrend context
-        for i in range(1, len(lows)):
-            displacement = lows[i-1].price - lows[i].price
-            if displacement > min_displacement:
-                candle = candles[lows[i].index]
-                confirmation = candle.close < lows[i-1].price
-                
-                # Check for downtrend context: recent highs are also falling
-                relevant_highs = [h for h in highs if h.index < lows[i].index]
-                trend_ok = True
-                if len(relevant_highs) >= 2:
-                    trend_ok = relevant_highs[-1].price <= relevant_highs[-2].price
-                
-                if trend_ok:
-                    bos_list.append(BOS(
-                        index=lows[i].index,
-                        type="bearish",
-                        price=lows[i].price,
-                        broken_level=lows[i-1].price,
-                        confirmation=confirmation
-                    ))
-        
-        return bos_list
-    
     @staticmethod
     def _calculate_atr(candles: List[Candle], period: int) -> float:
         if len(candles) < period + 1:
@@ -408,7 +324,7 @@ class BOSDetector:
             low = candles[i].low
             prev_close = candles[i-1].close
             ranges.append(max(high - low, abs(high - prev_close), abs(low - prev_close)))
-        return float(np.mean(ranges[-period:]))
+        return float(np.mean(ranges[-period:])) or 1e-9
 
 
 class FVGDetector:
@@ -433,12 +349,7 @@ class FVGDetector:
         max_gap = atr * 10.0   # Gap must be at most 10× ATR (rejects cross-data-gap artifacts)
 
         # Estimate base bar interval from the first valid consecutive pair
-        base_interval: float = 0.0
-        for k in range(1, min(20, len(candles))):
-            diff = candles[k].timestamp - candles[k - 1].timestamp
-            if diff > 0:
-                base_interval = diff
-                break
+        base_interval = _bar_interval(candles)
         # Allow up to 6× the base interval between the outer candles of a 3-bar FVG
         max_time_span = base_interval * 6 if base_interval > 0 else 0.0
 
@@ -548,12 +459,7 @@ class OrderBlockDetector:
         avg_volume = float(np.mean(volumes)) if len(volumes) > 0 else 1.0
 
         # Estimate base bar interval for time-continuity guard
-        base_interval: float = 0.0
-        for k in range(1, min(20, len(candles))):
-            diff = candles[k].timestamp - candles[k - 1].timestamp
-            if diff > 0:
-                base_interval = diff
-                break
+        base_interval = _bar_interval(candles)
         max_bar_gap = base_interval * 6 if base_interval > 0 else 0.0
 
         for i in range(1, len(candles) - 2):
@@ -697,8 +603,7 @@ class MarketStructureAnalyzer:
         swings = SwingDetector.detect(candles, period=swing_period)
 
         # Step 2: Run independent detection algorithms
-        choch_list = CHoCHDetector.detect(candles, swings)
-        bos_list = BOSDetector.detect(candles, swings)
+        choch_list, bos_list = StructureDetector.detect(candles, swings, period=swing_period)
         fvg_list = FVGDetector.detect(candles)
         ob_list = OrderBlockDetector.detect(
             candles, swings,
@@ -749,9 +654,9 @@ class MarketStructureAnalyzer:
         # Also check EMA alignment as tiebreaker
         if len(candles) >= 30:
             closes = np.array([c.close for c in candles])
-            ema20 = CHoCHDetector._ema(closes, 20)
+            ema20 = StructureDetector._ema(closes, 20)
             ema50_period = min(50, len(candles) - 1)
-            ema50 = CHoCHDetector._ema(closes, ema50_period)
+            ema50 = StructureDetector._ema(closes, ema50_period)
             if ema20[-1] > ema50[-1] * 1.001:
                 return "bullish"
             elif ema20[-1] < ema50[-1] * 0.999:
@@ -822,6 +727,8 @@ class MarketStructureAnalyzer:
                 entry_low = swing_low.price
                 entry_high = swing_low.price + swing_range * 0.1
 
+            if current_price <= swing_low.price - sl_margin:
+                return None  # fiyat stop'un ötesinde: plan baştan geçersiz
             return TPSLProjection(
                 direction="bullish",
                 entry_zone_low=entry_low,
@@ -845,6 +752,8 @@ class MarketStructureAnalyzer:
                 entry_low = swing_high.price - swing_range * 0.1
                 entry_high = swing_high.price
 
+            if current_price >= swing_high.price + sl_margin:
+                return None  # fiyat stop'un ötesinde: plan baştan geçersiz
             return TPSLProjection(
                 direction="bearish",
                 entry_zone_low=entry_low,

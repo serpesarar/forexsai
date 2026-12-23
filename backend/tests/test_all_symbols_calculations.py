@@ -4,7 +4,8 @@ NDX.INDX, GDAXI.INDX, XAUUSD, CL.F için pip/TP/SL hesaplamalarını doğrular
 """
 import pytest
 import sys
-sys.path.insert(0, "/Users/melihcanodacioglu/Desktop/panel/backend")
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from services.target_config import (
     get_symbol_config,

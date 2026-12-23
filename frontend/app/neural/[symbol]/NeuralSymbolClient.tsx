@@ -126,8 +126,8 @@ export default function NeuralSymbolPage() {
 
   // live chart patterns → DetectedPattern list for PatternsPanel
   const patterns = useMemo(
-    () => (live.patterns?.length && live.patternCandles?.length ? mapLivePatterns(live.patterns, live.patternCandles) : []),
-    [live.patterns, live.patternCandles],
+    () => (live.patterns?.length && live.patternCandles?.length ? mapLivePatterns(live.patterns, live.patternCandles, live.price?.value) : []),
+    [live.patterns, live.patternCandles, live.price?.value],
   );
 
   const liveCount = live.sourcesOk;
@@ -302,7 +302,7 @@ export default function NeuralSymbolPage() {
             {live.candles?.length ? (
               <SignalHistoryChart
                 candles={live.candles}
-                segments={live.segments ?? [{ from: 0, to: live.candles.length - 1, dir: "HOLD" }]}
+                segments={live.segments ?? [{ from: 0, to: live.candles.length - 1, dir: "UNKNOWN" }]}
                 active={active}
               />
             ) : <NoData loading={live.loading} />}
@@ -340,7 +340,7 @@ export default function NeuralSymbolPage() {
           </NeuralCard>
 
           <NeuralCard title={L("Tespit Edilen Formasyonlar", "Detected Patterns")} icon={<Shapes size={14} />} live={feedFresh && patterns.length > 0} delay={0.1}>
-            <PatternsPanel patterns={patterns} loading={live.loading} symbol={meta.code} />
+            <PatternsPanel patterns={patterns} scanned={live.patterns !== undefined} loading={live.loading} symbol={meta.code} />
           </NeuralCard>
         </div>
 

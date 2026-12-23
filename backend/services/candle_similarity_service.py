@@ -10,7 +10,8 @@ Hızlı tarama: kayan toplamlar + np.correlate ile ~100 bin pencere tek geçişt
 Dürüstlük: ME-02…ME-11 sınamalarında eşleşmelerin YÖN isabeti rastgele komşudan farksız çıktı. Bu motor bilgi
 amaçlıdır; çıktı her zaman koşulsuz taban + aynı-saat tipik hareket tabanıyla birlikte ve geçmiş isabet karnesiyle
 (`backend/data/candle_similarity_reliability.json`, üretici `backend/scripts/candle_similarity_backtest.py`) döner.
-Geçmiş arşiv: `backend/data/candle_history/` (üretici `backend/scripts/build_candle_history.py`).
+Geçmiş arşiv: `backend/data/candle_history/` (üretici `backend/scripts/build_candle_history.py`). Arşiv ham veri
+olduğu için depoya girmez; olmadığı sunucuda geçmiş, broker mumlarının kalıcı tablosundan (`candle_cache`) kurulur.
 """
 from __future__ import annotations
 
@@ -45,7 +46,10 @@ CHART_MATCHES = 10
 GAP_MAX_S = 4 * 86400            # pencere/ufuk içinde > 4 gün veri boşluğu → aday değil (tatil/kesinti)
 PARTITION_POOL = 4000            # dedup öncesi en yakın aday havuzu
 CACHE_TTL_S = 60
-LIVE_TRUST = ("NDX.INDX", "GDAXI.INDX")   # canlı DataHub mumları broker verisi (emtia Yahoo vadelisi → yalnız arşiv)
+DB_BARS = 30_000                 # arşivsiz sunucuda tablodan okunan son bar sayısı
+DB_MIN_BARS = 1_000              # bundan kısa geçmişle eşleştirme yapılmaz
+DB_HISTORY_TTL_S = 6 * 3600
+H4_IN_H1 = 4
 
 
 def _numpy_inplace_bug() -> bool:
@@ -64,6 +68,10 @@ NUMPY_BROKEN = _numpy_inplace_bug()
 if NUMPY_BROKEN:                                              # pragma: no cover
     logger.error("candle-similarity: numpy %s + bu Python sürümü yerinde-değiştirme hatası veriyor — numpy>=2.3 kurun",
                  np.__version__)
+
+
+class HistoryUnavailable(RuntimeError):
+    """Eşleştirme kütüphanesi kurulamadı (mesaj kullanıcıya gösterilir)."""
 
 
 @dataclass(frozen=True)
@@ -218,11 +226,63 @@ def load_history(symbol: str, tf: str) -> Series:
         return Series(z["ts"].astype(np.int64), *(z[c].astype(np.float64) for c in ("open", "high", "low", "close")))
 
 
-async def _live_series(symbol: str, tf: str, n: int) -> Series | None:
-    """DataHub'dan son kapanmış n mum (yalnız broker beslemeli semboller)."""
-    if symbol not in LIVE_TRUST:
-        return None
+def _to_series(rows: list[dict[str, Any]]) -> Series:
+    ts = np.array([int(r["timestamp"] // 1000) for r in rows], dtype=np.int64)
+    return Series(ts, *(np.array([float(r[c]) for r in rows]) for c in ("open", "high", "low", "close")))
+
+
+def _read_db_history(symbol: str, tf: str) -> Series:
+    """`candle_cache`'ten son DB_BARS bar. 4h, panelle aynı biçimde 1h'ten türetilir."""
+    from services.candle_cache_store import load_history as load_rows
+    if tf == "4h":
+        from services.data_hub import _resample
+        rows = _resample(load_rows(symbol, "1h", DB_BARS), H4_IN_H1, base_ms=TF_SECONDS["1h"] * 1000)
+    else:
+        rows = load_rows(symbol, tf, DB_BARS)
+    now = time.time()
+    rows = [r for r in rows if r["timestamp"] / 1000 + TF_SECONDS[tf] <= now]
+    if len(rows) < DB_MIN_BARS:
+        raise HistoryUnavailable("Geçmiş mum verisi şu an okunamıyor; biraz sonra yeniden deneyin.")
+    return _to_series(rows)
+
+
+_db_history: dict[tuple[str, str], tuple[float, Series]] = {}
+_db_locks: dict[tuple[str, str], asyncio.Lock] = {}
+
+
+async def _history(symbol: str, tf: str) -> Series:
+    """Yerel arşiv varsa o; yoksa veritabanı (süreçte 6 saat saklanır, eşzamanlı istekler tek okuma yapar)."""
     try:
+        return load_history(symbol, tf)
+    except FileNotFoundError:
+        pass
+    key = (symbol, tf)
+    async with _db_locks.setdefault(key, asyncio.Lock()):
+        hit = _db_history.get(key)
+        if hit and time.time() - hit[0] < DB_HISTORY_TTL_S:
+            return hit[1]
+        try:
+            series = await asyncio.to_thread(_read_db_history, symbol, tf)
+        except HistoryUnavailable:
+            raise
+        except Exception as e:
+            logger.warning("candle-similarity geçmişi okunamadı %s %s: %s", symbol, tf, e)
+            raise HistoryUnavailable("Geçmiş mum verisi şu an okunamıyor; biraz sonra yeniden deneyin.") from e
+        _db_history[key] = (time.time(), series)
+        return series
+
+
+def _is_broker_fed(symbol: str) -> bool:
+    """Canlı mumlar kutu kaydedicisinden mi geliyor (Yahoo vadelisi yedeği geçmişle karıştırılmaz)."""
+    from services.data_hub import recorder_feed_owns
+    return recorder_feed_owns(symbol)
+
+
+async def _live_series(symbol: str, tf: str, n: int) -> Series | None:
+    """DataHub'dan son kapanmış n mum (yalnız broker beslemesi çalışırken)."""
+    try:
+        if not _is_broker_fed(symbol):
+            return None
         from services.data_fetcher import fetch_ohlc_data
         rows = await fetch_ohlc_data(symbol, tf, n + 5)
     except Exception as e:                                      # pragma: no cover
@@ -232,10 +292,7 @@ async def _live_series(symbol: str, tf: str, n: int) -> Series | None:
     rows = [r for r in rows if r.get("timestamp") and r["timestamp"] / 1000 + TF_SECONDS[tf] <= now]
     if len(rows) < n:
         return None
-    rows = rows[-n:]
-    ts = np.array([int(r["timestamp"] // 1000) for r in rows], dtype=np.int64)
-    arr = {c: np.array([float(r[c]) for r in rows]) for c in ("open", "high", "low", "close")}
-    return Series(ts, arr["open"], arr["high"], arr["low"], arr["close"])
+    return _to_series(rows[-n:])
 
 
 def _slice(s: Series, a: int, b: int) -> Series:
@@ -304,7 +361,7 @@ async def get_similarity(symbol: str, tf: str = "1h", n: int = 50, k: int = 20) 
     if tf not in TIMEFRAMES:
         raise ValueError(f"desteklenmeyen zaman dilimi: {tf}")
     n = int(min(max(n, WINDOW_MIN), WINDOW_MAX)); k = int(min(max(k, 1), TOP_K_MAX))
-    s = load_history(sym, tf)
+    s = await _history(sym, tf)
     live = await _live_series(sym, tf, n)
     if live is not None and live.ts[-1] > s.ts[-1]:
         q, source, end_before = live, "canli", int(live.ts[0])

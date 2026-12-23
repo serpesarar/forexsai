@@ -14,7 +14,9 @@ This reduces upstream vendor API usage by ~90% after the initial seed.
 from __future__ import annotations
 
 import logging
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
+from services.daily_bars import RANK_CANONICAL, merge_daily, stamp_rank
 from utils.safe_supabase import safe_get_data, safe_get_error
 from typing import Dict, List, Optional
 
@@ -126,6 +128,8 @@ def persist_candles(symbol: str, timeframe: str, candles: List[Dict], source: st
             if not _is_aligned_epoch(epoch_s, timeframe):
                 skipped_misaligned += 1
                 continue  # tick artifact — never persist
+            if timeframe == _EOD_TIMEFRAME and stamp_rank(int(c["timestamp"])) != RANK_CANONICAL:
+                continue  # koşan günlük bar: her tur yeni damga → tabloda mükerrer gün
             if _is_future_epoch(epoch_s, now_s):
                 skipped_future += 1
                 continue  # saat kayması — asla yazma (bkz. _is_future_epoch)
@@ -224,6 +228,57 @@ def _update_meta(db, symbol: str, timeframe: str, rows: List[Dict]):
 # LOAD: Read candles from Supabase → DataHub
 # ═══════════════════════════════════════════════════════════════
 
+_PAGE_ROWS = 1000               # PostgREST tek yanıtta en çok bu kadar satır döner
+_DAILY_ROWS_PER_DAY = 3         # eski mükerrer satırlar (broker + Yahoo + koşan bar) için pay
+
+
+def _row_to_candle(row: Dict, timeframe: str) -> Optional[Dict]:
+    """Supabase satırı → DataHub mumu; hizasız (tik kalıntısı) veya gelecek damgalı satır elenir."""
+    ct = row["candle_time"]
+    try:
+        ts = int(datetime.fromisoformat(ct.replace("Z", "+00:00")).timestamp() * 1000)
+    except (AttributeError, ValueError):
+        ts = 0
+    if ts and not _is_aligned_epoch(ts / 1000, timeframe):
+        return None
+    # Eski sürümlerin broker saatiyle (UTC+2/+3) yazdığı satırlar saatlerce ileridedir
+    if ts and ts / 1000 > datetime.now(timezone.utc).timestamp() + _TF_INTERVAL_S.get(timeframe, 60):
+        return None
+    return {"timestamp": ts, "date": ct,
+            **{k: float(row[k]) for k in ("open", "high", "low", "close", "volume")}}
+
+
+def _fetch_page(db, symbol: str, timeframe: str, start: int, count: int) -> List[Dict]:
+    """En yeniden eskiye `start`. satırdan itibaren `count` satır. Okuma hatası istisna fırlatır."""
+    result = (
+        db.table("candle_cache")
+        .select("candle_time,open,high,low,close,volume")
+        .eq("symbol", symbol)
+        .eq("timeframe", timeframe)
+        .order("candle_time", desc=True)
+        .range(start, start + count - 1)
+        .execute()
+    )
+    if safe_get_error(result):
+        raise RuntimeError(f"candle_cache read failed: {symbol}/{timeframe} @{start}")
+    return safe_get_data(result) or []
+
+
+def load_history(symbol: str, timeframe: str, bars: int, workers: int = 4) -> List[Dict]:
+    """Son `bars` satır (sayfalı, eski→yeni). Sayfa hatası istisna fırlatır: delikli geçmiş dönmez."""
+    db = _get_db()
+    if not db:
+        return []
+    starts = range(0, bars, _PAGE_ROWS)
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        pages = list(pool.map(
+            lambda s: _fetch_page(db, symbol, timeframe, s, min(_PAGE_ROWS, bars - s)), starts))
+    # Sayfalar okunurken yeni bar yazılırsa sınırdaki satır iki kez gelir → zaman damgasıyla tekilleşir
+    unique = {row["candle_time"]: row for page in pages for row in page}
+    candles = [c for c in (_row_to_candle(r, timeframe) for r in unique.values()) if c]
+    return sorted(candles, key=lambda c: c["timestamp"])
+
+
 def load_candles(symbol: str, timeframe: str, limit: int = 500) -> List[Dict]:
     """
     Load cached candles from Supabase.
@@ -232,62 +287,24 @@ def load_candles(symbol: str, timeframe: str, limit: int = 500) -> List[Dict]:
     db = _get_db()
     if not db:
         return []
-
     try:
-        result = (
-            db.table("candle_cache")
-            .select("candle_time,open,high,low,close,volume")
-            .eq("symbol", symbol)
-            .eq("timeframe", timeframe)
-            .order("candle_time", desc=True)
-            .limit(limit)
-            .execute()
-        )
-
-        if safe_get_error(result) or not safe_get_data(result):
-            return []
-
-        # Convert to DataHub format and reverse to ascending order
-        candles = []
-        for row in reversed(result["data"]):
-            ct = row["candle_time"]
-            # Parse candle_time to timestamp ms
-            try:
-                if isinstance(ct, str):
-                    dt = datetime.fromisoformat(ct.replace("Z", "+00:00"))
-                    ts = int(dt.timestamp() * 1000)
-                else:
-                    ts = 0
-            except Exception:
-                ts = 0
-
-            # Symmetric guard: old tick-polluted rows (misaligned candle_time)
-            # must never re-seed the in-memory stores on startup.
-            if ts and not _is_aligned_epoch(ts / 1000, timeframe):
-                continue
-            # Future-time guard: rows persisted in broker time (UTC+2/+3) by
-            # older builds land hours in the future; loading them next to
-            # UTC rows creates duplicate/conflicting buckets at the seam.
-            interval_s = _TF_INTERVAL_S.get(timeframe, 60)
-            if ts and ts / 1000 > datetime.now(timezone.utc).timestamp() + interval_s:
-                continue
-
-            candles.append({
-                "timestamp": ts,
-                "date": ct,
-                "open": float(row["open"]),
-                "high": float(row["high"]),
-                "low": float(row["low"]),
-                "close": float(row["close"]),
-                "volume": float(row["volume"]),
-            })
-
+        rows = _fetch_page(db, symbol, timeframe, 0, limit)
+        candles = [c for c in (_row_to_candle(r, timeframe) for r in reversed(rows)) if c]
         logger.info(f"[CandleCache] Loaded {len(candles)} cached candles for {symbol}/{timeframe}")
         return candles
-
     except Exception as e:
         logger.error(f"Load candles error ({symbol}/{timeframe}): {e}")
         return []
+
+
+def load_daily_candles(symbol: str, limit: int) -> List[Dict]:
+    """Son `limit` İŞLEM GÜNÜ, gün başına tek bar (tablodaki mükerrerler okurken elenir)."""
+    try:
+        rows = load_history(symbol, _EOD_TIMEFRAME, limit * _DAILY_ROWS_PER_DAY)
+    except Exception as e:
+        logger.error(f"Load daily candles error ({symbol}): {e}")
+        return []
+    return merge_daily(rows, limit=limit)
 
 
 def get_last_candle_time(symbol: str, timeframe: str) -> Optional[str]:

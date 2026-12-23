@@ -1,8 +1,14 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 import logging
+
+from services.classic_pattern_engine import detect_classics
+from services.pattern_geometry import (
+    ACTIVE, AWAITING_D, IN_ZONE, LIVE_STATES, STOPPED, Candle, Pivot,
+    adaptive_deviation, bar_seconds, find_pivots, leg_is_clean, resolve_outcome,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -13,8 +19,8 @@ HARMONIC_PATTERNS: Dict[str, Dict[str, Any]] = {
     "CRAB": {"name": "Crab", "name_tr": "Yengeç", "B": {"min": 0.35, "max": 0.65, "ideal": 0.618}, "C": {"min": 0.382, "max": 0.886, "ideal": 0.618}, "D_XA": {"min": 1.55, "max": 1.70, "ideal": 1.618}, "D_BC": {"min": 2.618, "max": 3.618, "ideal": 2.618}},
     "DEEP_CRAB": {"name": "Deep Crab", "name_tr": "Derin Yengeç", "B": {"min": 0.82, "max": 0.92, "ideal": 0.886}, "C": {"min": 0.382, "max": 0.886, "ideal": 0.618}, "D_XA": {"min": 1.55, "max": 1.70, "ideal": 1.618}, "D_BC": {"min": 2.0, "max": 3.618, "ideal": 2.618}},
     "SHARK": {"name": "Shark", "name_tr": "Köpekbalığı", "B": {"min": 0.35, "max": 0.65, "ideal": 0.446}, "C": {"min": 1.08, "max": 1.68, "ideal": 1.13}, "D_XA": {"min": 0.82, "max": 0.92, "ideal": 0.886}, "D_BC": {"min": 1.618, "max": 2.236, "ideal": 1.618}},
-    "CYPHER": {"name": "Cypher", "name_tr": "Şifre", "B": {"min": 0.382, "max": 0.618, "ideal": 0.382}, "C": {"min": 1.13, "max": 1.414, "ideal": 1.272}, "D_XA": {"min": 0.72, "max": 0.82, "ideal": 0.786}, "D_BC": {"min": 1.272, "max": 2.0, "ideal": 1.414}},
-    "THREE_DRIVES": {"name": "Three Drives", "name_tr": "Üç Sürüş", "B": {"min": 0.55, "max": 0.72, "ideal": 0.618}, "C": {"min": 1.20, "max": 1.68, "ideal": 1.272}, "D_XA": {"min": 1.20, "max": 1.68, "ideal": 1.272}, "D_BC": {"min": 0.55, "max": 0.72, "ideal": 0.618}},
+    # Cypher'da C, AB'nin değil XA'nın uzantısıdır (XC/XA) ve D, XC'nin 0.786 geri çekilmesidir.
+    "CYPHER": {"name": "Cypher", "name_tr": "Şifre", "B": {"min": 0.382, "max": 0.618, "ideal": 0.5}, "C": {"min": 1.272, "max": 1.414, "ideal": 1.272}, "D_XA": {"min": 0.746, "max": 0.826, "ideal": 0.786}, "D_BC": None},
 }
 
 CLASSIC_PATTERNS: Dict[str, Dict[str, str]] = {
@@ -30,7 +36,10 @@ CLASSIC_PATTERNS: Dict[str, Dict[str, str]] = {
     "TRIPLE_BOTTOM": {"name": "Triple Bottom", "name_tr": "Üçlü Dip"},
 }
 
-DEFAULT_OPTIONS: Dict[str, float] = {"deviation": 0.015, "fib_tolerance": 0.04, "min_confidence": 25.0}
+#: deviation=None → pivot eşiği sembolün ATR'sinden hesaplanır (sabit %1.5 altında NDX'i boğar, petrolde gürültü sayardı)
+DEFAULT_OPTIONS: Dict[str, Optional[float]] = {"deviation": None, "fib_tolerance": 0.03, "min_confidence": 25.0}
+ENGINE_VERSION = 2
+MAX_FINISHED_PATTERNS = 12       # yanıtta tutulan sonuçlanmış formasyon sayısı
 
 
 def _as_float(value: Any, default: float = 0.0) -> float:
@@ -86,48 +95,10 @@ def _normalize_candles(candles: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
                 "low": low_price,
                 "close": close_price,
                 "volume": _as_float(candle.get("volume", candle.get("v"))),
-                "index": idx,
+                "index": len(normalized),
             }
         )
     return normalized
-
-
-def _find_pivots(candles: List[Dict[str, Any]], deviation: float) -> List[Dict[str, Any]]:
-    if len(candles) < 5:
-        return []
-    pivots: List[Dict[str, Any]] = []
-    last_pivot_high = candles[0]["high"]
-    last_pivot_low = candles[0]["low"]
-    trend = 0
-    for idx in range(2, len(candles) - 2):
-        prev2, prev1, curr, next1, next2 = candles[idx - 2], candles[idx - 1], candles[idx], candles[idx + 1], candles[idx + 2]
-        is_pivot_high = curr["high"] >= prev1["high"] and curr["high"] >= prev2["high"] and curr["high"] >= next1["high"] and curr["high"] >= next2["high"]
-        is_pivot_low = curr["low"] <= prev1["low"] and curr["low"] <= prev2["low"] and curr["low"] <= next1["low"] and curr["low"] <= next2["low"]
-        if is_pivot_high:
-            change = abs(curr["high"] - last_pivot_low) / max(last_pivot_low, 1e-9)
-            if change >= deviation:
-                if trend == 1 and pivots and pivots[-1]["type"] == "high":
-                    if curr["high"] > pivots[-1]["high"]:
-                        pivots.pop()
-                    else:
-                        is_pivot_high = False
-                if is_pivot_high:
-                    pivots.append({"time": curr["time"], "price": curr["high"], "high": curr["high"], "low": curr["low"], "type": "high", "index": idx})
-                    last_pivot_high = curr["high"]
-                    trend = 1
-        if is_pivot_low:
-            change = abs(last_pivot_high - curr["low"]) / max(last_pivot_high, 1e-9)
-            if change >= deviation:
-                if trend == -1 and pivots and pivots[-1]["type"] == "low":
-                    if curr["low"] < pivots[-1]["low"]:
-                        pivots.pop()
-                    else:
-                        is_pivot_low = False
-                if is_pivot_low:
-                    pivots.append({"time": curr["time"], "price": curr["low"], "high": curr["high"], "low": curr["low"], "type": "low", "index": idx})
-                    last_pivot_low = curr["low"]
-                    trend = -1
-    return pivots
 
 
 def _in_range(value: float, definition: Dict[str, float], tolerance: float) -> bool:
@@ -176,7 +147,7 @@ def _build_pattern(pattern_type: str, definition: Dict[str, Any], timeframe: str
         "name": definition["name"],
         "name_tr": definition.get("name_tr", definition["name"]),
         "timeframe": timeframe,
-        "category": "harmonic" if len(points) == 5 else "classic",
+        "category": "harmonic" if pattern_type in HARMONIC_PATTERNS else "classic",
         "pattern_source": "harmonic_visualizer_4h",
         "signal": signal,
         "direction": direction,
@@ -199,395 +170,201 @@ def _build_pattern(pattern_type: str, definition: Dict[str, Any], timeframe: str
     return pattern
 
 
-def _dedupe_harmonics(patterns: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-    unique: List[Dict[str, Any]] = []
-    for pattern in patterns:
-        has_overlap = False
-        for existing in unique:
-            if existing["type"] != pattern["type"]:
-                continue
-            existing_d = existing.get("points", {}).get("D", {})
-            current_d = pattern.get("points", {}).get("D", {})
-            existing_x = existing.get("points", {}).get("X", {})
-            current_x = pattern.get("points", {}).get("X", {})
-            if abs(existing_d.get("index", -999) - current_d.get("index", 999)) <= 8 and abs(existing_x.get("index", -999) - current_x.get("index", 999)) <= 8:
-                has_overlap = True
-                break
-        if not has_overlap:
-            unique.append(pattern)
-    return unique
-
-
-def _dedupe_classics(patterns: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-    unique: List[Dict[str, Any]] = []
-    for pattern in patterns:
-        if not any(existing["type"] == pattern["type"] and abs(existing["candle_indices"][-1] - pattern["candle_indices"][-1]) <= 8 for existing in unique):
-            unique.append(pattern)
-    return unique
-
-
 _RETRACEMENT_HARMONICS = {"GARTLEY", "BAT"}
 _C_INSIDE_A_HARMONICS = {"GARTLEY", "BAT", "BUTTERFLY", "CRAB", "DEEP_CRAB"}
+_MAX_PIVOT_SKIP = 4              # bacak en çok 3 pivot ileriye uzanır (aradaki uçlar bacağı aşamaz)
+_TARGET_AD_RATIO = 0.618         # ilk hedef: AD bacağının 0.618 geri alımı
+_STOP_X_BUFFER, _STOP_D_BUFFER = 0.05, 0.10
+_BC_MISMATCH_PENALTY = 6
+_FORMING_CONFIDENCE_FACTOR = 0.72
+_FORMING_MAX_WAIT = 2.0          # C'den sonra en çok (A→C süresi × 2) beklenir
+_RESULT_BARS_MIN = 20
+_DEDUPE_BARS = 8
 
 
-def _detect_harmonic_patterns(candles: List[Dict[str, Any]], timeframe: str, deviation: float, fib_tolerance: float, min_confidence: float) -> List[Dict[str, Any]]:
-    pivots = _find_pivots(candles, deviation)
-    if len(pivots) < 4:
-        return []
-    patterns: List[Dict[str, Any]] = []
-    max_idx = len(pivots)
-    n_candles = len(candles)
+def _legs(pivots: List[Pivot], candles: Sequence[Candle], start: int) -> List[int]:
+    """`start` pivotundan temiz bir bacakla ulaşılan karşıt pivotlar."""
+    out = []
+    for j in range(start + 1, min(start + _MAX_PIVOT_SKIP, len(pivots))):
+        if pivots[j]["type"] != pivots[start]["type"] and leg_is_clean(candles, pivots[start], pivots[j]):
+            out.append(j)
+    return out
 
-    for xi in range(max_idx - 3):
-        x_point = pivots[xi]
-        is_bull = x_point["type"] == "low"
-        direction = "BULLISH" if is_bull else "BEARISH"
-        xp = x_point["price"]
 
-        for ai in range(xi + 1, min(xi + 4, max_idx)):
-            a_point = pivots[ai]
-            if x_point["type"] == a_point["type"]:
-                continue
-            ap = a_point["price"]
-            # Enforce true impulse polarity (Bullish: X low -> A high; Bearish: X high -> A low)
-            if is_bull and ap <= xp:
-                continue
-            if (not is_bull) and ap >= xp:
-                continue
-            xa = abs(ap - xp)
-            if xa <= 1e-12:
-                continue
+def _abc_ratios(x: float, a: float, b: float, c: float) -> Dict[str, float]:
+    xa, ab, bc = abs(a - x), abs(b - a), abs(c - b)
+    return {"ab": ab / xa, "bc": bc / ab, "xc": abs(c - x) / xa}
 
-            for bi in range(ai + 1, min(ai + 4, max_idx)):
-                b_point = pivots[bi]
-                if b_point["type"] == a_point["type"]:
+
+def _abc_scores(kind: str, r: Dict[str, float], bull: bool, a: float, c: float, tol: float) -> Optional[List[int]]:
+    """X-A-B-C bu formasyona uyuyorsa B ve C puanları; uymuyorsa None."""
+    spec = HARMONIC_PATTERNS[kind]
+    c_beyond_a = c > a if bull else c < a
+    if kind in _C_INSIDE_A_HARMONICS and c_beyond_a:
+        return None
+    c_ratio = r["xc"] if kind == "CYPHER" else r["bc"]
+    if not _in_range(r["ab"], spec["B"], tol) or not _in_range(c_ratio, spec["C"], tol):
+        return None
+    return [_range_score(r["ab"], spec["B"]), _range_score(c_ratio, spec["C"])]
+
+
+def _d_price(kind: str, ratio: float, x: float, a: float, c: float) -> float:
+    """D oranının fiyat karşılığı: Cypher XC'yi, diğerleri XA'yı ölçer."""
+    return c - (c - x) * ratio if kind == "CYPHER" else a - (a - x) * ratio
+
+
+def _completed(kind: str, pts: Dict[str, Pivot], r: Dict[str, float], scores: List[int], tf: str, tol: float,
+               min_conf: float, candles: Sequence[Candle]) -> Optional[Dict[str, Any]]:
+    spec, bull = HARMONIC_PATTERNS[kind], pts["X"]["type"] == "low"
+    x, a, b, c, d = (pts[k]["price"] for k in "XABCD")
+    if kind in _RETRACEMENT_HARMONICS and ((d <= x) if bull else (d >= x)):
+        return None
+    xd = abs(c - d) / abs(c - x) if kind == "CYPHER" else abs(a - d) / abs(a - x)
+    cd = abs(d - c) / abs(c - b)
+    if not _in_range(xd, spec["D_XA"], tol):
+        return None
+    all_scores = [*scores, _range_score(xd, spec["D_XA"])]
+    penalty = 0
+    if spec["D_BC"]:
+        if _in_range(cd, spec["D_BC"], tol):
+            all_scores.append(_range_score(cd, spec["D_BC"]))
+        else:
+            penalty = _BC_MISMATCH_PENALTY
+    confidence = max(0, int(round(sum(all_scores) / len(all_scores))) - penalty)
+    if confidence < min_conf:
+        return None
+    sign, xa = (1.0 if bull else -1.0), abs(a - x)
+    target = d + sign * abs(a - d) * _TARGET_AD_RATIO
+    stop = x - sign * xa * _STOP_X_BUFFER if kind in _RETRACEMENT_HARMONICS else d - sign * xa * _STOP_D_BUFFER
+    first, last = pts["X"]["index"], pts["D"]["index"]
+    lifecycle, resolved = resolve_outcome(candles, last, bull, target, stop, max(_RESULT_BARS_MIN, last - first))
+    pattern = _build_pattern(kind, spec, tf, "BULLISH" if bull else "BEARISH", confidence, "COMPLETED",
+                             _indices_between(first, last), pts, target, stop,
+                             {"ab": round(r["ab"], 3), "bc": round(r["bc"], 3), "cd": round(cd, 3), "xd": round(xd, 3)},
+                             invalidation_price=stop)
+    return _with_lifecycle(pattern, lifecycle, candles, last, resolved)
+
+
+def _forming_state(post: Sequence[Candle], bull: bool, c: float, near: float, limit: float) -> Optional[str]:
+    """C sonrası barlar: D bekleniyor mu, fiyat bölgede mi; C aşıldıysa veya bölge geçildiyse None."""
+    if not post:
+        return AWAITING_D
+    if (max(p["high"] for p in post) > c) if bull else (min(p["low"] for p in post) < c):
+        return None
+    if (min(p["close"] for p in post) < limit) if bull else (max(p["close"] for p in post) > limit):
+        return None
+    touched = (min(p["low"] for p in post) <= near) if bull else (max(p["high"] for p in post) >= near)
+    if not touched:
+        return AWAITING_D
+    in_zone = post[-1]["low"] <= near if bull else post[-1]["high"] >= near
+    return IN_ZONE if in_zone else None
+
+
+def _forming(kind: str, pts: Dict[str, Pivot], r: Dict[str, float], scores: List[int], tf: str, tol: float,
+             min_conf: float, candles: Sequence[Candle]) -> Optional[Dict[str, Any]]:
+    spec, bull = HARMONIC_PATTERNS[kind], pts["X"]["type"] == "low"
+    x, a, c = (pts[k]["price"] for k in "XAC")
+    confidence = int(round(sum(scores) / len(scores) * _FORMING_CONFIDENCE_FACTOR))
+    c_idx, n = pts["C"]["index"], len(candles)
+    if confidence < min_conf or (n - 1 - c_idx) > _FORMING_MAX_WAIT * (c_idx - pts["A"]["index"]):
+        return None
+    band = spec["D_XA"]
+    near, ideal, far = (_d_price(kind, band[k], x, a, c) for k in ("min", "ideal", "max"))
+    limit = _d_price(kind, band["max"] + tol, x, a, c)
+    if (near >= c if bull else near <= c) or min(near, ideal, far, limit) <= 0:
+        return None
+    state = _forming_state(candles[c_idx + 1:], bull, c, near, limit)
+    if state is None:
+        return None
+    # D'nin tahmini zamanı her zaman İLERİDEDİR; geçmişe düşen tahmin bir sonraki bara çekilir
+    expected = max(n, c_idx + max(1, round((c_idx - pts["A"]["index"]) / 2)))
+    when = candles[-1]["time"] + (expected - (n - 1)) * bar_seconds(candles)
+    ghost = {"time": when, "price": ideal, "type": "low" if bull else "high", "index": expected}
+    pattern = _build_pattern(kind, spec, tf, "BULLISH" if bull else "BEARISH", confidence, "FORMING",
+                             _indices_between(pts["X"]["index"], c_idx), {**pts, "D": ghost},
+                             fib_ratios={"ab": round(r["ab"], 3), "bc": round(r["bc"], 3), "cd": 0.0, "xd": round(band["ideal"], 3)},
+                             projected={"price": round(ideal, _price_decimals(ideal)), "time": when, "index": expected},
+                             invalidation_price=limit)
+    dec = _price_decimals(ideal)
+    pattern["prz"] = {"low": round(min(near, far), dec), "high": round(max(near, far), dec)}
+    return _with_lifecycle(pattern, state, candles, None, None)
+
+
+def _with_lifecycle(pattern: Dict[str, Any], lifecycle: str, candles: Sequence[Candle],
+                    confirmed: Optional[int], resolved: Optional[int]) -> Dict[str, Any]:
+    pattern["lifecycle"] = lifecycle
+    pattern["invalidated"] = lifecycle == STOPPED
+    pattern["engine_version"] = ENGINE_VERSION
+    pattern["confirmed_at"] = candles[confirmed]["time"] if confirmed is not None else None
+    pattern["resolved_at"] = candles[resolved]["time"] if resolved is not None else None
+    return pattern
+
+
+def _dedupe_harmonics(patterns: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Aynı X ve D'yi paylaşan adaylardan (farklı tür olsa da) oranı en iyi uyan kalır."""
+    unique: List[Dict[str, Any]] = []
+    for pattern in sorted(patterns, key=lambda p: -p["confidence"]):
+        pts = pattern["points"]
+        clash = any(
+            u["direction"] == pattern["direction"] and u["status"] == pattern["status"]
+            and abs(u["points"]["X"]["index"] - pts["X"]["index"]) <= _DEDUPE_BARS
+            and abs(u["points"]["D"]["index"] - pts["D"]["index"]) <= _DEDUPE_BARS
+            for u in unique
+        )
+        if not clash:
+            unique.append(pattern)
+    return unique
+
+
+def _xabc_chains(pivots: List[Pivot], candles: Sequence[Candle]) -> List[Tuple[int, int, int, int]]:
+    legs = [_legs(pivots, candles, i) for i in range(len(pivots))]
+    chains = []
+    for xi in range(len(pivots)):
+        bull, x = pivots[xi]["type"] == "low", pivots[xi]["price"]
+        for ai in legs[xi]:
+            for bi in legs[ai]:
+                b = pivots[bi]["price"]
+                if (b <= x) if bull else (b >= x):       # B, X'i kırarsa yapı yok
                     continue
-                bp = b_point["price"]
-                # B must retrace XA without breaking X
-                if is_bull and not (xp < bp < ap):
-                    continue
-                if (not is_bull) and not (ap < bp < xp):
-                    continue
-                ab = abs(bp - ap)
-                if ab <= 1e-12:
-                    continue
-                ab_ratio = ab / xa
-
-                for ci in range(bi + 1, min(bi + 4, max_idx)):
-                    c_point = pivots[ci]
-                    if c_point["type"] == b_point["type"]:
-                        continue
-                    cp = c_point["price"]
-                    # C must move away from B in the XA direction
-                    if is_bull and cp <= bp:
-                        continue
-                    if (not is_bull) and cp >= bp:
-                        continue
-                    bc = abs(cp - bp)
-                    if bc <= 1e-12:
-                        continue
-                    bc_ratio = bc / ab
-
-                    for di in range(ci + 1, min(ci + 4, max_idx)):
-                        d_point = pivots[di]
-                        if d_point["type"] == c_point["type"]:
-                            continue
-                        dp = d_point["price"]
-                        # D must retrace/extend from C back toward/beyond X
-                        if is_bull and not (dp < cp and dp < ap):
-                            continue
-                        if (not is_bull) and not (dp > cp and dp > ap):
-                            continue
-
-                        cd = abs(dp - cp)
-                        cd_ratio = cd / bc
-                        # Standard Carney XA retracement/extension is measured FROM A: |A - D| / |A - X|
-                        ad_xa_ratio = abs(ap - dp) / xa
-                        xc = abs(cp - xp)
-                        cd_xc_ratio = abs(cp - dp) / xc if xc > 1e-12 else 0.0
-
-                        for pattern_type, definition in HARMONIC_PATTERNS.items():
-                            # Enforce structural C-vs-A rule (C must not violate A for Gartley/Bat/Butterfly/Crab)
-                            if pattern_type in _C_INSIDE_A_HARMONICS:
-                                if is_bull and cp > ap:
-                                    continue
-                                if (not is_bull) and cp < ap:
-                                    continue
-                            # Enforce structural D-vs-X rule (Gartley/Bat D must stay inside X)
-                            if pattern_type in _RETRACEMENT_HARMONICS:
-                                if is_bull and dp <= xp:
-                                    continue
-                                if (not is_bull) and dp >= xp:
-                                    continue
-
-                            if not _in_range(ab_ratio, definition["B"], fib_tolerance) or not _in_range(bc_ratio, definition["C"], fib_tolerance):
-                                continue
-
-                            # Cypher measures D as 0.786 retracement of XC; all others measure D from A vs XA
-                            effective_xd = cd_xc_ratio if pattern_type == "CYPHER" else ad_xa_ratio
-                            d_xa_ok = _in_range(effective_xd, definition["D_XA"], fib_tolerance)
-                            d_bc_ok = _in_range(cd_ratio, definition["D_BC"], fib_tolerance)
-                            # Require primary XA (or XC for Cypher) structural ratio match
-                            if not d_xa_ok:
-                                continue
-
-                            scores = [
-                                _range_score(ab_ratio, definition["B"]),
-                                _range_score(bc_ratio, definition["C"]),
-                                _range_score(effective_xd, definition["D_XA"]),
-                            ]
-                            if d_bc_ok:
-                                scores.append(_range_score(cd_ratio, definition["D_BC"]))
-                            confidence = int(round(sum(scores) / len(scores)))
-                            # Small penalty if secondary BC projection doesn't align
-                            if not d_bc_ok:
-                                confidence = max(0, confidence - 6)
-                            if confidence < min_confidence:
-                                continue
-
-                            ad_leg = abs(dp - ap)
-                            target_price = dp + ad_leg * 0.618 if is_bull else dp - ad_leg * 0.618
-                            if pattern_type in _RETRACEMENT_HARMONICS:
-                                # Structural invalidation for Gartley/Bat is just beyond X
-                                stop_loss = xp - xa * 0.05 if is_bull else xp + xa * 0.05
-                            else:
-                                # Extension harmonics (Butterfly/Crab/Shark/Cypher): stop beyond D + 10% of XA
-                                stop_loss = dp - xa * 0.10 if is_bull else dp + xa * 0.10
-
-                            patterns.append(
-                                _build_pattern(
-                                    pattern_type,
-                                    definition,
-                                    timeframe,
-                                    direction,
-                                    confidence,
-                                    "COMPLETED",
-                                    _indices_between(x_point["index"], d_point["index"]),
-                                    {"X": x_point, "A": a_point, "B": b_point, "C": c_point, "D": d_point},
-                                    target_price,
-                                    stop_loss,
-                                    {
-                                        "ab": round(ab_ratio, 3),
-                                        "bc": round(bc_ratio, 3),
-                                        "cd": round(cd_ratio, 3),
-                                        "xd": round(effective_xd, 3),
-                                    },
-                                    invalidation_price=stop_loss,
-                                )
-                            )
-
-                    # Forming pattern projection (only near the right edge of the chart)
-                    if ci >= max_idx - 6:
-                        for pattern_type, definition in HARMONIC_PATTERNS.items():
-                            if pattern_type in _C_INSIDE_A_HARMONICS:
-                                if is_bull and cp > ap:
-                                    continue
-                                if (not is_bull) and cp < ap:
-                                    continue
-                            if not _in_range(ab_ratio, definition["B"], fib_tolerance) or not _in_range(bc_ratio, definition["C"], fib_tolerance):
-                                continue
-                            confidence = int(round((_range_score(ab_ratio, definition["B"]) + _range_score(bc_ratio, definition["C"])) / 2 * 0.72))
-                            if confidence < min_confidence:
-                                continue
-                            d_xa_ideal = definition["D_XA"]["ideal"]
-                            if pattern_type == "CYPHER":
-                                xc = abs(cp - xp)
-                                projected_price = cp - xc * d_xa_ideal if is_bull else cp + xc * d_xa_ideal
-                                d_xa_limit = definition["D_XA"]["max"] + fib_tolerance
-                                invalidation_price_val = cp - xc * d_xa_limit if is_bull else cp + xc * d_xa_limit
-                            else:
-                                projected_price = ap - xa * d_xa_ideal if is_bull else ap + xa * d_xa_ideal
-                                d_xa_limit = definition["D_XA"]["max"] + fib_tolerance
-                                invalidation_price_val = ap - xa * d_xa_limit if is_bull else ap + xa * d_xa_limit
-
-                            # Skip forming patterns already invalidated by bars after C
-                            post_c = candles[c_point["index"] + 1:]
-                            if post_c:
-                                if is_bull and min(b["close"] for b in post_c) < invalidation_price_val:
-                                    continue
-                                if (not is_bull) and max(b["close"] for b in post_c) > invalidation_price_val:
-                                    continue
-
-                            duration = c_point["index"] - b_point["index"]
-                            projected_index = min(n_candles - 1, c_point["index"] + max(duration, 1))
-                            dec = _price_decimals(projected_price)
-                            synthetic_d = {
-                                "time": candles[projected_index]["time"],
-                                "price": projected_price,
-                                "high": projected_price,
-                                "low": projected_price,
-                                "type": "low" if is_bull else "high",
-                                "index": projected_index,
-                            }
-                            patterns.append(
-                                _build_pattern(
-                                    pattern_type,
-                                    definition,
-                                    timeframe,
-                                    direction,
-                                    confidence,
-                                    "FORMING",
-                                    _indices_between(x_point["index"], c_point["index"]),
-                                    {"X": x_point, "A": a_point, "B": b_point, "C": c_point, "D": synthetic_d},
-                                    None,
-                                    None,
-                                    {"ab": round(ab_ratio, 3), "bc": round(bc_ratio, 3), "cd": 0.0, "xd": round(d_xa_ideal, 3)},
-                                    {"price": round(projected_price, dec), "time": candles[projected_index]["time"]},
-                                    invalidation_price=invalidation_price_val,
-                                )
-                            )
-
-    # Rank by recency-weighted confidence (so fresh active harmonics beat ancient patterns)
-    def _rank_key(item: Dict[str, Any]) -> float:
-        d_idx = int((item.get("points") or {}).get("D", {}).get("index", 0))
-        recency_ratio = d_idx / max(1, n_candles - 1)
-        status_bonus = 6.0 if item.get("status") == "COMPLETED" else 0.0
-        return float(item["confidence"]) + recency_ratio * 14.0 + status_bonus
-
-    patterns.sort(key=_rank_key, reverse=True)
-    return _dedupe_harmonics(patterns)
+                chains.extend((xi, ai, bi, ci) for ci in legs[bi])
+    return chains
 
 
-_CLASSIC_TOL_ATR_MULT = 8.0
-_CLASSIC_TOL_BASE_PCT = 0.025
+def _detect_harmonic_patterns(candles: List[Candle], pivots: List[Pivot], timeframe: str, tol: float,
+                              min_confidence: float) -> List[Dict[str, Any]]:
+    found: List[Dict[str, Any]] = []
+    for xi, ai, bi, ci in _xabc_chains(pivots, candles):
+        base = {"X": pivots[xi], "A": pivots[ai], "B": pivots[bi], "C": pivots[ci]}
+        x, a, b, c = (base[k]["price"] for k in "XABC")
+        ratios, bull = _abc_ratios(x, a, b, c), base["X"]["type"] == "low"
+        d_points = _legs(pivots, candles, ci)
+        for kind in HARMONIC_PATTERNS:
+            scores = _abc_scores(kind, ratios, bull, a, c, tol)
+            if scores is None:
+                continue
+            args = (ratios, scores, timeframe, tol, min_confidence, candles)
+            found.extend(filter(None, (_completed(kind, {**base, "D": pivots[di]}, *args) for di in d_points)))
+            if ci >= len(pivots) - 2:                    # yalnız grafiğin sağ ucundaki C'den D beklenir
+                forming = _forming(kind, base, *args)
+                if forming:
+                    found.append(forming)
+    return _dedupe_harmonics(found)
 
 
-def _classic_tolerance_scale(candles: List[Dict[str, Any]], period: int = 14) -> float:
-    """Factor in (0.1, 1] = min(1, 8×ATR%/2.5%) from the last *period* bars' true ranges."""
-    tail = candles[-(period + 1):]
-    trs = []
-    for prev, cur in zip(tail, tail[1:]):
-        hi, lo, pc = float(cur["high"]), float(cur["low"]), float(prev["close"])
-        trs.append(max(hi - lo, abs(hi - pc), abs(lo - pc)))
-    last = float(candles[-1]["close"]) or 1e-9
-    if not trs or last <= 0:
-        return 1.0
-    atr_pct = (sum(trs) / len(trs)) / last
-    return max(0.1, min(1.0, _CLASSIC_TOL_ATR_MULT * atr_pct / _CLASSIC_TOL_BASE_PCT))
-
-
-def _detect_classic_patterns(candles: List[Dict[str, Any]], timeframe: str, min_confidence: float) -> List[Dict[str, Any]]:
-    if len(candles) < 20:
-        return []
-    # Price tolerances below were fixed % (2.5/3.5/2.0) tuned for indices/gold. On FX a 1h bar
-    # moves ~0.1%, so almost any two swing highs scored ~100% "double top" (2026-12-09 audit).
-    # Scale tolerances by the instrument's own volatility; capped at the original values so
-    # higher-volatility charts (index/gold 4h) behave exactly as before.
-    tol = _classic_tolerance_scale(candles)
-    highs: List[Dict[str, Any]] = []
-    lows: List[Dict[str, Any]] = []
-    for idx in range(2, len(candles) - 2):
-        curr = candles[idx]
-        if curr["high"] > candles[idx - 1]["high"] and curr["high"] > candles[idx - 2]["high"] and curr["high"] > candles[idx + 1]["high"] and curr["high"] > candles[idx + 2]["high"]:
-            highs.append({"time": curr["time"], "price": curr["high"], "high": curr["high"], "low": curr["low"], "type": "high", "index": idx})
-        if curr["low"] < candles[idx - 1]["low"] and curr["low"] < candles[idx - 2]["low"] and curr["low"] < candles[idx + 1]["low"] and curr["low"] < candles[idx + 2]["low"]:
-            lows.append({"time": curr["time"], "price": curr["low"], "high": curr["high"], "low": curr["low"], "type": "low", "index": idx})
-    patterns: List[Dict[str, Any]] = []
-    for idx in range(len(highs) - 1):
-        h1, h2 = highs[idx], highs[idx + 1]
-        price_diff = abs(h1["price"] - h2["price"]) / max(h1["price"], 1e-9)
-        time_dist = h2["index"] - h1["index"]
-        confidence = int(round((1 - price_diff / (0.025 * tol)) * 75 + 25)) if price_diff < (0.025 * tol) and 5 <= time_dist <= len(candles) * 0.8 else 0
-        if confidence >= min_confidence:
-            between = candles[h1["index"]:h2["index"] + 1]
-            neckline = min(item["low"] for item in between)
-            top_avg = (h1["price"] + h2["price"]) / 2
-            height = top_avg - neckline
-            patterns.append(_build_pattern("DOUBLE_TOP", CLASSIC_PATTERNS["DOUBLE_TOP"], timeframe, "BEARISH", confidence, "COMPLETED", _indices_between(h1["index"], h2["index"]), {"A": h1, "B": h2}, neckline - height, top_avg))
-    for idx in range(len(lows) - 1):
-        l1, l2 = lows[idx], lows[idx + 1]
-        price_diff = abs(l1["price"] - l2["price"]) / max(l1["price"], 1e-9)
-        time_dist = l2["index"] - l1["index"]
-        confidence = int(round((1 - price_diff / (0.025 * tol)) * 75 + 25)) if price_diff < (0.025 * tol) and 5 <= time_dist <= len(candles) * 0.8 else 0
-        if confidence >= min_confidence:
-            between = candles[l1["index"]:l2["index"] + 1]
-            neckline = max(item["high"] for item in between)
-            bottom_avg = (l1["price"] + l2["price"]) / 2
-            height = neckline - bottom_avg
-            patterns.append(_build_pattern("DOUBLE_BOTTOM", CLASSIC_PATTERNS["DOUBLE_BOTTOM"], timeframe, "BULLISH", confidence, "COMPLETED", _indices_between(l1["index"], l2["index"]), {"A": l1, "B": l2}, neckline + height, bottom_avg))
-
-    for idx in range(len(highs) - 2):
-        left_shoulder, head, right_shoulder = highs[idx], highs[idx + 1], highs[idx + 2]
-        shoulder_diff = abs(left_shoulder["price"] - right_shoulder["price"]) / max(left_shoulder["price"], 1e-9)
-        if head["price"] > left_shoulder["price"] and head["price"] > right_shoulder["price"] and shoulder_diff < (0.035 * tol):
-            confidence = int(round((1 - shoulder_diff / (0.035 * tol)) * 70 + 30))
-            if confidence >= min_confidence:
-                shoulder_avg = (left_shoulder["price"] + right_shoulder["price"]) / 2
-                head_height = head["price"] - shoulder_avg
-                patterns.append(_build_pattern("HEAD_SHOULDERS", CLASSIC_PATTERNS["HEAD_SHOULDERS"], timeframe, "BEARISH", confidence, "COMPLETED", _indices_between(left_shoulder["index"], right_shoulder["index"]), {"A": left_shoulder, "B": head, "C": right_shoulder}, shoulder_avg - head_height, head["price"]))
-
-    for idx in range(len(lows) - 2):
-        left_shoulder, head, right_shoulder = lows[idx], lows[idx + 1], lows[idx + 2]
-        shoulder_diff = abs(left_shoulder["price"] - right_shoulder["price"]) / max(left_shoulder["price"], 1e-9)
-        if head["price"] < left_shoulder["price"] and head["price"] < right_shoulder["price"] and shoulder_diff < (0.035 * tol):
-            confidence = int(round((1 - shoulder_diff / (0.035 * tol)) * 70 + 30))
-            if confidence >= min_confidence:
-                shoulder_avg = (left_shoulder["price"] + right_shoulder["price"]) / 2
-                head_depth = shoulder_avg - head["price"]
-                patterns.append(_build_pattern("INV_HEAD_SHOULDERS", CLASSIC_PATTERNS["INV_HEAD_SHOULDERS"], timeframe, "BULLISH", confidence, "COMPLETED", _indices_between(left_shoulder["index"], right_shoulder["index"]), {"A": left_shoulder, "B": head, "C": right_shoulder}, shoulder_avg + head_depth, head["price"]))
-
-    for idx in range(len(highs) - 2):
-        h1, h2, h3 = highs[idx], highs[idx + 1], highs[idx + 2]
-        avg_high = (h1["price"] + h2["price"] + h3["price"]) / 3
-        max_diff = max(abs(h1["price"] - avg_high), abs(h2["price"] - avg_high), abs(h3["price"] - avg_high)) / max(avg_high, 1e-9)
-        if max_diff < (0.02 * tol):
-            confidence = int(round((1 - max_diff / (0.02 * tol)) * 75 + 25))
-            if confidence >= min_confidence:
-                between = candles[h1["index"]:h3["index"] + 1]
-                neckline = min(item["low"] for item in between)
-                height = avg_high - neckline
-                patterns.append(_build_pattern("TRIPLE_TOP", CLASSIC_PATTERNS["TRIPLE_TOP"], timeframe, "BEARISH", confidence, "COMPLETED", _indices_between(h1["index"], h3["index"]), {"A": h1, "B": h2, "C": h3}, neckline - height, avg_high))
-
-    for idx in range(len(lows) - 2):
-        l1, l2, l3 = lows[idx], lows[idx + 1], lows[idx + 2]
-        avg_low = (l1["price"] + l2["price"] + l3["price"]) / 3
-        max_diff = max(abs(l1["price"] - avg_low), abs(l2["price"] - avg_low), abs(l3["price"] - avg_low)) / max(avg_low, 1e-9)
-        if max_diff < (0.02 * tol):
-            confidence = int(round((1 - max_diff / (0.02 * tol)) * 75 + 25))
-            if confidence >= min_confidence:
-                between = candles[l1["index"]:l3["index"] + 1]
-                neckline = max(item["high"] for item in between)
-                height = neckline - avg_low
-                patterns.append(_build_pattern("TRIPLE_BOTTOM", CLASSIC_PATTERNS["TRIPLE_BOTTOM"], timeframe, "BULLISH", confidence, "COMPLETED", _indices_between(l1["index"], l3["index"]), {"A": l1, "B": l2, "C": l3}, neckline + height, avg_low))
-
-    if len(highs) >= 2 and len(lows) >= 2:
-        recent_highs = highs[-3:]
-        recent_lows = lows[-3:]
-        if len(recent_highs) >= 2 and len(recent_lows) >= 2:
-            top_flat = abs(recent_highs[-1]["price"] - recent_highs[-2]["price"]) / max(recent_highs[0]["price"], 1e-9) < 0.018
-            bottom_rising = recent_lows[-1]["price"] > recent_lows[-2]["price"]
-            bottom_flat = abs(recent_lows[-1]["price"] - recent_lows[-2]["price"]) / max(recent_lows[0]["price"], 1e-9) < 0.018
-            top_falling = recent_highs[-1]["price"] < recent_highs[-2]["price"]
-
-            if top_flat and bottom_rising:
-                resistance = recent_highs[-1]["price"]
-                support = recent_lows[-1]["price"]
-                triangle_height = resistance - support
-                patterns.append(_build_pattern("ASCENDING_TRIANGLE", CLASSIC_PATTERNS["ASCENDING_TRIANGLE"], timeframe, "BULLISH", 65, "COMPLETED", _indices_between(min(recent_highs[-2]["index"], recent_lows[-2]["index"]), max(recent_highs[-1]["index"], recent_lows[-1]["index"])), {"A": recent_highs[-2], "B": recent_highs[-1], "C": recent_lows[-2], "D": recent_lows[-1]}, resistance + triangle_height, support))
-
-            if bottom_flat and top_falling:
-                resistance = recent_highs[-1]["price"]
-                support = recent_lows[-1]["price"]
-                triangle_height = resistance - support
-                patterns.append(_build_pattern("DESCENDING_TRIANGLE", CLASSIC_PATTERNS["DESCENDING_TRIANGLE"], timeframe, "BEARISH", 65, "COMPLETED", _indices_between(min(recent_highs[-2]["index"], recent_lows[-2]["index"]), max(recent_highs[-1]["index"], recent_lows[-1]["index"])), {"A": recent_highs[-2], "B": recent_highs[-1], "C": recent_lows[-2], "D": recent_lows[-1]}, support - triangle_height, resistance))
-
-    if len(highs) >= 3 and len(lows) >= 3:
-        recent_highs = highs[-3:]
-        recent_lows = lows[-3:]
-        highs_rising = recent_highs[2]["price"] > recent_highs[1]["price"] > recent_highs[0]["price"]
-        lows_rising = recent_lows[2]["price"] > recent_lows[1]["price"] > recent_lows[0]["price"]
-        highs_falling = recent_highs[2]["price"] < recent_highs[1]["price"] < recent_highs[0]["price"]
-        lows_falling = recent_lows[2]["price"] < recent_lows[1]["price"] < recent_lows[0]["price"]
-        converging = (recent_highs[2]["price"] - recent_lows[2]["price"]) < (recent_highs[0]["price"] - recent_lows[0]["price"])
-
-        if highs_rising and lows_rising and converging:
-            patterns.append(_build_pattern("RISING_WEDGE", CLASSIC_PATTERNS["RISING_WEDGE"], timeframe, "BEARISH", 60, "COMPLETED", _indices_between(min(recent_highs[0]["index"], recent_lows[0]["index"]), max(recent_highs[2]["index"], recent_lows[2]["index"])), {"A": recent_highs[0], "B": recent_highs[2], "C": recent_lows[0], "D": recent_lows[2]}, recent_lows[0]["price"], recent_highs[2]["price"]))
-
-        if highs_falling and lows_falling and converging:
-            patterns.append(_build_pattern("FALLING_WEDGE", CLASSIC_PATTERNS["FALLING_WEDGE"], timeframe, "BULLISH", 60, "COMPLETED", _indices_between(min(recent_highs[0]["index"], recent_lows[0]["index"]), max(recent_highs[2]["index"], recent_lows[2]["index"])), {"A": recent_highs[0], "B": recent_highs[2], "C": recent_lows[0], "D": recent_lows[2]}, recent_highs[0]["price"], recent_lows[2]["price"]))
-
-    patterns.sort(key=lambda item: item["confidence"], reverse=True)
-    return _dedupe_classics(patterns)
+def _detect_classic_patterns(candles: List[Candle], pivots: List[Pivot], timeframe: str,
+                             min_confidence: float) -> List[Dict[str, Any]]:
+    """Klasik motorun çıktısını ortak formasyon sözleşmesine çevirir."""
+    out = []
+    for item in detect_classics(candles, pivots, min_confidence):
+        shape = item["shape"]
+        confirmed = item["confirmed_index"]
+        pattern = _build_pattern(
+            shape.kind, CLASSIC_PATTERNS[shape.kind], timeframe, "BULLISH" if shape.bullish else "BEARISH",
+            item["confidence"], "COMPLETED" if confirmed is not None else "FORMING",
+            _indices_between(shape.first, shape.last), shape.points, item["target"], item["stop"])
+        pattern["breakout_level"] = round(item["breakout_level"], _price_decimals(item["breakout_level"]))
+        out.append(_with_lifecycle(pattern, item["lifecycle"], candles, confirmed, item["resolved_index"]))
+    return out
 
 
 def _summarize(patterns: List[Dict[str, Any]], timeframe: str) -> Dict[str, Any]:
@@ -622,44 +399,47 @@ def _summarize(patterns: List[Dict[str, Any]], timeframe: str) -> Dict[str, Any]
     }
 
 
+def _order_patterns(patterns: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Önce teyitli-geçerli, sonra oluşan, en sonda (en yeniden eskiye) sonuçlanmış formasyonlar."""
+    live = [p for p in patterns if p["lifecycle"] in LIVE_STATES]
+    done = [p for p in patterns if p["lifecycle"] not in LIVE_STATES]
+    live.sort(key=lambda p: (p["lifecycle"] != ACTIVE, -p["confidence"]))
+    done.sort(key=lambda p: -(p.get("resolved_at") or 0))
+    return live + done[:MAX_FINISHED_PATTERNS]
+
+
 def detect_chart_patterns_from_candles(candles: List[Dict[str, Any]], timeframe: str = "4h", options: Dict[str, Any] | None = None) -> Dict[str, Any]:
+    """Formasyonları bul. Özet ve öneri YALNIZ `lifecycle == active` olanlardan hesaplanır:
+    boynu kırılmamış, D'si gelmemiş, hedefini bulmuş ya da bozulmuş formasyon yön kanıtı değildir."""
     normalized_timeframe = _normalize_timeframe(timeframe)
     opts = {**DEFAULT_OPTIONS, **(options or {})}
     normalized = _normalize_candles(candles)
     if len(normalized) < 10:
-        return _summarize([], normalized_timeframe)
-    harmonic = _detect_harmonic_patterns(normalized, normalized_timeframe, float(opts["deviation"]), float(opts["fib_tolerance"]), float(opts["min_confidence"]))
-    classic = _detect_classic_patterns(normalized, normalized_timeframe, float(opts["min_confidence"]))
-    patterns = sorted(harmonic + classic, key=lambda item: (item.get("category") != "harmonic", -item.get("confidence", 0)))
-    last_close = normalized[-1]["close"]
-    for pattern in patterns:
-        invalidation = pattern.get("invalidation_price")
-        if invalidation is None or last_close <= 0:
-            pattern["invalidated"] = False
-            continue
-        indices = pattern.get("candle_indices") or []
-        end_idx = int(indices[-1]) if indices else len(normalized) - 1
-        post_bars = normalized[end_idx + 1:]
-        if pattern.get("direction") == "BULLISH":
-            broken_post = any(b["close"] < invalidation for b in post_bars)
-            pattern["invalidated"] = bool(last_close < invalidation or broken_post)
-        else:
-            broken_post = any(b["close"] > invalidation for b in post_bars)
-            pattern["invalidated"] = bool(last_close > invalidation or broken_post)
-    # Keep active (non-invalidated) patterns ahead of invalidated historical ones
-    patterns.sort(
-        key=lambda item: (
-            bool(item.get("invalidated")),
-            item.get("category") != "harmonic",
-            -item.get("confidence", 0),
-        )
+        return {**_summarize([], normalized_timeframe), "active_count": 0}
+    deviation = float(opts["deviation"]) if opts["deviation"] else adaptive_deviation(normalized)
+    min_confidence = float(opts["min_confidence"])
+    pivots = find_pivots(normalized, deviation)
+    patterns = _order_patterns(
+        _detect_harmonic_patterns(normalized, pivots, normalized_timeframe, float(opts["fib_tolerance"]), min_confidence)
+        + _detect_classic_patterns(normalized, pivots, normalized_timeframe, min_confidence)
     )
-    active_patterns = [p for p in patterns if not p.get("invalidated")]
-    summary = _summarize(active_patterns, normalized_timeframe)
+    active = [p for p in patterns if p["lifecycle"] == ACTIVE]
+    summary = _summarize(active, normalized_timeframe)
     summary["patterns"] = patterns
-    summary["active_count"] = len(active_patterns)
+    summary["active_count"] = len(active)
+    summary["engine_version"] = ENGINE_VERSION
     summary["timestamp"] = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
     return summary
+
+
+def drop_running_bar(candles: List[Dict[str, Any]], now: float | None = None) -> List[Dict[str, Any]]:
+    """Koşan mumu ele: kapanmamış barın `close`u anlık fiyattır, kırılım/stop teyidi sayılamaz."""
+    normalized = _normalize_candles(candles)
+    if len(normalized) < 2:
+        return candles
+    now = datetime.now(timezone.utc).timestamp() if now is None else now
+    cutoff = now - bar_seconds(normalized)
+    return [bar for bar in normalized if bar["time"] <= cutoff]
 
 
 async def detect_chart_patterns(symbol: str, timeframe: str = "4h", limit: int = 260, options: Dict[str, Any] | None = None) -> Dict[str, Any]:
@@ -668,7 +448,7 @@ async def detect_chart_patterns(symbol: str, timeframe: str = "4h", limit: int =
     normalized_timeframe = _normalize_timeframe(timeframe)
     try:
         candles = await fetch_ohlc_data(symbol, timeframe=normalized_timeframe, limit=limit)
-        result = detect_chart_patterns_from_candles(candles or [], normalized_timeframe, options)
+        result = detect_chart_patterns_from_candles(drop_running_bar(candles or []), normalized_timeframe, options)
         result["symbol"] = symbol
         return result
     except Exception as exc:
@@ -683,7 +463,7 @@ async def get_pattern_adjustment(symbol: str, timeframe: str = "4h") -> Dict[str
     result = await detect_chart_patterns(symbol, timeframe=timeframe)
     return {
         "has_patterns": result.get("has_patterns", False),
-        "patterns": result.get("patterns", []),
+        "patterns": [p for p in result.get("patterns", []) if p.get("lifecycle") == ACTIVE],
         "bullish_count": result.get("bullish_count", 0),
         "bearish_count": result.get("bearish_count", 0),
         "neutral_count": result.get("neutral_count", 0),

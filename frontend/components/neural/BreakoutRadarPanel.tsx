@@ -38,15 +38,20 @@ interface LevelsSnapshot {
   channel?: { upper: number; lower: number; slope_atr_per_bar: number; r2: number };
 }
 
+/** Dedektörün etiketlediği iki-hedef yarışı: giriş = kırılım barının kapanışı, oranlar sembole özel. */
+interface Race { entry: number; atr: number; target: number; stop: number; tp_atr: number; sl_atr: number; state: string }
+
 interface SideForecast {
   level_kind: string;
   level_price: number;
-  distance_points: number | null;
-  distance_atr: number | null;
-  distance_pct: number | null;
-  breakout_score: number | null;
-  fake_probability: number;
-  genuine_probability: number;
+  /** Fiyat bu sınırı zaten geçti; tahmin alanları gelmez. */
+  already_beyond?: boolean;
+  distance_points?: number | null;
+  distance_atr?: number | null;
+  distance_pct?: number | null;
+  breakout_score?: number | null;
+  fake_probability?: number;
+  genuine_probability?: number;
 }
 
 interface Candle { o: number; h: number; l: number; c: number }
@@ -80,9 +85,19 @@ interface Assessment {
   confirmation?: Confirmation;
   matched_rules?: { rule: string; pooled_fake_rate: number }[];
   base_fake_rate?: number;
+  race?: Race;
+  /** false → dedektör bu sembolde %70/%70 çıtasını geçmedi. */
+  detector_verified?: boolean;
+  note?: string;
 }
 
+/** Yalnız önünde kırılacak bir sınır olan taraf tahmin taşır. */
+const openSide = (fc?: SideForecast | null): SideForecast | null => (fc && !fc.already_beyond ? fc : null);
+
 const POLL_MS = 45_000;
+
+/** Ölçülmüş isabet varsa yazılır; yoksa yüzde uydurulmaz. */
+const oosText = (c?: { precision: number }) => (c ? ` · OOS %${Math.round(c.precision)}` : "");
 
 // ── Işıltılı yarım-daire gösterge (1-100) ──────────────────────────────────
 
@@ -152,6 +167,7 @@ function CandleRadarChart({ data }: { data: Assessment }) {
   const candles = data.candles ?? [];
   const lv = data.levels!;
   const bo = data.status === "assessed" ? data.breakout : undefined;
+  const race = bo ? data.race : undefined;
   const W = 360, H = 252, PADL = 8, PADR = 58, PADT = 12, PADB = 12;
   const plotW = W - PADL - PADR, plotH = H - PADT - PADB;
 
@@ -160,12 +176,16 @@ function CandleRadarChart({ data }: { data: Assessment }) {
     candles.forEach((k) => { ps.push(k.h, k.l); });
     if (lv.resistance) ps.push(lv.resistance.price);
     if (lv.support) ps.push(lv.support.price);
-    if (lv.channel) ps.push(lv.channel.upper, lv.channel.lower);
-    if (bo) ps.push(bo.level_price + lv.atr, bo.level_price - lv.atr);
+    if (lv.channel) {
+      const drift = lv.channel.slope_atr_per_bar * lv.atr * Math.max(0, candles.length - 1);
+      ps.push(lv.channel.upper, lv.channel.lower, lv.channel.upper - drift, lv.channel.lower - drift);
+    }
+    if (bo) ps.push(bo.level_price);
+    if (bo && race) ps.push(race.target, race.stop);
     const lo = Math.min(...ps), hi = Math.max(...ps);
     const pad = (hi - lo) * 0.06 || 1;
     return { lo: lo - pad, hi: hi + pad };
-  }, [candles, lv, bo]);
+  }, [candles, lv, bo, race]);
 
   const y = (p: number) => PADT + (1 - (p - dom.lo) / (dom.hi - dom.lo)) * plotH;
   const n = Math.max(candles.length, 1);
@@ -179,6 +199,9 @@ function CandleRadarChart({ data }: { data: Assessment }) {
   const boIdx = bo ? candles.length - 1 - (bo.bar_offset_from_end ?? bo.bars_ago) : -1;
 
   // Seviye çizgisi çizici
+  /** Canlı fiyat etiketinin (16 px) altında kalacak seviye rakamı yazılmaz. */
+  const underPriceTag = (p: number) => Math.abs(y(p) - lastY) < 11;
+
   const LevelLine = ({ p, color, dash, label, broken, glowId }: {
     p: number; color: string; dash?: string; label: string; broken?: boolean; glowId: string;
   }) => (
@@ -190,14 +213,20 @@ function CandleRadarChart({ data }: { data: Assessment }) {
         fontFamily="ui-monospace,monospace" fontWeight={broken ? 700 : 400}>
         {broken ? "⚡ " : ""}{label}
       </text>
-      <text x={W - 4} y={y(p) + 2.5} fontSize="8" fill={color} textAnchor="end"
-        fontFamily="ui-monospace,monospace">{fmt(p)}</text>
+      {!underPriceTag(p) && <text x={W - 4} y={y(p) + 2.5} fontSize="8" fill={color} textAnchor="end"
+        fontFamily="ui-monospace,monospace">{fmt(p)}</text>}
     </g>
   );
 
   const dirUp = bo?.direction === "up";
-  const tpPrice = bo ? bo.level_price + (dirUp ? 1 : -1) * lv.atr : null;
-  const slPrice = bo ? bo.level_price - (dirUp ? 1 : -1) * lv.atr : null;
+  const tpPrice = race?.target ?? null;
+  const slPrice = race?.stop ?? null;
+
+  // Kanal eğimlidir: sınırlar SON bardaki değerlerdir, geriye doğru eğimle uzatılır
+  const channelLine = (edge: number) => {
+    const slope = (lv.channel?.slope_atr_per_bar ?? 0) * lv.atr;
+    return { x1: x(0), y1: y(edge - slope * (n - 1)), x2: x(n - 1), y2: y(edge) };
+  };
 
   // Kırılan seviye işareti FİYAT eşleşmesiyle konur (2026-07-20 denetim fix'i:
   // yalnız kind eşleşmesi, güncel en-yakın seviyeyi yanlışlıkla ⚡'liyordu —
@@ -237,20 +266,28 @@ function CandleRadarChart({ data }: { data: Assessment }) {
         {/* kanal bandı */}
         {lv.channel && (
           <g>
-            <rect x={PADL} width={plotW + 4} y={Math.min(y(lv.channel.upper), y(lv.channel.lower))}
-              height={Math.abs(y(lv.channel.lower) - y(lv.channel.upper))}
-              fill="#818cf8" fillOpacity="0.05" />
-            <LevelLine p={lv.channel.upper} color="#818cf8" dash="5 4"
-              label={L("KANAL ÜSTÜ", "CHAN TOP")} glowId="brp-glow"
-              broken={isBrokenAt(lv.channel.upper)} />
-            <LevelLine p={lv.channel.lower} color="#818cf8" dash="5 4"
-              label={L("KANAL ALTI", "CHAN BOT")} glowId="brp-glow"
-              broken={isBrokenAt(lv.channel.lower)} />
+            {(() => {
+              const up = channelLine(lv.channel.upper), low = channelLine(lv.channel.lower);
+              return <polygon fill="#818cf8" fillOpacity="0.06"
+                points={`${up.x1},${up.y1} ${up.x2},${up.y2} ${low.x2},${low.y2} ${low.x1},${low.y1}`} />;
+            })()}
+            {([[lv.channel.upper, L("KANAL ÜSTÜ", "CHAN TOP")], [lv.channel.lower, L("KANAL ALTI", "CHAN BOT")]] as [number, string][]).map(([edge, label]) => {
+              const ln = channelLine(edge);
+              return (
+                <g key={label}>
+                  <line {...ln} stroke="#818cf8" strokeWidth={isBrokenAt(edge) ? 2.2 : 1.1} strokeDasharray="5 4" />
+                  <text x={ln.x2 - 2} y={ln.y2 - 3.5} fontSize="7.5" fill="#818cf8" textAnchor="end" letterSpacing="1.2"
+                    fontFamily="ui-monospace,monospace">{label}</text>
+                  {!underPriceTag(edge) && <text x={W - 4} y={ln.y2 + 2.5} fontSize="8" fill="#818cf8" textAnchor="end"
+                    fontFamily="ui-monospace,monospace">{fmt(edge)}</text>}
+                </g>
+              );
+            })}
           </g>
         )}
 
-        {/* canlı kırılımda: KIRILAN SEVİYE (amber) + ±1 ATR hedef/stop bölgeleri */}
-        {bo && tpPrice !== null && slPrice !== null && (
+        {/* canlı kırılımda: KIRILAN SEVİYE (amber) */}
+        {bo && (
           <g>
             <line x1={PADL} x2={W - PADR + 4} y1={y(bo.level_price)} y2={y(bo.level_price)}
               stroke="#fbbf24" strokeWidth="1.8" filter="url(#brp-glow)" />
@@ -260,12 +297,18 @@ function CandleRadarChart({ data }: { data: Assessment }) {
             </text>
             <text x={W - 4} y={y(bo.level_price) + 2.5} fontSize="8" fill="#fbbf24"
               textAnchor="end" fontFamily="ui-monospace,monospace">{fmt(bo.level_price)}</text>
+          </g>
+        )}
+
+        {/* yarış: kırılım barının kapanışından hedef/stop (dedektörün etiketiyle aynı) */}
+        {race && tpPrice !== null && slPrice !== null && (
+          <g>
             <rect x={PADL} width={plotW + 4}
-              y={Math.min(y(tpPrice), y(bo.level_price))}
-              height={Math.abs(y(tpPrice) - y(bo.level_price))} fill="url(#brp-tp)" />
+              y={Math.min(y(tpPrice), y(race.entry))}
+              height={Math.abs(y(tpPrice) - y(race.entry))} fill="url(#brp-tp)" />
             <rect x={PADL} width={plotW + 4}
-              y={Math.min(y(slPrice), y(bo.level_price))}
-              height={Math.abs(y(slPrice) - y(bo.level_price))} fill="url(#brp-sl)" />
+              y={Math.min(y(slPrice), y(race.entry))}
+              height={Math.abs(y(slPrice) - y(race.entry))} fill="url(#brp-sl)" />
             <line x1={PADL} x2={W - PADR + 4} y1={y(tpPrice)} y2={y(tpPrice)}
               stroke="#34d399" strokeWidth="1.2" strokeDasharray="2 3" strokeOpacity="0.9" />
             <text x={W - 4} y={y(tpPrice) + 2.5} fontSize="7.5" fill="#34d399" textAnchor="end"
@@ -333,7 +376,7 @@ function CandleRadarChart({ data }: { data: Assessment }) {
         <span><span className="text-emerald-300">──</span> {L("DESTEK", "SUPPORT")}</span>
         <span><span className="text-indigo-300">┅┅</span> {L("KANAL", "CHANNEL")}</span>
         {bo && <span><span className="text-amber-300">⚡</span> {L("KIRILIM MUMU", "BREAKOUT BAR")}</span>}
-        {bo && <span>{L("bantlar: ±1 ATR yarış hedefleri", "bands: ±1 ATR race targets")}</span>}
+        {race && <span>{L(`yarış: kapanıştan +${race.tp_atr} / −${race.sl_atr} ATR`, `race: +${race.tp_atr} / −${race.sl_atr} ATR from close`)}</span>}
       </div>
     </div>
   );
@@ -350,11 +393,21 @@ function DistanceRow({ side, fc }: { side: "up" | "down"; fc: SideForecast }) {
   const kindLabel = fc.level_kind.startsWith("channel")
     ? (side === "up" ? L("KANAL ÜSTÜ", "CHANNEL TOP") : L("KANAL ALTI", "CHANNEL BOT"))
     : side === "up" ? L("DİRENÇ", "RESISTANCE") : L("DESTEK", "SUPPORT");
+  if (fc.already_beyond) {
+    return (
+      <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] px-3 py-2.5 font-mono text-[9px] text-gray-400">
+        <span className="tracking-[0.18em]" style={{ color }}>
+          {side === "up" ? "▲" : "▼"} {kindLabel} {fc.level_price.toLocaleString(undefined, { maximumFractionDigits: fc.level_price > 500 ? 1 : 2 })}
+        </span>
+        <span className="ml-2">{L("Fiyat bu sınırı zaten geçti; tahmin üretilmez.", "Price is already beyond this boundary; no forecast.")}</span>
+      </div>
+    );
+  }
   return (
     <div className={`rounded-xl border px-3 py-2.5 ${near ? "border-amber-400/40 bg-amber-400/[0.05]" : "border-white/[0.06] bg-white/[0.02]"}`}>
       <div className="flex items-center justify-between gap-2">
         <span className="font-mono text-[9px] tracking-[0.18em]" style={{ color }}>
-          {side === "up" ? "▲" : "▼"} {kindLabel} {fc.level_price.toLocaleString(undefined, { maximumFractionDigits: 1 })}
+          {side === "up" ? "▲" : "▼"} {kindLabel} {fc.level_price.toLocaleString(undefined, { maximumFractionDigits: fc.level_price > 500 ? 1 : 2 })}
         </span>
         {near && (
           <motion.span animate={{ opacity: [1, 0.35, 1] }} transition={{ repeat: Infinity, duration: 1.1 }}
@@ -369,12 +422,12 @@ function DistanceRow({ side, fc }: { side: "up" | "down"; fc: SideForecast }) {
             initial={{ width: 0 }} animate={{ width: `${closeness}%` }} transition={{ duration: 0.9 }} />
         </div>
         <span className="shrink-0 font-mono text-[9px] text-gray-400">
-          {Math.abs(fc.distance_points ?? 0).toLocaleString(undefined, { maximumFractionDigits: 1 })}p · {distAtr.toFixed(2)} ATR · %{Math.abs(fc.distance_pct ?? 0).toFixed(2)}
+          {Math.abs(fc.distance_points ?? 0).toLocaleString(undefined, { maximumFractionDigits: fc.level_price > 500 ? 1 : 2 })}p · {distAtr.toFixed(2)} ATR · %{Math.abs(fc.distance_pct ?? 0).toFixed(2)}
         </span>
       </div>
       <div className="mt-1.5 flex items-center gap-3 font-mono text-[9px]">
-        <span className="text-emerald-300">{L("GERÇEK", "GENUINE")} {Math.round(fc.genuine_probability)}</span>
-        <span className="text-red-300">{L("SAHTE", "FAKE")} {Math.round(fc.fake_probability)}</span>
+        <span className="text-emerald-300">{L("GERÇEK", "GENUINE")} {Math.round(fc.genuine_probability ?? 0)}</span>
+        <span className="text-red-300">{L("SAHTE", "FAKE")} {100 - Math.round(fc.genuine_probability ?? 0)}</span>
         {typeof fc.breakout_score === "number" && (
           <span className="text-gray-500">{L("skor", "score")} {fc.breakout_score > 0 ? `+${fc.breakout_score}` : fc.breakout_score}</span>
         )}
@@ -412,7 +465,7 @@ export default function BreakoutRadarPanel({ symbol }: { symbol: string }) {
   const live = data?.status === "assessed";
   const armedSide: "up" | "down" = useMemo(() => {
     if (live && data?.breakout) return data.breakout.direction;
-    const up = data?.pre_forecast?.up, dn = data?.pre_forecast?.down;
+    const up = openSide(data?.pre_forecast?.up), dn = openSide(data?.pre_forecast?.down);
     if (up && dn) return Math.abs(up.distance_atr ?? 9) <= Math.abs(dn.distance_atr ?? 9) ? "up" : "down";
     return up ? "up" : "down";
   }, [data, live]);
@@ -441,7 +494,7 @@ export default function BreakoutRadarPanel({ symbol }: { symbol: string }) {
   const fc = live
     ? { genuine: data.genuine_probability ?? (100 - (data.fake_probability ?? 66)), fake: data.fake_probability ?? 66 }
     : (() => {
-        const side = data.pre_forecast?.[armedSide];
+        const side = openSide(data.pre_forecast?.[armedSide]);
         return { genuine: side?.genuine_probability ?? 100 - (data.base_fake_rate ?? 66), fake: side?.fake_probability ?? data.base_fake_rate ?? 66 };
       })();
 
@@ -503,16 +556,16 @@ export default function BreakoutRadarPanel({ symbol }: { symbol: string }) {
               <span className="rounded-full border border-red-400/40 bg-red-400/[0.1] px-2.5 py-0.5 font-mono text-[9px] font-bold text-red-300">
                 {data.detector.stage === "resolved_observed"
                   ? "📉 " + L("SONUÇLANDI: SAHTE ÇIKTI (gözlem)", "RESOLVED: WAS FAKE (observed)")
-                  : "🤖 " + L(`AI ${data.detector.stage === "wave_k2" ? "DALGA" : "DEDEKTÖR"}: SAHTE — OOS %${Math.round(data.detector.oos?.fake_call?.precision ?? 70)} isabet`,
-                        `AI ${data.detector.stage === "wave_k2" ? "WAVE" : "DETECTOR"}: FAKE — ${Math.round(data.detector.oos?.fake_call?.precision ?? 70)}% OOS`)}
+                  : "🤖 " + L(`AI ${data.detector.stage === "wave_k2" ? "DALGA" : "DEDEKTÖR"}: SAHTE${oosText(data.detector.oos?.fake_call)}`,
+                        `AI ${data.detector.stage === "wave_k2" ? "WAVE" : "DETECTOR"}: FAKE${oosText(data.detector.oos?.fake_call)}`)}
               </span>
             )}
             {data.detector?.call === "genuine" && (
               <span className="rounded-full border border-emerald-400/40 bg-emerald-400/[0.1] px-2.5 py-0.5 font-mono text-[9px] font-bold text-emerald-300">
                 {data.detector.stage === "resolved_observed"
                   ? "📈 " + L("SONUÇLANDI: GERÇEK ÇIKTI (gözlem)", "RESOLVED: WAS GENUINE (observed)")
-                  : "🤖 " + L(`AI ${data.detector.stage === "wave_k2" ? "DALGA" : "DEDEKTÖR"}: GERÇEK — OOS %${Math.round(data.detector.oos?.genuine_call?.precision ?? 83)} isabet`,
-                        `AI ${data.detector.stage === "wave_k2" ? "WAVE" : "DETECTOR"}: GENUINE — ${Math.round(data.detector.oos?.genuine_call?.precision ?? 83)}% OOS`)}
+                  : "🤖 " + L(`AI ${data.detector.stage === "wave_k2" ? "DALGA" : "DEDEKTÖR"}: GERÇEK${oosText(data.detector.oos?.genuine_call)}`,
+                        `AI ${data.detector.stage === "wave_k2" ? "WAVE" : "DETECTOR"}: GENUINE${oosText(data.detector.oos?.genuine_call)}`)}
               </span>
             )}
             {data.detector?.call === "abstain" && (
@@ -529,6 +582,12 @@ export default function BreakoutRadarPanel({ symbol }: { symbol: string }) {
             )}
           </div>
         </div>
+      )}
+
+      {data.detector_verified === false && (
+        <p className="rounded-xl border border-amber-400/25 bg-amber-400/[0.05] px-3 py-2 text-[12px] text-amber-200/90">
+          {L("Zayıf kanıt: dedektör bu sembolde bağımsız dönemde %70 isabet çıtasını geçmedi.", "Weak evidence: the detector missed the 70% out-of-sample bar on this symbol.")}
+        </p>
       )}
 
       {/* ikiz göstergeler */}

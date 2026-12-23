@@ -4,7 +4,7 @@
  * SignalHistoryChart — the Active Signal panel reborn as a chart.
  * Candles + a glowing "signal wave" ribbon that follows price and is
  * tinted by what the system voted on each stretch of candles:
- * BUY = green, SELL = red, neutral = gray. Segment boundaries carry
+ * BUY = green, SELL = red, no signal / tie = gray, history not loaded = dim. Segment boundaries carry
  * entry arrows; the active (last) segment draws entry / TP / SL lines.
  * Draws only what it is given: real candles and recorded signals.
  */
@@ -12,8 +12,9 @@
 import { useMemo } from "react";
 import { motion } from "framer-motion";
 import { useNeuralLocale } from "./i18n";
+import type { MapDir } from "@/lib/market/signalMap";
 
-export type WaveDir = "BUY" | "SELL" | "HOLD";
+export type WaveDir = MapDir;
 export interface WaveCandle { o: number; h: number; l: number; c: number; label?: string }
 export interface WaveSegment { from: number; to: number; dir: WaveDir }
 export interface ActiveOverlay { dir: WaveDir; entry: number; tps: number[]; sl: number }
@@ -22,6 +23,7 @@ const DIR_RGB: Record<WaveDir, string> = {
   BUY: "52, 211, 153",
   SELL: "248, 113, 113",
   HOLD: "148, 163, 184",
+  UNKNOWN: "71, 85, 105",
 };
 
 export default function SignalHistoryChart({
@@ -87,7 +89,9 @@ export default function SignalHistoryChart({
   const fmt = (p: number) =>
     p >= 1000 ? p.toLocaleString("en-US", { maximumFractionDigits: 0 }) : p.toFixed(2);
 
-  const dirWord = (d: WaveDir) => (d === "HOLD" ? L("NÖTR", "NEUTRAL") : d);
+  const dirWord = (d: WaveDir) =>
+    d === "HOLD" ? L("SİNYAL YOK / EŞİT", "NO SIGNAL / TIE") : d === "UNKNOWN" ? L("GEÇMİŞ YÜKLENMEDİ", "HISTORY NOT LOADED") : d;
+  const shownDirs: WaveDir[] = segments.some((s) => s.dir === "UNKNOWN") ? ["BUY", "SELL", "HOLD", "UNKNOWN"] : ["BUY", "SELL", "HOLD"];
   const lastClose = candles[candles.length - 1].c;
   const lastSeg = segments[segments.length - 1];
 
@@ -95,7 +99,7 @@ export default function SignalHistoryChart({
     <div>
       {/* legend */}
       <div className="mb-3 flex flex-wrap items-center gap-2">
-        {(["BUY", "SELL", "HOLD"] as WaveDir[]).map((d) => (
+        {shownDirs.map((d) => (
           <span
             key={d}
             className="flex items-center gap-1.5 rounded-full border border-white/[0.07] bg-white/[0.02] px-2.5 py-1 font-mono text-[9px] tracking-[0.2em] text-gray-400"
@@ -112,7 +116,7 @@ export default function SignalHistoryChart({
       <div className="rounded-xl border border-white/[0.06] bg-black/40 p-2">
         <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto" role="img" aria-label={L("Sinyal geçmişi grafiği", "Signal history chart")}>
           <defs>
-            {(["BUY", "SELL", "HOLD"] as WaveDir[]).map((d) => (
+            {(Object.keys(DIR_RGB) as WaveDir[]).map((d) => (
               <linearGradient key={d} id={`wave-${d}`} x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stopColor={`rgba(${DIR_RGB[d]}, 0.30)`} />
                 <stop offset="100%" stopColor={`rgba(${DIR_RGB[d]}, 0)`} />
@@ -147,7 +151,7 @@ export default function SignalHistoryChart({
                 </rect>
                 {si > 0 && <line x1={x0} x2={x0} y1={PAD_T} y2={H - PAD_B} stroke="rgba(148,163,184,0.12)" strokeDasharray="2 4" strokeWidth="1" />}
                 {/* direction arrow at segment start */}
-                {s.dir !== "HOLD" && (
+                {(s.dir === "BUY" || s.dir === "SELL") && (
                   <motion.text
                     x={toX(s.from)}
                     y={s.dir === "BUY" ? toY(candles[Math.max(0, s.from)].l) + 14 : toY(candles[Math.max(0, s.from)].h) - 8}
@@ -267,8 +271,8 @@ export default function SignalHistoryChart({
       <p className="mt-3 text-[13px] leading-relaxed font-light text-gray-400">
         <span className="mr-1.5 text-cyan-500/70">◆</span>
         {L(
-          "Renkli dalga, sistemin o mumlar boyunca hangi yönde sinyal verdiğini gösterir — yeşil BUY, kırmızı SELL, gri nötr/bekleme. Kesikli çizgiler aktif sinyalin giriş, hedef ve stop seviyeleri.",
-          "The colored wave shows which direction the system was signalling across those candles — green BUY, red SELL, gray neutral. Dashed lines are the active signal's entry, targets and stop."
+          "Her mumun rengi, o saat içinde yazılan sinyallerin çoğunluğudur: yeşil BUY, kırmızı SELL, gri sinyal yok ya da eşit. Eski sinyal sonraki saatlere taşınmaz. Kesikli çizgiler aktif sinyalin giriş, hedef ve stop seviyeleri.",
+          "Each candle is colored by the majority of signals logged within that hour: green BUY, red SELL, gray none or tied. Old signals are not carried forward. Dashed lines are the active signal's entry, targets and stop."
         )}
       </p>
     </div>

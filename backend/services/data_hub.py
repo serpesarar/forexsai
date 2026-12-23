@@ -50,6 +50,7 @@ import httpx
 import numpy as np
 
 from config import settings
+from services.daily_bars import merge_daily
 
 logger = logging.getLogger(__name__)
 
@@ -1130,7 +1131,7 @@ async def _pump_cycle():
             if candles:
                 with _lock:
                     existing = (_candles_eod.get(symbol) or {}).get("candles", [])
-                    merged = _merge_candles(existing, candles, FULL_SEED_LIMIT_EOD)
+                    merged = merge_daily(existing, candles, FULL_SEED_LIMIT_EOD)
                     _candles_eod[symbol] = {"candles": merged, "timestamp": now_ts, "source": "upstream_poll"}
                 _mark_fetched(f"eod:{symbol}")
                 _persist_async(symbol, "eod", merged if is_seed else candles, "upstream_poll")
@@ -1158,7 +1159,7 @@ async def _pump_cycle():
 def _load_from_persistent_cache():
     """Load historical candles from Supabase into memory on startup."""
     try:
-        from services.candle_cache_store import load_candles
+        from services.candle_cache_store import load_candles, load_daily_candles
     except Exception as e:
         logger.warning(f"Candle cache store not available: {e}")
         return
@@ -1229,7 +1230,7 @@ def _load_from_persistent_cache():
             logger.info(f"[DataHub] Skipping 1h cache load for {symbol} (derived from 30m in {get_market_data_source()} mode)")
 
         # ── EOD candles ──────────────────────────────────────────────────────────
-        cached_eod_raw = load_candles(symbol, "eod", limit=FULL_SEED_LIMIT_EOD)
+        cached_eod_raw = load_daily_candles(symbol, limit=FULL_SEED_LIMIT_EOD)
         cached_eod: Optional[List[Dict]] = None
         if cached_eod_raw:
             age_eod = _get_latest_candle_age_hours(cached_eod_raw)
@@ -1816,7 +1817,10 @@ async def ingest_candles(
 
     with _lock:
         existing = (store.get(canonical_symbol) or {}).get("candles", [])
-        merged = _merge_candles(existing, normalized_candles, candle_limit, interval_ms=_tf_interval_ms(tf))
+        if tf == _EOD_TIMEFRAME:
+            merged = merge_daily(existing, normalized_candles, candle_limit)
+        else:
+            merged = _merge_candles(existing, normalized_candles, candle_limit, interval_ms=_tf_interval_ms(tf))
         store[canonical_symbol] = {"candles": merged, "timestamp": now_ts, "source": source}
 
         if tf == "1m":

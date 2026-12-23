@@ -451,6 +451,7 @@ def _run_patterns_on_candles(
         return {"harmonic": None, "classic": None, "total_detected": 0}
     try:
         from services.harmonic_pattern_service import detect_chart_patterns_from_candles
+        from services.pattern_geometry import LIVE_STATES
 
         deviation = compute_volatility_harmonic_deviation(candles, atr)
         res = detect_chart_patterns_from_candles(
@@ -463,7 +464,7 @@ def _run_patterns_on_candles(
         best_harmonic = None
         best_classic = None
         for p in patterns:
-            if p.get("invalidated"):
+            if p.get("lifecycle") not in LIVE_STATES:
                 continue
             cat = str(p.get("category", "")).lower()
             if cat == "harmonic" and best_harmonic is None:

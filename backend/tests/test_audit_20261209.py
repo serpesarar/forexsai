@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from routers.aether_studio_router import _previous_daily_close
 from services.aether_symbol_registry import resolve_symbol_profile
-from services.harmonic_pattern_service import _classic_tolerance_scale
+from services.pattern_geometry import adaptive_deviation
 
 DAY = 86_400_000
 
@@ -29,5 +29,6 @@ def _bars(step_pct: float, n: int = 20) -> list:
 
 
 def test_classic_tolerance_scales_with_volatility() -> None:
-    assert _classic_tolerance_scale(_bars(0.005)) == 1.0      # index-like: unchanged
-    assert _classic_tolerance_scale(_bars(0.0004)) < 0.3      # FX-like: much tighter
+    index_like, fx_like = adaptive_deviation(_bars(0.005)), adaptive_deviation(_bars(0.0004))
+    assert 0.02 < index_like < 0.03
+    assert fx_like < index_like / 5                            # FX-like: much tighter

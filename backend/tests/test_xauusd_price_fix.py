@@ -2,6 +2,7 @@
 XAUUSD Price Fetch Fix Test
 Tests the "NA" string handling and previousClose fallback
 """
+from pathlib import Path
 import pytest
 
 
@@ -89,7 +90,7 @@ def test_na_string_handling():
 def test_xauusd_pip_calculation_with_real_price():
     """Test XAUUSD profit calculation with actual price"""
     import sys
-    sys.path.insert(0, "/Users/melihcanodacioglu/Desktop/panel/backend")
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
     from services.target_config import pips_from_price_change
 
     # XAUUSD at ~5163, entry at 5160
@@ -106,7 +107,7 @@ def test_xauusd_pip_calculation_with_real_price():
 def test_highest_profit_update_logic():
     """Test that highest_profit_pips is calculated correctly"""
     import sys
-    sys.path.insert(0, "/Users/melihcanodacioglu/Desktop/panel/backend")
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
     from services.target_config import pips_from_price_change
 
     # Simulate lifecycle logic

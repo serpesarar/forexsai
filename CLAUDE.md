@@ -391,6 +391,7 @@ TRANSITION:         ml=0.40, pulse1=0.20, pulse2=0.25, pulse3=0.15, emel=0.25, s
 | Endpoint | Açıklama |
 |----------|----------|
 | `GET /api/learning/dashboard` | Tüm model stats |
+| `GET /api/learning/signal-map?symbol=&hours=168` | Saatlik AL/SAT sayısı (panel Sinyal Haritası; ters modeller hariç; `covered_from` öncesi bilinmiyor) |
 | `GET /api/learning/model-performance/{model}` | Model detay analizi |
 | `GET /api/learning/smc-performance` | SMC performansı |
 | `GET /api/whale/dashboard` | Whale Tracker |
@@ -410,6 +411,11 @@ TRANSITION:         ml=0.40, pulse1=0.20, pulse2=0.25, pulse3=0.15, emel=0.25, s
 - **Yön üretmez, bilinçli:** HB-01'de AI yön etiketi 0/28, 5 dk'ya kadar hız farkı anlamsız (Defter §2.24). Haber sinyal kapısına bağlanmadı.
 - **Truth Social:** açık uç 429/403 verebilir; tarayıcı taklidiyle koruma aşılmaz, yedek `trumpstruth_rss`, kurumsal seçenek Truth API.
 - Anahtar gelince kendiliğinden açılır: `FINNHUB_API_KEY`, `ALPACA_API_KEY`+`ALPACA_SECRET_KEY`, `BENZINGA_API_KEY` (canlı bağlantıları henüz doğrulanmadı).
+
+### Grafik Araçları Kuralları (2026-12-23)
+- **Formasyon motoru v2** (`harmonic_pattern_service` + `classic_pattern_engine` + `pattern_geometry`): her formasyon `lifecycle` taşır (`active, awaiting_breakout, awaiting_d, in_zone, target_hit, stopped, expired`). Klasik şekil boyun KAPANIŞLA kırılmadan tamamlanmaz; koşan mum teyit sayılmaz. Sinyal/özet yalnız `active` okur. `confidence` = geometri uyumu, başarı olasılığı değil. Gölge karnede yeni dönem: `engine_version=2`.
+- **SMC yapısı** (`StructureDetector`): BOS/CHoCH kapanışla, zaman sırasıyla. **Günlük mum**: `daily_bars.merge_daily` gün başına tek bar; `candle_cache` `1d/eod` satırlarını doğrudan okuma, `load_daily_candles` kullan.
+- **Kırılım Radarı**: grafik `race` alanını çizer (dedektörün girişi/ATR'si/oranları); `pre_forecast.<yön>.already_beyond` olan tarafta tahmin yoktur.
 
 ### Fakeout Radar — Sahte Kırılım (2026-07-16/17, 4 sembol)
 **ÇOK-SEMBOL (2026-07-17):** aynı lab protokolü DAX/XAU/USOIL'e koşuldu; 4 sembolün 4'ü OOS %70/%70+ geçti (hepsi 5m + LGBM + karar kırılımdan +1 bar sonra):

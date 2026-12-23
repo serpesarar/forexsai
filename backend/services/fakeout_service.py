@@ -571,6 +571,25 @@ def _tail_candles(df: pd.DataFrame, n: int = 48) -> List[dict]:
             for r in t.itertuples()]
 
 
+def _race_view(df: pd.DataFrame, bo: dict, payload: dict) -> Dict[str, Any]:
+    """Panelin çizeceği yarış çizgileri: dedektörün etiketiyle AYNI giriş, ATR ve sembole özel oranlar."""
+    cfg = payload.get("detector") or {}
+    idx, dirn = int(bo["idx"]), 1 if bo["direction"] in (1, "up") else -1
+    entry, atr = float(df["close"].iloc[idx]), float(df["atr14"].iloc[idx]) or 1e-9
+    tp_atr, sl_atr = float(cfg.get("tp_atr", 1.0)), float(cfg.get("sl_atr", 1.0))
+    return {"entry": round(entry, 3), "atr": round(atr, 3), "tp_atr": tp_atr, "sl_atr": sl_atr,
+            "target": round(entry + dirn * tp_atr * atr, 3), "stop": round(entry - dirn * sl_atr * atr, 3),
+            "state": _race_state(df, idx, dirn, entry, atr, tp_atr=tp_atr, sl_atr=sl_atr)}
+
+
+def _symbol_note(symbol: str, base: float, verified: bool) -> str:
+    """Sembolün KENDİ ölçümüne dayanan açıklama."""
+    text = f"{symbol.split('.')[0]} 5m: bağımsız dönemde kırılımların ~%{base:.0f}'i sahte çıktı."
+    if not verified:
+        text += " Dedektör bu sembolde %70/%70 isabet çıtasını geçmedi; zayıf kanıt olarak okuyun."
+    return text
+
+
 def _pre_breakout_forecast(df: pd.DataFrame, snapshot: dict,
                            payload: dict, base: float) -> Dict[str, Any]:
     """"ŞİMDİ kırılsa" ön-tahmini — iki yön için ayrı (panel göstergeleri).
@@ -595,6 +614,10 @@ def _pre_breakout_forecast(df: pd.DataFrame, snapshot: dict,
             kind = "channel_upper" if dirn > 0 else "channel_lower"
         if lv is None:
             out[side] = None
+            continue
+        if (float(lv["price"]) - snapshot["price"]) * dirn <= 0:
+            # Fiyat bu sınırı zaten geçti: "şimdi kırılsa" sorusu anlamsız, tahmin üretilmez
+            out[side] = {"level_kind": kind, "level_price": lv["price"], "already_beyond": True}
             continue
         try:
             feat = _event_features(df, n - 1, float(lv["price"]), dirn, kind,
@@ -737,9 +760,10 @@ def assess_bars(bars: Sequence[dict], symbol: str = "NDX.INDX") -> Dict[str, Any
 
         bo, levels = _detect_recent_breakout(df)
         base = float(payload.get("base_fake_rate_test") or payload.get("base_fake_rate_train") or 66.0)
+        verified = bool((payload.get("detector") or {}).get("verified_70_70"))
         pre_forecast = _pre_breakout_forecast(df, levels, payload, base)
         if bo is None:
-            return {"status": "no_breakout", "base_fake_rate": base,
+            return {"status": "no_breakout", "base_fake_rate": base, "detector_verified": verified,
                     "levels": levels, "pre_forecast": pre_forecast,
                     "candles": _tail_candles(df)}
 
@@ -808,13 +832,14 @@ def assess_bars(bars: Sequence[dict], symbol: str = "NDX.INDX") -> Dict[str, Any
             "verdict": verdict,
             "recommendation": recommendation,
             "detector": detector,
+            "race": _race_view(df, bo, payload),
             "confirmation": confirmation,
             "matched_rules": [{"rule": _rule_str(r), "group": r["group"],
                                "pooled_fake_rate": round(_pooled_rate(r), 1),
                                "test_lift_pp": r.get("test_lift_pp")}
                               for r in sorted(matched, key=lambda r: -abs(r.get("test_lift_pp", 0)))[:5]],
-            "note": ("NDX 5m: kırılımların ~%66'sı sahte; kırılım-yönlü TÜM giriş varyantları −EV "
-                     "(teyitli dahi). Edge fade tarafında (skor≤−2 → OOS %87 sahte)."),
+            "detector_verified": verified,
+            "note": _symbol_note(symbol, base, verified),
         }
     except Exception as exc:
         logger.warning("[fakeout] assess_bars hata (fail-open): %s", exc)
