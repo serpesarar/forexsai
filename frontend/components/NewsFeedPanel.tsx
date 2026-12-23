@@ -11,13 +11,15 @@ import { AlertTriangle, ExternalLink, Loader2, Radio, Trophy } from "lucide-reac
 
 import {
   type NewsStory,
-  type NewsUrgency,
   type SourceScore,
   useNewsSources,
   useRepoScorecard,
   useNewsStatus,
   useNewsStream,
 } from "@/lib/api/newsFeed";
+import type { NewsImportance } from "@/lib/api/newsReactions";
+import ImportanceFilter from "@/components/news/ImportanceFilter";
+import { IMPORTANCE } from "@/components/news/newsImpactStyle";
 
 const SYMBOLS: { key: string | null; label: string }[] = [
   { key: null, label: "Tümü" },
@@ -26,19 +28,7 @@ const SYMBOLS: { key: string | null; label: string }[] = [
   { key: "XAUUSD", label: "Altın" },
   { key: "USOIL.FOREX", label: "Petrol" },
 ];
-const RELEVANCE_LEVELS = [
-  { value: 50, label: "İlgili" },
-  { value: 75, label: "Yüksek" },
-  { value: 85, label: "Yalnız son dakika" },
-];
 const MIN_RACES_FOR_RANK = 30;
-const URGENCY_STYLE: Record<NewsUrgency, string> = {
-  breaking: "bg-red-500/20 text-red-300 border-red-500/40",
-  high: "bg-amber-500/20 text-amber-300 border-amber-500/40",
-  medium: "bg-slate-500/20 text-slate-300 border-slate-500/40",
-  low: "bg-slate-800 text-slate-500 border-slate-700",
-};
-const URGENCY_LABEL: Record<NewsUrgency, string> = { breaking: "SON DAKİKA", high: "YÜKSEK", medium: "ORTA", low: "DÜŞÜK" };
 const CONFIRMATION_LABEL: Record<NewsStory["confirmation"], string> = { official: "Resmi", reported: "Haber", unconfirmed: "Teyitsiz" };
 const EVENT_LABEL: Record<string, string> = {
   cb_decision: "Faiz kararı", cb_speak: "Merkez bankası", macro_print: "Makro veri", tariff_trade: "Tarife/ticaret",
@@ -60,7 +50,10 @@ const StoryRow = memo(function StoryRow({ story }: { story: NewsStory }) {
   return (
     <li className="border-b border-white/5 px-4 py-3 last:border-0">
       <div className="mb-1 flex flex-wrap items-center gap-2 text-[11px]">
-        <span className={`rounded border px-1.5 py-0.5 font-semibold ${URGENCY_STYLE[story.urgency]}`}>{URGENCY_LABEL[story.urgency]}</span>
+        {story.importance && (
+          <span title={story.importance_reason} className={`rounded border px-1.5 py-0.5 font-semibold ${IMPORTANCE[story.importance].badge}`}>{IMPORTANCE[story.importance].label}</span>
+        )}
+        {story.urgency === "breaking" && <span className="font-semibold text-red-300">Son dakika</span>}
         <span className="text-slate-400">{EVENT_LABEL[story.event_type] ?? story.event_type}</span>
         <span className="text-slate-500">{CONFIRMATION_LABEL[story.confirmation]}</span>
         {story.symbols.map((s) => (
@@ -173,8 +166,8 @@ function RepoScorecard() {
 
 export default function NewsFeedPanel() {
   const [symbol, setSymbol] = useState<string | null>(null);
-  const [minRelevance, setMinRelevance] = useState(RELEVANCE_LEVELS[0].value);
-  const { items, loading, error, live } = useNewsStream(symbol, minRelevance);
+  const [importance, setImportance] = useState<NewsImportance>("medium");
+  const { items, loading, error, live } = useNewsStream(symbol, importance);
   const sources = useNewsSources();
   const status = useNewsStatus();
   const totalRaces = useMemo(() => (sources.data?.sources ?? []).reduce((a, r) => a + r.races, 0), [sources.data]);
@@ -205,10 +198,8 @@ export default function NewsFeedPanel() {
               {SYMBOLS.map((s) => (
                 <button key={s.label} type="button" onClick={() => setSymbol(s.key)} className={`rounded px-2 py-1 text-[11px] ${symbol === s.key ? "bg-blue-600 text-white" : "bg-slate-800 text-slate-300 hover:bg-slate-700"}`}>{s.label}</button>
               ))}
-              <select aria-label="İlgi düzeyi" value={minRelevance} onChange={(e) => setMinRelevance(Number(e.target.value))} className="rounded bg-slate-800 px-2 py-1 text-[11px] text-slate-300">
-                {RELEVANCE_LEVELS.map((l) => <option key={l.value} value={l.value}>{l.label}</option>)}
-              </select>
             </div>
+            <ImportanceFilter value={importance} onChange={setImportance} />
           </header>
           {loading ? (
             <div className="flex items-center justify-center gap-2 p-10 text-sm text-slate-400"><Loader2 className="h-4 w-4 animate-spin" /> Haberler yükleniyor</div>

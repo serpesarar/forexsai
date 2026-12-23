@@ -1238,7 +1238,8 @@
       "GET /api/newsfeed/sources",
       "GET /api/newsfeed/status",
       "GET /api/newsfeed/stream",
-      "GET /api/newsfeed/repo-scorecard"
+      "GET /api/newsfeed/repo-scorecard",
+      "GET /api/newsfeed/reactions/{symbol}"
     ],
     "status_hint": "NEWSFEED_ENABLED=1 yalnız tek süreçte; tablolar: news_stories, news_sightings (migration 20261105)"
   },

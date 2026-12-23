@@ -3,9 +3,11 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 
 import { getApiBase } from "./base";
+import { IMPORTANCE_LEVELS, type NewsImportance } from "./newsReactions";
 
 const API = getApiBase();
 const LATEST_LIMIT = 150;
+const MIN_RELEVANCE = 50;
 const MAX_LIVE_ITEMS = 300;
 const SOURCES_REFETCH_MS = 30_000;
 const STATUS_REFETCH_MS = 15_000;
@@ -25,6 +27,9 @@ export interface NewsStory {
   symbols: string[];
   urgency: NewsUrgency;
   relevance: number;
+  /** Eski backend sürümünde yoktur. */
+  importance?: NewsImportance;
+  importance_reason?: string;
   confirmation: "official" | "reported" | "unconfirmed";
   is_opinion: boolean;
   n_sources: number;
@@ -142,24 +147,27 @@ interface StreamEvent {
   sources?: string[];
 }
 
+const atLeast = (s: NewsStory, min: NewsImportance) =>
+  !s.importance || IMPORTANCE_LEVELS.indexOf(s.importance) <= IMPORTANCE_LEVELS.indexOf(min);
+
 /** İlk listeyi REST'ten alır, sonra SSE ile canlı tutar; bağlantı koparsa yeniden bağlanır. */
-export function useNewsStream(symbol: string | null, minRelevance: number) {
+export function useNewsStream(symbol: string | null, minImportance: NewsImportance) {
   const [items, setItems] = useState<NewsStory[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [live, setLive] = useState(false);
-  const filter = useRef({ symbol, minRelevance });
-  filter.current = { symbol, minRelevance };
+  const filter = useRef({ symbol, minImportance });
+  filter.current = { symbol, minImportance };
 
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
-    const query = new URLSearchParams({ limit: String(LATEST_LIMIT), min_relevance: String(minRelevance) });
+    const query = new URLSearchParams({ limit: String(LATEST_LIMIT), min_importance: minImportance });
     if (symbol) query.set("symbol", symbol);
     getJson<{ items: NewsStory[] }>(`/api/newsfeed/latest?${query}`)
       .then((d) => {
         if (cancelled) return;
-        setItems(d.items);
+        setItems(d.items.filter((s) => atLeast(s, minImportance)));
         setError(null);
       })
       .catch((e: Error) => !cancelled && setError(e.message))
@@ -167,7 +175,7 @@ export function useNewsStream(symbol: string | null, minRelevance: number) {
     return () => {
       cancelled = true;
     };
-  }, [symbol, minRelevance]);
+  }, [symbol, minImportance]);
 
   useEffect(() => {
     let source: EventSource | null = null;
@@ -184,12 +192,17 @@ export function useNewsStream(symbol: string | null, minRelevance: number) {
       source.onmessage = (msg) => {
         const ev = JSON.parse(msg.data) as StreamEvent;
         const f = filter.current;
+        const visible = (s: NewsStory) => s.relevance >= MIN_RELEVANCE && atLeast(s, f.minImportance) && !s.is_opinion && (!f.symbol || s.symbols.includes(f.symbol));
         if (ev.type === "story" && ev.story) {
           const s = ev.story;
-          if (s.relevance < f.minRelevance || s.is_opinion || (f.symbol && !s.symbols.includes(f.symbol))) return;
+          if (!visible(s)) return;
           setItems((prev) => [s, ...prev.filter((p) => p.id !== s.id)].slice(0, MAX_LIVE_ITEMS));
         } else if (ev.type === "story_update" && ev.id) {
-          setItems((prev) => prev.map((p) => (p.id === ev.id ? { ...p, n_sources: ev.n_sources ?? p.n_sources, sources: ev.sources ?? p.sources } : p)));
+          // Yeni kaynak önemi yükseltebilir: o ana dek süzülen haber şimdi listeye girer
+          const s = ev.story && visible(ev.story) ? ev.story : null;
+          setItems((prev) => prev.some((p) => p.id === ev.id)
+            ? prev.map((p) => (p.id === ev.id ? { ...p, ...ev.story, n_sources: ev.n_sources ?? p.n_sources, sources: ev.sources ?? p.sources } : p))
+            : s ? [s, ...prev].sort((a, b) => Date.parse(b.display_at) - Date.parse(a.display_at)).slice(0, MAX_LIVE_ITEMS) : prev);
         }
       };
     };

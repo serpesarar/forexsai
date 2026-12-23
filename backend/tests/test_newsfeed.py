@@ -301,3 +301,42 @@ def test_router_latest_status_sources_and_stream_headers() -> None:
 ])
 def test_basis_points_alone_is_not_rate_decision(title: str, is_decision: bool) -> None:
     assert (classify(title, "media").event_type == "cb_decision") is is_decision
+
+
+def test_importance_filter_and_upgrade_on_second_source() -> None:
+    from services.newsfeed.importance import MULTI_SOURCE_MIN
+
+    ids = [f"s{i}" for i in range(MULTI_SOURCE_MIN)]
+    eng = _engine(*ids)
+    title = "BREAKING: Trump announces new 25% tariffs on all European imports starting January"
+    events: list[dict] = []
+    eng._publish = events.append   # type: ignore[method-assign]
+    now = datetime.now(timezone.utc).timestamp()
+    for i, src in enumerate(eng.sources):
+        eng.ingest(src, ad.RawItem(str(i), title, "", now), now + i, False, 10)
+    first, last = events[0], events[-1]
+    assert (first["type"], last["type"]) == ("story", "story_update")
+    assert last["importance"] == last["story"]["importance"] == "high"
+    assert [r["headline"] for r in eng.latest(min_importance="high")] == [title]
+    assert eng.latest(min_importance="critical") == []
+    assert "importance" not in eng.store.stories[-1]   # tablo şeması değişmedi
+
+
+def test_reactions_route_validates_and_hides_errors(monkeypatch: pytest.MonkeyPatch) -> None:
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+
+    import routers.newsfeed_router as nr
+
+    class Broken:
+        async def reactions(self, *_: object) -> dict:
+            raise RuntimeError("gizli ayrıntı")
+
+    monkeypatch.setattr(nr, "get_reaction_service", lambda: Broken())
+    app = FastAPI()
+    app.include_router(nr.router)
+    client = TestClient(app)
+    assert client.get("/api/newsfeed/reactions/BTC").status_code == 422
+    assert client.get("/api/newsfeed/reactions/XAUUSD?min_importance=x").status_code == 422
+    res = client.get("/api/newsfeed/reactions/XAUUSD")
+    assert res.status_code == 503 and "gizli" not in res.text

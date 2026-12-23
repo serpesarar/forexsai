@@ -404,8 +404,12 @@ TRANSITION:         ml=0.40, pulse1=0.20, pulse2=0.25, pulse3=0.15, emel=0.25, s
 | `GET /api/newsfeed/sources` | Kaynak hız karnesi: yarış, ilk gelme, düzeltilmiş gecikme, sağlık, sorgu aralığı. |
 | `GET /api/newsfeed/status` / `stream` | Motor sağlığı / canlı SSE. |
 | `GET /api/newsfeed/repo-scorecard` | 40 GitHub deposunun karnesi. |
+| `GET /api/newsfeed/reactions/{symbol}?hours=&min_importance=` | Haber–mum eşleştirmesi: önem seviyesi + ölçülen tepki + parantezli not. |
 
 - Kod: `services/newsfeed/` (`catalog` kaynaklar, `adapters` ayrıştırıcılar, `dedup` ilk gören kazanır, `classifier` kural, `scoreboard` ölçüm + aralık, `store` yazım, `engine` döngüler). Panel `/haber-akisi`. Test `backend/tests/test_newsfeed.py`.
+- **Önem + tepki (2026-12-23, HB-05):** `importance.py` fiyata bakmadan kritik/yüksek/orta/düşük verir (kritik = birinci sınıf veri, açıklandığı an). `reaction.py`
+  15 dk hareketi aynı NY saatinin önceki 28 gününe ve türün tipik katına (`data/news_reaction_expected.json`) kıyaslar; not olasılıktır, neden/yön değil.
+  "Önceden fiyatlanmış olabilir" yalnız planlı veride ya da öncesinde hareket varsa yazılır; piyasa kapalıyken gelen haber muma bağlanmaz. Panel `/news-correlation`.
 - **Tek yazar:** `NEWSFEED_ENABLED=1` yalnız bir süreçte. Tablolar `news_stories`, `news_sightings` (migration `20261105_newsfeed.sql`, 90 gün saklama); ilgi puanı ≥ 50 olanlar yazılır. Tablo yoksa bellekte çalışır. Köprü `NEWSFEED_LEGACY_BRIDGE=1` eski panellerin okuduğu `enriched_news`i de besler (`ai_model=newsfeed_rule`, `impacts=[]`).
 - **Ölçüm tuzakları:** ilk sorgu `seeded`, yarışa girmez; gecikme sorgu beklemesinden arındırılır; `NEWSFEED_ADAPTIVE=0` ile eşit kıyas. Kaynak ≥ 30 yarış görmeden aralığı değişmez.
 - **Yön üretmez, bilinçli:** HB-01'de AI yön etiketi 0/28, 5 dk'ya kadar hız farkı anlamsız (Defter §2.24). Haber sinyal kapısına bağlanmadı.

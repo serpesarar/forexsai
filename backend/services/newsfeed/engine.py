@@ -26,6 +26,7 @@ import aiohttp
 from services.newsfeed.adapters import POLL_PARSERS, RawItem, alpaca_handshake, parse_alpaca_frame, parse_benzinga_frame
 from services.newsfeed.catalog import SourceDef, active_sources, inactive_sources
 from services.newsfeed.classifier import RELEVANCE_MIN, classify
+from services.newsfeed.importance import LEVEL_RANK, assess
 from services.newsfeed.dedup import Sighting, Story, StoryIndex, normalize, story_id, tokens
 from services.newsfeed.scoreboard import Scoreboard
 from services.newsfeed.store import FLUSH_INTERVAL_S, NewsStore, iso
@@ -90,14 +91,16 @@ class NewsEngine:
     # ── Haber işleme (saf çekirdek: ağ yok, testlidir) ────────────────────────
     def _item_row(self, st: Story, src: SourceDef) -> dict[str, Any]:
         cl = classify(st.headline, src.tier)
-        return {
+        published = st.sightings[st.first_source].published_ts
+        row = {
             "id": st.id, "headline": st.headline, "url": st.url, "first_seen_at": iso(st.first_seen_ts),
             "first_seen_ts": st.first_seen_ts, "first_source": st.first_source, "first_source_name": src.name,
             "tier": src.tier, "event_type": cl.event_type, "symbols": list(cl.symbols), "urgency": cl.urgency,
             "relevance": cl.relevance, "confirmation": cl.confirmation, "is_opinion": cl.is_opinion,
             "n_sources": len(st.sightings), "sources": list(st.sightings),
-            "published_at": iso(st.sightings[st.first_source].published_ts),
+            "published_at": iso(published),
         }
+        return {**row, **self._importance_of(row, st)}
 
     def ingest(self, src: SourceDef, item: RawItem, now_ts: float, seeded: bool, interval_s: float) -> dict[str, Any] | None:
         """Tek başlığı işler. Yeni hikâye ise satırını döndürür; başka kaynağın hikâyesine katıldıysa onu günceller."""
@@ -129,12 +132,22 @@ class NewsEngine:
         if row is not None:
             row["n_sources"] = len(story.sightings)
             row["sources"] = list(story.sightings)
+            row.update(self._importance_of(row, story))
             if row["relevance"] >= RELEVANCE_MIN:   # düşük ilgili hikâye tabloya yazılmaz: sighting FK'yı kırmasın
                 self.store.queue_story(self._db_row(row))
                 self.store.queue_sighting(self._sighting_row(story, sight))
             if not sight.seeded:
-                self._publish({"type": "story_update", "id": story.id, "n_sources": row["n_sources"], "sources": row["sources"]})
+                self._publish({"type": "story_update", "id": story.id, "n_sources": row["n_sources"], "sources": row["sources"],
+                               "importance": row["importance"], "story": row})
         return None
+
+    @staticmethod
+    def _importance_of(row: dict[str, Any], st: Story) -> dict[str, str]:
+        """Kaynak sayısı arttıkça önem yükselebilir."""
+        published = st.sightings[st.first_source].published_ts
+        imp = assess(st.headline, row["tier"], published or st.first_seen_ts, n_sources=len(st.sightings), urgency=row["urgency"],
+                     is_opinion=row["is_opinion"], event_type=row["event_type"])
+        return {"importance": imp.level, "importance_reason": imp.reason}
 
     def _new_story(self, src: SourceDef, item: RawItem, norm: str, toks: frozenset[str], sight: Sighting, now_ts: float) -> dict:
         st = Story(story_id(norm, now_ts), item.title, norm, toks, now_ts, src.id, item.url)
@@ -367,14 +380,14 @@ class NewsEngine:
 
     # ── Okuma ─────────────────────────────────────────────────────────────────
     def latest(self, symbol: str | None = None, min_relevance: int = RELEVANCE_MIN, limit: int = 100,
-               include_opinion: bool = False) -> list[dict[str, Any]]:
+               include_opinion: bool = False, min_importance: str = "low") -> list[dict[str, Any]]:
         """En yeni hikâyeler; seed kayıtları dahil (panel açılışta boş kalmasın), `seeded` işaretli."""
         now = time.time()
         out: list[dict[str, Any]] = []
         for row in self.buffer:
             if row["relevance"] < min_relevance or (row["is_opinion"] and not include_opinion):
                 continue
-            if symbol and symbol not in row["symbols"]:
+            if symbol and symbol not in row["symbols"] or LEVEL_RANK[row["importance"]] < LEVEL_RANK[min_importance]:
                 continue
             if row.get("seeded") and now - row["display_ts"] > SEEDED_MAX_AGE_S:
                 continue

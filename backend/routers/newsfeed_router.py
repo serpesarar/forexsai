@@ -1,6 +1,7 @@
 """Canlı haber akışı API'si. Emir açmaz, sinyal üretmez, prediction_logs'a yazmaz.
 
   GET /api/newsfeed/latest?symbol=&min_relevance=&limit=  → en yeni hikâyeler
+  GET /api/newsfeed/reactions/{symbol}?hours=&min_importance= → haber–mum eşleştirmesi: önem + ölçülen tepki
   GET /api/newsfeed/sources                               → kaynak hız karnesi (hangisi önce getiriyor)
   GET /api/newsfeed/status                                → motor sağlığı
   GET /api/newsfeed/stream                                → canlı olay akışı (SSE)
@@ -12,26 +13,40 @@ import asyncio
 import json
 import logging
 from pathlib import Path
-from typing import Any, AsyncIterator
+from typing import Any, AsyncIterator, Literal
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, HTTPException, Query
 from fastapi.responses import StreamingResponse
 
 from services.newsfeed.classifier import RELEVANCE_MIN
 from services.newsfeed.engine import get_engine
+from services.newsfeed.reaction_service import MAX_HOURS, get_reaction_service
 
 router = APIRouter(prefix="/api/newsfeed", tags=["newsfeed"])
 logger = logging.getLogger(__name__)
 SSE_HEARTBEAT_S = 20.0
+Level = Literal["low", "medium", "high", "critical"]
+Symbol = Literal["NDX.INDX", "GDAXI.INDX", "XAUUSD", "USOIL.FOREX"]
 SCORECARD_FILE = Path(__file__).resolve().parents[1] / "data" / "evolution" / "repo_karnesi.json"
 
 
 @router.get("/latest")
 async def latest(symbol: str | None = None, min_relevance: int = Query(RELEVANCE_MIN, ge=0, le=100),
-                 limit: int = Query(100, ge=1, le=500), include_opinion: bool = False) -> dict[str, Any]:
+                 limit: int = Query(100, ge=1, le=500), include_opinion: bool = False,
+                 min_importance: Level = "low") -> dict[str, Any]:
     """En yeni hikâyeler; yeni başlıklar yapay zekâ beklemeden burada görünür."""
     engine = get_engine()
-    return {"running": engine.status()["running"], "items": engine.latest(symbol, min_relevance, limit, include_opinion)}
+    return {"running": engine.status()["running"], "items": engine.latest(symbol, min_relevance, limit, include_opinion, min_importance)}
+
+
+@router.get("/reactions/{symbol}")
+async def reactions(symbol: Symbol, hours: int = Query(72, ge=1, le=MAX_HOURS), min_importance: Level = "medium") -> dict[str, Any]:
+    """Haberlerin fiyat tepkisi: olağan ve beklenen harekete göre; neden iddiası ya da yön içermez."""
+    try:
+        return await get_reaction_service().reactions(symbol, hours, min_importance)
+    except Exception as exc:
+        logger.exception("haber tepkisi hesaplanamadı: %s", symbol)
+        raise HTTPException(status_code=503, detail="Haber tepkisi şu an hesaplanamıyor") from exc
 
 
 @router.get("/sources")
