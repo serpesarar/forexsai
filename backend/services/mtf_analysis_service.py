@@ -12,9 +12,10 @@ Provides comprehensive technical analysis across multiple timeframes:
 from __future__ import annotations
 
 from dataclasses import dataclass, asdict
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from typing import List, Literal, Optional, Dict, Any
 from threading import Lock
+from zoneinfo import ZoneInfo
 import numpy as np
 
 import logging
@@ -23,6 +24,8 @@ from services.data_fetcher import fetch_eod_candles, fetch_intraday_candles, fet
 from services.technical_indicators import calculate_ema, calculate_rsi, calculate_atr
 
 logger = logging.getLogger(__name__)
+
+_NY_TZ = ZoneInfo("America/New_York")
 
 
 def _sanitize_for_json(obj):
@@ -794,25 +797,44 @@ def _get_current_session() -> tuple[Literal["ASIA", "LONDON", "NEW_YORK", "OVERL
         return "ASIA", "LOW"
 
 
-def _check_high_impact_event() -> Optional[str]:
-    """Check for high impact economic events (simplified)"""
-    today = datetime.now(timezone.utc)
-    day_of_week = today.weekday()  # 0=Monday
-    day_of_month = today.day
-    
-    # First Friday of month = NFP
-    if day_of_week == 4 and day_of_month <= 7:
+def _check_high_impact_event(events: List[dict], now: Optional[datetime] = None) -> Optional[str]:
+    """Yayımlanmış USD takviminden bugünün olay etiketi (New York günü); yoksa None.
+
+    2026-12-22'ye kadar gün numarasından tahmin ediliyordu (ilk Cuma = NFP, 3. Çarşamba =
+    FOMC, ayın 10–15'i = CPI haftası); FOMC günleri çoğunlukla yanlıştı.
+    """
+    today = (now or datetime.now(timezone.utc)).astimezone(_NY_TZ).date()
+    days: Dict[str, List[date]] = {"NFP": [], "FOMC": [], "CPI": []}
+    for event in events:
+        if event["currency"] != "USD" or event["impact"].lower() != "high":
+            continue
+        title = event["title"].lower()
+        day = datetime.fromisoformat(event["timestamp"]).astimezone(_NY_TZ).date()
+        if title.startswith("non-farm"):          # "ADP Non-Farm ..." değil
+            days["NFP"].append(day)
+        elif title in ("federal funds rate", "fomc statement"):
+            days["FOMC"].append(day)
+        elif title.startswith(("cpi ", "core cpi ")):
+            days["CPI"].append(day)
+
+    if today in days["NFP"]:
         return "NFP_DAY"
-    
-    # FOMC typically 3rd Wednesday (simplified check)
-    if day_of_week == 2 and 15 <= day_of_month <= 21:
+    if today in days["FOMC"]:
         return "FOMC_POTENTIAL"
-    
-    # CPI typically 10th-15th of month
-    if 10 <= day_of_month <= 15:
+    # Aynı takvim haftasında, henüz geçmemiş CPI günü
+    if any(d >= today and d.isocalendar()[:2] == today.isocalendar()[:2] for d in days["CPI"]):
         return "CPI_WEEK"
-    
     return None
+
+
+async def _fetch_high_impact_event() -> Optional[str]:
+    """Fail-open: takvim yoksa olay etiketi yok."""
+    try:
+        from services.live_calendar_service import get_live_calendar
+        return _check_high_impact_event((await get_live_calendar())["events"])
+    except Exception as exc:
+        logger.warning("Takvim etiketi alınamadı: %s", exc)
+        return None
 
 
 def _calculate_position_sizing(
@@ -822,7 +844,8 @@ def _calculate_position_sizing(
     current_price: float = 0,
     account_size: float = 10000,
     base_risk_percent: float = 2.0,
-    has_correlated_position: bool = False
+    has_correlated_position: bool = False,
+    high_impact_event: Optional[str] = None,
 ) -> PositionSizing:
     """
     Calculate volatility and session-adjusted position sizing.
@@ -835,7 +858,6 @@ def _calculate_position_sizing(
     """
     # Get session info
     session, session_volatility = _get_current_session()
-    high_impact_event = _check_high_impact_event()
     
     # Base risk from confidence
     if signal_confidence >= 80:
@@ -1585,7 +1607,8 @@ async def get_mtf_analysis(symbol: str, timeframe: Optional[Timeframe] = None) -
             current_price,
             10000,  # Default account size
             2.0,    # Base risk percent
-            False   # No correlated position check yet
+            False,  # No correlated position check yet
+            high_impact_event=await _fetch_high_impact_event(),
         )
         
         # Update confluence with advanced data

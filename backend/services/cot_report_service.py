@@ -1,80 +1,62 @@
 """
 COT (Commitment of Traders) Report Service
 ==========================================
-Real CFTC weekly report parser for institutional positioning analysis.
+CFTC haftalık pozisyon raporu — resmî açık veri API'si (anahtar gerekmez):
+https://publicreporting.cftc.gov/resource/6dca-aqww.json (Legacy, Futures Only).
 
-Data source: CFTC public data (FREE, no API key needed)
-- Futures-only report: https://www.cftc.gov/dea/newcot/deafut.txt
-- Financial Futures: https://www.cftc.gov/dea/newcot/FinFutWk.txt
+Rapor Salı pozisyonlarını taşır, Cuma ~15:30 ET yayımlanır.
 
-COT released every Friday ~3:30 PM ET for positions as of prior Tuesday.
-
-Key Insights:
-- Commercials net long → Bullish (smart money buying / hedging less)
-- Speculators extreme long (>80%) → Trend ending risk (crowded trade)
-- Speculators extreme short → Potential bottom (contrarian bullish)
-- Week-over-week changes reveal positioning momentum
+Veri kuralı: sayı UYDURULMAZ. Sözleşmesi olmayan sembol (DAX: CFTC'de yok),
+alınamayan veya bayat rapor → `fetch_cot_data` None döner, ML çarpanı nötr (1,0)
+kalır. Eski sürüm bu durumda sabit yedek sayılar kullanıyordu (2026-12-22'de kaldırıldı).
 """
 
+import asyncio
 import logging
-import io
-import csv
+from dataclasses import asdict, dataclass
 from datetime import datetime, timedelta, timezone
-from typing import Dict, Optional, Literal, List
-from dataclasses import dataclass, asdict, field
-from collections import deque
+from typing import Any, Dict, List, Literal, Optional
+
+import httpx
 
 logger = logging.getLogger(__name__)
 
-# ═══════════════════════════════════════════════════════════════════
-# CFTC Contract Codes (Market_and_Exchange_Names field contains these)
-# ═══════════════════════════════════════════════════════════════════
-COT_CONTRACTS = {
-    "XAUUSD": {
-        "code": "088691",
-        "search": "GOLD - COMMODITY EXCHANGE",
-        "name": "Gold Futures",
-        "exchange": "COMEX",
-    },
-    "SILVER": {
-        "code": "084691",
-        "search": "SILVER - COMMODITY EXCHANGE",
-        "name": "Silver Futures",
-        "exchange": "COMEX",
-    },
-    "NASDAQ": {
-        "code": "209742",
-        "search": "NASDAQ-100",
-        "name": "E-mini NASDAQ-100",
-        "exchange": "CME",
-    },
-    "SP500": {
-        "code": "13874+",
-        "search": "E-MINI S&P 500",
-        "name": "E-mini S&P 500",
-        "exchange": "CME",
-    },
-    "DAX": {
-        "code": "244002",
-        "search": "DAX",
-        "name": "DAX Futures",
-        "exchange": "CME",
-    },
-    "USOIL": {
-        "code": "067651",
-        "search": "CRUDE OIL",
-        "name": "WTI Crude Oil Futures",
-        "exchange": "NYMEX",
-    },
+CFTC_API_URL = "https://publicreporting.cftc.gov/resource/6dca-aqww.json"
+REQUEST_TIMEOUT_S = 15.0
+CACHE_TTL = timedelta(hours=6)              # rapor haftalık
+RETRY_AFTER_ERROR = timedelta(minutes=10)
+MAX_REPORT_AGE = timedelta(days=14)         # normalde en çok ~10 gün; tatil gecikmesi payı
+HISTORY_WEEKS = 52
+MIN_HISTORY_FOR_PERCENTILE = 4
+NEUTRAL_PERCENTILE = 50.0
+
+# Sözleşme kodları API'den doğrulandı (2026-12-22, son rapor 2026-12-16).
+COT_CONTRACTS: Dict[str, Dict[str, str]] = {
+    "XAUUSD": {"code": "088691", "name": "Gold", "exchange": "COMEX"},
+    "SILVER": {"code": "084691", "name": "Silver", "exchange": "COMEX"},
+    "NASDAQ": {"code": "209742", "name": "NASDAQ Mini", "exchange": "CME"},
+    "SP500": {"code": "13874A", "name": "E-mini S&P 500", "exchange": "CME"},
+    "USOIL": {"code": "067651", "name": "WTI-Physical", "exchange": "NYMEX"},
 }
 
-# CFTC URLs
-CFTC_FUTURES_ONLY_URL = "https://www.cftc.gov/dea/newcot/deafut.txt"
-CFTC_FIN_FUTURES_URL = "https://www.cftc.gov/dea/newcot/FinFutWk.txt"
+# Tam eşleşme: alt dize araması "GDAXI.INDX" içindeki "NDX"i NASDAQ sanıyordu.
+_SYMBOL_ALIASES: Dict[str, str] = {
+    "XAUUSD": "XAUUSD", "XAU": "XAUUSD", "GOLD": "XAUUSD",
+    "XAGUSD": "SILVER", "SILVER": "SILVER",
+    "NDX": "NASDAQ", "NASDAQ": "NASDAQ", "NAS100": "NASDAQ", "USTEC": "NASDAQ", "NQ": "NASDAQ",
+    "SPX": "SP500", "SP500": "SP500", "US500": "SP500", "GSPC": "SP500", "ES": "SP500",
+    "USOIL": "USOIL", "WTI": "USOIL", "SPOTCRUDE": "USOIL", "CL": "USOIL",
+}
+SUMMARY_SYMBOLS = ("XAUUSD", "NASDAQ", "USOIL", "DAX")
 
-# ═══════════════════════════════════════════════════════════════════
-# Data Classes
-# ═══════════════════════════════════════════════════════════════════
+_REQUIRED_FIELDS = {
+    "speculators_long": "noncomm_positions_long_all",
+    "speculators_short": "noncomm_positions_short_all",
+    "commercials_long": "comm_positions_long_all",
+    "commercials_short": "comm_positions_short_all",
+    "total_open_interest": "open_interest_all",
+}
+
 
 @dataclass
 class COTData:
@@ -97,440 +79,130 @@ class COTData:
     oi_change: int = 0
     oi_change_pct: float = 0.0
     # Historical percentile (0-100)
-    spec_positioning_percentile: float = 50.0
-    data_source: str = "live"  # "live" or "fallback"
+    spec_positioning_percentile: float = NEUTRAL_PERCENTILE
+    data_source: str = "live"
 
 
-@dataclass
-class COTHistoryEntry:
-    """Single week's COT snapshot for historical tracking."""
-    report_date: str
-    commercials_net: int
-    speculators_net: int
-    total_open_interest: int
-    spec_long_percent: float
+# sembol → {"rows": [...], "fetched_at": dt, "last_try": dt}; rows eskiden yeniye
+_cache: Dict[str, Dict[str, Any]] = {}
+_locks: Dict[str, asyncio.Lock] = {}
 
 
-# ═══════════════════════════════════════════════════════════════════
-# In-memory Cache & History
-# ═══════════════════════════════════════════════════════════════════
-
-# Current week cache: symbol → {data: COTData, fetched_at: str}
-_cot_cache: Dict[str, Dict] = {}
-_last_fetch: Optional[datetime] = None
-
-# Historical data for percentile calculations (last 52 weeks)
-_cot_history: Dict[str, deque] = {
-    sym: deque(maxlen=52) for sym in COT_CONTRACTS
-}
-
-# Raw CFTC file cache (shared across symbols, fetched once)
-_raw_file_cache: Dict[str, Dict] = {}  # url → {data: str, fetched_at: datetime}
-RAW_CACHE_TTL = timedelta(hours=6)
+def _normalize_symbol(symbol: str) -> Optional[str]:
+    """Panel sembolünü COT anahtarına çevirir; sözleşmesi yoksa None."""
+    key = (symbol or "").upper().strip()
+    for suffix in (".INDX", ".FOREX"):
+        key = key.removesuffix(suffix)
+    return _SYMBOL_ALIASES.get(key)
 
 
-# ═══════════════════════════════════════════════════════════════════
-# CFTC File Fetching & Parsing
-# ═══════════════════════════════════════════════════════════════════
-
-async def _fetch_cftc_file(url: str) -> Optional[str]:
-    """Fetch raw CFTC text file with caching."""
-    global _raw_file_cache
-
-    cached = _raw_file_cache.get(url)
-    if cached:
-        age = datetime.now(timezone.utc) - cached["fetched_at"]
-        if age < RAW_CACHE_TTL:
-            return cached["data"]
-
-    try:
-        import httpx
-        async with httpx.AsyncClient(timeout=30.0) as client:
-            resp = await client.get(url)
-            resp.raise_for_status()
-            raw = resp.text
-            _raw_file_cache[url] = {"data": raw, "fetched_at": datetime.now(timezone.utc)}
-            logger.info(f"Fetched CFTC file from {url} ({len(raw)} bytes)")
-            return raw
-    except Exception as e:
-        logger.error(f"Failed to fetch CFTC file {url}: {e}")
-        return None
-
-
-def _parse_cftc_futures_only(raw_data: str, contract_info: Dict) -> Optional[Dict]:
-    """
-    Parse the CFTC Disaggregated Futures-Only report (deafut.txt).
-    
-    This is a fixed-width/comma-separated file. The key columns are:
-    - Non-Commercial Long/Short (Speculators / Managed Money)
-    - Commercial Long/Short (Hedgers / Producers)
-    - Open Interest
-    - Report Date
-    """
-    search_term = contract_info["search"]
-    contract_code = contract_info["code"]
-    
-    lines = raw_data.strip().split('\n')
-    
-    for line in lines:
-        # Match by contract code or search term
-        if contract_code in line or search_term.upper() in line.upper():
-            fields = [f.strip() for f in line.split(',')]
-            if len(fields) < 15:
-                fields = [f.strip() for f in line.split('|')]
-            
-            if len(fields) >= 15:
-                try:
-                    # Standard CFTC futures-only format column indices:
-                    # The exact indices depend on the format variant
-                    # Try to find numeric fields for positions
-                    report_date_str = None
-                    numeric_fields = []
-                    
-                    for f in fields:
-                        f_clean = f.replace('"', '').strip()
-                        # Look for date pattern
-                        if not report_date_str and len(f_clean) >= 8:
-                            try:
-                                for fmt in ("%Y-%m-%d", "%m/%d/%Y", "%Y%m%d"):
-                                    try:
-                                        dt = datetime.strptime(f_clean, fmt)
-                                        report_date_str = dt.strftime("%Y-%m-%d")
-                                        break
-                                    except ValueError:
-                                        continue
-                            except Exception:
-                                pass
-                        # Collect numeric values
-                        try:
-                            numeric_fields.append(int(f_clean.replace(',', '')))
-                        except (ValueError, AttributeError):
-                            pass
-                    
-                    if len(numeric_fields) >= 6:
-                        # Typical order in futures-only:
-                        # OI, NonComm_Long, NonComm_Short, Comm_Long, Comm_Short, ...
-                        # But varies by format. Use heuristic: largest value = OI
-                        sorted_vals = sorted(enumerate(numeric_fields), key=lambda x: x[1], reverse=True)
-                        oi_idx = sorted_vals[0][0]
-                        total_oi = sorted_vals[0][1]
-                        
-                        # The remaining large values are position sizes
-                        position_vals = [v for i, v in enumerate(numeric_fields) if i != oi_idx and v > 0]
-                        
-                        if len(position_vals) >= 4:
-                            return {
-                                "report_date": report_date_str or datetime.now(timezone.utc).strftime("%Y-%m-%d"),
-                                "speculators_long": position_vals[0],
-                                "speculators_short": position_vals[1],
-                                "commercials_long": position_vals[2],
-                                "commercials_short": position_vals[3],
-                                "total_open_interest": total_oi,
-                            }
-                except (ValueError, IndexError) as e:
-                    logger.warning(f"Failed to parse CFTC line for {search_term}: {e}")
-                    continue
-    
-    return None
-
-
-def _parse_cftc_csv_format(raw_data: str, contract_info: Dict) -> Optional[Dict]:
-    """
-    Parse CFTC data using CSV reader - handles both comma and pipe delimiters.
-    Tries to identify the header row and map columns by name.
-    """
-    search_term = contract_info["search"]
-    
-    lines = raw_data.strip().split('\n')
-    if not lines:
-        return None
-    
-    # Try to find header line
-    header_line = None
-    data_lines = []
-    for i, line in enumerate(lines):
-        lower = line.lower()
-        if "open_interest" in lower or "open interest" in lower or "noncommercial" in lower:
-            header_line = i
-            break
-    
-    if header_line is not None:
-        # CSV with headers
-        delimiter = ',' if ',' in lines[header_line] else '|'
-        headers = [h.strip().strip('"').lower() for h in lines[header_line].split(delimiter)]
-        
-        for line in lines[header_line + 1:]:
-            if search_term.upper() in line.upper():
-                fields = [f.strip().strip('"') for f in line.split(delimiter)]
-                if len(fields) == len(headers):
-                    row = dict(zip(headers, fields))
-                    return _extract_from_named_row(row)
-    
-    return None
-
-
-def _extract_from_named_row(row: Dict[str, str]) -> Optional[Dict]:
-    """Extract COT data from a row with named columns."""
-    def safe_int(key_patterns: List[str], default: int = 0) -> int:
-        for pattern in key_patterns:
-            for k, v in row.items():
-                if pattern in k:
-                    try:
-                        return int(v.replace(',', '').strip())
-                    except (ValueError, AttributeError):
-                        continue
-        return default
-    
-    try:
-        report_date = None
-        for k, v in row.items():
-            if "date" in k.lower() and v.strip():
-                for fmt in ("%Y-%m-%d", "%m/%d/%Y", "%Y%m%d"):
-                    try:
-                        dt = datetime.strptime(v.strip(), fmt)
-                        report_date = dt.strftime("%Y-%m-%d")
-                        break
-                    except ValueError:
-                        continue
-                if report_date:
-                    break
-        
-        return {
-            "report_date": report_date or datetime.now(timezone.utc).strftime("%Y-%m-%d"),
-            "speculators_long": safe_int(["noncommercial_long", "non-commercial_long", "non_commercial_long", "noncomm_long"]),
-            "speculators_short": safe_int(["noncommercial_short", "non-commercial_short", "non_commercial_short", "noncomm_short"]),
-            "commercials_long": safe_int(["commercial_long", "comm_long"]),
-            "commercials_short": safe_int(["commercial_short", "comm_short"]),
-            "total_open_interest": safe_int(["open_interest", "open interest", "oi_all"]),
-        }
-    except Exception as e:
-        logger.warning(f"Failed to extract from named row: {e}")
-        return None
-
-
-# ═══════════════════════════════════════════════════════════════════
-# Fallback Data (realistic ranges from real CFTC reports)
-# Used only when CFTC fetch fails
-# ═══════════════════════════════════════════════════════════════════
-
-_FALLBACK_COT_DATA = {
-    "XAUUSD": {
-        "commercials_long": 145000,
-        "commercials_short": 280000,
-        "speculators_long": 220000,
-        "speculators_short": 45000,
-        "total_open_interest": 520000,
-    },
-    "SILVER": {
-        "commercials_long": 52000,
-        "commercials_short": 95000,
-        "speculators_long": 55000,
-        "speculators_short": 18000,
-        "total_open_interest": 155000,
-    },
-    "NASDAQ": {
-        "commercials_long": 85000,
-        "commercials_short": 120000,
-        "speculators_long": 95000,
-        "speculators_short": 60000,
-        "total_open_interest": 280000,
-    },
-    "SP500": {
-        "commercials_long": 350000,
-        "commercials_short": 480000,
-        "speculators_long": 280000,
-        "speculators_short": 150000,
-        "total_open_interest": 2800000,
-    },
-}
-
-
-# ═══════════════════════════════════════════════════════════════════
-# Core Fetch & Analysis
-# ═══════════════════════════════════════════════════════════════════
-
-def _normalize_symbol(symbol: str) -> str:
-    """Normalize input symbol to our internal keys."""
-    s = symbol.upper().replace(".", "").replace("/", "")
-    if "XAU" in s or "GOLD" in s:
-        return "XAUUSD"
-    if "XAG" in s or "SILVER" in s:
-        return "SILVER"
-    if "NDX" in s or "NASDAQ" in s or "NQ" in s:
-        return "NASDAQ"
-    if "SPX" in s or "SP500" in s or "ES" in s:
-        return "SP500"
-    return "XAUUSD"
-
-
-async def fetch_cot_data(symbol: str = "XAUUSD") -> COTData:
-    """
-    Fetch and parse real COT data for a symbol.
-    
-    1. Tries to fetch live CFTC data from deafut.txt
-    2. Falls back to FinFutWk.txt
-    3. Final fallback to realistic hardcoded ranges
-    """
-    global _cot_cache, _last_fetch
-
-    normalized = _normalize_symbol(symbol)
-    contract = COT_CONTRACTS.get(normalized)
-    if not contract:
-        contract = COT_CONTRACTS["XAUUSD"]
-        normalized = "XAUUSD"
-
-    # Check cache (6 hours - COT only updates weekly on Fridays)
-    cache_key = normalized
-    if cache_key in _cot_cache:
-        cached = _cot_cache[cache_key]
+def parse_rows(raw: Any) -> List[Dict[str, Any]]:
+    """API satırlarını tarihe göre sıralı kayıtlara çevirir; eksik satırı atlar."""
+    rows: List[Dict[str, Any]] = []
+    for item in raw if isinstance(raw, list) else []:
         try:
-            cache_age = datetime.now(timezone.utc) - datetime.fromisoformat(cached["fetched_at"].replace("Z", "+00:00"))
-            if cache_age < timedelta(hours=6):
-                return COTData(**cached["data"])
-        except Exception:
-            pass
-
-    # Try live CFTC fetch
-    parsed = None
-    data_source = "live"
-
-    # Try Futures-Only report first (has commodities: gold, silver)
-    if normalized in ("XAUUSD", "SILVER"):
-        raw = await _fetch_cftc_file(CFTC_FUTURES_ONLY_URL)
-        if raw:
-            parsed = _parse_cftc_futures_only(raw, contract)
-            if not parsed:
-                parsed = _parse_cftc_csv_format(raw, contract)
-
-    # Try Financial Futures report (has NASDAQ, SP500)
-    if not parsed and normalized in ("NASDAQ", "SP500"):
-        raw = await _fetch_cftc_file(CFTC_FIN_FUTURES_URL)
-        if raw:
-            parsed = _parse_cftc_futures_only(raw, contract)
-            if not parsed:
-                parsed = _parse_cftc_csv_format(raw, contract)
-
-    # If both failed, try the other URL as fallback
-    if not parsed:
-        other_url = CFTC_FIN_FUTURES_URL if normalized in ("XAUUSD", "SILVER") else CFTC_FUTURES_ONLY_URL
-        raw = await _fetch_cftc_file(other_url)
-        if raw:
-            parsed = _parse_cftc_futures_only(raw, contract)
-            if not parsed:
-                parsed = _parse_cftc_csv_format(raw, contract)
-
-    # Final fallback: use realistic static data
-    if not parsed:
-        logger.warning(f"Using fallback COT data for {normalized}")
-        data_source = "fallback"
-        base = _FALLBACK_COT_DATA.get(normalized, _FALLBACK_COT_DATA["XAUUSD"])
-        parsed = {
-            "report_date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
-            "speculators_long": base["speculators_long"],
-            "speculators_short": base["speculators_short"],
-            "commercials_long": base["commercials_long"],
-            "commercials_short": base["commercials_short"],
-            "total_open_interest": base["total_open_interest"],
-        }
-
-    return _build_cot_data(normalized, parsed, data_source)
+            row: Dict[str, Any] = {k: int(item[f]) for k, f in _REQUIRED_FIELDS.items()}
+            row["report_date"] = datetime.fromisoformat(item["report_date_as_yyyy_mm_dd"]).date().isoformat()
+        except (KeyError, TypeError, ValueError) as exc:
+            logger.warning("COT satırı atlandı: %s", exc)
+            continue
+        if row["total_open_interest"] <= 0 or row["speculators_long"] + row["speculators_short"] <= 0:
+            logger.warning("COT satırı atlandı: boş pozisyon (%s)", row["report_date"])
+            continue
+        row["commercials_net"] = row["commercials_long"] - row["commercials_short"]
+        row["speculators_net"] = row["speculators_long"] - row["speculators_short"]
+        row["spec_long_percent"] = row["speculators_long"] / (row["speculators_long"] + row["speculators_short"]) * 100
+        rows.append(row)
+    return sorted(rows, key=lambda r: r["report_date"])
 
 
-def _build_cot_data(symbol: str, parsed: Dict, data_source: str) -> COTData:
-    """Build COTData from parsed CFTC row, compute analysis, track history."""
-    global _cot_cache, _last_fetch
+async def _download(code: str) -> List[Dict[str, Any]]:
+    params = {
+        "cftc_contract_market_code": code,
+        "$order": "report_date_as_yyyy_mm_dd DESC",
+        "$limit": str(HISTORY_WEEKS + 1),
+    }
+    async with httpx.AsyncClient(timeout=REQUEST_TIMEOUT_S) as client:
+        response = await client.get(CFTC_API_URL, params=params)
+        response.raise_for_status()
+        rows = parse_rows(response.json())
+    if not rows:
+        raise ValueError("CFTC boş yanıt döndü")
+    return rows
 
-    comm_long = parsed.get("commercials_long", 0)
-    comm_short = parsed.get("commercials_short", 0)
-    comm_net = comm_long - comm_short
 
-    spec_long = parsed.get("speculators_long", 0)
-    spec_short = parsed.get("speculators_short", 0)
-    spec_net = spec_long - spec_short
+async def _get_rows(symbol: str, now: datetime) -> List[Dict[str, Any]]:
+    """Önbellekli rapor satırları; indirme hatasında eldeki gerçek satırlar korunur."""
+    async with _locks.setdefault(symbol, asyncio.Lock()):
+        entry = _cache.setdefault(symbol, {"rows": [], "fetched_at": None, "last_try": None})
+        fresh = entry["fetched_at"] and now - entry["fetched_at"] < CACHE_TTL
+        backing_off = entry["last_try"] and now - entry["last_try"] < RETRY_AFTER_ERROR
+        if not fresh and not backing_off:
+            entry["last_try"] = now
+            try:
+                entry["rows"] = await _download(COT_CONTRACTS[symbol]["code"])
+                entry["fetched_at"] = now
+            except (httpx.HTTPError, ValueError) as exc:
+                logger.warning("COT alınamadı (%s): %s", symbol, exc)
+        return entry["rows"]
 
-    total_oi = parsed.get("total_open_interest", 0)
-    report_date = parsed.get("report_date", datetime.now(timezone.utc).strftime("%Y-%m-%d"))
 
-    total_spec = spec_long + spec_short
-    spec_long_pct = (spec_long / total_spec * 100) if total_spec > 0 else 50.0
+async def fetch_cot_data(symbol: str = "XAUUSD", now: Optional[datetime] = None) -> Optional[COTData]:
+    """Sembolün son COT raporu; sözleşme yoksa, veri yoksa veya bayatsa None."""
+    normalized = _normalize_symbol(symbol)
+    if normalized is None:
+        return None
+    now = now or datetime.now(timezone.utc)
+    rows = await _get_rows(normalized, now)
+    if not rows:
+        return None
+    report_day = datetime.fromisoformat(rows[-1]["report_date"]).replace(tzinfo=timezone.utc)
+    if now - report_day > MAX_REPORT_AGE:
+        logger.warning("COT raporu bayat (%s, %s) — kullanılmıyor", normalized, rows[-1]["report_date"])
+        return None
+    return _build_cot_data(normalized, rows)
 
-    # Week-over-week changes from history
-    history = _cot_history.get(symbol, deque(maxlen=52))
-    comm_net_change = 0
-    spec_net_change = 0
-    oi_change = 0
-    oi_change_pct = 0.0
-    if history:
-        prev = history[-1]
-        comm_net_change = comm_net - prev.commercials_net
-        spec_net_change = spec_net - prev.speculators_net
-        oi_change = total_oi - prev.total_open_interest
-        oi_change_pct = (oi_change / prev.total_open_interest * 100) if prev.total_open_interest else 0.0
 
-    # Percentile: where current spec_long_pct sits in last 52 weeks
-    spec_percentile = 50.0
-    if len(history) >= 4:
-        sorted_hist = sorted(h.spec_long_percent for h in history)
-        rank = sum(1 for v in sorted_hist if v <= spec_long_pct)
-        spec_percentile = round(rank / len(sorted_hist) * 100, 1)
+def _build_cot_data(symbol: str, rows: List[Dict[str, Any]]) -> COTData:
+    """Son satırı önceki haftalara göre (değişim, 52 haftalık yüzdelik) yorumlar."""
+    current, history = rows[-1], rows[:-1][-HISTORY_WEEKS:]
+    previous = history[-1] if history else current
+    oi_change = current["total_open_interest"] - previous["total_open_interest"]
+    oi_change_pct = oi_change / previous["total_open_interest"] * 100
 
-    # Analyze positioning
-    confidence_adj, signal, reason = _analyze_cot_positioning(
-        commercials_net=comm_net,
-        speculators_net=spec_net,
-        spec_long_pct=spec_long_pct,
+    percentile = NEUTRAL_PERCENTILE
+    if len(history) >= MIN_HISTORY_FOR_PERCENTILE:
+        below = sum(1 for h in history if h["spec_long_percent"] <= current["spec_long_percent"])
+        percentile = round(below / len(history) * 100, 1)
+
+    adjustment, signal, reason = _analyze_cot_positioning(
+        commercials_net=current["commercials_net"],
+        speculators_net=current["speculators_net"],
+        spec_long_pct=current["spec_long_percent"],
         symbol=symbol,
         oi_change_pct=oi_change_pct,
-        spec_percentile=spec_percentile,
+        spec_percentile=percentile,
     )
-
-    cot = COTData(
-        report_date=report_date,
+    return COTData(
+        report_date=current["report_date"],
         symbol=symbol,
-        commercials_long=comm_long,
-        commercials_short=comm_short,
-        commercials_net=comm_net,
-        speculators_long=spec_long,
-        speculators_short=spec_short,
-        speculators_net=spec_net,
-        total_open_interest=total_oi,
-        spec_long_percent=round(spec_long_pct, 1),
-        confidence_adjustment=confidence_adj,
+        commercials_long=current["commercials_long"],
+        commercials_short=current["commercials_short"],
+        commercials_net=current["commercials_net"],
+        speculators_long=current["speculators_long"],
+        speculators_short=current["speculators_short"],
+        speculators_net=current["speculators_net"],
+        total_open_interest=current["total_open_interest"],
+        spec_long_percent=round(current["spec_long_percent"], 1),
+        confidence_adjustment=adjustment,
         signal=signal,
         reason=reason,
-        commercials_net_change=comm_net_change,
-        speculators_net_change=spec_net_change,
+        commercials_net_change=current["commercials_net"] - previous["commercials_net"],
+        speculators_net_change=current["speculators_net"] - previous["speculators_net"],
         oi_change=oi_change,
         oi_change_pct=round(oi_change_pct, 2),
-        spec_positioning_percentile=spec_percentile,
-        data_source=data_source,
+        spec_positioning_percentile=percentile,
     )
-
-    # Update history (avoid duplicate dates)
-    if not history or history[-1].report_date != report_date:
-        history.append(COTHistoryEntry(
-            report_date=report_date,
-            commercials_net=comm_net,
-            speculators_net=spec_net,
-            total_open_interest=total_oi,
-            spec_long_percent=round(spec_long_pct, 1),
-        ))
-    _cot_history[symbol] = history
-
-    # Cache
-    _cot_cache[symbol] = {
-        "data": asdict(cot),
-        "fetched_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
-    }
-    _last_fetch = datetime.now(timezone.utc)
-
-    logger.info(
-        f"COT {symbol} ({data_source}): Comm={comm_net:+,} Δ{comm_net_change:+,} | "
-        f"Spec={spec_net:+,} Δ{spec_net_change:+,} ({spec_long_pct:.0f}% long, P{spec_percentile:.0f}) | "
-        f"OI={total_oi:,} Δ{oi_change_pct:+.1f}% | Signal={signal}"
-    )
-
-    return cot
 
 
 def _analyze_cot_positioning(
@@ -583,7 +255,7 @@ def _analyze_cot_positioning(
         else:
             return (0, "NEUTRAL", "COT positioning neutral")
     
-    else:  # NASDAQ, SP500
+    else:  # NASDAQ, SP500, USOIL (altına özgü mutlak eşikler WTI ölçeğine uymaz)
         if spec_long_pct > 80 or spec_percentile > 90:
             return (-0.15, "TREND_EXHAUSTION",
                     f"Speculators {spec_long_pct:.0f}% long (P{spec_percentile:.0f}) - crowded, pullback likely")
@@ -606,63 +278,62 @@ def _analyze_cot_positioning(
 # Public API (backward compatible)
 # ═══════════════════════════════════════════════════════════════════
 
-async def get_cot_adjustment(symbol: str) -> Dict:
-    """
-    Get COT-based adjustments for signal generation.
-    Called by ml_prediction_service to adjust confidence.
-    """
-    try:
-        cot_data = await fetch_cot_data(symbol)
-        return {
-            "confidence_adjustment": cot_data.confidence_adjustment,
-            "signal": cot_data.signal,
-            "reason": cot_data.reason,
-            "spec_long_percent": cot_data.spec_long_percent,
-            "commercials_net": cot_data.commercials_net,
-            "speculators_net": cot_data.speculators_net,
-            "report_date": cot_data.report_date,
-            "warning": cot_data.reason if cot_data.signal == "TREND_EXHAUSTION" else None,
-            "oi_change_pct": cot_data.oi_change_pct,
-            "spec_percentile": cot_data.spec_positioning_percentile,
-            "data_source": cot_data.data_source,
-        }
-    except Exception as e:
-        logger.warning(f"COT adjustment failed: {e}")
-        return {
-            "confidence_adjustment": 0,
-            "signal": "NEUTRAL",
-            "reason": "COT data unavailable",
-            "spec_long_percent": 50,
-            "commercials_net": 0,
-            "speculators_net": 0,
-            "report_date": None,
-            "warning": None,
-            "oi_change_pct": 0,
-            "spec_percentile": 50,
-            "data_source": "error",
-        }
-
-
-async def get_cot_summary() -> Dict:
-    """Get COT summary for all tracked symbols - XAUUSD, NASDAQ, DAX, USOIL."""
-    results = {}
-    # Main 4 symbols for the dashboard
-    for sym in ("XAUUSD", "NASDAQ", "DAX", "USOIL"):
-        try:
-            cot = await fetch_cot_data(sym)
-            results[sym] = asdict(cot)
-        except Exception as e:
-            logger.warning(f"COT summary failed for {sym}: {e}")
-
+def _neutral_adjustment(reason: str, source: str) -> Dict[str, Any]:
+    """Veri yokken ML güvenine dokunmayan (çarpan 1,0) yanıt."""
     return {
-        **results,
-        "last_update": _last_fetch.isoformat() if _last_fetch else None,
-        "symbols": list(results.keys()),
+        "confidence_adjustment": 0,
+        "signal": "NEUTRAL",
+        "reason": reason,
+        "spec_long_percent": None,
+        "commercials_net": None,
+        "speculators_net": None,
+        "report_date": None,
+        "warning": None,
+        "oi_change_pct": None,
+        "spec_percentile": None,
+        "data_source": source,
     }
 
 
-def get_cot_history(symbol: str) -> List[Dict]:
-    """Get historical COT entries for a symbol (up to 52 weeks)."""
-    normalized = _normalize_symbol(symbol)
-    history = _cot_history.get(normalized, [])
-    return [asdict(h) for h in history]
+async def get_cot_adjustment(symbol: str) -> Dict[str, Any]:
+    """ML güven ayarı (ml_prediction_service çağırır); veri yoksa nötr."""
+    try:
+        cot = await fetch_cot_data(symbol)
+    except Exception as exc:  # fail-open: ML tahmini COT yüzünden düşmesin
+        logger.warning("COT adjustment failed (%s): %s", symbol, exc)
+        return _neutral_adjustment("COT data unavailable", "error")
+    if cot is None:
+        return _neutral_adjustment("COT data unavailable", "unavailable")
+    return {
+        "confidence_adjustment": cot.confidence_adjustment,
+        "signal": cot.signal,
+        "reason": cot.reason,
+        "spec_long_percent": cot.spec_long_percent,
+        "commercials_net": cot.commercials_net,
+        "speculators_net": cot.speculators_net,
+        "report_date": cot.report_date,
+        "warning": cot.reason if cot.signal == "TREND_EXHAUSTION" else None,
+        "oi_change_pct": cot.oi_change_pct,
+        "spec_percentile": cot.spec_positioning_percentile,
+        "data_source": cot.data_source,
+    }
+
+
+async def get_cot_summary() -> Dict[str, Any]:
+    """Panel özeti: yalnız gerçek verisi olan semboller; diğerleri `unavailable`."""
+    reports = await asyncio.gather(*(fetch_cot_data(s) for s in SUMMARY_SYMBOLS))
+    results = {s: asdict(r) for s, r in zip(SUMMARY_SYMBOLS, reports) if r is not None}
+    fetched = [e["fetched_at"] for e in _cache.values() if e["fetched_at"]]
+    return {
+        **results,
+        "last_update": max(fetched).isoformat() if fetched else None,
+        "symbols": list(results),
+        "unavailable": [s for s in SUMMARY_SYMBOLS if s not in results],
+    }
+
+
+def get_cot_history(symbol: str) -> List[Dict[str, Any]]:
+    """Önbellekteki haftalık geçmiş (en çok 53 hafta); sözleşme yoksa boş."""
+    entry = _cache.get(_normalize_symbol(symbol) or "")
+    keys = ("report_date", "commercials_net", "speculators_net", "total_open_interest", "spec_long_percent")
+    return [{k: row[k] for k in keys} for row in entry["rows"]] if entry else []

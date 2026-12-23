@@ -10,6 +10,7 @@ from typing import Any, Dict, List, Optional
 
 from database.supabase_client import get_supabase_client
 from services.deepseek_json_client import call_deepseek_json
+from services.live_calendar_service import effective_impact, get_live_calendar
 from services.news_candle_matcher import get_matching_impact, get_news_candle_matcher, get_symbol_variants
 from services.translation_service import translate_texts
 
@@ -408,6 +409,13 @@ async def explain_price_move(
         raise HTTPException(status_code=500, detail=str(e))
 
 
+# VIX/DXY ABD verileriyle hareket eder → NDX'in USD olay listesi
+CALENDAR_SYMBOLS = {
+    "NDX": "NDX.INDX", "NASDAQ": "NDX.INDX", "VIX": "NDX.INDX", "DXY": "NDX.INDX",
+    "DAX": "GDAXI.INDX", "GDAXI": "GDAXI.INDX", "USOIL": "USOIL.FOREX", "GOLD": "XAUUSD",
+}
+
+
 @router.get("/economic-events/{symbol}")
 async def get_economic_events(
     symbol: str,
@@ -423,58 +431,35 @@ async def get_economic_events(
         impact_filter: Filter by impact level (high, medium, low)
     """
     try:
-        supabase = get_supabase_client()
-        
         now = datetime.now(timezone.utc)
         future = now + timedelta(hours=hours_ahead)
-        
-        # Map symbols to relevant currencies/countries
-        symbol_mapping = {
-            "XAUUSD": ["USD", "ALL"],
-            "NDX": ["USD", "ALL"],
-            "DAX": ["EUR", "DE", "ALL"],
-            "USOIL": ["USD", "ALL"],
-            "VIX": ["USD", "ALL"],
-            "DXY": ["USD", "ALL"],
-        }
-        
-        relevant_currencies = symbol_mapping.get(symbol, ["ALL"])
-        
-        # This would typically query an economic calendar table
-        # For now, return mock data structure
+        calendar = await get_live_calendar(CALENDAR_SYMBOLS.get(symbol.upper(), symbol.upper()), now)
         events = [
             {
-                "time": (now + timedelta(hours=4)).isoformat(),
-                "currency": "USD",
-                "event": "Non-Farm Payrolls",
-                "impact": "high",
-                "forecast": "185K",
-                "previous": "175K",
-                "expected_impact": f"High volatility expected in {symbol}"
-            },
-            {
-                "time": (now + timedelta(hours=12)).isoformat(),
-                "currency": "USD",
-                "event": "FOMC Meeting Minutes",
-                "impact": "high",
-                "forecast": "-",
-                "previous": "-",
-                "expected_impact": f"Potential trend change for {symbol}"
+                "time": e["timestamp"],
+                "currency": e["currency"],
+                "event": e["title"],
+                "impact": effective_impact(e),
+                "forecast": e["forecast"],
+                "previous": e["previous"],
             }
+            for e in calendar["events"]
+            if now <= datetime.fromisoformat(e["timestamp"]) <= future
         ]
-        
         if impact_filter:
-            events = [e for e in events if e["impact"] == impact_filter]
-        
+            events = [e for e in events if e["impact"] == impact_filter.lower()]
+
         return {
             "success": True,
             "data": {
                 "symbol": symbol,
+                "available": calendar["available"],
+                "source": calendar["source"],
                 "events_count": len(events),
-                "events": events
-            }
+                "events": events,
+            },
         }
-        
+
     except Exception as e:
         logger.exception("Error fetching economic events for %s", symbol)
         raise HTTPException(status_code=500, detail=str(e))

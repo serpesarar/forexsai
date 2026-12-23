@@ -1042,10 +1042,18 @@ async def debate_bias_gate(
 
 # ─── Kapı 4: Ekonomik takvim kapısı ─────────────────────────────────────────
 
-async def calendar_gate(symbol: str) -> Tuple[bool, Optional[str]]:
-    """Yüksek etkili takvim olayı ±CALENDAR_GATE_MINUTES içinde sinyal blok.
+#: Panel takma adları → takvim sembolü. Eski kapı "NDX"/"DAX"/"USOIL" etiketlerini
+#: "NDX.INDX" gibi panel adlarıyla karşılaştırdığı için yalnız XAU'da çalışıyordu.
+_CALENDAR_SYMBOLS = {
+    **{alias: "XAUUSD" for alias in _XAU_ALIASES},
+    "NDX": "NDX.INDX", "DAX": "GDAXI.INDX", "GDAXI": "GDAXI.INDX", "USOIL": "USOIL.FOREX",
+}
 
-    Fail-open: takvim servisi hata verirse blok uygulanmaz.
+
+async def calendar_gate(symbol: str) -> Tuple[bool, Optional[str]]:
+    """Yayımlanmış yüksek etkili olayın ±CALENDAR_GATE_MINUTES çevresinde sinyal blok.
+
+    Fail-open: takvim alınamazsa veya hata olursa blok uygulanmaz.
     """
     if not _flag("CALENDAR_GATE_ENABLED"):
         return True, None
@@ -1056,23 +1064,13 @@ async def calendar_gate(symbol: str) -> Tuple[bool, Optional[str]]:
         minutes = 30
 
     try:
-        from services.economic_calendar_service import get_calendar_service
-        events = await get_calendar_service().get_upcoming_high_impact_events(
-            minutes_ahead=minutes
-        )
+        from services.live_calendar_service import high_impact_events_near
         sym = _norm_symbol(symbol)
-        for ev in events or []:
-            affected = [
-                _norm_symbol(s) for s in (getattr(ev, "affected_symbols", None) or [])
-            ]
-            hit = sym in affected or (
-                sym in _XAU_ALIASES and any(a in _XAU_ALIASES for a in affected)
+        events = await high_impact_events_near(_CALENDAR_SYMBOLS.get(sym, sym), minutes)
+        if events:
+            return False, (
+                f"Takvim kapısı: {events[0]['title']} ±{minutes}dk penceresi — yeni sinyal blok"
             )
-            if hit:
-                ev_name = getattr(ev, "event_name", None) or "high-impact event"
-                return False, (
-                    f"Takvim kapısı: {ev_name} ±{minutes}dk penceresi — yeni sinyal blok"
-                )
     except Exception as exc:  # fail-open
         logger.debug(f"calendar_gate fail-open ({symbol}): {exc}")
 

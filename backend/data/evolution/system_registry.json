@@ -715,7 +715,7 @@
     "name": "COT + Whale Tracker",
     "file": "backend/services/whale_tracker_service.py",
     "category": "data",
-    "purpose": "CFTC haftalık COT raporunu (cot_report_service, canlı parse, persist edilmez) Open Interest + pozisyon momentumu ile birleştirip -1..+1 whale_pressure skoru üretir; ML'e feature sağlar.",
+    "purpose": "CFTC haftalık COT raporunu (cot_report_service, publicreporting.cftc.gov API; veri yoksa/bayatsa None, DAX yok) Open Interest + pozisyon momentumu ile birleştirip -1..+1 whale_pressure skoru üretir; ML'e feature sağlar.",
     "key_functions": [
       "get_whale_snapshot",
       "get_whale_dashboard",
@@ -729,7 +729,7 @@
     "name": "Economic Calendar + Earnings",
     "file": "backend/services/economic_calendar_service.py",
     "category": "data",
-    "purpose": "Yüksek-etkili ekonomik olayları ve earnings takvimini takip eder; takvim kapısı (CALENDAR_GATE) ve grafik olay işaretleri bunu kullanır. earnings_service.py NASDAQ earnings senaryo analizi ekler.",
+    "purpose": "Yayımlanmış ForexFactory haftalık takvimini (live_calendar_service) sunar; olay üretmez, kaynak yoksa boş. Takvim kapısı (CALENDAR_GATE), ML olay günü etiketi, sinyal snapshot'ı ve AI Panel aynı kaynağı kullanır. earnings_service.py NASDAQ earnings senaryo analizi ekler.",
     "key_functions": [
       "GET /api/calendar/economic",
       "GET /api/calendar/today"

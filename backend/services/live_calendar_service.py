@@ -1,9 +1,10 @@
 """Gerçek ekonomik takvim — ForexFactory'nin herkese açık haftalık dışa aktarımı.
 
-`economic_calendar_service` olay saatlerini sabit kurallardan üretir (ör. NFP'yi
-"ayın ilk cuması 13:30 UTC" sayar, tatili ve yaz saatini bilmez). Bu servis
+Eski `economic_calendar_service` olay saatlerini sabit kurallardan üretiyordu (ör. NFP'yi
+"ayın ilk cuması 13:30 UTC" sayar, tatili ve yaz saatini bilmezdi). Bu servis
 yayımlanan takvimi okur; veri alınamazsa olay UYDURMAZ, `available=False` döner.
-Sinyal kapılarına bağlı değildir, yalnız ekran içindir.
+2026-12-22'den beri sinyal tarafı da (takvim kapısı, ML olay günü etiketi, sinyal
+snapshot'ı, AI Panel) bu kaynağı kullanır; `available=False` iken hepsi etkisizdir.
 """
 
 from __future__ import annotations
@@ -31,6 +32,9 @@ CURRENCY_SYMBOLS: Dict[str, List[str]] = {
     "ALL": ["USOIL.FOREX"],             # OPEC toplantıları "All" etiketiyle gelir
 }
 OIL_ONLY_MARKERS = ("crude oil", "opec", "natural gas")
+# Kaynak EIA ham petrol stoklarını "Low" etiketler; petrol için yüksek etkili sayılır
+# (takvim kapısının ve decider'ın önceden beri uyguladığı politika; saat kaynaktan gelir).
+HIGH_IMPACT_OVERRIDES = ("crude oil inventories",)
 
 _cache: Dict[str, Any] = {"events": None, "fetched_at": None, "last_try": None}
 _lock = asyncio.Lock()
@@ -40,6 +44,13 @@ def _affected_symbols(title: str, currency: str) -> List[str]:
     if any(marker in title.lower() for marker in OIL_ONLY_MARKERS):
         return ["USOIL.FOREX"]
     return list(CURRENCY_SYMBOLS.get(currency.upper(), []))
+
+
+def effective_impact(event: Dict[str, Any]) -> str:
+    """Olayın sistemde kullanılan etki düzeyi: high | medium | low | holiday."""
+    if event["title"].lower() in HIGH_IMPACT_OVERRIDES:
+        return "high"
+    return str(event["impact"]).lower()
 
 
 def parse_events(rows: Any) -> List[Dict[str, Any]]:
@@ -110,3 +121,12 @@ async def get_live_calendar(symbol: Optional[str] = None, now: Optional[datetime
         "fetched_at": fetched.isoformat(),
         "events": events,
     }
+
+
+async def high_impact_events_near(symbol: str, minutes: int, now: Optional[datetime] = None) -> List[Dict[str, Any]]:
+    """`symbol`ü etkileyen, şimdiden en çok ±`minutes` uzaktaki yüksek etkili olaylar."""
+    now = now or datetime.now(timezone.utc)
+    window = timedelta(minutes=minutes)
+    calendar = await get_live_calendar(symbol, now)
+    return [e for e in calendar["events"]
+            if effective_impact(e) == "high" and abs(datetime.fromisoformat(e["timestamp"]) - now) <= window]

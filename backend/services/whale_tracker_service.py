@@ -255,8 +255,8 @@ def _detect_alerts(
 # Public API
 # ═══════════════════════════════════════════════════════════════════
 
-async def get_whale_snapshot(symbol: str) -> WhaleSnapshot:
-    """Get full whale tracking snapshot for a symbol."""
+async def get_whale_snapshot(symbol: str) -> Optional[WhaleSnapshot]:
+    """Get full whale tracking snapshot for a symbol; None if no real COT data exists."""
     from services.cot_report_service import fetch_cot_data
 
     # Check cache
@@ -271,6 +271,8 @@ async def get_whale_snapshot(symbol: str) -> WhaleSnapshot:
             pass
 
     cot = await fetch_cot_data(symbol)
+    if cot is None:
+        return None
 
     # Calculate whale pressure
     pressure = _calculate_whale_pressure(
@@ -343,7 +345,8 @@ async def get_whale_dashboard() -> Dict:
     for sym in TRACKED_SYMBOLS:
         try:
             snap = await get_whale_snapshot(sym)
-            snapshots[sym] = asdict(snap)
+            if snap is not None:
+                snapshots[sym] = asdict(snap)
         except Exception as e:
             logger.warning(f"Whale snapshot failed for {sym}: {e}")
 
@@ -364,9 +367,11 @@ async def get_whale_dashboard() -> Dict:
 async def get_whale_features(symbol: str) -> Dict[str, Any]:
     """
     Generate whale features for ML model integration.
-    Returns a flat dict suitable for feature engineering.
+    Returns a flat dict suitable for feature engineering; empty without real COT data.
     """
     snap = await get_whale_snapshot(symbol)
+    if snap is None:
+        return {}
 
     return {
         "whale_pressure": snap.whale_pressure,

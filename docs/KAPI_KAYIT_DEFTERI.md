@@ -255,6 +255,10 @@ K11 FAKEOUT_GATE (NDX BLOK 2026-10-20, diğerleri GÖLGE; CK-04) · K12 XAU_SCAL
 D1 decider ALLOW listesi (B) · D2 giriş kalitesi `chz_dir≥2,0 veya vol≥1,5` (GÖLGE, A− decider'da; **bota taşınmaz — botta ters**, GF-14) ·
 D3 rejim kapısı VIX≥18,4'te NDX SELL açma (GÖLGE, B) · D4 fakeout köprüsü · D5 takvim yakınlığı.
 
+| ID | Tarih | Fikir (kural, parametreler) | Sonuç (sayılar + hangi veri/dönem) | Sınıf |
+|---|---|---|---|---|
+| K6-VK | 2026-12-22 | **Veri kaynağı onarımı (kenar araştırması DEĞİL):** K6 takvim kapısı + ML olay günü etiketi (`mtf_analysis_service`) kural tahmini yerine yayımlanmış ForexFactory takvimine, ML COT çarpanı sabit yedek sayılar yerine CFTC açık veri API'sine bağlandı | Önce (30 g `prediction_logs`): 3.691 ML satırından en çok 16'sında COT güveni değiştirmiş olabilir (Mac backend'inin yazdığı NDX/DAX `balanced`/`full_power` satırları, 12-07→10, eski ayrıştırıcı raporu yanlış okumuş); Railway satırlarında 0 (XAU v2 modeli ve USOIL kural tabanlı yol çarpanı okumuyor; NDX/DAX sahte veriyle nötr). Takvim kapısı ad uyuşmazlığından yalnız XAU'da ve yalnız olaydan ÖNCE çalışıyordu. "3. Çarşamba = FOMC" 3/3 yanlış (10-21, 11-18, 12-16; gerçek 10-28, 12-09). Sonra: ±30 dk, 4 sembol; NFP/CPI/FOMC/EIA pencerelerinde 30 günde ≥ 37 / 2.910 sinyal (%1,3) bloklanırdı — alt sınır, diğer yüksek etkili olaylar geçmişe dönük sayılamadı. COT kuralı NDX'te 108 haftanın 58'inde nötr değil (yalnız `balanced`/`full_power`). Bu genişlemenin getiriye etkisi ÖLÇÜLMEDİ | C (değişmedi) |
+
 ### 2.3 Ana giriş stratejileri
 | Strateji | Durum | Sonuç |
 |---|---|---|

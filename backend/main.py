@@ -920,6 +920,8 @@ async def get_cot_data(symbol: str):
         from services.cot_report_service import fetch_cot_data
         from dataclasses import asdict
         cot = await fetch_cot_data(symbol)
+        if cot is None:
+            return {"success": False, "available": False, "error": "COT verisi yok"}
         return {"success": True, "data": asdict(cot)}
     except Exception as e:
         return {"success": False, "error": str(e)}
@@ -954,6 +956,8 @@ async def get_whale_snapshot(symbol: str):
         from services.whale_tracker_service import get_whale_snapshot as _get_snap
         from dataclasses import asdict
         snap = await _get_snap(symbol)
+        if snap is None:
+            return {"success": False, "available": False, "error": "COT verisi yok"}
         return {"success": True, "data": asdict(snap)}
     except Exception as e:
         return {"success": False, "error": str(e)}

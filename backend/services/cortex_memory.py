@@ -156,8 +156,10 @@ async def build_situation(now_utc: datetime, market: Optional[dict] = None) -> d
     high_impact = None
     try:
         from services.economic_calendar_service import get_calendar_service
-        events = await get_calendar_service().fetch_today_events()
-        high_impact = any(str(getattr(e, "impact", "")).lower() == "high" for e in events)
+        calendar = get_calendar_service()
+        events = await calendar.fetch_today_events()
+        if await calendar.is_available():  # kaynak yoksa "olay yok" değil, bilinmiyor
+            high_impact = any(str(getattr(e, "impact", "")).lower() == "high" for e in events)
     except Exception as e:
         logger.debug("[cortex] calendar unavailable: %s", e)
 

@@ -544,7 +544,7 @@ async def _macro_event_proximity_block(symbol: str) -> dict:
         cal = get_calendar_service()
         # Pull all today's events; filter ourselves for proximity windows
         events = await cal.fetch_today_events()
-        if not events:
+        if not await cal.is_available():
             return out
         s = symbol.upper().replace(".INDX", "").replace(".FOREX", "")
         if "XAU" in s or s == "GOLD" or "NDX" in s or "SPX" in s or "OIL" in s:

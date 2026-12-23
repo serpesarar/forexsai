@@ -356,7 +356,7 @@ TRANSITION:         ml=0.40, pulse1=0.20, pulse2=0.25, pulse3=0.15, emel=0.25, s
 | `signal_vetoes` | Precision Veto Engine denetim logu (+2026-07-03: `macro_bias_adjustment`, `macro_bias_state`) | symbol, veto_stage, veto_reason, liquidity_zone_position, macro_bias_adjustment |
 | `daily_bias` | ⭐ MiroShark günlük NASDAQ makro bias'ı (günde 1, UPSERT `bias_date`+`symbol`). Precision Veto Engine yumuşak katman olarak okur. NASDAQ-only. | bias_date, symbol, nasdaq_daily_bias, confidence, main_support/resistance, invalid_if, is_invalidated |
 | `cortex_episodes` | ⭐ CORTEX Faz 1 epizodik hafıza (hipokampus). Her NASDAQ karar-günü: situation vektörü + karar + (kapanışta) sonuç. Analog retrieval bundan base-rate üretip debate CIO'ya besler. NASDAQ-only, izole. | ny_date, vix_regime (⭐ en ağır), market_regime, qqq_premarket_change, predicted_bias, actual_close_direction, was_correct |
-| `cot_data` | ⚠️ Bu tablo Supabase'de YOK. COT verisi `cot_report_service` tarafından canlı çekilip in-memory tutuluyor, persist EDİLMİYOR. | (tablo mevcut değil) |
+| `cot_data` | ⚠️ Bu tablo Supabase'de YOK. COT verisi `cot_report_service` tarafından CFTC açık veri API'sinden (`publicreporting.cftc.gov`) çekilip bellekte tutuluyor. Veri yoksa, > 14 günlükse veya sembol DAX ise `None` → ML çarpanı nötr; sabit yedek sayı YOK. | (tablo mevcut değil) |
 
 **Supabase kuralları:**
 - Tüm veritabanı işlemleri `supabase-py` client üzerinden
@@ -715,7 +715,7 @@ PULSE_SHADOW_INVERSION_SYMBOLS=NDX.INDX,GDAXI.INDX
 SIGNAL_BREAKEVEN_AFTER_TP1=1      # TP1 vurmuş sinyal flip-close'da completed sayılır
 XAU_TREND_SELL_GATE=1             # XAU trend/ATH ortamında pulse+smc SELL → HOLD
 SESSION_GATES_ENABLED=1           # XAU 20,01-02 / GDAXI 07 / NDX 03-04,18,22 / USOIL 00-11 UTC blok
-CALENDAR_GATE_ENABLED=1           # High-impact takvim olayı ±30dk sinyal blok (fail-open)
+CALENDAR_GATE_ENABLED=1           # High-impact takvim olayı ±30dk sinyal blok (fail-open); 2026-12-22: yayımlanmış ForexFactory takvimi, 4 sembol
 CALENDAR_GATE_MINUTES=30
 GDAXI_PULSE1_ENABLED=0            # GDAXI pulse1 ASKIDA (60g WR %25) — 1 ile açılır
 PULSE_ATR_GEOMETRY=1              # Endekslerde TP≥ATR×1.5 / SL≥ATR×1.0 taban

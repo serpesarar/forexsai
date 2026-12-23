@@ -6486,5 +6486,27 @@
     "source": "session",
     "created_at": "2026-12-16T03:34:07.729202+00:00",
     "updated_at": "2026-12-16T03:34:07.729407+00:00"
+  },
+  {
+    "id": "bl_c649d9f66d",
+    "title": "Takvim kapısının genişlemesi canlıda ölçülsün",
+    "detail": "2026-12-22 değişikliğiyle kapı XAU yerine 4 sembolde ve olaydan sonra da blokluyor. Dağıtımdan 30 gün sonra bloklanan sinyal sayısı ve pencere dışı/içi sonuç kıyaslanmalı (K6-VK).",
+    "category": "experiment",
+    "priority": "medium",
+    "status": "pending",
+    "source": "session",
+    "created_at": "2026-12-23T04:38:08.535885+00:00",
+    "updated_at": "2026-12-23T04:38:08.536330+00:00"
+  },
+  {
+    "id": "bl_d188250c67",
+    "title": "COT güven çarpanı yön bilmiyor",
+    "detail": "confidence_adjustment BULLISH iken SELL güvenini de artırıyor (ml_prediction_service COT bloğu). NDX'te gerçek veriyle artık etkin olabilir; yön duyarlı yapılmalı ya da kapatılmalı.",
+    "category": "decision",
+    "priority": "medium",
+    "status": "pending",
+    "source": "session",
+    "created_at": "2026-12-23T04:38:08.547677+00:00",
+    "updated_at": "2026-12-23T04:38:08.547698+00:00"
   }
 ]
