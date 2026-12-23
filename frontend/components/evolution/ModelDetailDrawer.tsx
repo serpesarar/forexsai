@@ -14,7 +14,7 @@ import { useModelDetail } from "@/lib/api/evolution";
 import { Badge, ProgressBar, Ring, Skeleton, cx, modelColor, timeAgo } from "./ui";
 
 function wrColor(pct: number | null): string {
-  if (pct === null) return "#7D8594";
+  if (pct === null) return "#8B93A3";
   if (pct >= 55) return "#34D399";
   if (pct >= 45) return "#FBBF24";
   return "#FB7185";

@@ -258,13 +258,13 @@ export default function Sidebar() {
                         >
                             {/* Active indicator line */}
                             {isActive && (
-                                <div className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-8 rounded-r-full bg-gradient-to-b from-cyan-400 to-blue-500 shadow-[0_0_10px_rgba(0,224,198,0.5)]" />
+                                <div className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-8 rounded-r-full bg-gradient-to-b from-cyan-400 to-blue-500" />
                             )}
 
                             {/* Icon container */}
                             <div className={`relative flex-shrink-0 w-10 h-10 flex items-center justify-center rounded-lg transition-all duration-300 ${isActive ? "bg-gradient-to-br " + item.gradient + " shadow-lg" : "bg-white/[0.03] group-hover:bg-white/[0.06] group-hover:scale-110"}`}>
                                 <Icon 
-                                    className={`w-5 h-5 flex-shrink-0 transition-all duration-300 ${isActive ? "text-white drop-shadow-[0_0_8px_rgba(255,255,255,0.5)]" : "group-hover:text-white"}`}
+                                    className={`w-5 h-5 flex-shrink-0 transition-all duration-300 ${isActive ? "text-white" : "group-hover:text-white"}`}
                                 />
                                 {/* Hover glow effect */}
                                 {!isActive && (
@@ -283,7 +283,7 @@ export default function Sidebar() {
                             {/* Hover arrow */}
                             {!collapsed && !isActive && (
                                 <div className="opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-x-2 group-hover:translate-x-0">
-                                    <ChevronIcon size={14} style={{ transform: "rotate(-90deg)" }} className="text-white/45" />
+                                    <ChevronIcon size={14} style={{ transform: "rotate(-90deg)" }} className="text-ink-3" />
                                 </div>
                             )}
                         </button>
@@ -336,7 +336,7 @@ export default function Sidebar() {
                         {!collapsed && (
                             <>
                                 <span className="text-[13px] font-medium flex-1 text-left group-hover:text-white transition-colors sidebar-fade-in">Legal</span>
-                                <ChevronIcon size={14} style={{ transform: legalOpen ? "rotate(0deg)" : "rotate(-90deg)", transition: "transform 0.3s" }} className="text-white/45" />
+                                <ChevronIcon size={14} style={{ transform: legalOpen ? "rotate(0deg)" : "rotate(-90deg)", transition: "transform 0.3s" }} className="text-ink-3" />
                             </>
                         )}
                     </button>

@@ -12,14 +12,6 @@ interface PremiumCardProps {
   onClick?: () => void;
 }
 
-const glowColors = {
-  purple: "hover:shadow-[0_0_40px_rgba(139,92,246,0.3)]",
-  green: "hover:shadow-[0_0_40px_rgba(34,197,94,0.3)]",
-  red: "hover:shadow-[0_0_40px_rgba(239,68,68,0.3)]",
-  blue: "hover:shadow-[0_0_40px_rgba(59,130,246,0.3)]",
-  amber: "hover:shadow-[0_0_40px_rgba(245,158,11,0.3)]",
-};
-
 const borderColors = {
   purple: "hover:border-purple-500/30",
   green: "hover:border-green-500/30",
@@ -38,11 +30,9 @@ export default function PremiumCard({
 }: PremiumCardProps) {
   const baseClasses = `
     relative overflow-hidden rounded-2xl
-    bg-gradient-to-br from-white/[0.08] via-white/[0.04] to-transparent
-    backdrop-blur-xl border border-white/[0.08]
-    shadow-[0_8px_32px_rgba(0,0,0,0.4)]
+    bg-panel border border-white/[0.08]
+    shadow-elev-1 hover:bg-raised hover:shadow-elev-2
     transition-all duration-500 ease-out
-    ${glowColors[glowColor]}
     ${borderColors[glowColor]}
     hover:translate-y-[-2px]
     ${onClick ? "cursor-pointer" : ""}

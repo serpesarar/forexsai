@@ -11,12 +11,15 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
+import { useOverlayFeedback } from "@/lib/feedback";
+import { DURATION, SPRING } from "@/lib/feedback/tokens";
 import { Shapes, X } from "lucide-react";
 import { useNeuralLocale, type LFn } from "./i18n";
 import type { LivePatternRaw, LiveCandle } from "@/lib/api/neural";
+import { NoData } from "./panels";
 import ShadowAccuracyCard from "@/components/neural/ShadowAccuracyCard";
 
-// ── Types & demo data ──────────────────────────────────────────────────────
+// ── Types ──────────────────────────────────────────────────────
 
 interface PivotPt { i: number; p: number; tag: string }
 export interface DetectedPattern {
@@ -47,7 +50,7 @@ export interface DetectedPattern {
   targetLevel?: number;
 }
 
-/** tf etiketi → dakika ("4H"→240). Demo mumlarına sentetik zaman üretmekte kullanılır. */
+/** tf etiketi → dakika ("4H"→240). */
 function tfMinutes(tf: string): number {
   const m = /^(\d+)\s*(m|h|d)$/i.exec(tf.trim());
   if (!m) return 60;
@@ -59,130 +62,6 @@ const fmtT = (epochS: number) => {
   const d = new Date(epochS * 1000);
   return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
 };
-
-function genCandles(seedPath: number[], jitter = 8): { o: number; h: number; l: number; c: number }[] {
-  const out: { o: number; h: number; l: number; c: number }[] = [];
-  for (let i = 0; i < seedPath.length - 1; i++) {
-    const o = seedPath[i];
-    const c = seedPath[i + 1];
-    const wob = Math.abs(Math.sin(i * 2.3)) * jitter;
-    out.push({ o, c, h: Math.max(o, c) + wob, l: Math.min(o, c) - wob });
-  }
-  return out;
-}
-
-/** Smooth-ish path through anchor points, `steps` candles per leg. */
-function pathThrough(anchors: number[], steps: number): number[] {
-  const pts: number[] = [];
-  for (let a = 0; a < anchors.length - 1; a++) {
-    for (let s = 0; s < steps; s++) {
-      const t = s / steps;
-      const eased = t * t * (3 - 2 * t);
-      pts.push(anchors[a] + (anchors[a + 1] - anchors[a]) * eased + Math.sin((a * steps + s) * 1.9) * 6);
-    }
-  }
-  pts.push(anchors[anchors.length - 1]);
-  return pts;
-}
-
-function buildPatterns(): DetectedPattern[] {
-  // Bullish Gartley — X(21990) A(21400) B(21765) C(21510) → D projected 21860?
-  // classic bullish gartley: X high? Use standard: X low→A high... keep visual truth: legs zigzag, D below C for bullish PRZ.
-  const gartleyAnchors = [21480, 22050, 21700, 21930, 21620];
-  const gartleyCandles = genCandles(pathThrough(gartleyAnchors, 7), 9);
-  const gStep = 7;
-  const gartley: DetectedPattern = {
-    id: "gartley",
-    name: (L) => L("Boğa Gartley", "Bullish Gartley"),
-    tf: "4H",
-    dirUp: true,
-    completion: 86,
-    status: (L) => L("D AYAĞI BEKLENİYOR", "AWAITING D LEG"),
-    targetPrice: "21,590",
-    targetNote: (L) =>
-      L("Tahmini tamamlanma: 21.560–21.620 PRZ bölgesi (~9 mum içinde) — dönüş alım bölgesi.", "Expected completion: 21,560–21,620 PRZ (~9 candles) — reversal buy zone."),
-    pivots: [
-      { i: 0, p: gartleyAnchors[0], tag: "X" },
-      { i: gStep, p: gartleyAnchors[1], tag: "A" },
-      { i: gStep * 2, p: gartleyAnchors[2], tag: "B" },
-      { i: gStep * 3, p: gartleyAnchors[3], tag: "C" },
-    ],
-    projected: { i: gStep * 4 + 5, p: 21590 },
-    przLow: 21560,
-    przHigh: 21620,
-    ratios: [
-      { legFrom: 1, legTo: 2, label: "AB = 0.618·XA" },
-      { legFrom: 2, legTo: 3, label: "BC = 0.382·AB" },
-      { legFrom: 3, legTo: 4, label: "CD ≈ 1.272·BC" },
-    ],
-    candles: gartleyCandles,
-    invalidation: 21470,
-    lastPrice: gartleyCandles[gartleyCandles.length - 1]?.c,
-  };
-
-  // Ascending Triangle — flat top ~22040, rising lows; breakout target above
-  const triAnchors = [21600, 22030, 21740, 22040, 21850, 22035, 21930];
-  const triCandles = genCandles(pathThrough(triAnchors, 5), 7);
-  const triangle: DetectedPattern = {
-    id: "triangle",
-    name: (L) => L("Yükselen Üçgen", "Ascending Triangle"),
-    tf: "1H",
-    dirUp: true,
-    completion: 72,
-    status: (L) => L("KIRILIM İZLENİYOR", "WATCHING BREAKOUT"),
-    targetPrice: "22,480",
-    targetNote: (L) =>
-      L("22.040 direnci kırılırsa ölçülü hedef 22.480 (üçgen yüksekliği kadar).", "If 22,040 breaks, measured target is 22,480 (triangle height projected)."),
-    pivots: [
-      { i: 5, p: 22030, tag: "R1" },
-      { i: 10, p: 21740, tag: "L1" },
-      { i: 15, p: 22040, tag: "R2" },
-      { i: 20, p: 21850, tag: "L2" },
-      { i: 25, p: 22035, tag: "R3" },
-    ],
-    projected: { i: 34, p: 22480 },
-    przLow: 22440,
-    przHigh: 22520,
-    ratios: [{ legFrom: 0, legTo: 4, label: "" }],
-    candles: triCandles,
-    invalidation: 21720,
-    lastPrice: triCandles[triCandles.length - 1]?.c,
-  };
-
-  // Completed bearish ABCD on 15m
-  const abcdAnchors = [22100, 21880, 21990, 21700];
-  const abcdCandles = genCandles(pathThrough(abcdAnchors, 8), 6);
-  const abcd: DetectedPattern = {
-    id: "abcd",
-    name: (L) => L("Ayı ABCD (tamamlandı)", "Bearish ABCD (completed)"),
-    tf: "15m",
-    dirUp: false,
-    completion: 100,
-    status: (L) => L("GERÇEKLEŞTİ ✓", "PLAYED OUT ✓"),
-    targetPrice: "21,700",
-    targetNote: (L) =>
-      L("D noktası 21.700'de tamamlandı, hedefe ulaştı — arşiv kaydı.", "D completed at 21,700 and hit target — archived record."),
-    pivots: [
-      { i: 0, p: abcdAnchors[0], tag: "A" },
-      { i: 8, p: abcdAnchors[1], tag: "B" },
-      { i: 16, p: abcdAnchors[2], tag: "C" },
-      { i: 24, p: abcdAnchors[3], tag: "D" },
-    ],
-    projected: { i: 24, p: 21700 },
-    przLow: 21680,
-    przHigh: 21730,
-    ratios: [
-      { legFrom: 0, legTo: 1, label: "AB" },
-      { legFrom: 2, legTo: 3, label: "CD = 1.0·AB" },
-    ],
-    candles: abcdCandles,
-    invalidation: 22015,
-    lastPrice: abcdCandles[abcdCandles.length - 1]?.c,
-    targetLevel: 21700,
-  };
-
-  return [gartley, triangle, abcd];
-}
 
 // ── Live pattern mapper (backend /api/patterns → DetectedPattern) ──────────
 
@@ -489,7 +368,7 @@ function PatternChart({ pat }: { pat: DetectedPattern }) {
         <text x={toX(pat.projected.i) + 12} y={toY(pat.projected.p) - 10} fill={pat.dirUp ? "#6ee7b7" : "#fca5a5"} fontSize="10" fontFamily="monospace" fontWeight="700" letterSpacing="0.08em">
           {isProjection ? "D?" : "D"} {fmtP(pat.projected.p)}
         </text>
-        <text x={toX(pat.projected.i) + 12} y={toY(pat.projected.p) + 4} fill="#7D8594" fontSize="8" fontFamily="monospace">
+        <text x={toX(pat.projected.i) + 12} y={toY(pat.projected.p) + 4} fill="#8B93A3" fontSize="8" fontFamily="monospace">
           {isProjection ? L("dönüş beklenen bölge (PRZ)", "expected reversal zone (PRZ)") : L("tamamlandı", "completed")}
         </text>
       </g>
@@ -575,7 +454,7 @@ function PatternChart({ pat }: { pat: DetectedPattern }) {
         const mx = (toX(a.i) + toX(b.i)) / 2;
         const my = (toY(a.p) + toY(b.p)) / 2;
         return (
-          <motion.text key={r.label} x={mx} y={my - 8} textAnchor="middle" fill="#A6AEBB" fontSize="8.5" fontFamily="monospace"
+          <motion.text key={r.label} x={mx} y={my - 8} textAnchor="middle" fill="#B0B8C5" fontSize="8.5" fontFamily="monospace"
             initial={{ opacity: 0 }} animate={{ opacity: 0.9 }} transition={{ delay: 1.3 + i * 0.15 }}>
             {r.label}
           </motion.text>
@@ -645,12 +524,10 @@ function PatternChart({ pat }: { pat: DetectedPattern }) {
 
 // ── List + modal ───────────────────────────────────────────────────────────
 
-export default function PatternsPanel({ live, symbol }: { live?: DetectedPattern[]; symbol?: string }) {
+export default function PatternsPanel({ patterns, loading, symbol }: { patterns: DetectedPattern[]; loading?: boolean; symbol?: string }) {
   const { L } = useNeuralLocale();
-  const demo = useMemo(buildPatterns, []);
-  const patterns = live && live.length > 0 ? live : demo;
-  const isLive = Boolean(live && live.length > 0);
   const [sel, setSel] = useState<DetectedPattern | null>(null);
+  useOverlayFeedback(sel !== null);
 
   // ESC ile kapat — ModelDetailModal ile aynı davranış
   useEffect(() => {
@@ -665,6 +542,9 @@ export default function PatternsPanel({ live, symbol }: { live?: DetectedPattern
   return (
     <>
       <div className="space-y-2.5">
+        {patterns.length === 0 && (
+          <NoData loading={loading}>{L("4 saatlik grafikte şu an tespit edilen formasyon yok.", "No pattern is detected on the 4-hour chart right now.")}</NoData>
+        )}
         {patterns.map((p, i) => (
           <motion.button
             key={p.id}
@@ -716,7 +596,6 @@ export default function PatternsPanel({ live, symbol }: { live?: DetectedPattern
       <p className="mt-3 text-[13px] font-light text-gray-400">
         <span className="mr-1.5 text-cyan-500/70">◆</span>
         {L("Formasyona tıkla — grafikte tespit noktaları ve tahmini tamamlanma ayağı animasyonla açılır.", "Click a pattern — the chart opens with detection points and the projected completion leg animated.")}
-        {isLive ? "" : ` ${L("(demo)", "(demo)")}`}
       </p>
 
       {/* %60+ formasyonların sızıntısız sanal-işlem doğrulama karnesi */}
@@ -741,10 +620,10 @@ export default function PatternsPanel({ live, symbol }: { live?: DetectedPattern
             aria-label={sel.name(L)}
           >
             <motion.div
-              initial={{ opacity: 0, scale: 0.92, y: 24 }}
+              initial={{ opacity: 0, scale: 0.97, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 12 }}
-              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+              exit={{ opacity: 0, scale: 0.98, y: 10, transition: { duration: DURATION.quick } }}
+              transition={SPRING.snappy}
               onClick={(e) => e.stopPropagation()}
               className="w-[min(96vw,1100px)] max-h-[92vh] overflow-y-auto rounded-2xl border border-white/10 bg-canvas"
               style={{ boxShadow: `0 0 60px -18px ${sel.dirUp ? "rgba(52,211,153,0.35)" : "rgba(248,113,113,0.35)"}, 0 50px 120px -30px rgba(0,0,0,1)` }}
@@ -827,9 +706,7 @@ export default function PatternsPanel({ live, symbol }: { live?: DetectedPattern
                   )}
                 </p>
                 <p className="mt-4 text-center font-mono text-[9px] tracking-[0.25em] text-gray-700">
-                  {isLive
-                    ? L("CANLI MOTOR ÇIKTISI — harmonic_pattern_service · 4H", "LIVE ENGINE OUTPUT — harmonic_pattern_service · 4H")
-                    : L("DEMO GÖRÜNÜM — CANLIDA GERÇEK MOTOR ÇIKTISI AKAR", "DEMO VIEW — LIVE ENGINE OUTPUT WHEN WIRED")}
+                  {L("MOTOR ÇIKTISI · 4 SAATLİK MT5 MUMLARI", "ENGINE OUTPUT · 4-HOUR MT5 CANDLES")}
                 </p>
               </div>
             </motion.div>

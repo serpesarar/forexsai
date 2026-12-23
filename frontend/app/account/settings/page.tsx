@@ -232,7 +232,7 @@ function SettingsPageContent() {
             <button
               onClick={handlePasswordChange}
               disabled={isChangingPassword || !passwordForm.current_password || !passwordForm.new_password}
-              className="flex items-center justify-center gap-2 w-full px-4 py-3 rounded-xl bg-accent text-white font-semibold hover:bg-accent/90 transition disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex items-center justify-center gap-2 w-full px-4 py-3 rounded-xl bg-action text-white font-semibold hover:bg-accent/90 transition disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isChangingPassword ? <RefreshCw className="w-5 h-5 animate-spin" /> : <Lock className="w-5 h-5" />}
               Şifre Değiştir

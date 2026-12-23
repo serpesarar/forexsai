@@ -55,7 +55,7 @@ const KIND_LABELS: Record<string, string> = {
 };
 
 function wrColor(pct: number | null): string {
-  if (pct === null) return "#7D8594";
+  if (pct === null) return "#8B93A3";
   if (pct >= 55) return "#34D399";
   if (pct >= 45) return "#FBBF24";
   return "#FB7185";
@@ -87,7 +87,7 @@ function CommandRow({ cmd }: { cmd: RemoteCommandSummary }) {
 const shortSym = (s: string) => s.replace(".INDX", "").replace(".FOREX", "");
 
 function rColor(v: number | null): string {
-  if (v === null || Math.abs(v) < 0.005) return "#7D8594";
+  if (v === null || Math.abs(v) < 0.005) return "#8B93A3";
   return v > 0 ? "#34D399" : "#FB7185";
 }
 
@@ -606,7 +606,7 @@ function BotVsDeciderCard({ days }: { days: number }) {
 
 /** Sembole tıkla → o sembolün son MT5 işlemleri. */
 function netColor(v: number | null): string {
-  if (v === null || Math.abs(v) < 0.01) return "#7D8594";
+  if (v === null || Math.abs(v) < 0.01) return "#8B93A3";
   return v > 0 ? "#34D399" : "#FB7185";
 }
 

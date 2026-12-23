@@ -54,7 +54,7 @@ export default function SharedNavHeader({ activePage, centerContent, rightConten
             {/* Modern Brand Section */}
             <div className="flex shrink-0 items-center gap-4 md:min-w-[240px]">
               <Link href="/" className="group flex items-center gap-3 relative">
-                <div className="relative w-10 h-10 flex items-center justify-center rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 shadow-[0_0_15px_rgba(37,99,235,0.4)] group-hover:shadow-[0_0_25px_rgba(37,99,235,0.6)] transition-all duration-300 transform group-hover:scale-105">
+                <div className="relative w-10 h-10 flex items-center justify-center rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 transition-all duration-300 transform group-hover:scale-105">
                   <ForexsAILogoIcon className="text-white" size={22} />
                   <div className="absolute inset-0 rounded-xl bg-white/20 opacity-0 group-hover:opacity-100 transition-opacity" />
                 </div>
@@ -98,7 +98,7 @@ export default function SharedNavHeader({ activePage, centerContent, rightConten
                     key={item.key}
                     href={item.href}
                     className={`relative flex shrink-0 items-center gap-2 whitespace-nowrap px-3 py-1.5 md:px-4 rounded-lg text-sm font-medium transition-all duration-300 group overflow-hidden ${isActive
-                      ? "text-white bg-white/10 shadow-[0_0_10px_rgba(255,255,255,0.05)]"
+                      ? "text-white bg-white/10"
                       : "text-slate-400 hover:text-white hover:bg-white/5"
                       }`}
                   >

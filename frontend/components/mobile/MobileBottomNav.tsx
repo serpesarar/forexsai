@@ -108,7 +108,7 @@ export function MobileBottomNav() {
                     strokeWidth={item.active ? 2.1 : 1.7}
                   />
                   {item.badge > 0 && (
-                    <span className="absolute -top-0.5 -right-1 min-w-[14px] h-[14px] px-1 rounded-full bg-[#FF5C6C] text-white text-[8.5px] font-bold flex items-center justify-center">
+                    <span className="absolute -top-0.5 -right-1 min-w-[14px] h-[14px] px-1 rounded-full bg-[#FF6B7A] text-white text-[8.5px] font-bold flex items-center justify-center">
                       {item.badge > 9 ? "9+" : item.badge}
                     </span>
                   )}
@@ -122,7 +122,7 @@ export function MobileBottomNav() {
                 {item.label}
               </span>
               {item.active && !item.primary && (
-                <span className="absolute top-0 w-4 h-[2px] rounded-full bg-[#F0B44C] shadow-[0_0_8px_rgba(240,180,76,0.65)]" />
+                <span className="absolute top-0 w-4 h-[2px] rounded-full bg-[#F0B44C]" />
               )}
             </Link>
           );

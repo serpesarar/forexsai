@@ -1,5 +1,7 @@
 "use client";
 
+import { feedback, useOverlayFeedback } from "@/lib/feedback";
+import { mergeCoreChange, useCoreQuotes } from "@/lib/api/market";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
@@ -215,6 +217,7 @@ export function AetherChartStudio({
   const [profileNameInput, setProfileNameInput] = useState("");
 
   const [panorama, setPanorama] = useState(false);
+  useOverlayFeedback(panorama);
   const [layersOpen, setLayersOpen] = useState(true);
   const [newsOpen, setNewsOpen] = useState(false);
   const [inspectedBar, setInspectedBar] = useState<AetherCandle | null>(null);
@@ -254,7 +257,12 @@ export function AetherChartStudio({
     staleTime: 20_000,
     refetchInterval: 30_000,
   });
-  const liveQuotes = batchQuotesPayload?.quotes ?? {};
+  // Ana sembollerde değişim MT5 saatlik mumundan gelir: toplu uçtaki günlük mum bir gün geriden gelebiliyor
+  const { data: coreQuotes } = useCoreQuotes();
+  const liveQuotes = useMemo(
+    () => mergeCoreChange(batchQuotesPayload?.quotes ?? {}, coreQuotes ?? {}),
+    [batchQuotesPayload, coreQuotes],
+  );
 
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const showToast = useCallback((msg: string) => {
@@ -961,6 +969,7 @@ export function AetherChartStudio({
       // ignore
     }
     showToast(`${dict.profileSaved} (${trimmed})`);
+    feedback.emit("success");
   };
 
   const handleDeleteProfile = (id: string) => {
@@ -988,8 +997,10 @@ export function AetherChartStudio({
         }),
       });
       showToast(dict.alertCreatedOk);
+      feedback.emit("success");
     } catch {
       showToast(dict.alertAuthWarn);
+      feedback.emit("warning");
     } finally {
       setAlertDraft(null);
       setAlertMode(false);
@@ -1019,6 +1030,7 @@ export function AetherChartStudio({
       `${symbol} · ${priceTxt} · Aether Studio`,
     );
     showToast(mode === "download" ? dict.exportSuccess : dict.shareSuccess);
+    feedback.emit("success");
   };
 
   const handleToggleWakeLock = async () => {
@@ -1043,7 +1055,7 @@ export function AetherChartStudio({
   };
 
   const lastBar = primaryModel.candles[primaryModel.candles.length - 1];
-  const priceChangePct = lastBar?.open ? (lastBar.close / lastBar.open - 1) * 100 : 0;
+  const priceChangePct = liveQuotes[symbol]?.change_pct ?? null;
   const instrument = resolveSymbolDisplay(symbol, registry, primaryBundle?.profile);
   const alertDecimals = alertDraft ? resolveSymbolDisplay(alertDraft.symbol, registry).decimals : primaryModel.decimals;
   const alertStep = Math.pow(10, -alertDecimals).toFixed(alertDecimals);
@@ -1259,9 +1271,9 @@ export function AetherChartStudio({
                     </span>
                     <span
                       className={styles.islandDelta}
-                      style={{ color: priceChangePct >= 0 ? "var(--up)" : "var(--down)" }}
+                      style={{ color: (priceChangePct ?? 0) >= 0 ? "var(--up)" : "var(--down)" }}
                     >
-                      {primaryNoData ? "" : `${priceChangePct >= 0 ? "+" : ""}${priceChangePct.toFixed(2)}%`}
+                      {primaryNoData || priceChangePct === null ? "" : `${priceChangePct >= 0 ? "+" : ""}${priceChangePct.toFixed(2)}%`}
                     </span>
                     <span
                       style={{
@@ -1377,9 +1389,9 @@ export function AetherChartStudio({
                     </span>
                     <span
                       className={styles.islandDelta}
-                      style={{ color: priceChangePct >= 0 ? "var(--up)" : "var(--down)" }}
+                      style={{ color: (priceChangePct ?? 0) >= 0 ? "var(--up)" : "var(--down)" }}
                     >
-                      {primaryNoData ? "" : `${priceChangePct >= 0 ? "+" : ""}${priceChangePct.toFixed(2)}%`}
+                      {primaryNoData || priceChangePct === null ? "" : `${priceChangePct >= 0 ? "+" : ""}${priceChangePct.toFixed(2)}%`}
                     </span>
                     <ChevronDown size={11} className={styles.islandChev} />
                   </>
@@ -1682,7 +1694,7 @@ export function AetherChartStudio({
                           ? dict.statusInfo
                           : dict.statusPending}
                   </span>
-                  <span className="text-[11px] font-mono text-[#86868B]">
+                  <span className="text-[11px] font-mono text-[color:var(--muted-2)]">
                     {selectedNews.timestamp_ms ? formatTimestamp(selectedNews.timestamp_ms) : "LIVE"}
                   </span>
                 </div>
@@ -1691,7 +1703,7 @@ export function AetherChartStudio({
                     setSelectedNews(null);
                     setAiAutopsyText(null);
                   }}
-                  className="text-[#86868B] hover:text-current text-xs px-1 cursor-pointer"
+                  className="text-[color:var(--muted-2)] hover:text-current text-xs px-1 cursor-pointer"
                 >
                   ✕
                 </button>
@@ -1707,16 +1719,12 @@ export function AetherChartStudio({
                     isLight ? "bg-[#F2F2F5] border-black/[0.05]" : "bg-panel border-white/[0.05]"
                   }`}
                 >
-                  <div className="text-[10px] text-[#86868B]">{dict.candleMove}</div>
+                  <div className="text-[10px] text-[color:var(--muted-2)]">{dict.candleMove}</div>
                   <div
                     className={`text-[12.5px] font-semibold font-mono tabular-nums ${
                       selectedNews.move_pct >= 0
-                        ? isLight
-                          ? "text-[#1E8E5A]"
-                          : "text-[#2CA872]"
-                        : isLight
-                          ? "text-[#C93B47]"
-                          : "text-[#D94B57]"
+                        ? "text-[color:var(--up)]"
+                        : "text-[color:var(--down)]"
                     }`}
                   >
                     {selectedNews.move_pct >= 0 ? "+" : ""}
@@ -1728,7 +1736,7 @@ export function AetherChartStudio({
                     isLight ? "bg-[#F2F2F5] border-black/[0.05]" : "bg-panel border-white/[0.05]"
                   }`}
                 >
-                  <div className="text-[10px] text-[#86868B]">{dict.threshold5m}</div>
+                  <div className="text-[10px] text-[color:var(--muted-2)]">{dict.threshold5m}</div>
                   <div className="text-[12.5px] font-semibold font-mono tabular-nums">
                     {selectedNews.threshold_pct.toFixed(2)}%
                   </div>
@@ -1738,7 +1746,7 @@ export function AetherChartStudio({
                     isLight ? "bg-[#F2F2F5] border-black/[0.05]" : "bg-panel border-white/[0.05]"
                   }`}
                 >
-                  <div className="text-[10px] text-[#86868B]">{dict.aiScore}</div>
+                  <div className="text-[10px] text-[color:var(--muted-2)]">{dict.aiScore}</div>
                   <div className="text-[12.5px] font-semibold font-mono tabular-nums text-[#648FFF]">
                     {selectedNews.score}/100
                   </div>
@@ -1790,7 +1798,7 @@ export function AetherChartStudio({
                   </h3>
                   <button
                     onClick={() => setAlertDraft(null)}
-                    className="text-[#86868B] hover:text-current text-xs cursor-pointer"
+                    className="text-[color:var(--muted-2)] hover:text-current text-xs cursor-pointer"
                   >
                     ✕
                   </button>
@@ -1798,7 +1806,7 @@ export function AetherChartStudio({
 
                 <div className="grid grid-cols-2 gap-2.5">
                   <div>
-                    <label className="text-[11px] text-[#86868B] block mb-1">{dict.alertPriceLbl}</label>
+                    <label className="text-[11px] text-[color:var(--muted-2)] block mb-1">{dict.alertPriceLbl}</label>
                     <input
                       type="number"
                       step={alertStep}
@@ -1812,7 +1820,7 @@ export function AetherChartStudio({
                     />
                   </div>
                   <div>
-                    <label className="text-[11px] text-[#86868B] block mb-1">{dict.alertConditionLbl}</label>
+                    <label className="text-[11px] text-[color:var(--muted-2)] block mb-1">{dict.alertConditionLbl}</label>
                     <select
                       value={alertDraft.kind}
                       onChange={(e) =>
@@ -1834,7 +1842,7 @@ export function AetherChartStudio({
                   value={alertDraft.label}
                   onChange={(e) => setAlertDraft({ ...alertDraft, label: e.target.value })}
                   placeholder={dict.alertNotePlaceholder}
-                  className={`w-full px-3 py-2 rounded-[8px] border text-[12px] placeholder:text-[#86868B] ${
+                  className={`w-full px-3 py-2 rounded-[8px] border text-[12px] placeholder:text-[color:var(--muted-2)] ${
                     isLight
                       ? "bg-white border-black/[0.09] text-[#1D1D1F]"
                       : "bg-[#111113] border-white/[0.08] text-ink"

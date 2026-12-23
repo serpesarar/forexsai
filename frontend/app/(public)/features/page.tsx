@@ -165,7 +165,7 @@ export default function FeaturesPage() {
                     <h2 className="text-4xl font-light text-white mb-4 tracking-wide">Access All Features</h2>
                     <p className="text-gray-600 font-light mb-10 max-w-md mx-auto text-sm">Start with the free plan. No credit card required.</p>
                     <Link href="/signup">
-                        <button className="bg-gradient-to-r from-gray-700 via-gray-400 to-gray-700 border border-gray-500/50 shadow-[0_0_15px_rgba(192,192,192,0.2)] hover:shadow-[0_0_30px_rgba(192,192,192,0.4)] transition-all duration-300 text-white uppercase tracking-widest text-xs px-12 py-4 rounded-sm font-medium">
+                        <button className="bg-gradient-to-r from-gray-700 via-gray-400 to-gray-700 border border-gray-500/50 transition-all duration-300 text-white uppercase tracking-widest text-xs px-12 py-4 rounded-sm font-medium">
                             Start Free
                         </button>
                     </Link>

@@ -7,7 +7,6 @@ interface NeonTextProps {
     color?: "cyan" | "white" | "gray";
     size?: "sm" | "md" | "lg" | "xl" | "2xl" | "3xl";
     className?: string;
-    glow?: boolean;
 }
 
 const colorClasses = {
@@ -16,23 +15,15 @@ const colorClasses = {
     gray: "bg-gradient-to-r from-gray-300 to-gray-500 bg-clip-text text-transparent",
 };
 
-const glowClasses = {
-    cyan: "drop-shadow-[0_0_8px_rgba(6,182,212,0.6)]",
-    white: "drop-shadow-[0_0_8px_rgba(255,255,255,0.3)]",
-    gray: "drop-shadow-[0_0_8px_rgba(156,163,175,0.3)]",
-};
-
 export function NeonText({
     children,
     color = "white",
     className = "",
-    glow = false,
 }: NeonTextProps) {
     return (
         <span
             className={`
         ${colorClasses[color]}
-        ${glow ? glowClasses[color] : ""}
         ${className}
       `}
         >

@@ -678,7 +678,7 @@ export default function OrderBlockPanelUnified({ symbol, timeframe: timeframePro
               key={tf}
               onClick={() => setTimeframe(tf)}
               className={`flex-1 py-1.5 rounded-lg text-xs font-medium transition ${timeframe === tf
-                  ? "bg-accent text-white"
+                  ? "bg-action text-white"
                   : "bg-white/5 text-textSecondary hover:bg-white/10"
                 }`}
             >

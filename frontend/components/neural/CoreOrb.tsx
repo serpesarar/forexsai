@@ -197,8 +197,12 @@ export default function CoreOrb({
           <div className={`text-4xl md:text-5xl font-bold tracking-wide ${hue.text} drop-shadow-[0_0_18px_rgba(0,0,0,0.6)]`}>
             {direction}
           </div>
-          <div className="mt-1.5 font-mono text-sm text-white/85">%{confidence}</div>
-          <div className="font-mono text-[9px] tracking-[0.3em] text-gray-500 mt-0.5">{L("ENSEMBLE GÜVENİ", "ENSEMBLE CONFIDENCE")}</div>
+          {confidence > 0 && (
+            <>
+              <div className="mt-1.5 font-mono text-sm text-white/85">%{confidence}</div>
+              <div className="font-mono text-[9px] tracking-[0.3em] text-gray-500 mt-0.5">{L("ENSEMBLE GÜVENİ", "ENSEMBLE CONFIDENCE")}</div>
+            </>
+          )}
         </motion.div>
       </div>
     </div>

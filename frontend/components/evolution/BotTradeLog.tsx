@@ -22,10 +22,10 @@ import type { BotTradeRow } from "@/lib/api/evolution";
 import { Badge, cx } from "./ui";
 
 function netColor(v: number | null | undefined): string {
-  if (v === null || v === undefined) return "#7D8594";
+  if (v === null || v === undefined) return "#8B93A3";
   if (v > 0) return "#34D399";
   if (v < 0) return "#FB7185";
-  return "#A6AEBB";
+  return "#B0B8C5";
 }
 
 function fmtNet(v: number): string {

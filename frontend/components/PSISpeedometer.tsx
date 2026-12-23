@@ -186,7 +186,7 @@ export default function PSISpeedometer() {
     { from: 20,  to: 40,  color: "#eab308" },
     { from: 40,  to: 60,  color: "#f59e0b" },
     { from: 60,  to: 80,  color: "#ea580c" },
-    { from: 80,  to: 100, color: "#dc2626" },
+    { from: 80,  to: 100, color: "#FF6B7A" },
   ], []);
 
   const isOffline = status === "offline";
@@ -203,10 +203,10 @@ export default function PSISpeedometer() {
           px-5 sm:px-7 py-3 rounded-full
           bg-gradient-to-br from-gray-950 via-gray-900 to-gray-950
           border transition-all duration-700
-          ${isOffline ? "border-gray-700/60 shadow-[0_0_18px_rgba(75,85,99,0.18)]" :
-            isCritical ? "border-red-500/50 shadow-[0_0_28px_rgba(220,38,38,0.3)]" :
-            isElevated ? "border-amber-500/40 shadow-[0_0_20px_rgba(245,158,11,0.18)]" :
-            "border-purple-500/25 shadow-[0_0_18px_rgba(168,85,247,0.12)]"}
+          ${isOffline ? "border-gray-700/60" :
+            isCritical ? "border-red-500/50" :
+            isElevated ? "border-amber-500/40" :
+            "border-purple-500/25"}
         `}
       >
         {isCritical && (
@@ -316,7 +316,7 @@ export default function PSISpeedometer() {
             >
               <polygon
                 points={`${CX - 2.5},${CY + 6} ${CX + 2.5},${CY + 6} ${CX + 0.8},${CY - R + 6} ${CX - 0.8},${CY - R + 6}`}
-                fill={isOffline ? "#7D8594" : color}
+                fill={isOffline ? "#8B93A3" : color}
                 opacity="0.95"
                 style={{ filter: isOffline ? "none" : `drop-shadow(0 0 4px ${color})` }}
               />
@@ -333,7 +333,7 @@ export default function PSISpeedometer() {
             <div
               className="text-[22px] font-extrabold tabular-nums leading-none"
               style={{
-                color: isOffline ? "#A6AEBB" : color,
+                color: isOffline ? "#B0B8C5" : color,
                 textShadow: isOffline ? "none" : `0 0 12px ${color}55`,
               }}
             >
@@ -353,7 +353,7 @@ export default function PSISpeedometer() {
           </div>
           <div
             className="text-base sm:text-lg font-extrabold tracking-wide leading-tight"
-            style={{ color: isOffline ? "#A6AEBB" : color }}
+            style={{ color: isOffline ? "#B0B8C5" : color }}
           >
             {isLoading ? "LOADING…" : isWarming ? "WARMING UP" : isOffline ? "OFFLINE" : LEVEL_LABELS[level]}
           </div>

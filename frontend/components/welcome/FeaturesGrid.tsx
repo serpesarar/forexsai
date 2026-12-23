@@ -64,7 +64,7 @@ export function FeaturesGrid() {
           <h2 className="text-3xl md:text-4xl font-bold text-white mb-4 tracking-tight">
             {t("features.title")}
           </h2>
-          <p className="text-lg text-ink/70 max-w-2xl mx-auto font-light">
+          <p className="text-lg text-ink-2 max-w-2xl mx-auto font-light">
             {t("features.subtitle")}
           </p>
         </motion.div>

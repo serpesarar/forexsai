@@ -623,7 +623,7 @@ export default function TrendChannelChart({
           className={`
             px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 transition-all duration-300
             ${showSR
-              ? "bg-slate-800 text-cyan-400 border border-cyan-500/30 shadow-[0_0_10px_rgba(34,211,238,0.15)]"
+              ? "bg-slate-800 text-cyan-400 border border-cyan-500/30"
               : "bg-slate-900/50 text-slate-500 border border-transparent hover:bg-slate-800"
             }
           `}
@@ -639,7 +639,7 @@ export default function TrendChannelChart({
           className={`
             px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 transition-all duration-300
             ${showGrid
-              ? "bg-slate-800 text-cyan-400 border border-cyan-500/30 shadow-[0_0_10px_rgba(34,211,238,0.15)]"
+              ? "bg-slate-800 text-cyan-400 border border-cyan-500/30"
               : "bg-slate-900/50 text-slate-500 border border-transparent hover:bg-slate-800"
             }
           `}

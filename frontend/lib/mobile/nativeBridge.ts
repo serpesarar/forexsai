@@ -18,6 +18,7 @@ import { SplashScreen } from "@capacitor/splash-screen";
 import { StatusBar, Style } from "@capacitor/status-bar";
 import { KeepAwake } from "@capacitor-community/keep-awake";
 import { BiometryType, NativeBiometric } from "@capgo/capacitor-native-biometric";
+import { WEB_VIBRATION, type HapticName } from "@/lib/feedback/tokens";
 
 export type MobilePlatform = "ios" | "android" | "web";
 
@@ -36,6 +37,18 @@ export interface ParsedDeepLink {
 const SECURE_KEY_PREFIX = "com.forexsai.app.secure.";
 let webWakeLockSentinel: WakeLockSentinel | null = null;
 let hapticsAllowed = true;
+let lastHapticAt = -Infinity;
+
+/** Son titreşimden bu yana geçen süre (ms); geri bildirim motoru çift titreşimi bununla önler. */
+export function sinceLastHaptic(): number {
+  return performance.now() - lastHapticAt;
+}
+
+function vibrateWeb(cue: HapticName): void {
+  // Tarayıcı, sayfaya hiç dokunulmadan titreşime izin vermez ve konsola uyarı yazar
+  if (typeof navigator === "undefined" || !("vibrate" in navigator) || navigator.userActivation?.hasBeenActive === false) return;
+  navigator.vibrate(WEB_VIBRATION[cue]);
+}
 
 export function setHapticsAllowed(enabled: boolean): void {
   hapticsAllowed = enabled;
@@ -64,6 +77,7 @@ export function getMobilePlatform(): MobilePlatform {
  * ========================================================================= */
 export async function hapticImpact(style: "light" | "medium" | "heavy" = "light"): Promise<void> {
   if (!hapticsAllowed) return;
+  lastHapticAt = performance.now();
   try {
     if (isNativePlatform()) {
       const map = {
@@ -74,10 +88,7 @@ export async function hapticImpact(style: "light" | "medium" | "heavy" = "light"
       await Haptics.impact({ style: map[style] });
       return;
     }
-    if (typeof navigator !== "undefined" && "vibrate" in navigator) {
-      const ms = style === "heavy" ? 28 : style === "medium" ? 16 : 8;
-      navigator.vibrate(ms);
-    }
+    vibrateWeb(style === "light" ? "press" : "firm");
   } catch {
     // Ignore on unsupported devices
   }
@@ -85,14 +96,13 @@ export async function hapticImpact(style: "light" | "medium" | "heavy" = "light"
 
 export async function hapticSelection(): Promise<void> {
   if (!hapticsAllowed) return;
+  lastHapticAt = performance.now();
   try {
     if (isNativePlatform()) {
       await Haptics.selectionChanged();
       return;
     }
-    if (typeof navigator !== "undefined" && "vibrate" in navigator) {
-      navigator.vibrate(5);
-    }
+    vibrateWeb("selection");
   } catch {
     // Ignore
   }
@@ -100,6 +110,7 @@ export async function hapticSelection(): Promise<void> {
 
 export async function hapticNotification(type: "success" | "warning" | "error"): Promise<void> {
   if (!hapticsAllowed) return;
+  lastHapticAt = performance.now();
   try {
     if (isNativePlatform()) {
       const map = {
@@ -110,9 +121,7 @@ export async function hapticNotification(type: "success" | "warning" | "error"):
       await Haptics.notification({ type: map[type] });
       return;
     }
-    if (typeof navigator !== "undefined" && "vibrate" in navigator) {
-      navigator.vibrate(type === "error" ? [25, 40, 25] : [12, 24, 12]);
-    }
+    vibrateWeb(type);
   } catch {
     // Ignore
   }

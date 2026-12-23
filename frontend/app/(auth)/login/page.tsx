@@ -1,5 +1,6 @@
 "use client";
 
+import { feedback } from "@/lib/feedback";
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -42,8 +43,10 @@ export default function LoginPage() {
         throw new Error(result.error || t("auth.login.failed") || "Login failed");
       }
       await new Promise(resolve => setTimeout(resolve, 100));
+      feedback.emit("success");
       router.push("/");
     } catch (err) {
+      feedback.emit("error");
       setError(err instanceof Error ? err.message : "Bir hata oluştu");
     } finally {
       setLoading(false);
@@ -107,7 +110,7 @@ export default function LoginPage() {
             <span className="font-bold tracking-[0.1em] bg-gradient-to-br from-gray-100 via-gray-300 to-gray-500 bg-clip-text text-transparent block">
               ADVANCED
             </span>
-            <span className="font-light tracking-[0.1em] text-white/70 block mt-1">
+            <span className="font-light tracking-[0.1em] text-ink-2 block mt-1">
               TRADING INTELLIGENCE
             </span>
           </h1>
@@ -260,7 +263,7 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-3.5 rounded-sm bg-gradient-to-r from-gray-700 via-gray-400 to-gray-700 border border-gray-500/50 shadow-[0_0_15px_rgba(192,192,192,0.1)] hover:shadow-[0_0_25px_rgba(192,192,192,0.25)] transition-all duration-300 text-white uppercase tracking-widest text-xs font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                className="w-full py-3.5 rounded-sm bg-gradient-to-r from-gray-700 via-gray-400 to-gray-700 border border-gray-500/50 transition-all duration-300 text-white uppercase tracking-widest text-xs font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
               >
                 {loading ? (
                   <svg className="animate-spin w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 12a9 9 0 1 1-6.219-8.56" /></svg>

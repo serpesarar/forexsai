@@ -6,8 +6,7 @@
  * tinted by what the system voted on each stretch of candles:
  * BUY = green, SELL = red, neutral = gray. Segment boundaries carry
  * entry arrows; the active (last) segment draws entry / TP / SL lines.
- * Works standalone with demo data; accepts real candles/segments when
- * the backend is wired.
+ * Draws only what it is given: real candles and recorded signals.
  */
 
 import { useMemo } from "react";
@@ -25,57 +24,18 @@ const DIR_RGB: Record<WaveDir, string> = {
   HOLD: "148, 163, 184",
 };
 
-// ── Demo data (used until the live feed takes over) ───────────────────────
-function demoData(): { candles: WaveCandle[]; segments: WaveSegment[]; active: ActiveOverlay } {
-  const candles: WaveCandle[] = [];
-  let p = 21500;
-  const drift = [
-    ...Array(10).fill(9), ...Array(8).fill(-13), ...Array(6).fill(2),
-    ...Array(14).fill(14), ...Array(8).fill(-4), ...Array(18).fill(11),
-  ];
-  for (let i = 0; i < 64; i++) {
-    const o = p;
-    const wob = Math.sin(i * 2.7) * 16 + Math.cos(i * 1.3) * 9;
-    const c = o + (drift[i] ?? 6) + wob * 0.45;
-    const h = Math.max(o, c) + 10 + Math.abs(Math.sin(i * 1.7)) * 14;
-    const l = Math.min(o, c) - 10 - Math.abs(Math.cos(i * 2.1)) * 14;
-    candles.push({ o, h, l, c });
-    p = c;
-  }
-  const segments: WaveSegment[] = [
-    { from: 0, to: 9, dir: "BUY" },
-    { from: 10, to: 17, dir: "SELL" },
-    { from: 18, to: 23, dir: "HOLD" },
-    { from: 24, to: 37, dir: "BUY" },
-    { from: 38, to: 45, dir: "HOLD" },
-    { from: 46, to: 63, dir: "BUY" },
-  ];
-  const last = candles[63].c;
-  return {
-    candles,
-    segments,
-    active: { dir: "BUY", entry: candles[46].o, tps: [last + 60, last + 200, last + 390], sl: candles[46].o - 120 },
-  };
-}
-
 export default function SignalHistoryChart({
-  candles: candlesProp,
-  segments: segmentsProp,
-  active: activeProp,
+  candles,
+  segments,
+  active,
   dateLabels,
-  isLive = false,
 }: {
-  candles?: WaveCandle[];
-  segments?: WaveSegment[];
-  active?: ActiveOverlay | null;
+  candles: WaveCandle[];
+  segments: WaveSegment[];
+  active: ActiveOverlay | null;
   dateLabels?: string[]; // one label per segment start, same order as segments
-  isLive?: boolean;
 }) {
   const { L } = useNeuralLocale();
-  const demo = useMemo(demoData, []);
-  const candles = candlesProp && candlesProp.length >= 10 ? candlesProp : demo.candles;
-  const segments = segmentsProp && segmentsProp.length > 0 ? segmentsProp : demo.segments;
-  const active = activeProp === undefined ? demo.active : activeProp;
 
   const W = 920;
   const H = 340;
@@ -92,8 +52,10 @@ export default function SignalHistoryChart({
       hi = Math.max(hi, c.h);
     }
     if (active) {
-      for (const t of active.tps) hi = Math.max(hi, t);
-      lo = Math.min(lo, active.sl);
+      for (const t of [...active.tps, active.sl]) {
+        hi = Math.max(hi, t);
+        lo = Math.min(lo, t);
+      }
     }
     const pad = (hi - lo) * 0.06 || 1;
     lo -= pad;
@@ -143,7 +105,7 @@ export default function SignalHistoryChart({
           </span>
         ))}
         <span className="ml-auto font-mono text-[9px] tracking-[0.25em] text-gray-600">
-          {L("SİNYAL DALGASI — SON 64 MUM", "SIGNAL WAVE — LAST 64 CANDLES")}
+          {L("SİNYAL DALGASI — SON 64 SAATLİK MT5 MUMU", "SIGNAL WAVE — LAST 64 HOURLY MT5 CANDLES")}
         </span>
       </div>
 
@@ -308,7 +270,6 @@ export default function SignalHistoryChart({
           "Renkli dalga, sistemin o mumlar boyunca hangi yönde sinyal verdiğini gösterir — yeşil BUY, kırmızı SELL, gri nötr/bekleme. Kesikli çizgiler aktif sinyalin giriş, hedef ve stop seviyeleri.",
           "The colored wave shows which direction the system was signalling across those candles — green BUY, red SELL, gray neutral. Dashed lines are the active signal's entry, targets and stop."
         )}
-        {isLive ? "" : ` ${L("(demo veri)", "(demo data)")}`}
       </p>
     </div>
   );

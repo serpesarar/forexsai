@@ -17,7 +17,7 @@ import { Badge, EmptyState, GlassCard, ProgressBar, Ring, Section, Skeleton, cx,
 const MIN_RESOLVED = 10;
 
 function biasColor(pct: number | null): string {
-  if (pct === null) return "#7D8594";
+  if (pct === null) return "#8B93A3";
   if (pct >= 65) return "#34D399";
   if (pct >= 55) return "#FBBF24";
   if (pct >= 45) return "#FB923C";
@@ -71,7 +71,7 @@ const HORIZON_LABELS: Record<string, string> = {
 };
 
 function heatCellStyle(pct: number | null, n: number): React.CSSProperties {
-  if (pct === null || n === 0) return { background: "rgba(148,163,184,0.06)", color: "#475569" };
+  if (pct === null || n === 0) return { background: "rgba(148,163,184,0.06)", color: "#8B93A3" };
   const c = biasColor(pct);
   const alpha = n < 3 ? "22" : "40"; // az veri → soluk
   return { background: `${c}${alpha}`, color: c, boxShadow: `inset 0 0 0 1px ${c}33` };

@@ -13,6 +13,7 @@ from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
 
 from services.deepseek_json_client import DEEPSEEK_MODEL, call_deepseek_json
+from services.live_calendar_service import get_live_calendar
 from services.translation_service import translate_texts
 
 router = APIRouter(prefix="/api/calendar", tags=["calendar"])
@@ -955,6 +956,12 @@ def generate_upcoming_earnings(days_ahead: int = 30) -> List[Dict]:
 # =============================================================================
 # API ENDPOINTS
 # =============================================================================
+
+@router.get("/live")
+async def get_live_calendar_endpoint(symbol: Optional[str] = Query(None, max_length=20)) -> Dict[str, Any]:
+    """Yayımlanmış gerçek ekonomik takvim (bu hafta). Kaynak yoksa available=False."""
+    return await get_live_calendar(symbol)
+
 
 @router.get("/economic")
 async def get_economic_calendar(

@@ -86,7 +86,7 @@ const TIMEFRAMES = ["5m", "15m", "30m", "1H", "4H"];
 const signalStyles: Record<string, { accent: string; glow: string; bg: string }> = {
   CONFIRM: { accent: "var(--accent-positive)", glow: "rgba(46,212,154,0.06)", bg: "var(--success-bg)" },
   SCOUT: { accent: "var(--accent-warning)", glow: "rgba(240,180,76,0.06)", bg: "var(--warning-bg)" },
-  HOLD: { accent: "var(--accent-info)", glow: "rgba(94,150,255,0.06)", bg: "var(--info-bg)" },
+  HOLD: { accent: "var(--accent-info)", glow: "rgba(110, 160, 255,0.06)", bg: "var(--info-bg)" },
 };
 
 const dirColor: Record<string, string> = { BUY: "var(--accent-positive)", SELL: "var(--accent-negative)", HOLD: "var(--accent-info)", NEUTRAL: "var(--accent-warning)" };
@@ -188,7 +188,7 @@ export default function PulseMLPanel({ symbol: initialSymbol = "NDX.INDX" }: Pul
         <Activity className="w-10 h-10 mb-3 opacity-20" style={{ color: "var(--text-primary)" }} />
         <h3 className="text-sm font-semibold mb-1" style={{ color: "var(--text-primary)" }}>Data Unavailable</h3>
         <p className="text-xs" style={{ color: "var(--text-muted)" }}>{error}</p>
-        <button onClick={() => { setLoading(true); fetchData(); }} className="mt-4 px-3 py-1.5 rounded bg-white/5 text-xs text-white/50 hover:bg-white/10 transition-colors">
+        <button onClick={() => { setLoading(true); fetchData(); }} className="mt-4 px-3 py-1.5 rounded bg-white/5 text-xs text-ink-3 hover:bg-white/10 transition-colors">
           Retry Connection
         </button>
       </div>

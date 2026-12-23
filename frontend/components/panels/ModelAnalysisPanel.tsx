@@ -76,13 +76,13 @@ interface ModelSummary {
 // ── Model Configuration ─────────────────────────────────────────────────────
 
 const MODELS = [
-  { id: "ml", label: "ML Model", icon: Brain, color: "#3B82F6", description: "Machine Learning predictions" },
-  { id: "emel", label: "EMEL 9-Check", icon: Layers, color: "#8B5CF6", description: "9-Checkpoint validation" },
+  { id: "ml", label: "ML Model", icon: Brain, color: "#6EA0FF", description: "Machine Learning predictions" },
+  { id: "emel", label: "EMEL 9-Check", icon: Layers, color: "#93A1FF", description: "9-Checkpoint validation" },
   { id: "emel_inverse", label: "EMEL Inverse", icon: Layers, color: "#D946EF", description: "Reverse signal strategy" },
   { id: "pulse1", label: "Pulse 1", icon: Zap, color: "#22D3EE", description: "Algorithmic scalping" },
   { id: "pulse2", label: "Pulse 2", icon: Activity, color: "#10B981", description: "ML-enhanced scalping" },
   { id: "pulse3", label: "Pulse 3", icon: Crosshair, color: "#F59E0B", description: "Multi-timeframe analysis" },
-  { id: "smc", label: "Smart Money Zones", icon: Crosshair, color: "#A855F7", description: "Order block and liquidity-based signals" },
+  { id: "smc", label: "Smart Money Zones", icon: Crosshair, color: "#A78BFA", description: "Order block and liquidity-based signals" },
 ];
 
 const TIMEFRAMES = [

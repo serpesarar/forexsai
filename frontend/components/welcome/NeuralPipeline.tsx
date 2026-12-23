@@ -12,7 +12,7 @@ import { useEffect, useState } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 
 const MODELS = [
-  { id: "ml", label: "ML · LightGBM", sub: "150+ features", color: "#5E96FF", y: 40 },
+  { id: "ml", label: "ML · LightGBM", sub: "150+ features", color: "#6EA0FF", y: 40 },
   { id: "p1", label: "PULSE 1", sub: "algo scalp", color: "#fb923c", y: 108 },
   { id: "p2", label: "PULSE 2", sub: "ML + TA hybrid", color: "#f97316", y: 176 },
   { id: "p3", label: "PULSE 3", sub: "multi-timeframe", color: "#ea580c", y: 244 },
@@ -115,7 +115,7 @@ export default function NeuralPipeline() {
             <text x="40" y={m.y - 3} fill="#e5e7eb" fontSize="11.5" fontFamily="ui-monospace, monospace" fontWeight="600" letterSpacing="0.08em">
               {m.label}
             </text>
-            <text x="40" y={m.y + 13} fill="#7D8594" fontSize="9.5" fontFamily="ui-monospace, monospace" letterSpacing="0.05em">
+            <text x="40" y={m.y + 13} fill="#8B93A3" fontSize="9.5" fontFamily="ui-monospace, monospace" letterSpacing="0.05em">
               {m.sub}
             </text>
           </g>
@@ -145,8 +145,8 @@ export default function NeuralPipeline() {
 
         {/* signal node shell */}
         <rect x={SX - 56} y={CY - 34} width="118" height="68" rx="14" fill="rgba(8,12,22,0.92)" stroke="rgba(34,211,238,0.45)" strokeWidth="1.2" filter="url(#np-glow)" />
-        <text x={SX + 3} y={CY - 14} textAnchor="middle" fill="#7D8594" fontSize="8.5" fontFamily="ui-monospace, monospace" letterSpacing="0.25em">
-          LIVE SIGNAL
+        <text x={SX + 3} y={CY - 14} textAnchor="middle" fill="#8B93A3" fontSize="8.5" fontFamily="ui-monospace, monospace" letterSpacing="0.25em">
+          SAMPLE SIGNAL
         </text>
       </svg>
 

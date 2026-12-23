@@ -286,7 +286,7 @@ export default function MTFMatrixPanel({ symbol: lockedSymbol }: MTFMatrixPanelP
                 return (
                   <div key={tf} className="grid grid-cols-6 gap-1 items-center rounded-lg px-2 py-2" style={{ background: "var(--bg-hover)", border: "1px solid var(--border-subtle)" }}>
                     {/* TF */}
-                    <div className="text-xs font-bold font-mono text-white/70">{TF_LABELS[tf] || tf}</div>
+                    <div className="text-xs font-bold font-mono text-ink-2">{TF_LABELS[tf] || tf}</div>
                     {/* Trend */}
                     <div className="flex items-center gap-1">
                       {trendIcon(dir)}

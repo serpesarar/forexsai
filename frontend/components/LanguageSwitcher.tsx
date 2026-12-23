@@ -14,7 +14,7 @@ export function LanguageSwitcher() {
           onClick={() => setLocale(lang as "en" | "tr")}
           className={`relative px-3.5 py-1.5 text-sm font-medium rounded-full transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#00E0C6]/50 ${locale === lang
               ? "text-[#0B1220]"
-              : "text-ink/60 hover:text-ink"
+              : "text-ink-3 hover:text-ink"
             }`}
           aria-label={`Switch to ${lang === "en" ? "English" : "Turkish"}`}
         >

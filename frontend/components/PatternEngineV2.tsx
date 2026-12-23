@@ -282,7 +282,7 @@ function PatternCard({
 
       {/* Hover Indicator */}
       <div className="absolute right-2 top-1/2 -translate-y-1/2 opacity-0 transition-opacity group-hover:opacity-100">
-        <Eye className="h-4 w-4 text-white/55" />
+        <Eye className="h-4 w-4 text-ink-3" />
       </div>
     </div>
   );
@@ -486,7 +486,7 @@ function FullscreenPatternModal({
           {/* Filter */}
           <div className="flex rounded-lg border border-white/10 bg-white/5 p-1">
             {(["ALL", "NASDAQ", "XAUUSD"] as const).map(sym => (
-              <button key={sym} onClick={() => setFilter(sym)} className={`rounded-md px-3 py-1.5 text-xs font-medium transition-all ${filter === sym ? "bg-accent text-white" : "text-gray-400 hover:text-white"}`}>
+              <button key={sym} onClick={() => setFilter(sym)} className={`rounded-md px-3 py-1.5 text-xs font-medium transition-all ${filter === sym ? "bg-action text-white" : "text-gray-400 hover:text-white"}`}>
                 {sym}
               </button>
             ))}
@@ -783,7 +783,7 @@ export default function PatternEngineV2({ symbol }: PatternEngineV2Props) {
               <button
                 key={sym}
                 onClick={() => !isSymbolLocked && setSelectedSymbol(sym)}
-                className={`rounded px-2 py-1 text-[10px] font-medium transition-all ${selectedSymbol === sym ? "bg-accent text-white" : "text-gray-400 hover:text-white"
+                className={`rounded px-2 py-1 text-[10px] font-medium transition-all ${selectedSymbol === sym ? "bg-action text-white" : "text-gray-400 hover:text-white"
                   }`}
               >
                 {sym}

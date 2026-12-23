@@ -2,18 +2,21 @@
 
 /**
  * Neural panel live-data layer.
- * Pulls from the running FastAPI backend; every source is optional —
- * any fetch that fails simply leaves the demo value in place, so the
- * panel degrades gracefully when the backend (or one engine) is down.
+ * Pulls from the running FastAPI backend (prices and candles come from the
+ * MT5 box). Every source is optional: a source that fails stays undefined and
+ * the panel says "no data" — nothing is ever filled in with sample values.
  *
  * Sources:
  *  price+TA     GET /api/data/cached/{symbol}
  *  regime       GET /api/panel/regime/{symbol}
  *  votes        GET /api/panel/{emel|pulse|pulse-ml|pulse-v3|smc}/{symbol}
  *  macro/VIX    GET /api/macro-gauges
- *  news         GET /api/market-events/markers/{symbol}
+ *  news         GET /api/newsfeed/latest?symbol=
+ *  calendar     GET /api/calendar/live?symbol=
+ *  feed health  GET /api/datahub/status
+ *  decisions    GET /api/meta/history?symbol=
  *  active sig   GET /api/signals/active
- *  candles      GET /api/data/ohlcv?symbol=&timeframe=1h&limit=64
+ *  candles      GET /api/data/ohlcv?symbol=&timeframe=1h&limit=600
  *  history      GET /api/learning/predictions?symbol=&limit=200
  *  patterns     GET /api/patterns/{symbol}?timeframe=4h  (+4h candles)
  *  debate       GET /api/bias-test/recent-runs
@@ -21,10 +24,20 @@
  *  oil intel    GET /api/panel/oil-baltic-intelligence   (USOIL only)
  */
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { buildApiUrl } from "./base";
+import { fetchLiveCalendar, type CalendarEvent } from "./liveCalendar";
+import { changeFromPreviousDay, ema, rsi } from "@/lib/market/indicators";
 
-const TIMEOUT_MS = 9000;
+const TIMEOUT_MS = 15_000;
+/** Sinyal haritasında gösterilen 1 saatlik mum sayısı. */
+const CHART_BARS = 64;
+/** EMA200'ün oturması için gereken en az saatlik mum. */
+const EMA_MIN_BARS = 400;
+/** Tartışma kararı bu kadar günden eskiyse "bugünün kararı" diye gösterilmez. */
+const DEBATE_MAX_AGE_DAYS = 2;
+/** Gerçek BDTI/BCTI yüzlerle ölçülür; altındaki değer kaynaktan yanlış okunmuştur. */
+const BALTIC_INDEX_FLOOR = 100;
 
 async function get<T = any>(endpoint: string): Promise<T | null> {
   const ctrl = new AbortController();
@@ -73,6 +86,9 @@ function pickConf(o: any): number | null {
 const fmtPrice = (p: number) =>
   p >= 1000 ? p.toLocaleString("en-US", { maximumFractionDigits: 1 }) : p.toFixed(2);
 
+/** Makro göstergeler: backend anahtarı → ekran adı. */
+const MACRO_KEYS: [string, string][] = [["dxy", "DXY"], ["yield_curve", "10Y−2Y"], ["risk_ratio", "RISK"]];
+
 /** Whale dashboard uses short names. */
 const WHALE_KEY: Record<string, string> = {
   "NDX.INDX": "NASDAQ",
@@ -86,13 +102,36 @@ const WHALE_KEY: Record<string, string> = {
 export interface LiveVote { id: string; dir: LiveDir; conf: number }
 export interface LiveNews {
   time: string; title: string; titleEn: string;
-  sentiment: "pos" | "neg" | "neu"; impact: 1 | 2 | 3; source: string;
+  sentiment: "pos" | "neg" | "neu"; impact: 1 | 2 | 3; source: string; url?: string;
 }
 export interface LiveCandle { o: number; h: number; l: number; c: number; ts: number }
 export interface LiveSegment { from: number; to: number; dir: LiveDir }
 export interface LiveActive {
   dir: LiveDir; entry: number; tps: number[]; sl: number; conf: number;
   targetsHit: boolean[]; model: string;
+}
+
+/** Çekirdeğin (meta motor) kayda geçmiş kararı. */
+export interface LiveDecision { ts: number; dir: LiveDir; conf: number; combo: string }
+/** Bir modelin kayda geçmiş sinyali ve bugünkü durumu. */
+export interface LiveSignalEvent {
+  ts: number; model: string; dir: LiveDir; conf: number; status: string; entry: number;
+}
+/** Fiyat beslemesinin sağlığı: MT5 kaydedicisinden mi geliyor, taze mi. */
+export interface LiveFeed { source: string; fromMt5: boolean; lastBarTs: number; stale: boolean }
+
+export interface LiveEmelCheck { id: number; name: string; status: "pass" | "warning" | "fail"; label: string; details: string }
+export interface LiveTimeframe { tf: string; trend: string; score: number; max: number }
+export interface LiveZone { kind: "bullish" | "bearish"; low: number; high: number; filled?: boolean }
+export interface LiveBreak { kind: "bullish" | "bearish"; price: number }
+/** Model pencerelerinin gösterdiği ham motor çıktısı. */
+export interface LiveDetails {
+  ml?: { probUp: number; probDown: number; scores: { key: "technical" | "momentum" | "trend"; value: number }[]; reasons: string[]; levels: { type: string; price: number }[] };
+  emel?: { checks: LiveEmelCheck[] };
+  pulse1?: { score: number; notes: string[]; parts: { key: string; pts: number }[] };
+  pulse2?: { score: number; notes: string[]; parts: { key: string; pts: number }[] };
+  pulse3?: { score: number; notes: string[]; timeframes: LiveTimeframe[] };
+  smc?: { trend: string; orderBlocks: LiveZone[]; fvgs: LiveZone[]; bos: LiveBreak[]; choch: LiveBreak[] };
 }
 
 export interface LivePatternPoint { index: number; price: number; time?: number }
@@ -128,6 +167,7 @@ export interface LiveWhale {
   specLongPct: number;
   specNet: number;
   commNet: number;
+  reportDate: string;
 }
 
 export interface LiveOil {
@@ -135,16 +175,17 @@ export interface LiveOil {
   bias: string;
   conf: number;
   recession: number;
-  bdti: number;
-  bcti: number;
-  storage: number;
+  bdti: number | null;
+  bcti: number | null;
+  storageMmBbl: number | null;
+  vessels: number | null;
   physical: number;
-  summary: string;
 }
 
 export interface LiveTa {
   rsi14?: number;
   emaBullStack?: boolean;
+  emaBearStack?: boolean;
   emaText?: string;
   trend?: string;
 }
@@ -161,15 +202,24 @@ export interface LiveCore {
 }
 
 export interface NeuralLive {
-  price?: { value: number; text: string; changePct: number; up: boolean };
+  price?: { value: number; text: string; changePct: number | null; up: boolean };
   regime?: { raw: string };
   votes?: Partial<Record<string, LiveVote>>;
   core?: LiveCore;
-  vix?: { value: number; changeText: string };
-  macroTiles?: { label: string; value: string; change: string; up: boolean }[];
+  vix?: { value: number; asOf?: number; source?: string };
+  macroTiles?: { key: string; label: string; value: string; z: number | null }[];
   news?: LiveNews[];
   active?: LiveActive | null;
+  /** Sinyal haritası (son 64 saatlik mum). */
   candles?: LiveCandle[];
+  /** Gösterge hesabı için uzun saatlik seri. */
+  hourly?: LiveCandle[];
+  feed?: LiveFeed;
+  decisions?: LiveDecision[];
+  signalEvents?: LiveSignalEvent[];
+  /** null → takvim kaynağına ulaşılamadı. */
+  calendar?: CalendarEvent[] | null;
+  details?: LiveDetails;
   segments?: LiveSegment[];
   patterns?: LivePatternRaw[];
   patternCandles?: LiveCandle[];
@@ -182,17 +232,138 @@ export interface NeuralLive {
   loading: boolean;
 }
 
+// ── parsers ────────────────────────────────────────────────────────────────
+
+const numOrNull = (v: unknown): number | null =>
+  v == null || !Number.isFinite(Number(v)) ? null : Number(v);
+
+const balticIndex = (v: unknown): number | null => {
+  const n = numOrNull(v);
+  return n !== null && n >= BALTIC_INDEX_FLOOR ? n : null;
+};
+
+const clockLabel = (ts: number): string => {
+  if (!Number.isFinite(ts)) return "—";
+  const d = new Date(ts);
+  return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+};
+
+const texts = (v: unknown): string[] =>
+  Array.isArray(v) ? Array.from(new Set(v.map((x) => String(x).trim()).filter(Boolean))) : [];
+
+/** RSI ve EMA dizilimi — 1 saatlik MT5 mumlarından. */
+function hourlyTa(bars: LiveCandle[]): LiveTa | undefined {
+  const rsi14 = rsi(bars);
+  if (rsi14 === null) return undefined;
+  const ta: LiveTa = { rsi14: Math.round(rsi14) };
+  const closes = bars.map((b) => b.c);
+  if (closes.length < EMA_MIN_BARS) return ta;
+  const [e20, e50, e200] = [20, 50, 200].map((n) => ema(closes, n).at(-1)!);
+  const last = closes.at(-1)!;
+  ta.emaBullStack = last > e20 && e20 > e50 && e50 > e200;
+  ta.emaBearStack = last < e20 && e20 < e50 && e50 < e200;
+  ta.emaText = ta.emaBullStack ? "20>50>200 ▲" : ta.emaBearStack ? "20<50<200 ▼" : "";
+  return ta;
+}
+
+function parseSignalEvents(rows: any[]): LiveSignalEvent[] {
+  if (!Array.isArray(rows)) return [];
+  return rows
+    .map((r) => ({
+      ts: Date.parse(r.created_at ?? ""),
+      model: String(r.model_type ?? r.strategy ?? "?"),
+      dir: normDir(r.ml_direction) as LiveDir,
+      conf: pickConf(r) ?? 0,
+      status: String(r.status ?? ""),
+      entry: Number(r.ml_entry_price ?? 0),
+    }))
+    .filter((e) => Number.isFinite(e.ts) && e.dir)
+    .sort((a, b) => b.ts - a.ts)
+    .slice(0, 8);
+}
+
+function parseDecisions(raw: any): LiveDecision[] {
+  const rows: any[] = Array.isArray(raw?.data) ? raw.data : [];
+  return rows
+    .map((r) => ({
+      ts: Date.parse(r.created_at ?? ""),
+      dir: normDir(r.direction) as LiveDir,
+      conf: Math.round(Number(r.confidence) || 0),
+      combo: String(r.source_combo ?? ""),
+    }))
+    .filter((d) => Number.isFinite(d.ts) && d.dir)
+    .sort((a, b) => a.ts - b.ts);
+}
+
+function parseFeed(raw: any, code: string): LiveFeed | undefined {
+  const st = raw?.price_staleness?.[code];
+  const source = String(raw?.price_sources?.[code] ?? "");
+  const lastBarTs = Number(st?.latest_candle);
+  if (!Number.isFinite(lastBarTs) || !source) return undefined;
+  return { source, fromMt5: source.startsWith("mt5"), lastBarTs, stale: st.stale === true };
+}
+
+const kindOf = (v: unknown): "bullish" | "bearish" => (String(v) === "bearish" ? "bearish" : "bullish");
+
+function parseSmc(raw: any): LiveDetails["smc"] {
+  if (!raw?.structure) return undefined;
+  const breaks = (v: any): LiveBreak[] =>
+    (Array.isArray(v) ? v : []).map((b: any) => ({ kind: kindOf(b.type), price: Number(b.price), i: Number(b.index) }))
+      .filter((b) => Number.isFinite(b.price)).sort((a, b) => b.i - a.i).slice(0, 3);
+  return {
+    trend: String(raw.trend ?? ""),
+    orderBlocks: (raw.order_blocks ?? []).slice(0, 4).map((z: any) => ({ kind: kindOf(z.type), low: Number(z.zone_low), high: Number(z.zone_high) })),
+    fvgs: (raw.structure.fvg ?? []).filter((z: any) => !z.filled).slice(-4)
+      .map((z: any) => ({ kind: kindOf(z.direction), low: Number(z.low), high: Number(z.high), filled: false })),
+    bos: breaks(raw.structure.bos),
+    choch: breaks(raw.structure.choch),
+  };
+}
+
+const scoreParts = (raw: any): { key: string; pts: number }[] =>
+  Object.entries(raw ?? {})
+    .filter(([, v]: [string, any]) => v && Number.isFinite(Number(v.pts)) && v.display_only !== true)
+    .map(([key, v]: [string, any]) => ({ key, pts: Number(v.pts) }));
+
+function parseDetails(src: Record<"mlPred" | "emel" | "pulse" | "pulseMl" | "pulseV3" | "smc", any>): LiveDetails {
+  const { mlPred: ml, emel, pulse, pulseMl, pulseV3, smc } = src;
+  return {
+    ml: ml?.direction ? {
+      probUp: Number(ml.probability_up ?? 0), probDown: Number(ml.probability_down ?? 0),
+      scores: (["technical", "momentum", "trend"] as const).map((key) => ({ key, value: Number(ml[`${key}_score`] ?? 0) })),
+      reasons: texts(ml.reasoning),
+      levels: (ml.key_levels ?? []).map((l: any) => ({ type: String(l.type), price: Number(l.price) })).filter((l: any) => Number.isFinite(l.price)),
+    } : undefined,
+    emel: Array.isArray(emel?.checks) ? {
+      checks: emel.checks.map((c: any) => ({
+        id: Number(c.id), name: String(c.name), status: c.status, label: String(c.label ?? ""),
+        details: String(c.comment ?? c.subtitle ?? ""),
+      })),
+    } : undefined,
+    pulse1: pulse?.signal ? { score: Number(pulse.pulse_score ?? 0), notes: texts(pulse.decision_notes), parts: scoreParts(pulse.score_breakdown) } : undefined,
+    pulse2: pulseMl?.signal ? { score: Number(pulseMl.pulse_score ?? 0), notes: texts(pulseMl.details?.notes), parts: scoreParts(pulseMl.score_breakdown) } : undefined,
+    pulse3: pulseV3?.timeframes ? {
+      score: Number(pulseV3.pulse_score ?? 0), notes: texts(pulseV3.notes),
+      timeframes: Object.entries(pulseV3.timeframes).map(([tf, v]: [string, any]) => ({
+        tf, trend: String(v?.trend ?? ""), score: Number(v?.raw_score ?? 0), max: Number(v?.max ?? 0),
+      })),
+    } : undefined,
+    smc: parseSmc(smc),
+  };
+}
+
+export type NeuralSnapshot = Omit<NeuralLive, "loading">;
+
+/** Yavaş kaynak beklenirken ara görüntü üretme aralığı. */
+const PARTIAL_INTERVAL_MS = 1200;
+
 // ── fetch orchestration ────────────────────────────────────────────────────
 
-async function fetchAll(code: string): Promise<Omit<NeuralLive, "loading">> {
-  const enc = encodeURIComponent(code);
-  const isOil = code === "USOIL.FOREX";
+const isOilCode = (code: string) => code === "USOIL.FOREX";
 
-  const [
-    cached, regime, emel, pulse, pulseMl, pulseV3, smc, gauges, markers, activeRes,
-    ohlcv, history, patternsRes, patternOhlcv, recentRuns, whaleRes, oilRes,
-    mlPred, metaRes,
-  ] = await Promise.all([
+function requestSources(code: string): Promise<any>[] {
+  const enc = encodeURIComponent(code);
+  return [
     get(`/api/data/cached/${enc}`),
     get(`/api/panel/regime/${enc}`),
     get(`/api/panel/emel/${enc}`),
@@ -201,50 +372,86 @@ async function fetchAll(code: string): Promise<Omit<NeuralLive, "loading">> {
     get(`/api/panel/pulse-v3/${enc}`),
     get(`/api/panel/smc/${enc}`),
     get(`/api/macro-gauges`),
-    get(`/api/market-events/markers/${enc}?timeframe=1h&limit=8`),
+    get(`/api/newsfeed/latest?symbol=${enc}&min_relevance=50&limit=6`),
     get(`/api/signals/active`),
-    get(`/api/data/ohlcv?symbol=${enc}&timeframe=1h&limit=64`),
+    get(`/api/data/ohlcv?symbol=${enc}&timeframe=1h&limit=600`),
     get(`/api/learning/predictions?symbol=${enc}&limit=200`),
     get(`/api/patterns/${enc}?timeframe=4h&limit=260`),
     get(`/api/data/ohlcv?symbol=${enc}&timeframe=4h&limit=260`),
     get(`/api/bias-test/recent-runs?limit=8`),
     get(`/api/whale/dashboard`),
-    isOil ? get(`/api/panel/oil-baltic-intelligence`) : Promise.resolve(null),
+    isOilCode(code) ? get(`/api/panel/oil-baltic-intelligence`) : Promise.resolve(null),
     get(`/api/prediction/${enc}?strategy=balanced`),
     // min_confidence=40 → shadow_trade_tracker'ın `meta` kaynağıyla BİREBİR aynı
     // eşik (get_meta_signal varsayılanı). Router varsayılanı 45 olduğu için
     // açıkça geçiliyor; aksi hâlde gösterilen ile karnesi tutulan ayrışırdı.
     get(`/api/meta/analyze/${enc}?risk_profile=balanced&min_confidence=40`),
-  ]);
+    get(`/api/meta/history?symbol=${enc}&limit=12`),
+    get(`/api/datahub/status`),
+    fetchLiveCalendar(code).catch(() => null),
+  ];
+}
 
-  const out: Omit<NeuralLive, "loading"> = { sourcesOk: 0, sourcesTotal: isOil ? 14 : 13 };
+/**
+ * Sembolün canlı görüntüsü. `onPartial` verilirse yavaş kaynaklar beklenmeden,
+ * o ana kadar gelenlerle ara görüntü üretilir.
+ */
+export async function fetchNeuralSnapshot(
+  code: string,
+  onPartial?: (partial: NeuralSnapshot) => void,
+): Promise<NeuralSnapshot> {
+  const results: any[] = [];
+  const pending = requestSources(code).map((p, i) => p.then((v) => { results[i] = v; }));
+  const timer = onPartial ? setInterval(() => {
+    if (results.some(Boolean)) onPartial(assembleSnapshot(code, results));
+  }, PARTIAL_INTERVAL_MS) : null;
+  try {
+    await Promise.all(pending);
+  } finally {
+    if (timer) clearInterval(timer);
+  }
+  return assembleSnapshot(code, results);
+}
+
+function assembleSnapshot(code: string, results: any[]): NeuralSnapshot {
+  const isOil = isOilCode(code);
+  const [
+    cached, regime, emel, pulse, pulseMl, pulseV3, smc, gauges, newsRes, activeRes,
+    ohlcv, history, patternsRes, patternOhlcv, recentRuns, whaleRes, oilRes,
+    mlPred, metaRes, metaHistory, feedStatus, calendar,
+  ] = results;
+
+  const out: NeuralSnapshot = { sourcesOk: 0, sourcesTotal: isOil ? 16 : 15 };
 
   // price + TA snapshot
+  const parseCandles = (raw: any): LiveCandle[] | undefined => {
+    const rows: any[] = raw?.data ?? raw?.candles ?? [];
+    if (!Array.isArray(rows) || rows.length < 10) return undefined;
+    const mapped = rows
+      .map((r) => {
+        const tsRaw = Number(r.timestamp ?? r.time ?? r.t ?? 0);
+        return {
+          o: Number(r.o ?? r.open),
+          h: Number(r.h ?? r.high),
+          l: Number(r.l ?? r.low),
+          c: Number(r.c ?? r.close),
+          ts: tsRaw * (tsRaw < 1e12 ? 1000 : 1),
+        };
+      })
+      .filter((c) => [c.o, c.h, c.l, c.c].every(Number.isFinite));
+    return mapped.length >= 10 ? mapped : undefined;
+  };
+  out.hourly = parseCandles(ohlcv);
   const snap = (cached as any)?.data?.ta_snapshot ?? (cached as any)?.data ?? cached;
   const priceVal = Number(snap?.current_price ?? snap?.price);
   if (Number.isFinite(priceVal) && priceVal > 0) {
-    const chg = Number(snap?.change_pct ?? 0);
-    out.price = { value: priceVal, text: fmtPrice(priceVal), changePct: chg, up: chg >= 0 };
+    // Sunucudaki change_pct/RSI/EMA Yahoo günlük mumundan gelir; burada MT5 saatlik
+    // mumlarından hesaplanır.
+    const chg = changeFromPreviousDay(out.hourly ?? [], priceVal);
+    out.price = { value: priceVal, text: fmtPrice(priceVal), changePct: chg, up: (chg ?? 0) >= 0 };
     out.sourcesOk++;
-
-    const ta: LiveTa = {};
-    const rsi = Number(snap?.rsi14);
-    if (Number.isFinite(rsi) && rsi > 0) ta.rsi14 = Math.round(rsi);
-    const ema = snap?.ema ?? {};
-    const e20 = Number(ema?.ema20);
-    const e50 = Number(ema?.ema50);
-    const e200 = Number(ema?.ema200);
-    if ([e20, e50, e200].every((n) => Number.isFinite(n) && n > 0)) {
-      ta.emaBullStack = priceVal > e20 && e20 > e50 && e50 > e200;
-      ta.emaText = ta.emaBullStack
-        ? "20>50>200 ▲"
-        : priceVal < e20 && e20 < e50 && e50 < e200
-        ? "20<50<200 ▼"
-        : "mixed";
-    }
-    if (typeof snap?.trend === "string") ta.trend = snap.trend;
-    if (ta.rsi14 !== undefined || ta.emaText) out.ta = ta;
   }
+  out.ta = hourlyTa(out.hourly ?? []);
 
   // regime
   const regRaw = (regime as any)?.regime ?? (regime as any)?.market_regime ?? (regime as any)?.data?.regime;
@@ -300,19 +507,22 @@ async function fetchAll(code: string): Promise<Omit<NeuralLive, "loading">> {
     const byKey = (k: string) => gaugeArr.find((g) => String(g.key).toLowerCase().includes(k));
     const vix = byKey("vix");
     if (vix && Number.isFinite(Number(vix.value))) {
-      const z = Number(vix.z_score ?? 0);
-      out.vix = { value: Number(vix.value), changeText: `z ${z >= 0 ? "+" : ""}${z.toFixed(2)}σ` };
+      const asOf = Date.parse(vix.as_of ?? "");
+      out.vix = {
+        value: Number(vix.value),
+        asOf: Number.isFinite(asOf) ? asOf : undefined,
+        source: vix.source ? String(vix.source) : undefined,
+      };
     }
     const tiles: NeuralLive["macroTiles"] = [];
-    for (const k of ["dxy", "us10", "eur"]) {
+    for (const [k, label] of MACRO_KEYS) {
       const g = byKey(k);
-      if (g && Number.isFinite(Number(g.value))) {
-        const z = Number(g.z_score ?? 0);
+      if (g && g.status === "live" && Number.isFinite(Number(g.value))) {
         tiles.push({
-          label: String(g.label ?? k).split(" ")[0].toUpperCase(),
-          value: Number(g.value) >= 100 ? Number(g.value).toFixed(2) : String(g.value),
-          change: `z${z >= 0 ? "+" : ""}${z.toFixed(1)}`,
-          up: z >= 0,
+          key: k,
+          label,
+          value: Number(g.value).toFixed(2),
+          z: g.z_score == null || !Number.isFinite(Number(g.z_score)) ? null : Number(g.z_score),
         });
       }
     }
@@ -320,21 +530,19 @@ async function fetchAll(code: string): Promise<Omit<NeuralLive, "loading">> {
     if (out.vix || tiles.length) out.sourcesOk++;
   }
 
-  // news markers
-  const mk: any[] = (markers as any)?.markers ?? [];
-  if (Array.isArray(mk) && mk.length) {
-    out.news = mk.slice(0, 5).map((m) => {
-      const d = new Date(m.time);
-      const hh = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
-      const dir = String(m.direction ?? "").toLowerCase();
-      const score = Number(m.score ?? 0);
+  // haber motoru — yön üretmez, bu yüzden duygu etiketi "nötr" kalır
+  const stories: any[] = (newsRes as any)?.items ?? [];
+  if (Array.isArray(stories) && stories.length) {
+    out.news = stories.slice(0, 5).map((n) => {
+      const relevance = Number(n.relevance ?? 0);
       return {
-        time: hh,
-        title: String(m.headline ?? m.text ?? ""),
-        titleEn: String(m.headline_en ?? m.headline ?? ""),
-        sentiment: dir === "bullish" ? "pos" : dir === "bearish" ? "neg" : "neu",
-        impact: (score >= 7 ? 3 : score >= 4 ? 2 : 1) as 1 | 2 | 3,
-        source: String(m.urgency ?? "event").toUpperCase(),
+        time: clockLabel(Date.parse(n.published_at ?? n.first_seen_at)),
+        title: String(n.headline ?? ""),
+        titleEn: String(n.headline ?? ""),
+        sentiment: "neu" as const,
+        impact: (relevance >= 85 ? 3 : relevance >= 65 ? 2 : 1) as 1 | 2 | 3,
+        source: String(n.first_source_name ?? "").toUpperCase(),
+        url: /^https?:/.test(String(n.url)) ? String(n.url) : undefined,
       };
     });
     out.sourcesOk++;
@@ -354,7 +562,7 @@ async function fetchAll(code: string): Promise<Omit<NeuralLive, "loading">> {
         dir: pickDir(s) as LiveDir,
         entry: Number(s.ml_entry_price ?? s.entry_price ?? 0),
         tps: keys.slice(0, 3).map((k) => Number(tgts[k])).filter((n) => Number.isFinite(n)),
-        sl: Number(s.stop_loss ?? s.sl ?? 0),
+        sl: Number(s.stop_price ?? s.stop_loss ?? s.sl ?? 0),
         conf: pickConf(s) ?? 0,
         targetsHit: keys.slice(0, 3).map((k) => Boolean(hit[k])),
         model: String(s.model_type ?? s.strategy ?? "model"),
@@ -366,25 +574,8 @@ async function fetchAll(code: string): Promise<Omit<NeuralLive, "loading">> {
   }
 
   // candles (1h, signal map)
-  const parseCandles = (raw: any): LiveCandle[] | undefined => {
-    const rows: any[] = raw?.data ?? raw?.candles ?? [];
-    if (!Array.isArray(rows) || rows.length < 10) return undefined;
-    const mapped = rows
-      .map((r) => {
-        const tsRaw = Number(r.timestamp ?? r.time ?? r.t ?? 0);
-        return {
-          o: Number(r.o ?? r.open),
-          h: Number(r.h ?? r.high),
-          l: Number(r.l ?? r.low),
-          c: Number(r.c ?? r.close),
-          ts: tsRaw * (tsRaw < 1e12 ? 1000 : 1),
-        };
-      })
-      .filter((c) => [c.o, c.h, c.l, c.c].every(Number.isFinite));
-    return mapped.length >= 10 ? mapped : undefined;
-  };
 
-  out.candles = parseCandles(ohlcv);
+  out.candles = out.hourly?.slice(-CHART_BARS);
   if (out.candles) out.sourcesOk++;
 
   // prediction history → signal wave segments
@@ -418,6 +609,15 @@ async function fetchAll(code: string): Promise<Omit<NeuralLive, "loading">> {
       out.sourcesOk++;
     }
   }
+
+  out.signalEvents = parseSignalEvents(hist);
+  out.decisions = parseDecisions(metaHistory);
+  if (out.decisions.length) out.sourcesOk++;
+  out.feed = parseFeed(feedStatus, code);
+  if (out.feed) out.sourcesOk++;
+  out.calendar = calendar === undefined ? undefined : calendar?.available ? calendar.events : null;
+  if (out.calendar) out.sourcesOk++;
+  out.details = parseDetails({ mlPred, emel, pulse, pulseMl, pulseV3, smc });
 
   // chart patterns (4h) + matching candle series
   const rawPatterns: any[] = (patternsRes as any)?.patterns ?? [];
@@ -455,7 +655,8 @@ async function fetchAll(code: string): Promise<Omit<NeuralLive, "loading">> {
   const latest = (recentRuns as any)?.latest_by_symbol;
   if (latest && typeof latest === "object") {
     const entry = latest[code] ?? latest[code.split(".")[0]] ?? null;
-    if (entry) {
+    const age = Date.now() - Date.parse(entry?.ny_date ?? "");
+    if (entry && age <= DEBATE_MAX_AGE_DAYS * 86_400_000) {
       out.debate = {
         bias: String(entry.predicted_bias ?? "neutral"),
         conf: Math.round(Number(entry.confidence ?? 0)),
@@ -470,13 +671,15 @@ async function fetchAll(code: string): Promise<Omit<NeuralLive, "loading">> {
 
   // whale / COT
   const wsym = (whaleRes as any)?.data?.symbols?.[WHALE_KEY[code] ?? ""];
-  if (wsym) {
+  // "fallback" = sunucunun sabit yedek sayıları; gerçek CFTC raporu değildir.
+  if (wsym && wsym.data_source === "live") {
     out.whale = {
       pressure: Number(wsym.whale_pressure ?? 0),
       label: String(wsym.pressure_label ?? "Neutral"),
       specLongPct: Number(wsym.spec_long_percent ?? 0),
       specNet: Number(wsym.speculators_net ?? 0),
       commNet: Number(wsym.commercials_net ?? 0),
+      reportDate: String(wsym.report_date ?? ""),
     };
     out.sourcesOk++;
   }
@@ -490,11 +693,11 @@ async function fetchAll(code: string): Promise<Omit<NeuralLive, "loading">> {
         bias: String(o.signal?.oil_bias ?? "-"),
         conf: Math.round(Number(o.signal?.confidence ?? 0)),
         recession: Math.round(Number(o.signal?.recession_probability ?? 0)),
-        bdti: Number(o.baltic?.bdti_value ?? o.baltic?.bdti_proxy ?? 0),
-        bcti: Number(o.baltic?.bcti_value ?? o.baltic?.bcti_proxy ?? 0),
-        storage: Math.round(Number(o.storage?.floating_storage_proxy ?? 0)),
+        bdti: balticIndex(o.baltic?.bdti_value),
+        bcti: balticIndex(o.baltic?.bcti_value),
+        storageMmBbl: o.storage?.source_mode === "live" ? numOrNull(o.storage?.floating_storage_mm_bbl) : null,
+        vessels: o.storage?.source_mode === "live" ? numOrNull(o.storage?.floating_storage_vessels) : null,
         physical: Math.round(Number(o.signal?.physical_score ?? 0)),
-        summary: String(o.signal?.summary ?? ""),
       };
       out.sourcesOk++;
     }
@@ -506,24 +709,27 @@ async function fetchAll(code: string): Promise<Omit<NeuralLive, "loading">> {
 // ── hook ───────────────────────────────────────────────────────────────────
 
 export function useNeuralLive(code: string, refreshMs = 45_000): NeuralLive {
-  const [state, setState] = useState<NeuralLive>({ sourcesOk: 0, sourcesTotal: 11, loading: true });
-  const alive = useRef(true);
+  const [state, setState] = useState<NeuralLive>({ sourcesOk: 0, sourcesTotal: 15, loading: true });
 
   useEffect(() => {
-    alive.current = true;
-    setState((s) => ({ ...s, loading: true }));
-    let timer: ReturnType<typeof setInterval> | null = null;
+    // Kapanış yerel: sembol değişince eski sembolün geç gelen yanıtı yazılamaz.
+    let cancelled = false;
+    // Sembol değişince önceki sembolün verisi ekranda kalmasın.
+    setState({ sourcesOk: 0, sourcesTotal: 15, loading: true });
 
-    const run = async () => {
-      const r = await fetchAll(code);
-      if (alive.current) setState({ ...r, loading: false });
+    const run = async (first: boolean) => {
+      const showPartial = (p: NeuralSnapshot) => {
+        if (!cancelled) setState({ ...p, loading: true });
+      };
+      const r = await fetchNeuralSnapshot(code, first ? showPartial : undefined);
+      if (!cancelled) setState({ ...r, loading: false });
     };
-    run();
-    timer = setInterval(run, refreshMs);
+    void run(true);
+    const timer = setInterval(() => void run(false), refreshMs);
 
     return () => {
-      alive.current = false;
-      if (timer) clearInterval(timer);
+      cancelled = true;
+      clearInterval(timer);
     };
   }, [code, refreshMs]);
 

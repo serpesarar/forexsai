@@ -207,7 +207,7 @@ export function PermutationPanel({ symbol: propSymbol }: PermutationPanelProps) 
             <button
               onClick={() => setDirection("BUY")}
               className={`px-3 py-1 text-xs font-semibold rounded-md transition-all ${direction === "BUY"
-                  ? "bg-emerald-500/20 text-emerald-400 shadow-[0_0_8px_rgba(16,185,129,0.15)]"
+                  ? "bg-emerald-500/20 text-emerald-400"
                   : "text-gray-500 hover:text-gray-300"
                 }`}
             >
@@ -216,7 +216,7 @@ export function PermutationPanel({ symbol: propSymbol }: PermutationPanelProps) 
             <button
               onClick={() => setDirection("SELL")}
               className={`px-3 py-1 text-xs font-semibold rounded-md transition-all ${direction === "SELL"
-                  ? "bg-red-500/20 text-red-400 shadow-[0_0_8px_rgba(239,68,68,0.15)]"
+                  ? "bg-red-500/20 text-red-400"
                   : "text-gray-500 hover:text-gray-300"
                 }`}
             >
@@ -370,7 +370,7 @@ export function PermutationPanel({ symbol: propSymbol }: PermutationPanelProps) 
                               <div className="flex flex-wrap gap-1.5 items-center">
                                 {row.insufficient_data && <TriangleAlert className="w-3.5 h-3.5 text-yellow-500 mr-1" />}
                                 {(row.combination || "").split('+').map((m: string, i: number) => (
-                                  <span key={i} className="px-2 py-0.5 rounded bg-blue-500/10 text-blue-400 text-xs font-semibold uppercase border border-blue-500/20 shadow-[0_0_8px_rgba(94,150,255,0.05)]">
+                                  <span key={i} className="px-2 py-0.5 rounded bg-blue-500/10 text-blue-400 text-xs font-semibold uppercase border border-blue-500/20">
                                     {m}
                                   </span>
                                 ))}
@@ -386,7 +386,7 @@ export function PermutationPanel({ symbol: propSymbol }: PermutationPanelProps) 
                                     className="h-full rounded-full"
                                     style={{
                                       width: `${(row.win_rate || 0) * 100}%`,
-                                      backgroundColor: (row.win_rate || 0) >= 0.5 ? '#2ED49A' : '#FF5C6C',
+                                      backgroundColor: (row.win_rate || 0) >= 0.5 ? '#2ED49A' : '#FF6B7A',
                                       opacity: 0.9
                                     }}
                                   />
@@ -470,7 +470,7 @@ export function PermutationPanel({ symbol: propSymbol }: PermutationPanelProps) 
                                     className="h-full rounded-full"
                                     style={{
                                       width: `${(row.win_rate || 0) * 100}%`,
-                                      backgroundColor: (row.win_rate || 0) >= 0.55 ? '#2ED49A' : (row.win_rate || 0) >= 0.45 ? '#F0B44C' : '#FF5C6C',
+                                      backgroundColor: (row.win_rate || 0) >= 0.55 ? '#2ED49A' : (row.win_rate || 0) >= 0.45 ? '#F0B44C' : '#FF6B7A',
                                       opacity: 0.9
                                     }}
                                   />

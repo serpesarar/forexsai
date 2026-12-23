@@ -16,31 +16,26 @@ const variants = {
     bg: "bg-gradient-to-r from-green-500/20 to-emerald-500/20",
     border: "border-green-500/30",
     text: "text-green-400",
-    glow: "shadow-[0_0_20px_rgba(34,197,94,0.3)]",
   },
   danger: {
     bg: "bg-gradient-to-r from-red-500/20 to-rose-500/20",
     border: "border-red-500/30",
     text: "text-red-400",
-    glow: "shadow-[0_0_20px_rgba(239,68,68,0.3)]",
   },
   warning: {
     bg: "bg-gradient-to-r from-amber-500/20 to-yellow-500/20",
     border: "border-amber-500/30",
     text: "text-amber-400",
-    glow: "shadow-[0_0_20px_rgba(245,158,11,0.3)]",
   },
   info: {
     bg: "bg-gradient-to-r from-blue-500/20 to-cyan-500/20",
     border: "border-blue-500/30",
     text: "text-blue-400",
-    glow: "shadow-[0_0_20px_rgba(59,130,246,0.3)]",
   },
   neutral: {
     bg: "bg-gradient-to-r from-gray-500/20 to-slate-500/20",
     border: "border-gray-500/30",
     text: "text-gray-400",
-    glow: "shadow-[0_0_10px_rgba(148,163,184,0.2)]",
   },
 };
 
@@ -66,7 +61,7 @@ export default function GlowingBadge({
       className={`
         inline-flex items-center gap-1.5 rounded-full font-semibold
         border backdrop-blur-sm
-        ${v.bg} ${v.border} ${v.text} ${v.glow}
+        ${v.bg} ${v.border} ${v.text}
         ${sizes[size]}
         ${pulse ? "animate-pulse" : ""}
         ${className}

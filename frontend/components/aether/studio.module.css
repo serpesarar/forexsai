@@ -14,17 +14,17 @@
   /* Calm Contrast: prices, candles and labels are bright; ground, frames and grid stay soft. */
   --base: rgb(var(--fx-canvas, 14 16 21));
   --surface: rgb(var(--fx-panel, 21 24 30));
-  --surface-2: #1a1d24;
-  --surface-elevated: rgba(24, 27, 34, 0.98);
-  --control: #1d2129;
-  --control-hover: #262b35;
+  --surface-2: rgb(var(--fx-raised, 29 33 41) / 0.7);
+  --surface-elevated: rgb(var(--fx-raised, 29 33 41));
+  --control: rgb(var(--fx-raised, 29 33 41));
+  --control-hover: rgb(var(--fx-overlay, 38 43 53));
   --control-active: #2f343f;
-  --line: rgba(255, 255, 255, 0.07);
-  --line-strong: rgba(255, 255, 255, 0.13);
+  --line: rgb(var(--fx-line, 190 202 226) / 0.08);
+  --line-strong: rgb(var(--fx-line, 190 202 226) / 0.15);
   --rim: inset 0 1px 0 rgba(255, 255, 255, 0.06);
   --ink: rgb(var(--fx-ink, 243 245 248));
-  --muted: rgb(var(--fx-ink-2, 166 174 187));
-  --muted-2: rgb(var(--fx-ink-3, 125 133 148));
+  --muted: rgb(var(--fx-ink-2, 176 184 197));
+  --muted-2: rgb(var(--fx-ink-3, 139 147 163));
 
   /* Tactile Satin Active Controls */
   --satin-bg: linear-gradient(180deg, #2d3240 0%, #20242f 100%);
@@ -37,7 +37,7 @@
   --accent-cool: #6c9eff;
   --accent-soft: rgba(240, 180, 76, 0.14);
   --up: #2ed49a;
-  --down: #ff5c6c;
+  --down: #FF6B7A;
   --gold: #f0b44c;
   --header-h: 42px;
   --ribbon-h: 34px;
@@ -96,17 +96,17 @@
   --rim: inset 0 1px 0 rgba(255, 255, 255, 0.85);
   --ink: #14161c;
   --muted: #606675;
-  --muted-2: #8a909e;
+  --muted-2: #646b79;
   --satin-bg: linear-gradient(180deg, #252832 0%, #15171e 100%);
   --satin-rim: inset 0 1px 0 rgba(255, 255, 255, 0.18);
   --satin-border: rgba(15, 18, 26, 0.25);
   --satin-ink: #ffffff;
-  --accent: #b87a14;
-  --accent-cool: #3366d6;
+  --accent: #8a5a0b;
+  --accent-cool: #2b5bc4;
   --accent-soft: rgba(184, 122, 20, 0.12);
-  --up: #159464;
-  --down: #d63547;
-  --gold: #b87a14;
+  --up: #0d7350;
+  --down: #c22a3c;
+  --gold: #8a5a0b;
 }
 
 /* :where keeps this reset at zero specificity; as ".studio button" it silently beat every chip,
@@ -212,8 +212,8 @@
 }
 
 .fsExitBtn {
-  background: linear-gradient(180deg, rgba(255, 92, 108, 0.22) 0%, rgba(255, 92, 108, 0.12) 100%);
-  border-color: rgba(255, 92, 108, 0.44);
+  background: linear-gradient(180deg, rgba(255, 107, 122, 0.22) 0%, rgba(255, 107, 122, 0.12) 100%);
+  border-color: rgba(255, 107, 122, 0.44);
   color: #ffd6da;
 }
 
@@ -224,8 +224,8 @@
 }
 
 .fsExitBtn:hover {
-  background: rgba(255, 92, 108, 0.32);
-  border-color: rgba(255, 92, 108, 0.65);
+  background: rgba(255, 107, 122, 0.32);
+  border-color: rgba(255, 107, 122, 0.65);
 }
 
 /* ─── ROW 1: 2026 LIQUID GLASS COMMAND BAR ─── */
@@ -1556,6 +1556,10 @@
   color: #ddd6fe;
 }
 
+.studio[data-theme="light"] .hudPattern {
+  color: #5b41bd;
+}
+
 /* ─── SLIM MINI-NAVIGATOR ─── */
 .navigator {
   height: 30px;
@@ -2044,6 +2048,11 @@
   color: var(--muted);
   border: 1px solid var(--line);
   background: var(--control);
+}
+
+.studio[data-theme="light"] .soloNotice,
+.studio[data-theme="light"] .chips button[aria-pressed="true"] {
+  color: #7a4f08;
 }
 
 .chips button[aria-pressed="true"] {

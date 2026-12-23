@@ -37,9 +37,9 @@
   color: var(--text-primary);
 }
 .symbolBtnActive {
-  background: var(--accent-info);
+  background: rgb(var(--fx-action));
   color: #fff;
-  border-color: var(--accent-info);
+  border-color: rgb(var(--fx-action));
 }
 
 .tfBtn {

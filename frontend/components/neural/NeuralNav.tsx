@@ -13,6 +13,8 @@ import { BrainCircuit, CandlestickChart, LayoutGrid } from "lucide-react";
 import { LangToggle, useNeuralLocale } from "./i18n";
 import { useIsOwner } from "./OwnerGuard";
 import UserMenu from "@/components/UserMenu";
+import { SoundToggle } from "@/components/feedback/SoundToggle";
+import { SPRING } from "@/lib/feedback/tokens";
 
 export type HomeViewMode = "chart" | "command";
 
@@ -96,7 +98,7 @@ export default function NeuralNav({ viewMode, onViewModeChange }: NeuralNavProps
                   {active && (
                     <motion.span
                       layoutId="home-scene-pill"
-                      transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                      transition={SPRING.snappy}
                       className="absolute inset-0 rounded-[6px] border border-white/[0.18] bg-gradient-to-b from-[#2D3240] to-[#1E222D] shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_2px_8px_rgba(0,0,0,0.4)]"
                       aria-hidden
                     />
@@ -165,6 +167,7 @@ export default function NeuralNav({ viewMode, onViewModeChange }: NeuralNavProps
 
         {/* Right Cluster */}
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <SoundToggle />
           <LangToggle />
           <div className="hidden md:block">
             <UserMenu />

@@ -24,8 +24,8 @@ const variantClasses = {
     primary: `
     bg-gradient-to-r from-gray-700 via-gray-400 to-gray-700 
     border border-gray-500/50 
-    shadow-[0_0_15px_rgba(192,192,192,0.15)]
-    hover:shadow-[0_0_25px_rgba(192,192,192,0.3)]
+   
+   
     hover:from-gray-600 hover:via-gray-300 hover:to-gray-600
   `,
     ghost: `

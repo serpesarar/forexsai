@@ -55,7 +55,7 @@ export function TopNav() {
                   <Image src="/logo.png" alt="ForexsAi logo" width={32} height={32} className="w-full h-full object-contain" priority />
                 </motion.div>
                 <span className="text-lg font-bold tracking-[0.1em] bg-gradient-to-br from-gray-100 to-gray-400 bg-clip-text text-transparent">FOREXS</span>
-                <span className="text-lg font-light tracking-[0.08em] text-white/70 -ml-1">AI</span>
+                <span className="text-lg font-light tracking-[0.08em] text-ink-2 -ml-1">AI</span>
               </Link>
 
               {/* Desktop Nav */}

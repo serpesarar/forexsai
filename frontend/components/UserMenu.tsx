@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
+import { SPRING } from "../lib/feedback/tokens";
 import {
   User,
   LogOut,
@@ -101,14 +102,14 @@ export default function UserMenu() {
       <div className="flex items-center gap-2">
         <Link
           href="/login"
-          className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium text-white/70 hover:text-white hover:bg-white/10 transition"
+          className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium text-ink-2 hover:text-white hover:bg-white/10 transition"
         >
           <LogIn className="w-4 h-4" />
           <span className="hidden sm:inline">Giriş</span>
         </Link>
         <Link
           href="/signup"
-          className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium bg-accent text-white hover:bg-accent/90 transition"
+          className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium bg-action text-white hover:bg-action/90 transition"
         >
           <UserPlus className="w-4 h-4" />
           <span className="hidden sm:inline">Kayıt Ol</span>
@@ -122,6 +123,8 @@ export default function UserMenu() {
     <div ref={menuRef} className="relative">
       {/* Trigger Button */}
       <button
+        aria-haspopup="menu"
+        aria-expanded={isOpen}
         onClick={() => setIsOpen(!isOpen)}
         className={`flex items-center gap-2 px-2 py-1.5 rounded-xl transition-all ${
           isOpen ? "bg-white/15" : "hover:bg-white/10"
@@ -145,7 +148,7 @@ export default function UserMenu() {
           </span>
         </div>
         
-        <ChevronDown className={`w-4 h-4 text-white/50 transition-transform ${isOpen ? "rotate-180" : ""}`} />
+        <ChevronDown className={`w-4 h-4 text-ink-3 transition-transform ${isOpen ? "rotate-180" : ""}`} />
       </button>
 
       {/* Dropdown Menu */}
@@ -155,7 +158,7 @@ export default function UserMenu() {
             initial={{ opacity: 0, y: 10, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.95 }}
-            transition={{ duration: 0.15 }}
+            transition={SPRING.snappy}
             className="absolute right-0 mt-2 w-72 rounded-2xl bg-slate-900/95 backdrop-blur-xl border border-white/10 shadow-2xl overflow-hidden z-50"
           >
             {/* User Info Header */}
@@ -257,7 +260,7 @@ export default function UserMenu() {
                     <code className="text-sm text-accent font-mono">{user.referral_code}</code>
                     <button
                       onClick={() => navigator.clipboard.writeText(user.referral_code)}
-                      className="ml-auto text-xs text-white/50 hover:text-white transition"
+                      className="ml-auto text-xs text-ink-3 hover:text-white transition"
                     >
                       Kopyala
                     </button>

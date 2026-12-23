@@ -18,6 +18,7 @@ import {
   Vibrate,
   X,
 } from "lucide-react";
+import { useOverlayFeedback } from "@/lib/feedback";
 import { useI18nStore } from "@/lib/i18n/store";
 import { useAuthStore } from "@/lib/auth/store";
 import {
@@ -81,6 +82,7 @@ export function MobileSettingsPanel() {
 
   // Account deletion modal (App Store Guideline 5.1.1(v) mandatory)
   const [deleteOpen, setDeleteOpen] = useState(false);
+  useOverlayFeedback(deleteOpen);
   const [confirmWord, setConfirmWord] = useState("");
   const [deletePassword, setDeletePassword] = useState("");
   const [deleting, setDeleting] = useState(false);
@@ -416,7 +418,7 @@ export function MobileSettingsPanel() {
             aria-checked={pushPreferences.enabled}
             onClick={handleTogglePush}
             className={`w-11 h-6 rounded-full p-0.5 transition-colors shrink-0 cursor-pointer ${
-              pushPreferences.enabled ? "bg-info" : "bg-white/[0.12]"
+              pushPreferences.enabled ? "bg-action" : "bg-white/[0.12]"
             }`}
           >
             <div
@@ -526,7 +528,7 @@ export function MobileSettingsPanel() {
                 updatePushPreferences({ quietHoursEnabled: !pushPreferences.quietHoursEnabled })
               }
               className={`w-11 h-6 rounded-full p-0.5 transition-colors cursor-pointer ${
-                pushPreferences.quietHoursEnabled ? "bg-info" : "bg-white/[0.12]"
+                pushPreferences.quietHoursEnabled ? "bg-action" : "bg-white/[0.12]"
               }`}
             >
               <div
@@ -543,7 +545,7 @@ export function MobileSettingsPanel() {
             type="button"
             onClick={handleSavePushPrefs}
             disabled={savingPrefs}
-            className="h-9 px-4 rounded-xl bg-info hover:bg-info/90 text-white text-[12.5px] font-semibold transition cursor-pointer disabled:opacity-60"
+            className="h-9 px-4 rounded-xl bg-action hover:bg-action/90 text-white text-[12.5px] font-semibold transition cursor-pointer disabled:opacity-60"
           >
             {t.savePrefsBtn}
           </button>

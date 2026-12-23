@@ -112,9 +112,9 @@ const SYMBOL_EMOJI: Record<string, string> = {
 
 const STRATEGY_LABELS: Record<string, { name: string; icon: typeof Shield; color: string; desc: string }> = {
   ultra_safe: { name: "Ultra Safe", icon: Shield, color: "#10b981", desc: "Minimal risk" },
-  balanced: { name: "Balanced", icon: Target, color: "#3b82f6", desc: "Steady growth" },
+  balanced: { name: "Balanced", icon: Target, color: "#6EA0FF", desc: "Steady growth" },
   full_power: { name: "Full Power", icon: Zap, color: "#eab308", desc: "Max potential" },
-  aggressive: { name: "Aggressive", icon: Flame, color: "#ef4444", desc: "High risk/reward" },
+  aggressive: { name: "Aggressive", icon: Flame, color: "#FF6B7A", desc: "High risk/reward" },
   nasdaq_precision: { name: "NASDAQ Precision", icon: Crosshair, color: "#06b6d4", desc: "Index optimized" },
 };
 
@@ -128,7 +128,7 @@ const COMPONENT_ICONS: Record<string, typeof Activity> = {
 };
 
 const RISK_ZONES = [
-  { min: 0, max: 25, label: "EXTREME FEAR", color: "#ef4444", bg: "#7f1d1d", desc: "Avoid trading" },
+  { min: 0, max: 25, label: "EXTREME FEAR", color: "#FF6B7A", bg: "#7f1d1d", desc: "Avoid trading" },
   { min: 25, max: 45, label: "FEAR", color: "#f97316", bg: "#7c2d12", desc: "High caution" },
   { min: 45, max: 55, label: "NEUTRAL", color: "#eab308", bg: "#713f12", desc: "Mixed signals" },
   { min: 55, max: 75, label: "OPTIMAL", color: "#22c55e", bg: "#14532d", desc: "Good conditions" },

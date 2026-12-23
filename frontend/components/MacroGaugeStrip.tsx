@@ -366,7 +366,7 @@ function GaugeCard({ gauge }: { gauge: MacroGauge }) {
               >
                 <polygon
                   points={`${CX - 2.5},${CY + 6} ${CX + 2.5},${CY + 6} ${CX + 0.7},${CY - R + 8} ${CX - 0.7},${CY - R + 8}`}
-                  fill={isLoading || isError ? "#7D8594" : gauge.color}
+                  fill={isLoading || isError ? "#8B93A3" : gauge.color}
                   style={{ filter: !isLoading && !isError ? `drop-shadow(0 0 3px ${gauge.color})` : undefined }}
                 />
                 <circle cx={CX} cy={CY - R + 8} r="1.8" fill="#fff" opacity="0.85" />
@@ -381,7 +381,7 @@ function GaugeCard({ gauge }: { gauge: MacroGauge }) {
             <div className="text-[8px] font-bold uppercase tracking-[0.16em] text-gray-400 leading-tight">
               {labelText}
             </div>
-            <div className="text-[15px] font-extrabold tabular-nums leading-tight" style={{ color: isLoading || isError ? "#A6AEBB" : gauge.color }}>
+            <div className="text-[15px] font-extrabold tabular-nums leading-tight" style={{ color: isLoading || isError ? "#B0B8C5" : gauge.color }}>
               {display}
             </div>
             <div className="text-[9px] text-gray-500 leading-tight uppercase tracking-wider">
@@ -628,7 +628,7 @@ function loadingPlaceholder(key: string): MacroGauge {
   return {
     key, label: STATIC_TEXT[key]?.label.en ?? key,
     status: "loading", value: null, score: 50,
-    level: "LOADING", color: "#7D8594",
+    level: "LOADING", color: "#8B93A3",
     tooltip: { title: "", summary: "", interpretation: "", thresholds: [] },
   };
 }
@@ -637,7 +637,7 @@ function placeholder(key: string): MacroGauge {
   return {
     key, label: STATIC_TEXT[key]?.label.en ?? key,
     status: "error", value: null, score: 50,
-    level: "OFFLINE", color: "#7D8594",
+    level: "OFFLINE", color: "#8B93A3",
     tooltip: { title: "", summary: "", interpretation: "", thresholds: [] },
   };
 }

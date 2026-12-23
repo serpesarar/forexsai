@@ -41,7 +41,7 @@ export function Hero() {
           </span>
           <span className="text-sm font-medium text-emerald-400/90 tracking-wide uppercase text-[10px]">System Online</span>
           <div className="h-3 w-[1px] bg-white/10 mx-1" />
-          <span className="text-xs text-white/70 flex items-center gap-1">
+          <span className="text-xs text-ink-2 flex items-center gap-1">
              <Activity className="w-3 h-3 text-emerald-400" /> Live Analysis
           </span>
         </motion.div>
@@ -86,7 +86,7 @@ export function Hero() {
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.2 }}
-          className="text-lg md:text-xl text-ink/70 max-w-3xl mx-auto mb-10 leading-relaxed font-light"
+          className="text-lg md:text-xl text-ink-2 max-w-3xl mx-auto mb-10 leading-relaxed font-light"
         >
           {t("hero.subheadline")}
         </motion.p>
@@ -118,7 +118,7 @@ export function Hero() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.6, delay: 0.4 }}
-          className="text-xs text-ink/55 max-w-lg mx-auto"
+          className="text-xs text-ink-3 max-w-lg mx-auto"
         >
           {t("hero.disclaimer")}
         </motion.p>
@@ -141,7 +141,7 @@ export function Hero() {
                 {stat.value}
               </div>
               <div className="text-sm font-medium text-indigo-300/80 mt-1">{stat.label}</div>
-              <div className="text-xs text-white/45 mt-1 uppercase tracking-wider">{stat.sub}</div>
+              <div className="text-xs text-ink-3 mt-1 uppercase tracking-wider">{stat.sub}</div>
             </div>
           ))}
         </motion.div>

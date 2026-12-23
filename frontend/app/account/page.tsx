@@ -6,6 +6,7 @@ import Link from "next/link";
 import {
   User,
   Settings,
+  AudioLines,
   Bell,
   Palette,
   Shield,
@@ -192,7 +193,7 @@ function AccountPageContent() {
                     <button
                       onClick={handleSave}
                       disabled={isSaving}
-                      className="flex items-center gap-2 px-4 py-2 rounded-lg bg-accent text-white hover:bg-accent/90 transition disabled:opacity-50"
+                      className="flex items-center gap-2 px-4 py-2 rounded-lg bg-action text-white hover:bg-action/90 transition disabled:opacity-50"
                     >
                       {isSaving ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
                       Kaydet
@@ -254,7 +255,7 @@ function AccountPageContent() {
             </div>
             <button
               onClick={handleCopyReferral}
-              className="flex items-center gap-2 px-4 py-3 rounded-xl bg-accent hover:bg-accent/90 transition"
+              className="flex items-center gap-2 px-4 py-3 rounded-xl bg-action hover:bg-action/90 transition"
             >
               {copied ? <Check className="w-5 h-5" /> : <Copy className="w-5 h-5" />}
               {copied ? "Kopyalandı" : "Kopyala"}
@@ -303,6 +304,19 @@ function AccountPageContent() {
             <div>
               <h3 className="font-semibold">Görünüm</h3>
               <p className="text-sm text-textSecondary">Tema ve dil tercihleri</p>
+            </div>
+          </Link>
+
+          <Link
+            href="/account/feedback"
+            className="glass-premium rounded-xl p-5 flex items-center gap-4 hover:bg-white/5 transition group"
+          >
+            <div className="p-3 rounded-xl bg-action/20 group-hover:bg-action/30 transition">
+              <AudioLines className="w-6 h-6 text-info" />
+            </div>
+            <div>
+              <h3 className="font-semibold">Ses, titreşim ve hareket</h3>
+              <p className="text-sm text-textSecondary">Dokunuş sesleri, animasyon ve maskot</p>
             </div>
           </Link>
 

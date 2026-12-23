@@ -15,7 +15,7 @@ import { useNeuralLocale } from "./i18n";
 const DIR_STYLE: Record<Dir, { text: string; ring: string; bg: string; pulse: string }> = {
   BUY: { text: "text-emerald-300", ring: "border-emerald-500/40", bg: "bg-emerald-500/[0.07]", pulse: "#34d399" },
   SELL: { text: "text-red-300", ring: "border-red-500/40", bg: "bg-red-500/[0.07]", pulse: "#f87171" },
-  HOLD: { text: "text-gray-400", ring: "border-white/10", bg: "bg-white/[0.03]", pulse: "#7D8594" },
+  HOLD: { text: "text-gray-400", ring: "border-white/10", bg: "bg-white/[0.03]", pulse: "#8B93A3" },
 };
 
 function VoteNode({
@@ -40,7 +40,7 @@ function VoteNode({
       whileHover={{ scale: 1.025, y: -2 }}
       whileTap={{ scale: 0.98 }}
       transition={{ delay, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-      className={`group relative rounded-xl border ${s.ring} ${s.bg} backdrop-blur-sm px-4 py-3 w-full lg:w-[220px] text-left cursor-pointer transition-shadow hover:shadow-[0_0_24px_rgba(34,211,238,0.12)] hover:border-cyan-400/30 ${
+      className={`group relative rounded-xl border ${s.ring} ${s.bg} backdrop-blur-sm px-4 py-3 w-full lg:w-[220px] text-left cursor-pointer transition-shadow hover:border-cyan-400/30 ${
         align === "right" ? "lg:text-right" : ""
       }`}
     >
@@ -59,8 +59,8 @@ function VoteNode({
         />
         <span className="font-mono text-[11px] tracking-[0.2em] text-gray-300">{v.label}</span>
         <span className={`ml-auto font-mono text-xs font-bold ${s.text} ${align === "right" ? "lg:ml-0 lg:mr-auto" : ""}`}>
-          {v.dir}
-          {v.dir !== "HOLD" && v.conf > 0 ? ` %${v.conf}` : ""}
+          {v.missing ? "—" : v.dir}
+          {!v.missing && v.dir !== "HOLD" && v.conf > 0 ? ` %${v.conf}` : ""}
         </span>
       </div>
       <p className={`mt-1.5 text-[11px] font-light leading-snug text-gray-500`}>{v.note}</p>

@@ -178,7 +178,7 @@ function HelpPageContent() {
           </p>
           <a
             href="mailto:support@forexsai.com"
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-accent text-white font-semibold hover:bg-accent/90 transition"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-action text-white font-semibold hover:bg-accent/90 transition"
           >
             <Mail className="w-5 h-5" />
             Destek Talebi Oluştur

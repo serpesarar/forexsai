@@ -2,7 +2,7 @@
 /**
  * SIGNAL PERFORMANCE — Premium Institutional Fintech Dashboard
  * Bloomberg Terminal meets modern AI startup aesthetic.
- * Design: #0E1015 dark base, #15181E cards, #5E96FF AI accent
+ * Design: #0E1015 dark base, #15181E cards, #6EA0FF AI accent
  */
 const FONT = "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
 
@@ -35,7 +35,7 @@ import { ModelPerformanceModal } from "./ModelPerformanceModal";
 
 const MODEL_THEME: Record<string, { label: string; color: string; Icon: any }> = {
   ml: { label: "ML_Model", color: "var(--accent-info)", Icon: SignalsIcon },
-  meta: { label: "Meta Engine", color: "#5E96FF", Icon: LearningIcon },
+  meta: { label: "Meta Engine", color: "#6EA0FF", Icon: LearningIcon },
   pulse1: { label: "Pulse 1 — Algo", color: "#22D3EE", Icon: PulseIcon },
   pulse2: { label: "Pulse 2 — ML", color: "var(--accent-purple)", Icon: SignalsIcon },
   pulse3: { label: "Pulse 3 — MTF", color: "var(--accent-positive)", Icon: PulseIcon },

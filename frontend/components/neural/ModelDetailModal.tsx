@@ -1,446 +1,288 @@
 "use client";
 
 /**
- * ModelDetailModal — click any vote card (or the debate council) and a
- * detail window opens: SMC gets a structure chart (order block, FVG,
- * BOS, liquidity), ML gets feature importances, EMEL its 10-check list,
- * PULSE a timeframe matrix, the council a transcript. Fully localized.
+ * ModelDetailModal — bir oy kartına tıklanınca o motorun GERÇEK son çıktısı:
+ * ML olasılık ve gerekçeleri, EMEL kontrolleri, PULSE skor kırılımı, SMC
+ * bölgeleri, konseyin CIO kararı. Motor yanıt vermediyse öyle yazılır.
  */
 
-import { useEffect } from "react";
+import { ReactNode, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X } from "lucide-react";
-import { DEBATE_AGENTS, CIO_VERDICT, biasWord } from "./DebateLayer";
+import { biasWord } from "./DebateLayer";
+import { fmtPrice, trendArrow } from "./liveView";
+import { NoData, type ModelVote } from "./panels";
 import { useNeuralLocale, type LFn } from "./i18n";
-import type { LiveDebate } from "@/lib/api/neural";
+import { useOverlayFeedback } from "@/lib/feedback";
+import { DURATION, SPRING } from "@/lib/feedback/tokens";
+import type { LiveBreak, LiveDebate, LiveDetails, LiveZone } from "@/lib/api/neural";
 
 export type DetailKey = "ml" | "emel" | "pulse1" | "pulse2" | "pulse3" | "smc" | "debate";
 
-// ─────────────────────────────────────────────────────────────────────────
-// SMC structure chart (mock candles + zones)
-// ─────────────────────────────────────────────────────────────────────────
+const MAX_REASONS = 12;
 
-type C = { o: number; h: number; l: number; c: number };
-const SMC_CANDLES: C[] = [
-  { o: 100, h: 102, l: 99, c: 101.5 }, { o: 101.5, h: 103.2, l: 101, c: 102.8 },
-  { o: 102.8, h: 104, l: 102.2, c: 103.6 }, { o: 103.6, h: 105.5, l: 103.2, c: 105 },
-  { o: 105, h: 106.2, l: 104.4, c: 105.8 }, { o: 105.8, h: 106.5, l: 104.8, c: 105.2 },
-  { o: 105.2, h: 105.6, l: 103.8, c: 104.2 }, { o: 104.2, h: 104.8, l: 102.9, c: 103.3 },
-  { o: 103.3, h: 103.9, l: 102.2, c: 102.6 }, { o: 102.6, h: 103.4, l: 102.1, c: 103.1 },
-  { o: 103.1, h: 104.6, l: 102.9, c: 104.3 }, { o: 104.3, h: 105.8, l: 104, c: 105.5 },
-  { o: 105.5, h: 107.2, l: 105.2, c: 106.9 }, { o: 106.9, h: 108.4, l: 106.5, c: 108 },
-  { o: 108, h: 108.6, l: 106.8, c: 107.2 }, { o: 107.2, h: 107.8, l: 106.2, c: 106.6 },
-  { o: 106.6, h: 107.4, l: 106.3, c: 107.1 }, { o: 107.1, h: 108.8, l: 106.9, c: 108.5 },
-  { o: 108.5, h: 109.6, l: 108.1, c: 109.2 }, { o: 109.2, h: 110.4, l: 108.9, c: 110 },
-];
-
-function SmcChart() {
-  const { L } = useNeuralLocale();
-  const W = 580, H = 240, PAD = 10;
-  const lo = Math.min(...SMC_CANDLES.map((c) => c.l)) - 0.8;
-  const hi = Math.max(...SMC_CANDLES.map((c) => c.h)) + 1.2;
-  const y = (p: number) => PAD + (1 - (p - lo) / (hi - lo)) * (H - PAD * 2);
-  const cw = (W - PAD * 2) / SMC_CANDLES.length;
-
+function Bar({ label, value, color }: { label: string; value: number; color: string }) {
+  const pct = Math.min(100, Math.max(0, value));
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto" role="img" aria-label={L("SMC yapı grafiği", "SMC structure chart")}>
-      <motion.rect
-        x={PAD + 7.6 * cw} y={y(103.4)} width={cw * 3.4} height={y(102.1) - y(103.4)}
-        fill="rgba(20,184,166,0.13)" stroke="#14b8a6" strokeOpacity="0.5" strokeDasharray="4 3" strokeWidth="1"
-        initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.7 }}
-      />
-      <motion.text x={PAD + 7.8 * cw} y={y(102.1) + 14} fill="#2dd4bf" fontSize="9" fontFamily="monospace" letterSpacing="0.1em"
-        initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.85 }}>
-        {L("ORDER BLOCK — talep bölgesi", "ORDER BLOCK — demand zone")}
-      </motion.text>
+    <div>
+      <div className="mb-1 flex justify-between text-[13px]">
+        <span className="text-ink-2">{label}</span>
+        <span className="font-mono text-ink">{value.toFixed(0)}</span>
+      </div>
+      <div className="h-1.5 overflow-hidden rounded-full bg-white/[0.05]">
+        <motion.div className="h-full rounded-full" style={{ background: color }} initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ duration: 0.5 }} />
+      </div>
+    </div>
+  );
+}
 
-      <motion.rect
-        x={PAD + 12.1 * cw} y={y(106.5)} width={cw * 2.2} height={y(105.5) - y(106.5)}
-        fill="rgba(168,85,247,0.13)" stroke="#a855f7" strokeOpacity="0.45" strokeDasharray="3 3" strokeWidth="1"
-        initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1 }}
-      />
-      <motion.text x={PAD + 12.2 * cw} y={y(106.5) - 5} fill="#c084fc" fontSize="9" fontFamily="monospace" letterSpacing="0.1em"
-        initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.1 }}>
-        FVG
-      </motion.text>
+function Notes({ items }: { items: string[] }) {
+  const { L } = useNeuralLocale();
+  if (!items.length) return null;
+  return (
+    <div className="mt-6">
+      <h3 className="mb-2 text-[13px] text-ink-3">{L("Motorun notları", "Engine notes")}</h3>
+      <ul className="space-y-1.5 text-[13px] leading-relaxed text-ink-2">
+        {items.slice(0, MAX_REASONS).map((n) => <li key={n}>{n}</li>)}
+      </ul>
+    </div>
+  );
+}
 
-      <motion.line x1={PAD + 4 * cw} x2={PAD + 14.5 * cw} y1={y(106.2)} y2={y(106.2)}
-        stroke="#22d3ee" strokeOpacity="0.55" strokeWidth="1" strokeDasharray="6 4"
-        initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ delay: 1.2, duration: 0.6 }}
-      />
-      <motion.text x={PAD + 4 * cw} y={y(106.2) - 6} fill="#22d3ee" fontSize="9" fontFamily="monospace" letterSpacing="0.1em"
-        initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.4 }}>
-        {L("BOS ↗ yapı kırılımı", "BOS ↗ break of structure")}
-      </motion.text>
+function MlDetail({ d }: { d: NonNullable<LiveDetails["ml"]> }) {
+  const { L } = useNeuralLocale();
+  const names = { technical: L("Teknik skor", "Technical score"), momentum: L("Momentum skoru", "Momentum score"), trend: L("Trend skoru", "Trend score") };
+  return (
+    <div>
+      <div className="space-y-3.5">
+        <Bar label={L("Yükseliş olasılığı (%)", "Up probability (%)")} value={d.probUp} color="rgb(var(--fx-up))" />
+        <Bar label={L("Düşüş olasılığı (%)", "Down probability (%)")} value={d.probDown} color="rgb(var(--fx-down))" />
+        {d.scores.map((s) => <Bar key={s.key} label={names[s.key]} value={s.value} color="#6EA0FF" />)}
+      </div>
+      {d.levels.length > 0 && (
+        <dl className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-3">
+          {d.levels.slice(0, 6).map((l) => (
+            <div key={`${l.type}-${l.price}`} className="rounded-lg border border-white/[0.08] bg-raised px-3 py-2">
+              <dt className="text-[11px] text-ink-3">{l.type}</dt>
+              <dd className="font-mono text-sm text-ink">{fmtPrice(l.price)}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      <Notes items={d.reasons} />
+    </div>
+  );
+}
 
-      <motion.line x1={PAD + 13 * cw} x2={W - PAD} y1={y(110.6)} y2={y(110.6)}
-        stroke="#f87171" strokeOpacity="0.6" strokeWidth="1" strokeDasharray="2 4"
-        initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.5 }}
-      />
-      <motion.text x={PAD + 13.2 * cw} y={y(110.6) - 5} fill="#f87171" fontSize="9" fontFamily="monospace" letterSpacing="0.1em"
-        initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.6 }}>
-        {L("LİKİDİTE HAVUZU (stoplar)", "LIQUIDITY POOL (stops)")}
-      </motion.text>
+const CHECK_STYLE = {
+  pass: { mark: "✓", cls: "text-up" },
+  warning: { mark: "–", cls: "text-warn" },
+  fail: { mark: "✗", cls: "text-down" },
+} as const;
 
-      {SMC_CANDLES.map((c, i) => {
-        const x = PAD + i * cw + cw / 2;
-        const up = c.c >= c.o;
-        const col = up ? "#34d399" : "#f87171";
+function EmelDetail({ d }: { d: NonNullable<LiveDetails["emel"]> }) {
+  return (
+    <ul className="divide-y divide-white/[0.06]">
+      {d.checks.map((c) => {
+        const s = CHECK_STYLE[c.status] ?? CHECK_STYLE.warning;
         return (
-          <motion.g key={i} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.03, duration: 0.3 }}>
-            <line x1={x} x2={x} y1={y(c.h)} y2={y(c.l)} stroke={col} strokeOpacity="0.8" strokeWidth="1" />
-            <rect x={x - cw * 0.28} y={y(Math.max(c.o, c.c))} width={cw * 0.56} height={Math.max(1.5, Math.abs(y(c.o) - y(c.c)))} fill={col} fillOpacity="0.85" rx="1" />
-          </motion.g>
+          <li key={c.id} className="flex gap-3 py-3">
+            <span className={`w-4 shrink-0 text-center font-bold ${s.cls}`}>{s.mark}</span>
+            <span className="min-w-0 flex-1">
+              <span className="flex flex-wrap items-baseline justify-between gap-x-3">
+                <span className="text-[13px] text-ink">{c.name}</span>
+                <span className={`font-mono text-[11px] ${s.cls}`}>{c.label}</span>
+              </span>
+              {c.details && <span className="mt-0.5 block text-[12px] leading-relaxed text-ink-3">{c.details}</span>}
+            </span>
+          </li>
         );
       })}
-    </svg>
+    </ul>
   );
 }
 
-// ─────────────────────────────────────────────────────────────────────────
-// Detail bodies
-// ─────────────────────────────────────────────────────────────────────────
+function partName(key: string, L: LFn): string {
+  const names: Record<string, string> = {
+    candle_10: L("Son 10 mum", "Last 10 candles"), ema_stack: L("EMA dizilimi", "EMA stack"), ema: "EMA", rsi: "RSI", macd: "MACD",
+    volume: L("Hacim", "Volume"), h4_alignment: L("4 saatlik uyum", "4H alignment"), pattern: L("Formasyon", "Pattern"), ml: "ML",
+  };
+  return names[key] ?? key.replace(/_/g, " ");
+}
 
-const ML_FEATURES = [
-  { tr: "VIX rejimi", en: "VIX regime", w: 92 },
-  { tr: "EMA200'e uzaklık", en: "Distance to EMA200", w: 78 },
-  { tr: "RSI (4h)", en: "RSI (4h)", w: 64 },
-  { tr: "Hacim z-skoru", en: "Volume z-score", w: 55 },
-  { tr: "DXY korelasyonu", en: "DXY correlation", w: 41 },
-  { tr: "Seans saati", en: "Session hour", w: 33 },
-];
-
-function MlDetail() {
+function PulseDetail({ d, color }: { d: NonNullable<LiveDetails["pulse1"]>; color: string }) {
   const { L } = useNeuralLocale();
   return (
     <div>
-      <p className="text-[13px] font-light text-gray-400 mb-5 leading-relaxed">
-        {L("LightGBM, her tikte", "LightGBM reads")}{" "}
-        <span className="text-white">{L("150+ mühendislik özelliği", "150+ engineered features")}</span>{" "}
-        {L("okur. Bugünkü kararı en çok etkileyen girdiler:", "per tick. Today's decision was driven most by:")}
-      </p>
-      <div className="space-y-3.5">
-        {ML_FEATURES.map((f, i) => (
-          <div key={f.en}>
-            <div className="flex justify-between mb-1">
-              <span className="font-mono text-[11px] text-gray-300">{L(f.tr, f.en)}</span>
-              <span className="font-mono text-[11px] text-blue-300">{(f.w / 100).toFixed(2)}</span>
-            </div>
-            <div className="h-1.5 rounded-full bg-white/[0.05] overflow-hidden">
-              <motion.div className="h-full rounded-full bg-gradient-to-r from-blue-600 to-blue-300"
-                initial={{ width: 0 }} animate={{ width: `${f.w}%` }} transition={{ delay: 0.15 + i * 0.08, duration: 0.7 }} />
-            </div>
+      <Bar label={L("Toplam skor (100 üzerinden)", "Total score (out of 100)")} value={d.score} color={color} />
+      <dl className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3">
+        {d.parts.map((p) => (
+          <div key={p.key} className="rounded-lg border border-white/[0.08] bg-raised px-3 py-2">
+            <dt className="text-[11px] text-ink-3">{partName(p.key, L)}</dt>
+            <dd className="font-mono text-sm text-ink">{p.pts} {L("puan", "pts")}</dd>
           </div>
         ))}
-      </div>
-      <div className="mt-6 grid grid-cols-3 gap-3">
-        {[
-          { v: "%61", l: L("30g isabet", "30d accuracy") },
-          { v: "49", l: L("sinyal / 30g", "signals / 30d") },
-          { v: "BUY %82", l: L("bugünkü oy", "today's vote") },
-        ].map((s) => (
-          <div key={s.l} className="rounded-xl border border-white/[0.06] bg-white/[0.02] py-3 text-center">
-            <div className="font-mono text-sm font-bold text-white">{s.v}</div>
-            <div className="font-mono text-[9px] tracking-[0.2em] text-gray-600 mt-0.5">{s.l}</div>
-          </div>
-        ))}
-      </div>
+      </dl>
+      <Notes items={d.notes} />
     </div>
   );
 }
 
-const EMEL_CHECKS = [
-  { tr: "Trend yönü (EMA çapraz)", en: "Trend direction (EMA cross)", pass: true, w: 25 },
-  { tr: "Çoklu zaman dilimi uyumu", en: "Multi-timeframe alignment", pass: true, w: 20 },
-  { tr: "Piyasa rejimi uygunluğu", en: "Market regime fit", pass: true, w: 15 },
-  { tr: "Momentum (RSI + MACD)", en: "Momentum (RSI + MACD)", pass: true, w: 20 },
-  { tr: "Hacim teyidi", en: "Volume confirmation", pass: false, w: 15 },
-  { tr: "Destek/Direnç konumu", en: "Support/Resistance position", pass: true, w: 10 },
-  { tr: "Mum formasyonu", en: "Candle pattern", pass: true, w: 15 },
-  { tr: "Makro filtre (DXY/VIX)", en: "Macro filter (DXY/VIX)", pass: true, w: 5 },
-  { tr: "Seans filtresi", en: "Session filter", pass: true, w: 0 },
-  { tr: "Haber kapısı (±30dk)", en: "News gate (±30min)", pass: false, w: 0 },
-];
-
-function EmelDetail() {
+function Pulse3Detail({ d }: { d: NonNullable<LiveDetails["pulse3"]> }) {
   const { L } = useNeuralLocale();
   return (
     <div>
-      <p className="text-[13px] font-light text-gray-400 mb-5 leading-relaxed">
-        {L("EMEL bir sinyali ancak", "EMEL only approves a signal when its")}{" "}
-        <span className="text-white">{L("10 kontrol noktasından", "10 checkpoints")}</span>{" "}
-        {L("yeterli ağırlıklı puan toplarsa onaylar. Bugün:", "collect enough weighted score. Today:")}{" "}
-        <span className="text-emerald-300 font-mono">{L("8/10 olumlu → BUY %79", "8/10 positive → BUY 79%")}</span>
-      </p>
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-        {EMEL_CHECKS.map((c, i) => (
-          <motion.div key={c.en}
-            initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.06 }}
-            className={`flex items-center gap-3 rounded-lg border px-3 py-2.5 ${
-              c.pass ? "border-emerald-500/20 bg-emerald-500/[0.04]" : "border-red-500/20 bg-red-500/[0.04]"
-            }`}
-          >
-            <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${
-              c.pass ? "bg-emerald-500/20 text-emerald-300" : "bg-red-500/20 text-red-300"
-            }`}>
-              {c.pass ? "✓" : "✗"}
-            </span>
-            <span className="text-[12px] text-gray-300 flex-1">{L(c.tr, c.en)}</span>
-            {c.w > 0 && <span className="font-mono text-[9px] text-gray-600">{c.w}p</span>}
-          </motion.div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function PulseDetail({ variant }: { variant: "pulse1" | "pulse2" | "pulse3" }) {
-  const { L } = useNeuralLocale();
-  if (variant === "pulse1") {
-    return (
-      <div>
-        <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] p-5 text-center mb-5">
-          <div className="font-mono text-lg font-bold text-gray-400 mb-1">{L("DEVRE DIŞI", "DISABLED")}</div>
-          <p className="text-[12px] font-light text-gray-500">
-            {L("PULSE 1 bir", "PULSE 1 is a")}{" "}
-            <span className="text-gray-300">{L("yatay piyasa (ranging) uzmanı", "ranging-market specialist")}</span>.{" "}
-            {L(
-              "Güçlü trend rejiminde scalp sinyalleri zarar ürettiği için sistem onu otomatik susturur — bu bir hata değil, tasarım.",
-              "In strong trend regimes its scalp signals lose money, so the system mutes it automatically — that's design, not a bug."
-            )}
-          </p>
-        </div>
-        <p className="text-[12px] font-light text-gray-500 leading-relaxed">
-          {L(
-            "Rejim RANGING'e dönerse ağırlığı %40'a çıkar ve 6 bileşenli momentum skoruyla (EMA, RSI, hacim, mikro-yapı) yeniden devreye girer.",
-            "When the regime turns RANGING its weight rises to 40% and it re-engages with a 6-component momentum score (EMA, RSI, volume, micro-structure)."
-          )}
-        </p>
-      </div>
-    );
-  }
-  const tf = variant === "pulse3"
-    ? [
-        { n: "5m", dir: "▲", tr: "kısa vade güçlü", en: "short-term strong" },
-        { n: "1H", dir: "▲", tr: "ana trend yukarı", en: "main trend up" },
-        { n: "4H", dir: "▲", tr: "yapı sağlam", en: "structure intact" },
-      ]
-    : [
-        { n: "M5", dir: "▲", tr: "momentum pozitif", en: "momentum positive" },
-        { n: "M15", dir: "▲", tr: "EMA üstünde", en: "above EMA" },
-        { n: "M30", dir: "▬", tr: "nötr, izlemede", en: "neutral, watching" },
-      ];
-  return (
-    <div>
-      <p className="text-[13px] font-light text-gray-400 mb-5 leading-relaxed">
-        {variant === "pulse3"
-          ? L(
-              "PULSE 3 üç zaman dilimini katmanlı ağırlıkla birleştirir — trend rejiminde 4H %40, 1H %35, 5m %25.",
-              "PULSE 3 blends three timeframes with layered weights — in trend regimes 4H 40%, 1H 35%, 5m 25%."
-            )
-          : L(
-              "PULSE 2, ML skorunu klasik teknik teyitle (EMA momentum) harmanlayan hibrit motordur.",
-              "PULSE 2 is the hybrid engine blending the ML score with classic technical confirmation (EMA momentum)."
-            )}
-      </p>
       <div className="grid grid-cols-3 gap-3">
-        {tf.map((t, i) => (
-          <motion.div key={t.n}
-            initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.12 }}
-            className={`rounded-xl border p-4 text-center ${t.dir === "▲" ? "border-emerald-500/25 bg-emerald-500/[0.05]" : "border-white/10 bg-white/[0.03]"}`}
-          >
-            <div className="font-mono text-[10px] tracking-[0.25em] text-gray-500 mb-1">{t.n}</div>
-            <div className={`text-2xl font-bold ${t.dir === "▲" ? "text-emerald-400" : "text-gray-500"}`}>{t.dir}</div>
-            <div className="mt-1 text-[10px] font-light text-gray-500">{L(t.tr, t.en)}</div>
-          </motion.div>
-        ))}
+        {d.timeframes.map((t) => {
+          const arrow = trendArrow(t.trend);
+          return (
+            <div key={t.tf} className="rounded-xl border border-white/[0.08] bg-raised p-4 text-center">
+              <div className="font-mono text-[11px] text-ink-3">{t.tf}</div>
+              <div className={`text-2xl font-bold ${arrow === "▲" ? "text-up" : arrow === "▼" ? "text-down" : "text-ink-3"}`}>{arrow}</div>
+              <div className="mt-1 font-mono text-[11px] text-ink-2">{t.score}/{t.max} {L("puan", "pts")}</div>
+            </div>
+          );
+        })}
       </div>
-      <div className="mt-5 rounded-lg border border-white/[0.06] bg-white/[0.02] px-4 py-3">
-        <span className="font-mono text-[11px] text-gray-400">
-          {L("Hizalanma", "Alignment")}:{" "}
-          <span className="text-emerald-300 font-bold">
-            {variant === "pulse3" ? L("3/3 yukarı", "3/3 up") : L("2/3 yukarı", "2/3 up")}
-          </span>{" "}
-          → {L("oy", "vote")} {variant === "pulse3" ? "BUY %68" : "BUY %74"}
-        </span>
-      </div>
+      <Notes items={d.notes} />
     </div>
   );
 }
 
-function SmcDetail() {
-  const { L } = useNeuralLocale();
+function ZoneList({ title, zones, empty }: { title: string; zones: LiveZone[]; empty: string }) {
   return (
     <div>
-      <p className="text-[13px] font-light text-gray-400 mb-4 leading-relaxed">
-        {L("SMC motoru kurumsal ayak izini arar:", "The SMC engine hunts institutional footprints:")}{" "}
-        <span className="text-teal-300">order block</span>{L("'tan dönüş,", " reversal,")}{" "}
-        <span className="text-purple-300">FVG</span> {L("boşluğu ve", "gap and a")}{" "}
-        <span className="text-cyan-300">BOS</span>{" "}
-        {L("kırılımı yukarı yapıyı doğruluyor — ama fiyatın üstünde", "break confirm the bullish structure — but above price it sees a")}{" "}
-        <span className="text-red-300">{L("likidite havuzu", "liquidity pool")}</span>{" "}
-        {L("görüyor. Bu yüzden oyu", "That's why its vote is")}{" "}
-        <span className="font-mono text-red-300">SELL %55</span>:{" "}
-        {L("“önce stoplar süpürülebilir.”", "“stops may get swept first.”")}
-      </p>
-      <div className="rounded-xl border border-white/[0.06] bg-black/40 p-3">
-        <SmcChart />
-      </div>
-      <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {[
-          { l: "Order Block", v: "21.760-790", c: "text-teal-300" },
-          { l: "FVG", v: "21.802-818", c: "text-purple-300" },
-          { l: "BOS", v: "21.795 ↗", c: "text-cyan-300" },
-          { l: L("Likidite", "Liquidity"), v: "21.910+", c: "text-red-300" },
-        ].map((z) => (
-          <div key={z.l} className="rounded-lg border border-white/[0.06] bg-white/[0.02] px-3 py-2.5 text-center">
-            <div className="font-mono text-[9px] tracking-[0.2em] text-gray-600">{z.l}</div>
-            <div className={`font-mono text-[12px] mt-0.5 ${z.c}`}>{z.v}</div>
-          </div>
-        ))}
-      </div>
+      <h3 className="mb-2 text-[13px] text-ink-3">{title}</h3>
+      {zones.length === 0 ? <p className="text-[13px] text-ink-3">{empty}</p> : (
+        <ul className="space-y-1.5 font-mono text-[13px]">
+          {zones.map((z) => (
+            <li key={`${z.low}-${z.high}`} className={z.kind === "bullish" ? "text-up" : "text-down"}>
+              {z.kind === "bullish" ? "▲" : "▼"} {fmtPrice(z.low)} – {fmtPrice(z.high)}
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
 
-function DebateDetail({ live }: { live?: LiveDebate }) {
-  const { L } = useNeuralLocale();
-  const flow = [
-    ...DEBATE_AGENTS.map((a) => ({ who: a.name, side: a.side as "bull" | "bear" | "cio", text: a.arg(L) })),
-    {
-      who: L("Likidite Avcısı → çürütme", "Liquidity Hunter → rebuttal"),
-      side: "bear" as const,
-      text: L(
-        "Boğaların POC desteği güçlü ama 21.910 süpürülmeden rahat yükseliş beklemem.",
-        "The bulls' POC support is strong, but I don't expect a clean rally before 21,910 gets swept."
-      ),
-    },
-    {
-      who: L("Teknik Boğa → cevap", "Technical Bull → response"),
-      side: "bull" as const,
-      text: L(
-        "Süpürme olsa bile OB 21.760 tutar — yapı bozulmaz, alım fırsatı olur.",
-        "Even with a sweep, the 21,760 OB should hold — structure survives and it becomes a buy."
-      ),
-    },
-    {
-      who: live ? `CIO · ${live.date ?? ""} ${live.label}` : "CIO",
-      side: "cio" as const,
-      text: live
-        ? `${L("Nihai karar", "Final call")}: ${biasWord(live.bias, L).word}, ${L("güven", "confidence")} %${live.conf}${live.mode ? ` · ${live.mode.replace(/_/g, " ")}` : ""}. ${live.reason}`
-        : `${L("Nihai karar", "Final call")}: ${CIO_VERDICT.bias(L)} bias, ${L("güven", "confidence")} %${CIO_VERDICT.conf}. ${L("Geçersizleşme", "Invalidation")}: ${CIO_VERDICT.invalidation(L)}. ${L(
-            "Yapı ajanları (SMC/kanal/formasyon) destek seviyelerini teyit etti.",
-            "Structure agents (SMC/channel/patterns) confirmed the support levels."
-          )}`,
-    },
-  ];
-  const style = {
-    bull: "border-emerald-500/25 bg-emerald-500/[0.05]",
-    bear: "border-red-500/25 bg-red-500/[0.05] ml-auto",
-    cio: "border-amber-500/30 bg-amber-500/[0.06] mx-auto",
-  };
+const breakZones = (b: LiveBreak[]): LiveZone[] => b.map((x) => ({ kind: x.kind, low: x.price, high: x.price }));
+
+function BreakList({ title, items, empty }: { title: string; items: LiveBreak[]; empty: string }) {
   return (
-    <div className="space-y-3">
-      {flow.map((m, i) => (
-        <motion.div key={i}
-          initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.1 }}
-          className={`max-w-[85%] rounded-xl border px-4 py-3 ${style[m.side]}`}
-        >
-          <div className="font-mono text-[9px] tracking-[0.2em] text-gray-500 mb-1 uppercase">{m.who}</div>
-          <p className="text-[12px] font-light text-gray-300 leading-relaxed">“{m.text}”</p>
-        </motion.div>
-      ))}
+    <div>
+      <h3 className="mb-2 text-[13px] text-ink-3">{title}</h3>
+      {items.length === 0 ? <p className="text-[13px] text-ink-3">{empty}</p> : (
+        <ul className="space-y-1.5 font-mono text-[13px]">
+          {breakZones(items).map((z, i) => (
+            <li key={`${z.low}-${i}`} className={z.kind === "bullish" ? "text-up" : "text-down"}>{z.kind === "bullish" ? "▲" : "▼"} {fmtPrice(z.low)}</li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
 
-// ─────────────────────────────────────────────────────────────────────────
-// Modal shell
-// ─────────────────────────────────────────────────────────────────────────
-
-function buildMeta(L: LFn): Record<DetailKey, { title: string; badge: string; badgeCls: string; color: string }> {
-  return {
-    ml: { title: L("ML · LightGBM — Nöral Motor", "ML · LightGBM — Neural Engine"), badge: "BUY %82", badgeCls: "text-emerald-300 border-emerald-500/40 bg-emerald-500/10", color: "#5E96FF" },
-    emel: { title: L("EMEL — 10 Kontrollü Stratejist", "EMEL — 10-Check Strategist"), badge: "BUY %79", badgeCls: "text-emerald-300 border-emerald-500/40 bg-emerald-500/10", color: "#a855f7" },
-    pulse1: { title: L("PULSE 1 — Scalp Motoru", "PULSE 1 — Scalp Engine"), badge: "HOLD", badgeCls: "text-gray-400 border-white/15 bg-white/[0.05]", color: "#fb923c" },
-    pulse2: { title: L("PULSE 2 — ML + Teknik Hibrit", "PULSE 2 — ML + Technical Hybrid"), badge: "BUY %74", badgeCls: "text-emerald-300 border-emerald-500/40 bg-emerald-500/10", color: "#f97316" },
-    pulse3: { title: L("PULSE 3 — Çoklu Zaman Dilimi", "PULSE 3 — Multi-Timeframe"), badge: "BUY %68", badgeCls: "text-emerald-300 border-emerald-500/40 bg-emerald-500/10", color: "#ea580c" },
-    smc: { title: L("SMC / ICT — Akıllı Para Yapısı", "SMC / ICT — Smart Money Structure"), badge: "SELL %55", badgeCls: "text-red-300 border-red-500/40 bg-red-500/10", color: "#14b8a6" },
-    debate: { title: L("Tartışma Konseyi — Tam Transkript", "Debate Council — Full Transcript"), badge: `${CIO_VERDICT.bias(L)} %${CIO_VERDICT.conf}`, badgeCls: "text-amber-300 border-amber-500/40 bg-amber-500/10", color: "#fbbf24" },
-  };
+function SmcDetail({ d }: { d: NonNullable<LiveDetails["smc"]> }) {
+  const { L } = useNeuralLocale();
+  const none = L("Şu an yok.", "None right now.");
+  return (
+    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+      <ZoneList title={L("Emir blokları (5 dk)", "Order blocks (5m)")} zones={d.orderBlocks} empty={none} />
+      <ZoneList title={L("Dolmamış FVG boşlukları", "Unfilled FVGs")} zones={d.fvgs} empty={none} />
+      <BreakList title={L("Son yapı kırılımları (BOS)", "Latest breaks of structure (BOS)")} items={d.bos} empty={none} />
+      <BreakList title={L("Son karakter değişimleri (CHoCH)", "Latest changes of character (CHoCH)")} items={d.choch} empty={none} />
+    </div>
+  );
 }
 
-export default function ModelDetailModal({
-  open,
-  onClose,
-  debateLive,
-}: {
+function body(open: DetailKey, details: LiveDetails | undefined, debate: LiveDebate | undefined): ReactNode {
+  switch (open) {
+    case "ml": return details?.ml && <MlDetail d={details.ml} />;
+    case "emel": return details?.emel && <EmelDetail d={details.emel} />;
+    case "pulse1": return details?.pulse1 && <PulseDetail d={details.pulse1} color="#fb923c" />;
+    case "pulse2": return details?.pulse2 && <PulseDetail d={details.pulse2} color="#f97316" />;
+    case "pulse3": return details?.pulse3 && <Pulse3Detail d={details.pulse3} />;
+    case "smc": return details?.smc && <SmcDetail d={details.smc} />;
+    case "debate": return debate && <p className="text-sm leading-relaxed text-ink-2">{debate.reason}</p>;
+  }
+}
+
+const TITLES: Record<DetailKey, [string, string]> = {
+  ml: ["ML · LightGBM", "ML · LightGBM"],
+  emel: ["EMEL · kontrol listesi", "EMEL · checklist"],
+  pulse1: ["PULSE 1 · scalp motoru", "PULSE 1 · scalp engine"],
+  pulse2: ["PULSE 2 · ML + teknik", "PULSE 2 · ML + technical"],
+  pulse3: ["PULSE 3 · çoklu zaman dilimi", "PULSE 3 · multi-timeframe"],
+  smc: ["SMC / ICT · yapı", "SMC / ICT · structure"],
+  debate: ["Tartışma Konseyi · CIO kararı", "Debate Council · CIO verdict"],
+};
+
+function badge(open: DetailKey, votes: ModelVote[], debate: LiveDebate | undefined, L: LFn): { text: string; cls: string } {
+  if (open === "debate") {
+    if (!debate) return { text: "—", cls: "text-ink-3" };
+    const b = biasWord(debate.bias, L);
+    return { text: `${b.word} %${debate.conf}`, cls: b.cls };
+  }
+  const v = votes.find((x) => x.id === open);
+  if (!v || v.missing) return { text: "—", cls: "text-ink-3" };
+  if (v.dir === "HOLD") return { text: "HOLD", cls: "text-ink-2" };
+  return { text: `${v.dir} %${v.conf}`, cls: v.dir === "BUY" ? "text-up" : "text-down" };
+}
+
+export default function ModelDetailModal({ open, onClose, votes, details, debate }: {
   open: DetailKey | null;
   onClose: () => void;
-  debateLive?: LiveDebate;
+  votes: ModelVote[];
+  details?: LiveDetails;
+  debate?: LiveDebate;
 }) {
   const { L } = useNeuralLocale();
+  useOverlayFeedback(open !== null);
 
   useEffect(() => {
+    if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  }, [open, onClose]);
 
-  const meta = open ? { ...buildMeta(L)[open] } : null;
-  if (meta && open === "debate" && debateLive) {
-    meta.badge = `${biasWord(debateLive.bias, L).word} %${debateLive.conf}`;
-  }
+  const title = open ? L(...TITLES[open]) : "";
+  const tag = open ? badge(open, votes, debate, L) : null;
 
   return (
     <AnimatePresence>
-      {open && meta && (
+      {open && tag && (
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.25 }}
-          className="fixed inset-0 z-[90] flex items-center justify-center bg-black/75 backdrop-blur-sm p-4"
+          transition={{ duration: DURATION.quick }}
+          className="fixed inset-0 z-[90] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
           onClick={onClose}
           role="dialog"
           aria-modal="true"
-          aria-label={meta.title}
+          aria-label={title}
         >
           <motion.div
-            initial={{ opacity: 0, scale: 0.92, y: 26 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 14 }}
-            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+            initial={{ opacity: 0, y: 20, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 10, scale: 0.98, transition: { duration: DURATION.quick } }}
+            transition={SPRING.snappy}
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-2xl max-h-[86vh] overflow-y-auto rounded-2xl border border-white/10 bg-canvas"
-            style={{ boxShadow: `0 0 60px -20px ${meta.color}55, 0 50px 120px -30px rgba(0,0,0,1)` }}
+            className="relative max-h-[86vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-white/[0.08] bg-panel shadow-elev-3"
           >
-            <div className="sticky top-0 z-10 flex items-center gap-3 border-b border-white/[0.07] bg-canvas/95 backdrop-blur px-5 py-4">
-              <span className="h-2.5 w-2.5 rounded-full shrink-0" style={{ background: meta.color, boxShadow: `0 0 10px ${meta.color}` }} />
-              <h2 className="text-sm font-bold tracking-wide text-white flex-1">{meta.title}</h2>
-              <span className={`rounded-md border px-2.5 py-1 font-mono text-[10px] font-bold tracking-[0.15em] ${meta.badgeCls}`}>
-                {meta.badge}
-              </span>
-              <button
-                onClick={onClose}
-                aria-label={L("Kapat", "Close")}
-                className="flex items-center justify-center rounded-lg border border-white/10 text-gray-400 transition-colors hover:text-white hover:bg-white/[0.06]"
-              >
+            <div className="sticky top-0 z-10 flex items-center gap-3 border-b border-white/[0.08] bg-panel px-5 py-4">
+              <h2 className="flex-1 text-sm font-bold text-ink">{title}</h2>
+              <span className={`font-mono text-[13px] font-bold ${tag.cls}`}>{tag.text}</span>
+              <button onClick={onClose} aria-label={L("Kapat", "Close")} className="flex items-center justify-center rounded-lg p-2 text-ink-3 transition-colors hover:bg-raised hover:text-ink">
                 <X size={16} />
               </button>
             </div>
-
             <div className="p-5 md:p-6">
-              {open === "ml" && <MlDetail />}
-              {open === "emel" && <EmelDetail />}
-              {(open === "pulse1" || open === "pulse2" || open === "pulse3") && <PulseDetail variant={open} />}
-              {open === "smc" && <SmcDetail />}
-              {open === "debate" && <DebateDetail live={debateLive} />}
-              <p className="mt-6 text-center font-mono text-[9px] tracking-[0.25em] text-gray-700">
-                {L("DEMO GÖRÜNÜM — CANLIDA GERÇEK MOTOR ÇIKTISI AKAR", "DEMO VIEW — LIVE ENGINE OUTPUT WHEN WIRED")}
-              </p>
+              {body(open, details, debate) || <NoData>{L("Bu motor şu an ayrıntı göndermiyor.", "This engine isn't sending details right now.")}</NoData>}
             </div>
           </motion.div>
         </motion.div>

@@ -114,6 +114,7 @@ export function useDeleteAlert() {
   const invalidate = useInvalidate();
   return useMutation({
     mutationFn: (id: number) => call(`/api/alerts/${id}`, { method: "DELETE" }),
+    meta: { feedback: "remove" },
     onSuccess: invalidate,
   });
 }

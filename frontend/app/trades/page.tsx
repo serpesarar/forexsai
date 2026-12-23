@@ -1,163 +1,143 @@
 "use client";
 
-import { LineChart, TrendingUp, TrendingDown, DollarSign, Calendar, Target, Percent, MoreHorizontal, Plus, Filter, Download } from "lucide-react";
-import { useState } from "react";
-import { cn } from "@/lib/utils";
+import { Download, LineChart } from "lucide-react";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { useNeuralLocale } from "@/components/neural/i18n";
+import { LoadingRows, PageShell, Panel, Pills, Stat, StateMessage, TH } from "@/components/ui/PageShell";
+import { downloadBotTrades, useBotPerformance, useBotSymbolHistory, useRemoteStatus, type BotTradeRow } from "@/lib/api/evolution";
 
-interface Trade {
-  id: string;
-  symbol: string;
-  type: "long" | "short";
-  entry: number;
-  exit?: number;
-  size: string;
-  pnl?: number;
-  pnlPercent?: number;
-  status: "open" | "closed";
-  date: string;
-  strategy: string;
+const DAY_OPTIONS = [7, 30, 90];
+const MAX_ROWS = 200;
+const DAY_MS = 86_400_000;
+
+const usd = (v: number) => `${v < 0 ? "−" : "+"}$${Math.abs(v).toLocaleString("en-US", { maximumFractionDigits: 0 })}`;
+const price = (v: number | null) => (v === null ? "—" : v.toLocaleString("en-US", { maximumFractionDigits: 2 }));
+const tone = (v: number) => (v >= 0 ? "text-up" : "text-down");
+const isoDay = (ms: number) => new Date(ms).toISOString().slice(0, 10);
+
+function TradeTable({ rows }: { rows: BotTradeRow[] }) {
+  const { L, locale } = useNeuralLocale();
+  const when = new Intl.DateTimeFormat(locale === "tr" ? "tr-TR" : "en-GB", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+  return (
+    <Panel className="overflow-x-auto">
+      <table className="w-full min-w-[760px] text-sm">
+        <thead>
+          <tr className="border-b border-white/[0.08]">
+            <th className={`${TH} text-left`}>{L("Kapanış", "Closed")}</th>
+            <th className={`${TH} text-left`}>{L("Yön", "Side")}</th>
+            <th className={`${TH} text-right`}>{L("Giriş", "Entry")}</th>
+            <th className={`${TH} text-right`}>{L("Çıkış", "Exit")}</th>
+            <th className={`${TH} text-right`}>Lot</th>
+            <th className={`${TH} text-right`}>{L("Net", "Net")}</th>
+            <th className={`${TH} text-left`}>{L("Çıkış nedeni", "Exit reason")}</th>
+            <th className={`${TH} text-left`}>{L("Strateji", "Strategy")}</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-white/[0.06]">
+          {rows.slice(0, MAX_ROWS).map((t, i) => (
+            <tr key={t.ticket ?? `${t.ts}-${i}`}>
+              <td className="p-4 font-mono text-ink-2">{when.format(new Date(t.ts))}</td>
+              <td className={`p-4 font-semibold ${t.direction === "BUY" ? "text-up" : "text-down"}`}>{t.direction ?? "—"}</td>
+              <td className="p-4 text-right font-mono">{price(t.entry)}</td>
+              <td className="p-4 text-right font-mono">{price(t.exit)}</td>
+              <td className="p-4 text-right font-mono text-ink-2">{t.volume ?? "—"}</td>
+              <td className={`p-4 text-right font-mono font-semibold ${tone(t.net)}`}>{usd(t.net)}</td>
+              <td className="p-4 text-ink-2">{t.exit_reason}</td>
+              <td className="p-4 text-ink-2">{t.strategy?.label ?? "—"}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </Panel>
+  );
 }
 
-const trades: Trade[] = [
-  { id: "1", symbol: "XAUUSD", type: "long", entry: 4950, exit: 4988, size: "1.5 lots", pnl: 570, pnlPercent: 0.77, status: "closed", date: "2024-03-01", strategy: "Breakout" },
-  { id: "2", symbol: "NDX", type: "long", entry: 22200, size: "2.0 lots", status: "open", date: "2024-03-01", strategy: "Trend Following" },
-  { id: "3", symbol: "USOIL", type: "short", entry: 76.50, exit: 75.20, size: "1.0 lots", pnl: 130, pnlPercent: 1.70, status: "closed", date: "2024-02-28", strategy: "Mean Reversion" },
-  { id: "4", symbol: "DAX", type: "short", entry: 22700, exit: 22500, size: "1.5 lots", pnl: -300, pnlPercent: -0.88, status: "closed", date: "2024-02-27", strategy: "News Based" },
-];
+function SymbolTrades({ symbol, days }: { symbol: string; days: number }) {
+  const { L } = useNeuralLocale();
+  const { data, isLoading, error } = useBotSymbolHistory(symbol, days);
+  if (isLoading) return <LoadingRows />;
+  if (error || !data) return <StateMessage mood="worried">{L("İşlemler alınamadı.", "Trades couldn't be loaded.")}</StateMessage>;
+  const rows = [...data.decisions].sort((a, b) => Date.parse(b.ts) - Date.parse(a.ts));
+  if (!rows.length) return <StateMessage>{L("Bu dönemde kapanan işlem yok.", "No trades closed in this period.")}</StateMessage>;
+  return (
+    <>
+      <TradeTable rows={rows} />
+      {rows.length > MAX_ROWS && (
+        <p className="mt-3 text-sm text-ink-3">{L(`Son ${MAX_ROWS} işlem gösteriliyor; tamamı CSV dosyasında.`, `Showing the latest ${MAX_ROWS} trades; the CSV has all of them.`)}</p>
+      )}
+    </>
+  );
+}
+
+function CsvButton({ days }: { days: number }) {
+  const { L } = useNeuralLocale();
+  const [failed, setFailed] = useState(false);
+  const download = async () => {
+    setFailed(false);
+    try {
+      await downloadBotTrades({ start: isoDay(Date.now() - days * DAY_MS), end: isoDay(Date.now()) });
+    } catch (err) {
+      console.error("CSV indirilemedi", err);
+      setFailed(true);
+    }
+  };
+  return (
+    <button type="button" onClick={() => void download()} className="flex min-h-[44px] items-center gap-2 rounded-lg border border-white/[0.08] bg-panel px-4 text-sm text-ink-2 hover:text-ink">
+      <Download className="h-4 w-4" aria-hidden />
+      {failed ? L("İndirilemedi, tekrar dene", "Download failed, retry") : L("CSV indir", "Download CSV")}
+    </button>
+  );
+}
 
 export default function TradesPage() {
-  const [filter, setFilter] = useState<"all" | "open" | "closed">("all");
+  const { L } = useNeuralLocale();
+  const [days, setDays] = useState(30);
+  const [symbol, setSymbol] = useState<string | null>(null);
+  const perf = useBotPerformance(days);
+  const box = useRemoteStatus();
+  const symbols = Object.entries(perf.data?.by_symbol ?? {}).sort((a, b) => b[1].n - a[1].n).map(([s]) => s);
+  const firstSymbol = symbols[0] ?? null;
 
-  const filteredTrades = trades.filter(t => filter === "all" || t.status === filter);
-  
-  const totalPnL = trades.reduce((acc, t) => acc + (t.pnl || 0), 0);
-  const winRate = (trades.filter(t => (t.pnl || 0) > 0).length / trades.filter(t => t.status === "closed").length * 100).toFixed(0);
+  useEffect(() => {
+    if (!symbol && firstSymbol) setSymbol(firstSymbol);
+  }, [symbol, firstSymbol]);
 
+  const unauthorized = /HTTP 40[13]/.test(String(perf.error ?? ""));
   return (
-    <div className="min-h-screen bg-canvas text-white p-6">
-      <div className="max-w-6xl mx-auto">
-        {/* Header */}
-        <div className="flex items-center justify-between mb-8">
-          <div>
-            <h1 className="text-2xl font-bold flex items-center gap-3">
-              <LineChart className="w-6 h-6 text-blue-400" />
-              My Trades
-            </h1>
-            <p className="text-gray-500 mt-1">Track your trading performance</p>
-          </div>
-          <button className="flex items-center gap-2 px-4 py-2 bg-blue-500 hover:bg-blue-600 rounded-lg transition-colors">
-            <Plus className="w-4 h-4" />
-            New Trade
-          </button>
+    <PageShell
+      icon={LineChart}
+      title={L("İşlemlerim", "My Trades")}
+      subtitle={L("MetaTrader hesabınızda botun kapattığı işlemler.", "Trades your bot closed on your MetaTrader account.")}
+      actions={
+        <div className="flex flex-wrap gap-2">
+          <Pills<number> value={days} onChange={setDays} options={DAY_OPTIONS.map((d) => ({ value: d, label: L(`${d} gün`, `${d} days`) }))} />
+          {perf.data && <CsvButton days={days} />}
         </div>
-
-        {/* Stats */}
-        <div className="grid grid-cols-4 gap-4 mb-8">
-          <div className="bg-gray-900/50 border border-gray-800 rounded-xl p-4">
-            <p className="text-gray-500 text-sm">Total P&L</p>
-            <p className={cn("text-2xl font-bold mt-1", totalPnL >= 0 ? "text-green-400" : "text-red-400")}>
-              {totalPnL >= 0 ? "+" : ""}${totalPnL}
-            </p>
+      }
+    >
+      {perf.isLoading ? <LoadingRows /> : !perf.data ? (
+        <StateMessage action={unauthorized ? <Link href="/login" className="inline-flex min-h-[44px] items-center rounded-lg bg-action px-5 font-medium text-white">{L("Giriş yap", "Sign in")}</Link> : undefined}>
+          {unauthorized
+            ? L("İşlem geçmişi hesabınıza özeldir. Görmek için giriş yapın.", "Trade history is private to your account. Sign in to see it.")
+            : L("İşlem geçmişi şu an alınamıyor.", "Trade history can't be loaded right now.")}
+        </StateMessage>
+      ) : (
+        <>
+          <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-4">
+            <Stat label={L("Net kâr/zarar", "Net P&L")} value={usd(perf.data.net_profit)} tone={tone(perf.data.net_profit)} />
+            <Stat label={L("Kapanan işlem", "Closed trades")} value={String(perf.data.total_trades)} />
+            <Stat label={L("Kazanma oranı", "Win rate")} value={perf.data.win_rate === null ? "—" : `%${perf.data.win_rate.toFixed(1)}`} />
+            <Stat label={L("Açık pozisyon", "Open positions")} value={box.data?.meta?.open_positions === undefined ? "—" : String(box.data.meta.open_positions)} />
           </div>
-          <div className="bg-gray-900/50 border border-gray-800 rounded-xl p-4">
-            <p className="text-gray-500 text-sm">Win Rate</p>
-            <p className="text-2xl font-bold mt-1 text-blue-400">{winRate}%</p>
-          </div>
-          <div className="bg-gray-900/50 border border-gray-800 rounded-xl p-4">
-            <p className="text-gray-500 text-sm">Open Trades</p>
-            <p className="text-2xl font-bold mt-1">{trades.filter(t => t.status === "open").length}</p>
-          </div>
-          <div className="bg-gray-900/50 border border-gray-800 rounded-xl p-4">
-            <p className="text-gray-500 text-sm">Total Trades</p>
-            <p className="text-2xl font-bold mt-1">{trades.length}</p>
-          </div>
-        </div>
-
-        {/* Filters */}
-        <div className="flex items-center justify-between mb-6">
-          <div className="flex items-center gap-1 bg-gray-900 rounded-lg p-1">
-            {["all", "open", "closed"].map((f) => (
-              <button
-                key={f}
-                onClick={() => setFilter(f as any)}
-                className={cn(
-                  "px-4 py-2 rounded-lg text-sm font-medium transition-all",
-                  filter === f ? "bg-gray-700 text-white" : "text-gray-400 hover:text-white"
-                )}
-              >
-                {f.charAt(0).toUpperCase() + f.slice(1)}
-              </button>
-            ))}
-          </div>
-          <div className="flex items-center gap-2">
-            <button className="p-2 text-gray-400 hover:text-white bg-gray-900 rounded-lg">
-              <Filter className="w-5 h-5" />
-            </button>
-            <button className="p-2 text-gray-400 hover:text-white bg-gray-900 rounded-lg">
-              <Download className="w-5 h-5" />
-            </button>
-          </div>
-        </div>
-
-        {/* Trades Table */}
-        <div className="bg-gray-900/50 border border-gray-800 rounded-xl overflow-hidden">
-          <table className="w-full">
-            <thead className="bg-gray-900 border-b border-gray-800">
-              <tr>
-                <th className="text-left text-xs font-medium text-gray-500 uppercase tracking-wider p-4">Symbol</th>
-                <th className="text-left text-xs font-medium text-gray-500 uppercase tracking-wider p-4">Type</th>
-                <th className="text-right text-xs font-medium text-gray-500 uppercase tracking-wider p-4">Entry</th>
-                <th className="text-right text-xs font-medium text-gray-500 uppercase tracking-wider p-4">Exit</th>
-                <th className="text-right text-xs font-medium text-gray-500 uppercase tracking-wider p-4">Size</th>
-                <th className="text-right text-xs font-medium text-gray-500 uppercase tracking-wider p-4">P&L</th>
-                <th className="text-center text-xs font-medium text-gray-500 uppercase tracking-wider p-4">Status</th>
-                <th className="text-left text-xs font-medium text-gray-500 uppercase tracking-wider p-4">Strategy</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-800">
-              {filteredTrades.map((trade) => (
-                <tr key={trade.id} className="hover:bg-gray-800/30 transition-colors">
-                  <td className="p-4 font-semibold">{trade.symbol}</td>
-                  <td className="p-4">
-                    <span className={cn(
-                      "flex items-center gap-1 text-sm",
-                      trade.type === "long" ? "text-green-400" : "text-red-400"
-                    )}>
-                      {trade.type === "long" ? <TrendingUp className="w-4 h-4" /> : <TrendingDown className="w-4 h-4" />}
-                      {trade.type.toUpperCase()}
-                    </span>
-                  </td>
-                  <td className="text-right p-4 font-mono">${trade.entry.toLocaleString()}</td>
-                  <td className="text-right p-4 font-mono">{trade.exit ? `$${trade.exit.toLocaleString()}` : "-"}</td>
-                  <td className="text-right p-4">{trade.size}</td>
-                  <td className="text-right p-4">
-                    {trade.pnl !== undefined ? (
-                      <span className={cn(
-                        "font-mono",
-                        trade.pnl >= 0 ? "text-green-400" : "text-red-400"
-                      )}>
-                        {trade.pnl >= 0 ? "+" : ""}${trade.pnl}
-                        <span className="text-xs text-gray-500 ml-1">({trade.pnlPercent}%)</span>
-                      </span>
-                    ) : (
-                      <span className="text-gray-500">-</span>
-                    )}
-                  </td>
-                  <td className="p-4 text-center">
-                    <span className={cn(
-                      "px-2 py-1 rounded text-xs font-medium",
-                      trade.status === "open" ? "bg-green-500/10 text-green-400" : "bg-gray-700 text-gray-400"
-                    )}>
-                      {trade.status}
-                    </span>
-                  </td>
-                  <td className="p-4 text-sm text-gray-400">{trade.strategy}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
+          {symbol ? (
+            <>
+              <div className="mb-4"><Pills<string> value={symbol} onChange={setSymbol} options={symbols.map((s) => ({ value: s, label: `${s} · ${perf.data.by_symbol[s].n}` }))} /></div>
+              <SymbolTrades symbol={symbol} days={days} />
+            </>
+          ) : <StateMessage>{L("Bu dönemde kapanan işlem yok.", "No trades closed in this period.")}</StateMessage>}
+        </>
+      )}
+    </PageShell>
   );
 }

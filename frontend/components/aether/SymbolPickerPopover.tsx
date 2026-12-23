@@ -1,5 +1,6 @@
 "use client";
 
+import { useOverlayFeedback } from "@/lib/feedback";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ChevronDown, Search, Star, X } from "lucide-react";
 import { AETHER_I18N, type AetherLang } from "./i18n";
@@ -91,7 +92,7 @@ export function matchSymbolCategory(item: SymbolRegistryItem, cat: SymbolCategor
 export function getAssetAccent(assetClass: string): string {
   switch (assetClass) {
     case "index":
-      return "#5E96FF";
+      return "#6EA0FF";
     case "metal":
       return "#F0B44C";
     case "energy":
@@ -102,7 +103,7 @@ export function getAssetAccent(assetClass: string): string {
     case "jpy_fx":
       return "#38BDF8";
     default:
-      return "#A6AEBB";
+      return "#B0B8C5";
   }
 }
 
@@ -133,6 +134,7 @@ export function SymbolPickerPopover({
   const { favorites, toggleFavorite, isFavorite } = useFavoriteSymbols();
 
   const [open, setOpen] = useState(false);
+  useOverlayFeedback(open);
   const [category, setCategory] = useState<SymbolCategoryKey>("all");
   const [query, setQuery] = useState("");
   const inputRef = useRef<HTMLInputElement | null>(null);

@@ -76,7 +76,7 @@ export function BiometricLockOverlay() {
           type="button"
           onClick={handleUnlock}
           disabled={checking}
-          className="mt-6 w-full h-12 rounded-xl bg-info hover:bg-info/90 active:scale-[0.98] text-white font-semibold text-[14px] flex items-center justify-center gap-2 transition disabled:opacity-60 cursor-pointer"
+          className="mt-6 w-full h-12 rounded-xl bg-action hover:bg-action/90 active:scale-[0.98] text-white font-semibold text-[14px] flex items-center justify-center gap-2 transition disabled:opacity-60 cursor-pointer"
         >
           {label === "Face ID" ? <Lock className="w-4 h-4" /> : <Fingerprint className="w-4 h-4" />}
           <span>

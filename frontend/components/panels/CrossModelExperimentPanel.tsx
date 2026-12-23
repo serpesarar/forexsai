@@ -170,7 +170,7 @@ export default function CrossModelExperimentPanel() {
                 >
                   {s.direction}
                 </span>
-                <span className="text-white/70">{s.confidence?.toFixed(0)}%</span>
+                <span className="text-ink-2">{s.confidence?.toFixed(0)}%</span>
                 <span
                   className={
                     s.status === "completed"

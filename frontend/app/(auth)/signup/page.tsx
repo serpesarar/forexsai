@@ -358,7 +358,7 @@ function SignupForm() {
               <button
                 onClick={handleSignup}
                 disabled={loading}
-                className="w-full py-3.5 rounded-lg bg-gradient-to-r from-cyan-600 via-cyan-500 to-cyan-600 border border-cyan-400/30 shadow-[0_0_20px_rgba(0,224,198,0.2)] hover:shadow-[0_0_30px_rgba(0,224,198,0.35)] transition-all duration-300 text-white uppercase tracking-widest text-xs font-medium disabled:opacity-50"
+                className="w-full py-3.5 rounded-lg bg-gradient-to-r from-cyan-600 via-cyan-500 to-cyan-600 border border-cyan-400/30 transition-all duration-300 text-white uppercase tracking-widest text-xs font-medium disabled:opacity-50"
               >
                 {loading ? t("auth.signup.processing") : t("auth.signup.continue")}
               </button>
@@ -415,7 +415,7 @@ function SignupForm() {
             <button
               onClick={handleVerifyOTP}
               disabled={loading || otpCode.join("").length !== 6}
-              className="w-full py-3.5 rounded-lg bg-gradient-to-r from-cyan-600 via-cyan-500 to-cyan-600 border border-cyan-400/30 shadow-[0_0_20px_rgba(0,224,198,0.2)] hover:shadow-[0_0_30px_rgba(0,224,198,0.35)] transition-all duration-300 text-white uppercase tracking-widest text-xs font-medium disabled:opacity-50 mb-4"
+              className="w-full py-3.5 rounded-lg bg-gradient-to-r from-cyan-600 via-cyan-500 to-cyan-600 border border-cyan-400/30 transition-all duration-300 text-white uppercase tracking-widest text-xs font-medium disabled:opacity-50 mb-4"
             >
               {loading ? t("auth.signup.verifying") : t("auth.signup.verify")}
             </button>
@@ -458,7 +458,7 @@ function SignupForm() {
 
             <Link
               href="/"
-              className="block w-full py-4 rounded-lg bg-gradient-to-r from-cyan-600 via-cyan-500 to-cyan-600 border border-cyan-400/30 shadow-[0_0_25px_rgba(0,224,198,0.3)] hover:shadow-[0_0_40px_rgba(0,224,198,0.5)] transition-all duration-300 text-white uppercase tracking-widest text-sm font-medium animate-pulse"
+              className="block w-full py-4 rounded-lg bg-gradient-to-r from-cyan-600 via-cyan-500 to-cyan-600 border border-cyan-400/30 transition-all duration-300 text-white uppercase tracking-widest text-sm font-medium animate-pulse"
             >
               {t("auth.signup.goToDashboard") || "Let's Get Started →"}
             </Link>

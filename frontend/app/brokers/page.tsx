@@ -1,140 +1,76 @@
 "use client";
 
-import { Building2, Star, CheckCircle2, ExternalLink, Shield, DollarSign, Globe, BarChart3 } from "lucide-react";
-import { useState } from "react";
-import { cn } from "@/lib/utils";
+import { Building2 } from "lucide-react";
+import { useNeuralLocale } from "@/components/neural/i18n";
+import { LoadingRows, PageShell, Panel, StateMessage, TH } from "@/components/ui/PageShell";
+import { useRemoteStatus } from "@/lib/api/evolution";
+import { CORE_MARKETS, useFeedStatus } from "@/lib/api/market";
 
-interface Broker {
-  id: string;
-  name: string;
-  logo: string;
-  rating: number;
-  spreads: string;
-  leverage: string;
-  regulation: string;
-  features: string[];
-  recommended?: boolean;
+function BoxStatus() {
+  const { L } = useNeuralLocale();
+  const { data } = useRemoteStatus();
+  // Uç giriş ister; oturum yoksa bölüm gösterilmez.
+  if (!data) return null;
+  const mt5 = data.meta?.mt5;
+  const rows: [string, string, boolean | null][] = [
+    [L("İşlem bilgisayarı", "Trading machine"), data.online ? L("Çevrimiçi", "Online") : L("Çevrimdışı", "Offline"), data.online],
+    ["MetaTrader 5", mt5 === undefined ? L("Bilinmiyor", "Unknown") : mt5 ? L("Bağlı", "Connected") : L("Bağlı değil", "Not connected"), mt5 ?? null],
+    [L("Açık pozisyon", "Open positions"), String(data.meta?.open_positions ?? "—"), null],
+  ];
+  return (
+    <Panel className="mb-6 divide-y divide-white/[0.06]">
+      {rows.map(([label, value, ok]) => (
+        <div key={label} className="flex justify-between gap-4 p-4 text-sm">
+          <span className="text-ink-2">{label}</span>
+          <span className={`font-medium ${ok === null ? "text-ink" : ok ? "text-up" : "text-down"}`}>{value}</span>
+        </div>
+      ))}
+      {data.health?.issues?.map((i) => <p key={i.code} className="p-4 text-sm text-warn">{i.message}</p>)}
+    </Panel>
+  );
 }
 
-const brokers: Broker[] = [
-  {
-    id: "1",
-    name: "Interactive Brokers",
-    logo: "IB",
-    rating: 4.9,
-    spreads: "0.1 pips",
-    leverage: "1:50",
-    regulation: "FCA, SEC",
-    features: ["Low spreads", "Advanced platform", "Global markets"],
-    recommended: true,
-  },
-  {
-    id: "2",
-    name: "OANDA",
-    logo: "OA",
-    rating: 4.7,
-    spreads: "0.6 pips",
-    leverage: "1:50",
-    regulation: "FCA, ASIC",
-    features: ["Easy to use", "Good for beginners", "Strong regulation"],
-  },
-  {
-    id: "3",
-    name: "Saxo Bank",
-    logo: "SB",
-    rating: 4.8,
-    spreads: "0.4 pips",
-    leverage: "1:30",
-    regulation: "FCA, Danish FSA",
-    features: ["Professional tools", "Research", "VIP service"],
-  },
-];
-
 export default function BrokersPage() {
+  const { L, locale } = useNeuralLocale();
+  const { data, isLoading } = useFeedStatus();
+  const when = new Intl.DateTimeFormat(locale === "tr" ? "tr-TR" : "en-GB", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+
   return (
-    <div className="min-h-screen bg-canvas text-white p-4 md:p-6">
-      <div className="max-w-6xl mx-auto">
-        {/* Header */}
-        <div className="text-center mb-12">
-          <h1 className="text-2xl font-bold flex items-center justify-center gap-3 mb-4">
-            <Building2 className="w-6 h-6 text-green-400" />
-            Recommended Brokers
-          </h1>
-          <p className="text-gray-500 max-w-2xl mx-auto">
-            Connect with trusted brokers that offer competitive spreads, strong regulation, and reliable execution.
-          </p>
-        </div>
-
-        {/* Brokers List */}
-        <div className="space-y-4">
-          {brokers.map((broker, idx) => (
-            <div
-              key={broker.id}
-              className={cn(
-                "bg-gray-900/50 border rounded-xl p-4 flex flex-col items-stretch gap-4 md:flex-row md:items-center md:gap-6 md:p-6",
-                broker.recommended 
-                  ? "border-purple-500/30 bg-purple-500/5" 
-                  : "border-gray-800 hover:border-gray-700"
-              )}
-            >
-              {/* Logo */}
-              <div className="w-16 h-16 bg-gray-800 rounded-xl flex items-center justify-center text-lg font-bold">
-                {broker.logo}
-              </div>
-
-              {/* Info */}
-              <div className="flex-1">
-                <div className="flex items-center gap-3 mb-2">
-                  <h3 className="text-lg font-semibold">{broker.name}</h3>
-                  {broker.recommended && (
-                    <span className="px-2 py-0.5 bg-purple-500/20 text-purple-400 text-xs rounded-full border border-purple-500/30">
-                      Recommended
-                    </span>
-                  )}
-                </div>
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-gray-400 md:gap-x-6">
-                  <span className="flex items-center gap-1">
-                    <Star className="w-4 h-4 text-yellow-400 fill-current" />
-                    {broker.rating}
-                  </span>
-                  <span className="flex items-center gap-1">
-                    <DollarSign className="w-4 h-4" />
-                    Spreads from {broker.spreads}
-                  </span>
-                  <span className="flex items-center gap-1">
-                    <BarChart3 className="w-4 h-4" />
-                    Leverage up to {broker.leverage}
-                  </span>
-                  <span className="flex items-center gap-1">
-                    <Shield className="w-4 h-4" />
-                    {broker.regulation}
-                  </span>
-                </div>
-              </div>
-
-              {/* Features */}
-              <div className="hidden lg:flex gap-2">
-                {broker.features.map((feature) => (
-                  <span key={feature} className="px-2 py-1 bg-gray-800 rounded text-xs text-gray-400">
-                    {feature}
-                  </span>
-                ))}
-              </div>
-
-              {/* CTA */}
-              <button className="px-6 py-2 bg-green-500 hover:bg-green-600 rounded-lg font-medium transition-colors flex items-center justify-center gap-2">
-                Open Account
-                <ExternalLink className="w-4 h-4" />
-              </button>
-            </div>
-          ))}
-        </div>
-
-        {/* Disclaimer */}
-        <p className="text-center text-xs text-gray-600 mt-8">
-          Trading involves risk. Please ensure you understand the risks before opening an account.
-        </p>
-      </div>
-    </div>
+    <PageShell
+      icon={Building2}
+      title={L("Broker Bağlantısı", "Broker Connection")}
+      subtitle={L("MetaTrader hesabınızın ve fiyat akışının durumu.", "Status of your MetaTrader account and its price feed.")}
+    >
+      <BoxStatus />
+      {isLoading ? <LoadingRows rows={4} /> : !data ? <StateMessage mood="worried">{L("Fiyat akışının durumu alınamıyor.", "The price feed status can't be loaded.")}</StateMessage> : (
+        <Panel className="overflow-x-auto">
+          <table className="w-full min-w-[480px] text-sm">
+            <thead>
+              <tr className="border-b border-white/[0.08]">
+                <th className={`${TH} text-left`}>{L("Sembol", "Symbol")}</th>
+                <th className={`${TH} text-left`}>{L("Fiyat kaynağı", "Price source")}</th>
+                <th className={`${TH} text-left`}>{L("Son mum", "Last candle")}</th>
+                <th className={`${TH} text-right`}>{L("Durum", "Status")}</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-white/[0.06]">
+              {CORE_MARKETS.map((m) => {
+                const st = data.price_staleness?.[m.code];
+                const source = data.price_sources?.[m.code];
+                const fresh = Boolean(st?.latest_candle) && !st?.stale;
+                return (
+                  <tr key={m.code}>
+                    <td className="p-4 font-semibold">{m.name[locale === "tr" ? 0 : 1]}</td>
+                    <td className="p-4 text-ink-2">{!source ? "—" : source.startsWith("mt5") ? "MetaTrader 5" : source}</td>
+                    <td className="p-4 font-mono text-ink-2">{st?.latest_candle ? when.format(new Date(st.latest_candle)) : "—"}</td>
+                    <td className={`p-4 text-right ${fresh ? "text-up" : "text-warn"}`}>{fresh ? L("Güncel", "Fresh") : L("Gecikmeli", "Delayed")}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </Panel>
+      )}
+    </PageShell>
   );
 }

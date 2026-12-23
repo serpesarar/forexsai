@@ -1,0 +1,47 @@
+/* Hareket token'ları (lib/feedback/tokens.ts ile aynı değerler) ve basma hissi. */
+:root {
+  --fx-dur-instant: 90ms;
+  --fx-dur-quick: 160ms;
+  --fx-dur-base: 240ms;
+  --fx-dur-slow: 420ms;
+  --fx-ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --fx-ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Bırakınca hafifçe aşıp yerine oturan yay */
+  --fx-ease-spring: linear(0, 0.21 9%, 0.62 21%, 0.93 33%, 1.045 43%, 1.055 51%, 1.02 66%, 0.998 80%, 1);
+}
+
+/* Basma: anında hafif ezilme; bırakma yayı lib/feedback/press.ts içinde. `scale` ayrı bir özellik olduğu için mevcut transform'ları bozmaz. */
+:where(button, [role="button"]):where(:not([class*="active:scale"], [role="switch"], :disabled)):active {
+  scale: 0.972 0.955;
+}
+
+/* Anahtar: topuz basılıyken esner (squash and stretch), bırakınca toparlanır */
+[role="switch"] > :is(div, span) {
+  transition: transform var(--fx-dur-base) var(--fx-ease-spring), scale var(--fx-dur-quick) var(--fx-ease-standard);
+}
+[role="switch"]:active > :is(div, span) {
+  scale: 1.14 0.92;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button:active,
+  [role="button"]:active,
+  [role="switch"]:active > * {
+    scale: none;
+  }
+}
+[data-motion="reduced"] *,
+[data-motion="reduced"] *::before,
+[data-motion="reduced"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scale: none !important;
+}
+
+/* Kaydırıcı: ray geri planda kalır, topuz öne çıkar */
+.fx-range { appearance: none; }
+.fx-range::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: rgb(var(--fx-overlay)); }
+.fx-range::-moz-range-track { height: 4px; border-radius: 2px; background: rgb(var(--fx-overlay)); }
+.fx-range::-webkit-slider-thumb { appearance: none; width: 22px; height: 22px; margin-top: -9px; border-radius: 50%; background: rgb(var(--fx-ink)); }
+.fx-range::-moz-range-thumb { width: 22px; height: 22px; border: 0; border-radius: 50%; background: rgb(var(--fx-ink)); }

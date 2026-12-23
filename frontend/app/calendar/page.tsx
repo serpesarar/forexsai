@@ -1,150 +1,102 @@
 "use client";
 
-import { Calendar, Clock, Filter, AlertTriangle, TrendingUp, TrendingDown, Minus, Globe } from "lucide-react";
-import { useState } from "react";
-import { cn } from "@/lib/utils";
-import { format, addDays, startOfWeek } from "date-fns";
+import { Calendar } from "lucide-react";
+import { useMemo, useState } from "react";
+import { useNeuralLocale } from "@/components/neural/i18n";
+import { LoadingRows, PageShell, Panel, Pills, StateMessage, TH } from "@/components/ui/PageShell";
+import { useLiveCalendar, type CalendarEvent } from "@/lib/api/liveCalendar";
 
-interface EconomicEvent {
-  id: string;
-  time: string;
-  currency: string;
-  event: string;
-  impact: "high" | "medium" | "low";
-  forecast: string;
-  previous: string;
-  actual?: string;
+type ImpactFilter = "all" | "High" | "Medium" | "Low";
+
+const IMPACT_CLASS: Record<string, string> = { High: "text-down", Medium: "text-warn", Low: "text-ink-3", Holiday: "text-ink-3" };
+
+function groupByDay(events: CalendarEvent[], locale: string): [string, CalendarEvent[]][] {
+  const fmt = new Intl.DateTimeFormat(locale === "tr" ? "tr-TR" : "en-GB", { weekday: "long", day: "numeric", month: "long" });
+  const days = new Map<string, CalendarEvent[]>();
+  for (const e of events) {
+    const day = fmt.format(new Date(e.timestamp));
+    days.set(day, [...(days.get(day) ?? []), e]);
+  }
+  return Array.from(days.entries());
 }
 
-const mockEvents: EconomicEvent[] = [
-  { id: "1", time: "08:30", currency: "USD", event: "Non-Farm Payrolls", impact: "high", forecast: "185K", previous: "175K" },
-  { id: "2", time: "10:00", currency: "USD", event: "ISM Manufacturing PMI", impact: "high", forecast: "49.5", previous: "49.1" },
-  { id: "3", time: "14:00", currency: "USD", event: "Fed Chair Powell Speech", impact: "high", forecast: "-", previous: "-" },
-  { id: "4", time: "09:00", currency: "EUR", event: "ECB Interest Rate Decision", impact: "high", forecast: "4.50%", previous: "4.50%" },
-  { id: "5", time: "11:30", currency: "GBP", event: "BOE Governor Speech", impact: "medium", forecast: "-", previous: "-" },
-  { id: "6", time: "22:30", currency: "AUD", event: "Retail Sales m/m", impact: "medium", forecast: "0.3%", previous: "0.1%" },
-];
-
-const weekDays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
+function DayTable({ events, locale }: { events: CalendarEvent[]; locale: string }) {
+  const { L } = useNeuralLocale();
+  const time = new Intl.DateTimeFormat(locale === "tr" ? "tr-TR" : "en-GB", { hour: "2-digit", minute: "2-digit" });
+  const impact: Record<string, string> = { High: L("Yüksek", "High"), Medium: L("Orta", "Medium"), Low: L("Düşük", "Low"), Holiday: L("Tatil", "Holiday") };
+  return (
+    <Panel className="overflow-x-auto">
+      <table className="w-full min-w-[560px] text-sm">
+        <thead>
+          <tr className="border-b border-white/[0.08]">
+            <th className={`${TH} text-left`}>{L("Saat", "Time")}</th>
+            <th className={`${TH} text-left`}>{L("Birim", "Currency")}</th>
+            <th className={`${TH} text-left`}>{L("Olay", "Event")}</th>
+            <th className={`${TH} text-left`}>{L("Etki", "Impact")}</th>
+            <th className={`${TH} text-right`}>{L("Beklenti", "Forecast")}</th>
+            <th className={`${TH} text-right`}>{L("Önceki", "Previous")}</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-white/[0.06]">
+          {events.map((e) => {
+            const past = Date.parse(e.timestamp) < Date.now();
+            return (
+              <tr key={e.id} className={past ? "text-ink-3" : "text-ink"}>
+                <td className="p-4 font-mono">{time.format(new Date(e.timestamp))}</td>
+                <td className="p-4 font-semibold">{e.currency}</td>
+                <td className="p-4">{e.title}</td>
+                <td className={`p-4 ${IMPACT_CLASS[e.impact] ?? "text-ink-3"}`}>{impact[e.impact] ?? e.impact}</td>
+                <td className="p-4 text-right font-mono">{e.forecast || "—"}</td>
+                <td className="p-4 text-right font-mono">{e.previous || "—"}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </Panel>
+  );
+}
 
 export default function CalendarPage() {
-  const [selectedDay, setSelectedDay] = useState(0);
-  const [filter, setFilter] = useState<"all" | "high" | "medium" | "low">("all");
-
-  const filteredEvents = mockEvents.filter(e => filter === "all" || e.impact === filter);
+  const { L, locale } = useNeuralLocale();
+  const [filter, setFilter] = useState<ImpactFilter>("all");
+  const { data, isLoading } = useLiveCalendar();
+  const days = useMemo(
+    () => groupByDay((data?.events ?? []).filter((e) => filter === "all" || e.impact === filter), locale),
+    [data, filter, locale],
+  );
 
   return (
-    <div className="min-h-screen bg-canvas text-white p-6">
-      <div className="max-w-6xl mx-auto">
-        {/* Header */}
-        <div className="flex items-center justify-between mb-8">
-          <div>
-            <h1 className="text-2xl font-bold flex items-center gap-3">
-              <Calendar className="w-6 h-6 text-blue-400" />
-              Economic Calendar
-            </h1>
-            <p className="text-gray-500 mt-1">Track high-impact economic events</p>
+    <PageShell
+      icon={Calendar}
+      title={L("Ekonomik Takvim", "Economic Calendar")}
+      subtitle={L("Bu haftanın yayımlanmış takvimi. Saatler cihazınızın saatine göredir.", "This week's published calendar. Times are in your device's time zone.")}
+      actions={
+        <Pills<ImpactFilter>
+          value={filter}
+          onChange={setFilter}
+          options={[
+            { value: "all", label: L("Tümü", "All") },
+            { value: "High", label: L("Yüksek", "High") },
+            { value: "Medium", label: L("Orta", "Medium") },
+            { value: "Low", label: L("Düşük", "Low") },
+          ]}
+        />
+      }
+    >
+      {isLoading ? <LoadingRows />
+        : !data?.available ? <StateMessage mood="worried">{L("Takvim kaynağına şu an ulaşılamıyor.", "The calendar source can't be reached right now.")}</StateMessage>
+        : days.length === 0 ? <StateMessage>{L("Bu filtreye uyan olay yok.", "No events match this filter.")}</StateMessage>
+        : (
+          <div className="space-y-8">
+            {days.map(([day, events]) => (
+              <section key={day}>
+                <h2 className="mb-3 text-sm font-semibold text-ink-2">{day}</h2>
+                <DayTable events={events} locale={locale} />
+              </section>
+            ))}
           </div>
-          <div className="flex items-center gap-3">
-            <button className="flex items-center gap-2 px-4 py-2 bg-gray-900 border border-gray-800 rounded-lg text-sm text-gray-400 hover:text-white transition-colors">
-              <Globe className="w-4 h-4" />
-              All Currencies
-            </button>
-            <button className="flex items-center gap-2 px-4 py-2 bg-gray-900 border border-gray-800 rounded-lg text-sm text-gray-400 hover:text-white transition-colors">
-              <Filter className="w-4 h-4" />
-              Filter
-            </button>
-          </div>
-        </div>
-
-        {/* Week Navigation */}
-        <div className="flex items-center gap-2 mb-6">
-          {weekDays.map((day, idx) => (
-            <button
-              key={day}
-              onClick={() => setSelectedDay(idx)}
-              className={cn(
-                "flex-1 py-3 rounded-lg text-sm font-medium transition-all",
-                selectedDay === idx
-                  ? "bg-blue-500 text-white"
-                  : "bg-gray-900 text-gray-400 hover:bg-gray-800 hover:text-white"
-              )}
-            >
-              {day}
-            </button>
-          ))}
-        </div>
-
-        {/* Impact Filter */}
-        <div className="flex items-center gap-2 mb-6">
-          {["all", "high", "medium", "low"].map((f) => (
-            <button
-              key={f}
-              onClick={() => setFilter(f as any)}
-              className={cn(
-                "px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2",
-                filter === f
-                  ? "bg-gray-700 text-white"
-                  : "text-gray-400 hover:text-white hover:bg-gray-800"
-              )}
-            >
-              {f !== "all" && (
-                <span className={cn(
-                  "w-2 h-2 rounded-full",
-                  f === "high" && "bg-red-500",
-                  f === "medium" && "bg-yellow-500",
-                  f === "low" && "bg-gray-500"
-                )} />
-              )}
-              {f.charAt(0).toUpperCase() + f.slice(1)}
-            </button>
-          ))}
-        </div>
-
-        {/* Events List */}
-        <div className="bg-gray-900/50 border border-gray-800 rounded-xl overflow-hidden">
-          <table className="w-full">
-            <thead className="bg-gray-900 border-b border-gray-800">
-              <tr>
-                <th className="text-left text-xs font-medium text-gray-500 uppercase tracking-wider p-4">Time</th>
-                <th className="text-left text-xs font-medium text-gray-500 uppercase tracking-wider p-4">Currency</th>
-                <th className="text-left text-xs font-medium text-gray-500 uppercase tracking-wider p-4">Event</th>
-                <th className="text-center text-xs font-medium text-gray-500 uppercase tracking-wider p-4">Impact</th>
-                <th className="text-right text-xs font-medium text-gray-500 uppercase tracking-wider p-4">Forecast</th>
-                <th className="text-right text-xs font-medium text-gray-500 uppercase tracking-wider p-4">Previous</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-800">
-              {filteredEvents.map((event) => (
-                <tr key={event.id} className="hover:bg-gray-800/30 transition-colors">
-                  <td className="p-4 text-gray-400 font-mono">{event.time}</td>
-                  <td className="p-4">
-                    <span className="px-2 py-1 bg-gray-800 rounded text-xs font-semibold">{event.currency}</span>
-                  </td>
-                  <td className="p-4">
-                    <div className="flex items-center gap-2">
-                      <span className="font-medium">{event.event}</span>
-                      {event.impact === "high" && <AlertTriangle className="w-4 h-4 text-red-500" />}
-                    </div>
-                  </td>
-                  <td className="p-4 text-center">
-                    <span className={cn(
-                      "px-2 py-1 rounded text-xs font-medium uppercase",
-                      event.impact === "high" && "bg-red-500/10 text-red-400 border border-red-500/20",
-                      event.impact === "medium" && "bg-yellow-500/10 text-yellow-400 border border-yellow-500/20",
-                      event.impact === "low" && "bg-gray-700 text-gray-400"
-                    )}>
-                      {event.impact}
-                    </span>
-                  </td>
-                  <td className="p-4 text-right font-mono text-gray-400">{event.forecast}</td>
-                  <td className="p-4 text-right font-mono text-gray-500">{event.previous}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
+        )}
+    </PageShell>
   );
 }

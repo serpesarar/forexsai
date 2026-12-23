@@ -54,7 +54,7 @@ export function AnimatedButton({
     ],
     ghost: [
       "bg-transparent",
-      "text-white/70",
+      "text-ink-2",
       "hover:text-white",
       "hover:bg-white/5",
     ],

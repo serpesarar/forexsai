@@ -122,7 +122,7 @@ function NotificationsPageContent() {
               </div>
               <button
                 onClick={() => handleToggle("email_signals")}
-                className={`relative w-12 h-6 rounded-full transition-colors ${settings.email_signals ? "bg-accent" : "bg-white/20"}`}
+                className={`relative w-12 h-6 rounded-full transition-colors ${settings.email_signals ? "bg-action" : "bg-white/20"}`}
               >
                 <div className={`absolute top-1 w-4 h-4 rounded-full bg-white transition-transform ${settings.email_signals ? "left-7" : "left-1"}`} />
               </button>
@@ -138,7 +138,7 @@ function NotificationsPageContent() {
               </div>
               <button
                 onClick={() => handleToggle("email_news")}
-                className={`relative w-12 h-6 rounded-full transition-colors ${settings.email_news ? "bg-accent" : "bg-white/20"}`}
+                className={`relative w-12 h-6 rounded-full transition-colors ${settings.email_news ? "bg-action" : "bg-white/20"}`}
               >
                 <div className={`absolute top-1 w-4 h-4 rounded-full bg-white transition-transform ${settings.email_news ? "left-7" : "left-1"}`} />
               </button>
@@ -154,7 +154,7 @@ function NotificationsPageContent() {
               </div>
               <button
                 onClick={() => handleToggle("email_updates")}
-                className={`relative w-12 h-6 rounded-full transition-colors ${settings.email_updates ? "bg-accent" : "bg-white/20"}`}
+                className={`relative w-12 h-6 rounded-full transition-colors ${settings.email_updates ? "bg-action" : "bg-white/20"}`}
               >
                 <div className={`absolute top-1 w-4 h-4 rounded-full bg-white transition-transform ${settings.email_updates ? "left-7" : "left-1"}`} />
               </button>
@@ -180,7 +180,7 @@ function NotificationsPageContent() {
               </div>
               <button
                 onClick={() => handleToggle("push_signals")}
-                className={`relative w-12 h-6 rounded-full transition-colors ${settings.push_signals ? "bg-accent" : "bg-white/20"}`}
+                className={`relative w-12 h-6 rounded-full transition-colors ${settings.push_signals ? "bg-action" : "bg-white/20"}`}
               >
                 <div className={`absolute top-1 w-4 h-4 rounded-full bg-white transition-transform ${settings.push_signals ? "left-7" : "left-1"}`} />
               </button>
@@ -196,7 +196,7 @@ function NotificationsPageContent() {
               </div>
               <button
                 onClick={() => handleToggle("push_alerts")}
-                className={`relative w-12 h-6 rounded-full transition-colors ${settings.push_alerts ? "bg-accent" : "bg-white/20"}`}
+                className={`relative w-12 h-6 rounded-full transition-colors ${settings.push_alerts ? "bg-action" : "bg-white/20"}`}
               >
                 <div className={`absolute top-1 w-4 h-4 rounded-full bg-white transition-transform ${settings.push_alerts ? "left-7" : "left-1"}`} />
               </button>
@@ -208,7 +208,7 @@ function NotificationsPageContent() {
         <button
           onClick={handleSave}
           disabled={isSaving}
-          className="w-full flex items-center justify-center gap-2 px-6 py-4 rounded-xl bg-accent text-white font-semibold hover:bg-accent/90 transition disabled:opacity-50"
+          className="w-full flex items-center justify-center gap-2 px-6 py-4 rounded-xl bg-action text-white font-semibold hover:bg-action/90 transition disabled:opacity-50"
         >
           {isSaving ? <RefreshCw className="w-5 h-5 animate-spin" /> : <Check className="w-5 h-5" />}
           Ayarları Kaydet

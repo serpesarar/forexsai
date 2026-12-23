@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import "./theme.tokens.css";
 import "./globals.css";
+import "./motion.css";
 import Providers from "./providers";
 
 export const viewport: Viewport = {

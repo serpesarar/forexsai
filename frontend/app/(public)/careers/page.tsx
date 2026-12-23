@@ -158,7 +158,7 @@ export default function CareersPage() {
                     </p>
                     <a
                         href="mailto:careers@forexsai.com"
-                        className="inline-flex items-center gap-2 px-8 py-3 bg-gradient-to-r from-gray-700 via-gray-500 to-gray-700 border border-gray-500/40 rounded-sm text-white text-xs uppercase tracking-widest hover:shadow-[0_0_20px_rgba(200,200,200,0.15)] transition-all"
+                        className="inline-flex items-center gap-2 px-8 py-3 bg-gradient-to-r from-gray-700 via-gray-500 to-gray-700 border border-gray-500/40 rounded-sm text-white text-xs uppercase tracking-widest transition-all"
                     >
                         careers@forexsai.com
                     </a>

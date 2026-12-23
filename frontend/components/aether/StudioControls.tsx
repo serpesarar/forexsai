@@ -1,5 +1,6 @@
 "use client";
 
+import { useOverlayFeedback } from "@/lib/feedback";
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -224,6 +225,7 @@ export function TopLayerRibbon({
   const dict = AETHER_I18N[lang];
   const tr = lang === "tr";
   const [modesOpen, setModesOpen] = useState(false);
+  useOverlayFeedback(modesOpen);
   const [channelOpen, setChannelOpen] = useState(false);
   const ribbonRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);

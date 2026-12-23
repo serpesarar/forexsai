@@ -29,6 +29,7 @@ import {
 import AuthGuard from "@/components/AuthGuard";
 import NeuralNav, { type HomeViewMode } from "@/components/neural/NeuralNav";
 import { useNeuralLocale } from "@/components/neural/i18n";
+import { fetchCoreQuotes } from "@/lib/api/market";
 import { buildApiUrl } from "@/lib/api/base";
 import { DEFAULT_SYMBOL_REGISTRY, formatPrice } from "@/components/aether/chartMath";
 import {
@@ -127,31 +128,16 @@ function useMarketRegistryAndQuotes(): {
         // fallback below for core 4
       }
 
-      // Lightweight core-4 fallback if batch quotes didn't populate them
-      const missingCore = Object.keys(NEURAL_SLUGS).filter((code) => !merged[code]?.price);
-      if (missingCore.length > 0) {
-        await Promise.all(
-          missingCore.map(async (code) => {
-            try {
-              const ctrl = new AbortController();
-              const t = setTimeout(() => ctrl.abort(), 6000);
-              const res = await fetch(buildApiUrl(`/api/data/cached/${encodeURIComponent(code)}`), {
-                signal: ctrl.signal,
-              });
-              clearTimeout(t);
-              if (!res.ok) return;
-              const j = await res.json();
-              const snap = j?.data?.ta_snapshot ?? j?.data ?? {};
-              const p = Number(snap?.current_price);
-              const chg = Number(snap?.change_pct ?? 0);
-              if (Number.isFinite(p) && p > 0) {
-                merged[code] = { price: p, change_pct: chg, up: chg >= 0, decimals: 2 };
-              }
-            } catch {
-              // ignore
-            }
-          })
-        );
+      // Dört ana sembol: MT5 fiyatı ve MT5 mumlarından günlük değişim.
+      const core = await fetchCoreQuotes();
+      for (const q of Object.values(core)) {
+        merged[q.code] = {
+          ...merged[q.code],
+          price: q.price,
+          change_pct: q.changePct ?? undefined,
+          up: (q.changePct ?? 0) >= 0,
+          decimals: 2,
+        };
       }
 
       if (alive && Object.keys(merged).length > 0) {
@@ -199,13 +185,17 @@ function CommandSymbolCard({
       transition={{ delay: Math.min(0.24, i * 0.03), duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
       className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl border p-4 transition-all duration-150 ${
         isActive
-          ? "border-info/45 bg-panel shadow-[0_0_8px_rgba(94,150,255,0.18)]"
-          : "border-white/[0.065] bg-panel hover:border-white/[0.14] hover:bg-raised"
+          ? "border-info/45 bg-raised shadow-elev-2"
+          : "border-white/[0.08] bg-panel shadow-elev-1 hover:border-white/[0.16] hover:bg-raised"
       }`}
     >
       <div className="mb-4 flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <div className="truncate text-[14.5px] font-semibold tracking-tight text-ink">
+          <div
+            className={`truncate text-[13.5px] font-medium tracking-tight transition-colors ${
+              isActive ? "text-ink" : "text-ink-2 group-hover:text-ink"
+            }`}
+          >
             {displayName}
           </div>
           <div className="mt-0.5 flex items-center gap-1.5 font-mono text-[10px] tracking-[0.14em] text-ink-3">
@@ -247,9 +237,13 @@ function CommandSymbolCard({
         <button
           type="button"
           onClick={() => onOpenInChart(item.symbol)}
-          className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-info/35 bg-info/[0.12] px-3 py-1.5 text-[11.5px] font-medium text-ink transition hover:bg-info/[0.22] cursor-pointer"
+          className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg border px-3 py-1.5 text-[11.5px] font-medium transition cursor-pointer ${
+            isActive
+              ? "border-info/35 bg-info/[0.14] text-ink hover:bg-info/[0.22]"
+              : "border-transparent bg-white/[0.05] text-ink-2 hover:bg-white/[0.09] hover:text-ink"
+          }`}
         >
-          <CandlestickChart size={13} className="text-info" />
+          <CandlestickChart size={13} className={isActive ? "text-info" : "text-ink-3"} />
           <span>{L("Grafikte Aç", "Open Chart")}</span>
         </button>
         {neuralSlug && (
@@ -448,8 +442,8 @@ function HomeInner() {
                         key={item.symbol}
                         className={`flex shrink-0 items-center rounded-[8px] border transition-all duration-150 ${
                           isSelected
-                            ? "border-[#F0B44C]/45 bg-gradient-to-b from-[#2A2F3D] to-[#1D212B] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_2px_8px_rgba(0,0,0,0.35)]"
-                            : "border-white/[0.08] bg-raised text-ink hover:border-white/[0.18]"
+                            ? "border-warn/45 bg-overlay text-ink shadow-elev-1"
+                            : "border-white/[0.08] bg-transparent text-ink-2 hover:bg-raised hover:text-ink"
                         }`}
                       >
                         <button
@@ -473,13 +467,7 @@ function HomeInner() {
                           {q && typeof q.change_pct === "number" && (
                             <span
                               className={`font-mono text-[10px] font-medium tabular-nums ${
-                                q.change_pct >= 0
-                                  ? isSelected
-                                    ? "text-[#0B845E]"
-                                    : "text-[#2DD4A0]"
-                                  : isSelected
-                                    ? "text-[#C93346]"
-                                    : "text-[#F26470]"
+                                q.change_pct >= 0 ? "text-up" : "text-down"
                               }`}
                             >
                               {q.change_pct >= 0 ? "+" : "-"}
@@ -491,11 +479,7 @@ function HomeInner() {
                           <Link
                             href={`/neural/${neuralSlug}`}
                             title={L(`${item.full_name} Neural Paneli`, `Open ${item.full_name} Neural Panel`)}
-                            className={`flex h-full items-center border-l px-2 py-1 transition ${
-                              isSelected
-                                ? "border-[#071022]/15 text-[#071022]/70 hover:text-[#071022]"
-                                : "border-white/[0.08] text-ink-2 hover:text-white"
-                            }`}
+                            className="flex h-full items-center border-l border-white/[0.08] px-2 py-1 text-ink-3 transition hover:text-ink"
                           >
                             <ArrowUpRight size={12} />
                           </Link>

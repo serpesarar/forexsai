@@ -12,7 +12,7 @@
   --surface: var(--tile);
   --tint: rgba(240, 180, 76, 0.14);
   --up: #2ed49a;
-  --down: #ff5c6c;
+  --down: #FF6B7A;
   background: var(--panel);
   border-color: var(--line);
   transition: background-color 0.18s ease, border-color 0.18s ease;

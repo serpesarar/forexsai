@@ -136,7 +136,7 @@ export default function AIOpsProposalsPanel() {
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 20 }}>
         <div>
           <h1 style={{ fontSize: 22, fontWeight: 700, margin: 0 }}>🤖 AI-Ops İyileştirme Önerileri</h1>
-          <p style={{ fontSize: 13, color: "#A6AEBB", margin: "4px 0 0 0" }}>
+          <p style={{ fontSize: 13, color: "#B0B8C5", margin: "4px 0 0 0" }}>
             DeepSeek tarafından üretilen öneriler · İnsan onayı zorunlu · Otomatik kod değişikliği yok
           </p>
         </div>
@@ -144,7 +144,7 @@ export default function AIOpsProposalsPanel() {
           onClick={() => runMut.mutate()}
           disabled={runMut.isPending}
           style={{
-            background: "#5E96FF", color: "#fff", border: "none", padding: "10px 16px",
+            background: "rgb(var(--fx-action))", color: "#fff", border: "none", padding: "10px 16px",
             borderRadius: 8, cursor: "pointer", fontWeight: 600, fontSize: 13,
             opacity: runMut.isPending ? 0.5 : 1,
           }}
@@ -175,7 +175,7 @@ export default function AIOpsProposalsPanel() {
                 background: c.bg, borderLeft: `3px solid ${c.border}`,
                 padding: "12px 14px", borderRadius: 8,
               }}>
-                <div style={{ fontSize: 11, color: "#A6AEBB", textTransform: "uppercase", letterSpacing: 0.5 }}>
+                <div style={{ fontSize: 11, color: "#B0B8C5", textTransform: "uppercase", letterSpacing: 0.5 }}>
                   {c.emoji} {sev}
                 </div>
                 <div style={{ fontSize: 22, fontWeight: 700, color: c.text }}>{count}</div>
@@ -183,7 +183,7 @@ export default function AIOpsProposalsPanel() {
             );
           })}
           <div style={{ background: "#15181E", padding: "12px 14px", borderRadius: 8 }}>
-            <div style={{ fontSize: 11, color: "#A6AEBB", textTransform: "uppercase", letterSpacing: 0.5 }}>
+            <div style={{ fontSize: 11, color: "#B0B8C5", textTransform: "uppercase", letterSpacing: 0.5 }}>
               Toplam Cluster
             </div>
             <div style={{ fontSize: 22, fontWeight: 700, color: "#E9ECF2" }}>
@@ -200,9 +200,9 @@ export default function AIOpsProposalsPanel() {
             key={s}
             onClick={() => setFilter(s)}
             style={{
-              background: filter === s ? "#5E96FF" : "transparent",
-              color: filter === s ? "#fff" : "#A6AEBB",
-              border: `1px solid ${filter === s ? "#5E96FF" : "#262B35"}`,
+              background: filter === s ? "#6EA0FF" : "transparent",
+              color: filter === s ? "#fff" : "#B0B8C5",
+              border: `1px solid ${filter === s ? "#6EA0FF" : "#262B35"}`,
               padding: "6px 14px", borderRadius: 6, cursor: "pointer", fontSize: 12,
               textTransform: "capitalize",
             }}
@@ -218,11 +218,11 @@ export default function AIOpsProposalsPanel() {
                     borderRadius: 8, border: "1px solid #262B35" }}>
         <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8 }}>
           <div>
-            <div style={{ fontSize: 11, color: "#7D8594", textTransform: "uppercase",
+            <div style={{ fontSize: 11, color: "#8B93A3", textTransform: "uppercase",
                           letterSpacing: 0.5 }}>
               🤖 Auto-Triage (sistemin otomatik sınıflandırması)
             </div>
-            <div style={{ fontSize: 11, color: "#A6AEBB", marginTop: 2 }}>
+            <div style={{ fontSize: 11, color: "#B0B8C5", marginTop: 2 }}>
               Sistem objektif kriterlerle her öneriyi: ✅ auto_apply (PR aday), 👁 human_review (sen bak), ❌ auto_reject (zaten kapatıldı).
             </div>
           </div>
@@ -253,7 +253,7 @@ export default function AIOpsProposalsPanel() {
                 onClick={() => setAutoDecisionFilter(key as any)}
                 style={{
                   background: active ? color : "transparent",
-                  color: active ? "#fff" : "#A6AEBB",
+                  color: active ? "#fff" : "#B0B8C5",
                   border: `1px solid ${active ? color : "#262B35"}`,
                   padding: "5px 10px", borderRadius: 4, cursor: "pointer", fontSize: 11,
                   fontWeight: active ? 600 : 400,
@@ -264,7 +264,7 @@ export default function AIOpsProposalsPanel() {
             );
           })}
           {triageStats.data?.counts?.untriaged ? (
-            <span style={{ fontSize: 11, color: "#A6AEBB", marginLeft: 8, alignSelf: "center" }}>
+            <span style={{ fontSize: 11, color: "#B0B8C5", marginLeft: 8, alignSelf: "center" }}>
               · {triageStats.data.counts.untriaged} henüz triaged değil
             </span>
           ) : null}
@@ -273,7 +273,7 @@ export default function AIOpsProposalsPanel() {
 
       {/* Symbol + sample-size filters */}
       <div style={{ display: "flex", gap: 12, marginBottom: 16, alignItems: "center", flexWrap: "wrap" }}>
-        <span style={{ fontSize: 11, color: "#7D8594", textTransform: "uppercase",
+        <span style={{ fontSize: 11, color: "#8B93A3", textTransform: "uppercase",
                        letterSpacing: 0.5 }}>Sembol:</span>
         {(["all", "XAUUSD", "NDX.INDX", "GDAXI.INDX", "USOIL.FOREX"] as const).map(sym => (
           <button
@@ -281,7 +281,7 @@ export default function AIOpsProposalsPanel() {
             onClick={() => setSymbolFilter(sym)}
             style={{
               background: symbolFilter === sym ? "#2ED49A" : "transparent",
-              color: symbolFilter === sym ? "#000" : "#A6AEBB",
+              color: symbolFilter === sym ? "#000" : "#B0B8C5",
               border: `1px solid ${symbolFilter === sym ? "#2ED49A" : "#262B35"}`,
               padding: "5px 10px", borderRadius: 4, cursor: "pointer", fontSize: 11,
               fontWeight: symbolFilter === sym ? 600 : 400,
@@ -294,7 +294,7 @@ export default function AIOpsProposalsPanel() {
              : "OIL"}
           </button>
         ))}
-        <span style={{ fontSize: 11, color: "#7D8594", marginLeft: 14,
+        <span style={{ fontSize: 11, color: "#8B93A3", marginLeft: 14,
                        textTransform: "uppercase", letterSpacing: 0.5 }}>Min sample:</span>
         {[0, 10, 20, 50].map(n => (
           <button
@@ -302,7 +302,7 @@ export default function AIOpsProposalsPanel() {
             onClick={() => setMinSampleSize(n)}
             style={{
               background: minSampleSize === n ? "#A855F7" : "transparent",
-              color: minSampleSize === n ? "#fff" : "#A6AEBB",
+              color: minSampleSize === n ? "#fff" : "#B0B8C5",
               border: `1px solid ${minSampleSize === n ? "#A855F7" : "#262B35"}`,
               padding: "5px 10px", borderRadius: 4, cursor: "pointer", fontSize: 11,
             }}
@@ -310,21 +310,21 @@ export default function AIOpsProposalsPanel() {
             {n === 0 ? "All" : `≥${n}`}
           </button>
         ))}
-        <span style={{ fontSize: 11, color: "#7D8594", marginLeft: "auto" }}>
+        <span style={{ fontSize: 11, color: "#8B93A3", marginLeft: "auto" }}>
           {list.length} / {allList.length} öneri gösteriliyor
         </span>
       </div>
 
       {/* Loading / empty */}
-      {proposals.isLoading && <div style={{ color: "#A6AEBB" }}>Yükleniyor...</div>}
+      {proposals.isLoading && <div style={{ color: "#B0B8C5" }}>Yükleniyor...</div>}
       {proposals.isError && (
-        <div style={{ color: "#EF4444" }}>
+        <div style={{ color: "#FF6B7A" }}>
           Öneri listesi alınamadı: {(proposals.error as Error)?.message}
         </div>
       )}
       {proposals.data && list.length === 0 && (
         <div style={{
-          padding: 40, textAlign: "center", color: "#7D8594",
+          padding: 40, textAlign: "center", color: "#8B93A3",
           background: "#15181E", borderRadius: 12,
         }}>
           Bu filtrede öneri yok. {filter === "pending" && "Sistemin failure cluster üretmesi için en az 5+ benzer fail bekleniyor."}
@@ -382,7 +382,7 @@ function TpSlOptimizerSection() {
     }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
         <div>
-          <div style={{ fontSize: 11, color: "#7D8594", textTransform: "uppercase", letterSpacing: 0.5 }}>
+          <div style={{ fontSize: 11, color: "#8B93A3", textTransform: "uppercase", letterSpacing: 0.5 }}>
             🎯 TP/SL Optimizasyon Önerileri
           </div>
           <div style={{ fontSize: 13, color: "#E9ECF2", marginTop: 4 }}>
@@ -394,7 +394,7 @@ function TpSlOptimizerSection() {
           <button
             onClick={() => setShowAll(!showAll)}
             style={{
-              background: "transparent", color: "#A6AEBB",
+              background: "transparent", color: "#B0B8C5",
               border: "1px solid #30353F", padding: "6px 10px",
               borderRadius: 4, cursor: "pointer", fontSize: 11,
             }}
@@ -405,7 +405,7 @@ function TpSlOptimizerSection() {
             onClick={() => runMut.mutate()}
             disabled={runMut.isPending}
             style={{
-              background: "#5E96FF", color: "#fff", border: "none",
+              background: "rgb(var(--fx-action))", color: "#fff", border: "none",
               padding: "6px 12px", borderRadius: 4, cursor: "pointer", fontSize: 11,
               opacity: runMut.isPending ? 0.5 : 1,
             }}
@@ -416,7 +416,7 @@ function TpSlOptimizerSection() {
       </div>
 
       {visible.length === 0 ? (
-        <div style={{ padding: 20, textAlign: "center", color: "#7D8594", fontSize: 12 }}>
+        <div style={{ padding: 20, textAlign: "center", color: "#8B93A3", fontSize: 12 }}>
           {list.isLoading ? "Yükleniyor..." :
             "Aksiyonlu öneri yok. Sistem yeterli sample biriktirdiğinde optimal TP/SL'leri burada gösterir."}
         </div>
@@ -449,9 +449,9 @@ function TpSlRecCard({ rec, onApply, onReject, isWorking }: {
   const [expanded, setExpanded] = useState(false);
   const sevColor: Record<string, string> = {
     critical: "#EF4444", high: "#F97316", medium: "#EAB308",
-    low: "#22C55E", none: "#7D8594",
+    low: "#22C55E", none: "#8B93A3",
   };
-  const accent = sevColor[rec.severity] ?? "#7D8594";
+  const accent = sevColor[rec.severity] ?? "#8B93A3";
   const tpChange = rec.recommended_tp_pips - (rec.current_tp_pips ?? 0);
   const slChange = rec.recommended_sl_pips - (rec.current_sl_pips ?? 0);
   const pnlDelta = rec.expected_pnl_delta_pips ?? 0;
@@ -476,9 +476,9 @@ function TpSlRecCard({ rec, onApply, onReject, isWorking }: {
           {rec.severity}
         </span>
         <span style={{ color: "#E9ECF2", fontWeight: 500 }}>
-          {rec.symbol} {dirIcon} <span style={{ color: "#7D8594" }}>{rec.direction ?? "BOTH"}</span>
+          {rec.symbol} {dirIcon} <span style={{ color: "#8B93A3" }}>{rec.direction ?? "BOTH"}</span>
         </span>
-        <span style={{ fontFamily: "monospace", color: "#A6AEBB" }}>
+        <span style={{ fontFamily: "monospace", color: "#B0B8C5" }}>
           TP: <span style={{ color: "#FCA5A5" }}>{rec.current_tp_pips ?? "—"}</span> →{" "}
           <span style={{ color: "#86EFAC" }}>{rec.recommended_tp_pips}</span>
           {tpChange !== 0 && (
@@ -487,7 +487,7 @@ function TpSlRecCard({ rec, onApply, onReject, isWorking }: {
             </span>
           )}
         </span>
-        <span style={{ fontFamily: "monospace", color: "#A6AEBB" }}>
+        <span style={{ fontFamily: "monospace", color: "#B0B8C5" }}>
           SL: <span style={{ color: "#FCA5A5" }}>{rec.current_sl_pips ?? "—"}</span> →{" "}
           <span style={{ color: "#86EFAC" }}>{rec.recommended_sl_pips}</span>
           {slChange !== 0 && (
@@ -499,7 +499,7 @@ function TpSlRecCard({ rec, onApply, onReject, isWorking }: {
         <span style={{ color: pnlDelta > 0 ? "#86EFAC" : "#FCA5A5", fontWeight: 600 }}>
           {pnlDelta > 0 ? "+" : ""}{pnlDelta.toFixed(0)} pips
         </span>
-        <span style={{ color: "#7D8594", fontSize: 10 }}>n={rec.sample_size}</span>
+        <span style={{ color: "#8B93A3", fontSize: 10 }}>n={rec.sample_size}</span>
       </div>
 
       {expanded && (
@@ -515,7 +515,7 @@ function TpSlRecCard({ rec, onApply, onReject, isWorking }: {
           </div>
           {rec.per_tp_level_simulated && rec.per_tp_level_simulated.length > 0 && (
             <>
-              <div style={{ fontSize: 10, color: "#7D8594", textTransform: "uppercase",
+              <div style={{ fontSize: 10, color: "#8B93A3", textTransform: "uppercase",
                             marginBottom: 4, marginTop: 8 }}>
                 🪜 Mevcut TP Ladder — Her seviye için simülasyon
               </div>
@@ -526,7 +526,7 @@ function TpSlRecCard({ rec, onApply, onReject, isWorking }: {
                     fontFamily: "monospace", fontSize: 11, color: "#D1D5DB",
                   }}>
                     <span>
-                      <span style={{ color: "#A6AEBB" }}>{lvl.name}</span>
+                      <span style={{ color: "#B0B8C5" }}>{lvl.name}</span>
                       {" "}TP={lvl.tp_pips} SL={lvl.sl_pips}
                     </span>
                     <span>
@@ -534,7 +534,7 @@ function TpSlRecCard({ rec, onApply, onReject, isWorking }: {
                       {" / "}
                       <span style={{ color: "#FCA5A5" }}>{lvl.losses}L</span>
                       {" / "}
-                      <span style={{ color: "#A6AEBB" }}>{lvl.timeouts}T</span>
+                      <span style={{ color: "#B0B8C5" }}>{lvl.timeouts}T</span>
                       {" · "}WR {lvl.win_rate ?? "—"}%
                       {" · net "}
                       <span style={{ color: lvl.net_pnl > 0 ? "#86EFAC" : "#FCA5A5", fontWeight: 600 }}>
@@ -548,11 +548,11 @@ function TpSlRecCard({ rec, onApply, onReject, isWorking }: {
           )}
           {rec.grid_top5 && rec.grid_top5.length > 0 && (
             <>
-              <div style={{ fontSize: 10, color: "#7D8594", textTransform: "uppercase",
+              <div style={{ fontSize: 10, color: "#8B93A3", textTransform: "uppercase",
                             marginBottom: 4, marginTop: 8 }}>
                 🏆 Grid Search Top 5
                 {rec.grid_dim && (
-                  <span style={{ marginLeft: 6, textTransform: "none", color: "#4B5563", fontWeight: 400 }}>
+                  <span style={{ marginLeft: 6, textTransform: "none", color: "#8B93A3", fontWeight: 400 }}>
                     ({rec.grid_dim.tp_candidates}×{rec.grid_dim.sl_candidates} grid;
                     {" "}TP {rec.grid_dim.tp_range?.[0]}–{rec.grid_dim.tp_range?.[1]},
                     {" "}SL {rec.grid_dim.sl_range?.[0]}–{rec.grid_dim.sl_range?.[1]})
@@ -564,7 +564,7 @@ function TpSlRecCard({ rec, onApply, onReject, isWorking }: {
                   <div key={i} style={{
                     display: "flex", justifyContent: "space-between", padding: "3px 0",
                     fontFamily: "monospace", fontSize: 11,
-                    color: i === 0 ? "#86EFAC" : "#A6AEBB",
+                    color: i === 0 ? "#86EFAC" : "#B0B8C5",
                   }}>
                     <span>#{i + 1} TP={g.tp} SL={g.sl} R/R={g.rr_ratio ?? "—"}</span>
                     <span>net={g.net_pnl > 0 ? "+" : ""}{g.net_pnl} pips · WR {g.win_rate ?? "—"}%</span>
@@ -602,8 +602,8 @@ function TpSlRecCard({ rec, onApply, onReject, isWorking }: {
           )}
           {rec.status !== "pending" && (
             <div style={{ marginTop: 10, paddingTop: 10, borderTop: "1px solid #262B35",
-                          fontSize: 11, color: "#7D8594" }}>
-              Status: <b style={{ color: "#A6AEBB" }}>{rec.status}</b>
+                          fontSize: 11, color: "#8B93A3" }}>
+              Status: <b style={{ color: "#B0B8C5" }}>{rec.status}</b>
               {rec.applied_at && ` · Uygulandı: ${new Date(rec.applied_at).toLocaleString("tr-TR")}`}
               {rec.reviewed_at && ` · İnceleme: ${new Date(rec.reviewed_at).toLocaleString("tr-TR")}`}
             </div>
@@ -621,12 +621,12 @@ function DistBlock({ title, stats, positive }: {
   const keys = ["p25", "p50", "p70", "p80", "p90", "p95"];
   return (
     <div style={{ background: "#0E1015", padding: 8, borderRadius: 4 }}>
-      <div style={{ fontSize: 10, color: "#7D8594", textTransform: "uppercase", marginBottom: 4 }}>
+      <div style={{ fontSize: 10, color: "#8B93A3", textTransform: "uppercase", marginBottom: 4 }}>
         {title}
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 4, fontSize: 11 }}>
         {keys.map(k => (
-          <div key={k} style={{ color: "#A6AEBB" }}>
+          <div key={k} style={{ color: "#B0B8C5" }}>
             {k}: <span style={{ color, fontFamily: "monospace" }}>
               {stats?.[k] != null ? stats[k].toFixed(0) : "—"}
             </span>
@@ -646,7 +646,7 @@ function PatternMiningStatusBadge({
   const generatedAt = latest?.generated_at || status.local_generated_at;
   const rulesCount = latest?.rules_count ?? status.local_rules_count ?? 0;
   let ageText = "henüz koşmadı";
-  let ageColor = "#A6AEBB";
+  let ageColor = "#B0B8C5";
   if (generatedAt) {
     const ageHours = (Date.now() - new Date(generatedAt).getTime()) / (1000 * 60 * 60);
     if (ageHours < 24) {
@@ -671,14 +671,14 @@ function PatternMiningStatusBadge({
     }}>
       <div style={{ display: "flex", alignItems: "center", gap: 14, flex: 1 }}>
         <div>
-          <div style={{ fontSize: 11, color: "#7D8594", textTransform: "uppercase",
+          <div style={{ fontSize: 11, color: "#8B93A3", textTransform: "uppercase",
                         letterSpacing: 0.5 }}>
             🔄 Self-Feeding Pattern Mining
           </div>
           <div style={{ fontSize: 13, color: "#E9ECF2", marginTop: 2 }}>
             <b>{rulesCount}</b> kural aktif · <span style={{ color: ageColor }}>{ageText}</span>
             {latest?.triggered_by && (
-              <span style={{ color: "#7D8594", fontSize: 11, marginLeft: 8 }}>
+              <span style={{ color: "#8B93A3", fontSize: 11, marginLeft: 8 }}>
                 ({latest.triggered_by === "cron" ? "haftalık otomatik" : "manuel"})
               </span>
             )}
@@ -692,7 +692,7 @@ function PatternMiningStatusBadge({
                 title={`${new Date(r.generated_at).toLocaleString("tr-TR")} · ${r.rules_count} rules · ${r.triggered_by}`}
                 style={{
                   width: 24, height: 4, borderRadius: 2,
-                  background: r.triggered_by === "cron" ? "#22C55E" : "#5E96FF",
+                  background: r.triggered_by === "cron" ? "#22C55E" : "#6EA0FF",
                   opacity: 0.7,
                 }}
               />
@@ -704,7 +704,7 @@ function PatternMiningStatusBadge({
         onClick={onTrigger}
         disabled={triggering}
         style={{
-          background: "#5E96FF", color: "#fff", border: "none", padding: "6px 12px",
+          background: "rgb(var(--fx-action))", color: "#fff", border: "none", padding: "6px 12px",
           borderRadius: 6, cursor: "pointer", fontWeight: 500, fontSize: 11,
           opacity: triggering ? 0.5 : 1,
         }}
@@ -758,7 +758,7 @@ function ProposalCard({
         </div>
         <div style={{ flex: 1 }}>
           <div style={{ fontSize: 14, fontWeight: 600, color: "#E9ECF2" }}>
-            {p.symbol} · <span style={{ color: "#A6AEBB" }}>{p.model_type}</span>
+            {p.symbol} · <span style={{ color: "#B0B8C5" }}>{p.model_type}</span>
             {p.status !== "pending" && (
               <span style={{
                 marginLeft: 10, fontSize: 10, padding: "2px 6px", borderRadius: 3,
@@ -769,11 +769,11 @@ function ProposalCard({
               </span>
             )}
           </div>
-          <div style={{ fontSize: 12, color: "#A6AEBB", marginTop: 2 }}>
+          <div style={{ fontSize: 12, color: "#B0B8C5", marginTop: 2 }}>
             {p.root_cause?.slice(0, 140)}{p.root_cause && p.root_cause.length > 140 ? "..." : ""}
           </div>
         </div>
-        <div style={{ fontSize: 11, color: "#7D8594" }}>
+        <div style={{ fontSize: 11, color: "#8B93A3" }}>
           {new Date(p.created_at).toLocaleString("tr-TR", { dateStyle: "short", timeStyle: "short" })}
         </div>
       </div>
@@ -837,7 +837,7 @@ function ProposalCard({
                   <span style={{ fontSize: 12, fontWeight: 600, color: "#E9ECF2" }}>
                     {i + 1}. {fix.description}
                   </span>
-                  <span style={{ fontSize: 10, color: "#A6AEBB", textTransform: "uppercase" }}>
+                  <span style={{ fontSize: 10, color: "#B0B8C5", textTransform: "uppercase" }}>
                     {fix.type} · risk: {fix.risk}
                   </span>
                 </div>
@@ -848,7 +848,7 @@ function ProposalCard({
                   }}>{fix.implementation_hint}</pre>
                 )}
                 {fix.estimated_impact && (
-                  <div style={{ fontSize: 11, color: "#A6AEBB", fontStyle: "italic" }}>
+                  <div style={{ fontSize: 11, color: "#B0B8C5", fontStyle: "italic" }}>
                     Tahmini etki: {fix.estimated_impact}
                   </div>
                 )}
@@ -860,7 +860,7 @@ function ProposalCard({
           {p.alternative_explanations?.length > 0 && (
             <>
               <SectionHeader>Alternatif Açıklamalar</SectionHeader>
-              <ul style={{ fontSize: 12, color: "#A6AEBB", paddingLeft: 20, margin: "8px 0 16px 0" }}>
+              <ul style={{ fontSize: 12, color: "#B0B8C5", paddingLeft: 20, margin: "8px 0 16px 0" }}>
                 {p.alternative_explanations.map((alt, i) => <li key={i}>{alt}</li>)}
               </ul>
             </>
@@ -895,7 +895,7 @@ function ProposalCard({
               </button>
               {p.pr_url && (
                 <a href={p.pr_url} target="_blank" rel="noreferrer" style={{
-                  marginLeft: "auto", color: "#5E96FF", fontSize: 13, alignSelf: "center",
+                  marginLeft: "auto", color: "#6EA0FF", fontSize: 13, alignSelf: "center",
                 }}>
                   Issue → ↗
                 </a>
@@ -903,12 +903,12 @@ function ProposalCard({
             </div>
           )}
           {p.status !== "pending" && (
-            <div style={{ paddingTop: 12, borderTop: "1px solid #262B35", fontSize: 12, color: "#A6AEBB" }}>
+            <div style={{ paddingTop: 12, borderTop: "1px solid #262B35", fontSize: 12, color: "#B0B8C5" }}>
               {p.reviewed_by && <>İnceleyen: <b>{p.reviewed_by}</b> · </>}
               {p.reviewed_at && <>Tarih: {new Date(p.reviewed_at).toLocaleString("tr-TR")}</>}
               {p.pr_url && (
                 <a href={p.pr_url} target="_blank" rel="noreferrer" style={{
-                  marginLeft: 12, color: "#5E96FF",
+                  marginLeft: 12, color: "#6EA0FF",
                 }}>
                   GitHub'da görüntüle ↗
                 </a>
@@ -938,7 +938,7 @@ function SimulationBlock({ proposal: p }: { proposal: Proposal }) {
         margin: "16px 0", padding: 12, background: "#15181E", borderRadius: 8,
         border: "1px dashed #30353F", display: "flex", alignItems: "center", justifyContent: "space-between",
       }}>
-        <div style={{ fontSize: 12, color: "#A6AEBB" }}>
+        <div style={{ fontSize: 12, color: "#B0B8C5" }}>
           📊 Simülasyon henüz çalıştırılmadı.
         </div>
         <button
@@ -990,7 +990,7 @@ function SimulationBlock({ proposal: p }: { proposal: Proposal }) {
   const accent =
     verdict === "unanimously_better" ? "#22C55E"
     : verdict === "unanimously_worse" ? "#EF4444"
-    : verdict === "insignificant" ? "#7D8594"
+    : verdict === "insignificant" ? "#8B93A3"
     : (dWin ?? 0) > 0 ? "#22C55E"
     : (dWin ?? 0) < 0 ? "#EF4444"
     : "#F97316";
@@ -1004,14 +1004,14 @@ function SimulationBlock({ proposal: p }: { proposal: Proposal }) {
       borderRadius: 8, borderLeft: `3px solid ${accent}`,
     }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
-        <span style={{ fontSize: 11, color: "#A6AEBB", textTransform: "uppercase", letterSpacing: 0.5 }}>
+        <span style={{ fontSize: 11, color: "#B0B8C5", textTransform: "uppercase", letterSpacing: 0.5 }}>
           📊 Counterfactual Simülasyon (Son {sim.window_days}g)
         </span>
         <button
           onClick={() => reSimMut.mutate()}
           disabled={reSimMut.isPending}
           style={{
-            background: "transparent", color: "#A6AEBB", border: "1px solid #30353F",
+            background: "transparent", color: "#B0B8C5", border: "1px solid #30353F",
             padding: "3px 10px", borderRadius: 4, fontSize: 10, cursor: "pointer",
           }}
         >
@@ -1046,52 +1046,52 @@ function SimulationBlock({ proposal: p }: { proposal: Proposal }) {
       )}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 12, fontSize: 12 }}>
         <div>
-          <div style={{ fontSize: 10, color: "#7D8594", textTransform: "uppercase" }}>Win-Rate Δ</div>
+          <div style={{ fontSize: 10, color: "#8B93A3", textTransform: "uppercase" }}>Win-Rate Δ</div>
           <div style={{ fontSize: 16, fontWeight: 700, color: winColor }}>
             {dWin == null ? "—" : `${dWin > 0 ? "+" : ""}${dWin.toFixed(2)}pp`}
           </div>
-          <div style={{ fontSize: 10, color: "#7D8594" }}>
+          <div style={{ fontSize: 10, color: "#8B93A3" }}>
             {sim.original.win_rate ?? "—"}% → {sim.simulated.win_rate ?? "—"}%
           </div>
           {ciLow != null && ciHigh != null && (
-            <div style={{ fontSize: 9, color: "#7D8594", marginTop: 2 }}>
+            <div style={{ fontSize: 9, color: "#8B93A3", marginTop: 2 }}>
               CI95: [{ciLow.toFixed(1)}, {ciHigh.toFixed(1)}]%
             </div>
           )}
         </div>
         <div>
-          <div style={{ fontSize: 10, color: "#7D8594", textTransform: "uppercase" }}>P/L Δ</div>
+          <div style={{ fontSize: 10, color: "#8B93A3", textTransform: "uppercase" }}>P/L Δ</div>
           <div style={{ fontSize: 16, fontWeight: 700, color: pnlColor }}>
             {dPnl > 0 ? "+" : ""}{dPnl.toFixed(1)}
           </div>
-          <div style={{ fontSize: 10, color: "#7D8594" }}>
+          <div style={{ fontSize: 10, color: "#8B93A3" }}>
             pips: {sim.original.total_pnl_pips ?? 0} → {sim.simulated.total_pnl_pips ?? 0}
           </div>
         </div>
         <div>
-          <div style={{ fontSize: 10, color: "#7D8594", textTransform: "uppercase" }}>Max DD Δ</div>
+          <div style={{ fontSize: 10, color: "#8B93A3", textTransform: "uppercase" }}>Max DD Δ</div>
           <div style={{ fontSize: 16, fontWeight: 700, color: ddColor }}>
             {dDrawdown > 0 ? "+" : ""}{dDrawdown.toFixed(1)}
           </div>
-          <div style={{ fontSize: 10, color: "#7D8594" }}>
+          <div style={{ fontSize: 10, color: "#8B93A3" }}>
             pips: {sim.original.max_drawdown_pips ?? 0} → {sim.simulated.max_drawdown_pips ?? 0}
           </div>
         </div>
         <div>
-          <div style={{ fontSize: 10, color: "#7D8594", textTransform: "uppercase" }}>Blocked</div>
+          <div style={{ fontSize: 10, color: "#8B93A3", textTransform: "uppercase" }}>Blocked</div>
           <div style={{ fontSize: 16, fontWeight: 700, color: "#E9ECF2" }}>{blocked}</div>
-          <div style={{ fontSize: 10, color: "#7D8594" }}>
+          <div style={{ fontSize: 10, color: "#8B93A3" }}>
             <span style={{ color: "#86EFAC" }}>{blockedLoss} fail</span>
             {" · "}
             <span style={{ color: "#FCA5A5" }}>{blockedWin} win</span>
           </div>
         </div>
         <div>
-          <div style={{ fontSize: 10, color: "#7D8594", textTransform: "uppercase" }}>Sample</div>
+          <div style={{ fontSize: 10, color: "#8B93A3", textTransform: "uppercase" }}>Sample</div>
           <div style={{ fontSize: 16, fontWeight: 700, color: "#E9ECF2" }}>
             {sim.original.n_signals ?? 0}
           </div>
-          <div style={{ fontSize: 10, color: "#7D8594" }}>
+          <div style={{ fontSize: 10, color: "#8B93A3" }}>
             {dPF != null ? `PF Δ ${dPF > 0 ? "+" : ""}${dPF.toFixed(2)}` : "signals replayed"}
           </div>
         </div>
@@ -1102,7 +1102,7 @@ function SimulationBlock({ proposal: p }: { proposal: Proposal }) {
       )}
 
       {sim.fixes_skipped?.length > 0 && (
-        <div style={{ marginTop: 10, fontSize: 11, color: "#A6AEBB" }}>
+        <div style={{ marginTop: 10, fontSize: 11, color: "#B0B8C5" }}>
           {sim.fixes_skipped.length} fix simülasyon dışı (manuel inceleme gerekli):
           {" "}{sim.fixes_skipped.map(f => f.type).join(", ")}
         </div>
@@ -1123,9 +1123,9 @@ function SelectivityBlock({ sel }: { sel: any }) {
              explainer: "Filtre çoğunlukla gerçek fail'leri yakalıyor — kazançları öldürmüyor." },
     acceptable: { color: "#EAB308", emoji: "🟡", text: "KABUL EDİLEBİLİR",
                   explainer: "Filtre çoğu fail'i yakalıyor ama bazı kazançları da bloklayabilir." },
-    noisy: { color: "#EF4444", emoji: "❌", text: "KİRLİ FİLTRE",
+    noisy: { color: "#FF6B7A", emoji: "❌", text: "KİRLİ FİLTRE",
              explainer: "Filtre kazançları aşırı bloklarken yeterli fail'i yakalamıyor — kullanma." },
-    no_blocks: { color: "#7D8594", emoji: "⚪", text: "BLOCK YOK",
+    no_blocks: { color: "#8B93A3", emoji: "⚪", text: "BLOCK YOK",
                  explainer: "Filtre hiçbir sinyali etkilemiyor — geçerli koşul tetiklenmedi." },
   };
   const m = meta[label as string] ?? meta.no_blocks;
@@ -1137,7 +1137,7 @@ function SelectivityBlock({ sel }: { sel: any }) {
     }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center",
                     marginBottom: 6 }}>
-        <span style={{ fontSize: 11, color: "#A6AEBB", textTransform: "uppercase",
+        <span style={{ fontSize: 11, color: "#B0B8C5", textTransform: "uppercase",
                        letterSpacing: 0.5 }}>
           🎯 Filter Selectivity (Kazançları Öldürüyor mu?)
         </span>
@@ -1150,23 +1150,23 @@ function SelectivityBlock({ sel }: { sel: any }) {
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 12 }}>
         <div>
-          <div style={{ fontSize: 10, color: "#7D8594", textTransform: "uppercase" }}>Precision</div>
+          <div style={{ fontSize: 10, color: "#8B93A3", textTransform: "uppercase" }}>Precision</div>
           <div style={{ fontSize: 16, fontWeight: 700, color: m.color }}>
             {pct != null ? `${pct.toFixed(1)}%` : "—"}
           </div>
-          <div style={{ fontSize: 10, color: "#7D8594" }}>
+          <div style={{ fontSize: 10, color: "#8B93A3" }}>
             {lossN}/{totalBlocked} blocked were fails
           </div>
         </div>
         <div>
-          <div style={{ fontSize: 10, color: "#7D8594", textTransform: "uppercase" }}>Önlenen Fail</div>
+          <div style={{ fontSize: 10, color: "#8B93A3", textTransform: "uppercase" }}>Önlenen Fail</div>
           <div style={{ fontSize: 16, fontWeight: 700, color: "#86EFAC" }}>{lossN}</div>
-          <div style={{ fontSize: 10, color: "#7D8594" }}>true positives</div>
+          <div style={{ fontSize: 10, color: "#8B93A3" }}>true positives</div>
         </div>
         <div>
-          <div style={{ fontSize: 10, color: "#7D8594", textTransform: "uppercase" }}>Kaybedilen Win</div>
+          <div style={{ fontSize: 10, color: "#8B93A3", textTransform: "uppercase" }}>Kaybedilen Win</div>
           <div style={{ fontSize: 16, fontWeight: 700, color: "#FCA5A5" }}>{winN}</div>
-          <div style={{ fontSize: 10, color: "#7D8594" }}>false positives — collateral</div>
+          <div style={{ fontSize: 10, color: "#8B93A3" }}>false positives — collateral</div>
         </div>
       </div>
       <div style={{ marginTop: 8, fontSize: 11, color: "#D1D5DB", fontStyle: "italic" }}>
@@ -1193,7 +1193,7 @@ function DiscriminatorBlock({ proposalId }: { proposalId: string }) {
     }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <div>
-          <div style={{ fontSize: 11, color: "#A6AEBB", textTransform: "uppercase",
+          <div style={{ fontSize: 11, color: "#B0B8C5", textTransform: "uppercase",
                         letterSpacing: 0.5 }}>
             🔬 Discriminator Deep-Dive
           </div>
@@ -1245,20 +1245,20 @@ function DiscriminatorResult({ result }: { result: DiscriminatorAnalysis }) {
   return (
     <div style={{ marginTop: 12 }}>
       {orig && (
-        <div style={{ fontSize: 11, color: "#A6AEBB", marginBottom: 10 }}>
+        <div style={{ fontSize: 11, color: "#B0B8C5", marginBottom: 10 }}>
           Bloklanan toplam: <b>{orig.n_blocked}</b> · Fails: <b style={{ color: "#86EFAC" }}>{orig.n_fails_blocked}</b>
           {" · "}Wins kaybı: <b style={{ color: "#FCA5A5" }}>{orig.n_wins_blocked}</b>
           {" · "}Precision: <b>{orig.precision_pct}%</b>
         </div>
       )}
 
-      <div style={{ fontSize: 10, color: "#7D8594", textTransform: "uppercase",
+      <div style={{ fontSize: 10, color: "#8B93A3", textTransform: "uppercase",
                     letterSpacing: 0.5, marginBottom: 6 }}>
         🏆 En Güçlü Ayırıcı Feature'lar (top {top.length})
       </div>
       <table style={{ width: "100%", fontSize: 11, borderCollapse: "collapse" }}>
         <thead>
-          <tr style={{ color: "#7D8594", fontSize: 10, textTransform: "uppercase",
+          <tr style={{ color: "#8B93A3", fontSize: 10, textTransform: "uppercase",
                        textAlign: "left", borderBottom: "1px solid #262B35" }}>
             <th style={{ padding: "6px 4px" }}>Feature</th>
             <th style={{ padding: "6px 4px" }}>Win Ort.</th>
@@ -1270,7 +1270,7 @@ function DiscriminatorResult({ result }: { result: DiscriminatorAnalysis }) {
         <tbody>
           {top.map((d, i) => {
             const sepColor = Math.abs(d.separation) >= 0.3 ? "#22C55E"
-                           : Math.abs(d.separation) >= 0.15 ? "#EAB308" : "#A6AEBB";
+                           : Math.abs(d.separation) >= 0.15 ? "#EAB308" : "#B0B8C5";
             return (
               <tr key={i} style={{ borderBottom: "1px solid #15181E",
                                     background: i === 0 ? "#A855F710" : "transparent" }}>
@@ -1288,9 +1288,9 @@ function DiscriminatorResult({ result }: { result: DiscriminatorAnalysis }) {
                     ? `${d.direction === "above" ? ">" : "<"} ${d.threshold?.toFixed(2)}`
                     : `= ${d.category}`}
                   {" "}
-                  <span style={{ color: "#7D8594" }}>(Δ {(d.separation * 100).toFixed(1)}%)</span>
+                  <span style={{ color: "#8B93A3" }}>(Δ {(d.separation * 100).toFixed(1)}%)</span>
                 </td>
-                <td style={{ padding: "6px 4px", textAlign: "right", color: "#A6AEBB" }}>
+                <td style={{ padding: "6px 4px", textAlign: "right", color: "#B0B8C5" }}>
                   <span style={{ color: "#86EFAC" }}>+{d.wins_in_rescue}w</span>
                   {" / "}
                   <span style={{ color: "#FCA5A5" }}>+{d.fails_re_allowed}f</span>
@@ -1324,7 +1324,7 @@ function DiscriminatorResult({ result }: { result: DiscriminatorAnalysis }) {
             <Stat label="Yeni Precision" value={`${refine.expected.new_precision_pct ?? "—"}%`} color="#E9ECF2" />
             <Stat label="Fail Block Kaybı" value={`${refine.expected.fail_block_efficacy_loss_pct}%`} color="#FDE68A" />
           </div>
-          <div style={{ marginTop: 10, fontSize: 10, color: "#7D8594", fontStyle: "italic" }}>
+          <div style={{ marginTop: 10, fontSize: 10, color: "#8B93A3", fontStyle: "italic" }}>
             Bu refinement'i implement etmek için yeni proposal_simulator kuralı yaz veya
             mevcut PR'a `extra_predicate`'i ekle.
           </div>
@@ -1347,10 +1347,10 @@ function RobustnessBlock({ robustness, sim }: { robustness: any; sim: SimulatedM
     robust: { label: "ROBUST", color: "#22C55E", emoji: "✅" },
     marginally_overfit: { label: "MARGINALLY OVERFIT", color: "#F59E0B", emoji: "⚠️" },
     overfit: { label: "OVERFIT", color: "#F97316", emoji: "🟠" },
-    highly_overfit: { label: "HIGHLY OVERFIT", color: "#EF4444", emoji: "🔴" },
-    broken: { label: "BROKEN IN-SAMPLE", color: "#EF4444", emoji: "❌" },
-    insufficient_data: { label: "INSUFFICIENT DATA", color: "#7D8594", emoji: "❓" },
-    insignificant_in_sample: { label: "EFFECT TOO SMALL", color: "#7D8594", emoji: "⚪" },
+    highly_overfit: { label: "HIGHLY OVERFIT", color: "#FF6B7A", emoji: "🔴" },
+    broken: { label: "BROKEN IN-SAMPLE", color: "#FF6B7A", emoji: "❌" },
+    insufficient_data: { label: "INSUFFICIENT DATA", color: "#8B93A3", emoji: "❓" },
+    insignificant_in_sample: { label: "EFFECT TOO SMALL", color: "#8B93A3", emoji: "⚪" },
   };
   const meta = statusMeta[status] ?? statusMeta.insufficient_data;
 
@@ -1360,7 +1360,7 @@ function RobustnessBlock({ robustness, sim }: { robustness: any; sim: SimulatedM
       borderLeft: `3px solid ${meta.color}`,
     }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
-        <span style={{ fontSize: 11, color: "#A6AEBB", textTransform: "uppercase", letterSpacing: 0.5 }}>
+        <span style={{ fontSize: 11, color: "#B0B8C5", textTransform: "uppercase", letterSpacing: 0.5 }}>
           🔬 Walk-Forward Overfitting Check
         </span>
         <span style={{
@@ -1372,29 +1372,29 @@ function RobustnessBlock({ robustness, sim }: { robustness: any; sim: SimulatedM
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 12, fontSize: 12 }}>
         <div>
-          <div style={{ fontSize: 10, color: "#7D8594", textTransform: "uppercase" }}>
+          <div style={{ fontSize: 10, color: "#8B93A3", textTransform: "uppercase" }}>
             In-Sample (DeepSeek'in gördüğü {sim.deltas.training_window_days ?? 7} gün)
           </div>
           <div style={{ fontSize: 14, fontWeight: 600, color: "#FCA5A5" }}>
             {inDelta == null ? "—" : `${inDelta > 0 ? "+" : ""}${inDelta.toFixed(2)}pp`}
           </div>
-          <div style={{ fontSize: 10, color: "#7D8594" }}>{inN} signal</div>
+          <div style={{ fontSize: 10, color: "#8B93A3" }}>{inN} signal</div>
         </div>
         <div>
-          <div style={{ fontSize: 10, color: "#7D8594", textTransform: "uppercase" }}>
+          <div style={{ fontSize: 10, color: "#8B93A3", textTransform: "uppercase" }}>
             Out-of-Sample (DeepSeek'in görmediği {sim.window_days - (sim.deltas.training_window_days ?? 7)} gün)
           </div>
           <div style={{ fontSize: 14, fontWeight: 600, color: "#86EFAC" }}>
             {oosDelta == null ? "—" : `${oosDelta > 0 ? "+" : ""}${oosDelta.toFixed(2)}pp`}
           </div>
-          <div style={{ fontSize: 10, color: "#7D8594" }}>{oosN} signal</div>
+          <div style={{ fontSize: 10, color: "#8B93A3" }}>{oosN} signal</div>
         </div>
         <div>
-          <div style={{ fontSize: 10, color: "#7D8594", textTransform: "uppercase" }}>Robustness Ratio</div>
+          <div style={{ fontSize: 10, color: "#8B93A3", textTransform: "uppercase" }}>Robustness Ratio</div>
           <div style={{ fontSize: 14, fontWeight: 600, color: meta.color }}>
             {ratio == null ? "—" : ratio.toFixed(2)}
           </div>
-          <div style={{ fontSize: 10, color: "#7D8594" }}>OOS / In-Sample</div>
+          <div style={{ fontSize: 10, color: "#8B93A3" }}>OOS / In-Sample</div>
         </div>
       </div>
       {robustness.interpretation && (
@@ -1409,7 +1409,7 @@ function RobustnessBlock({ robustness, sim }: { robustness: any; sim: SimulatedM
 function Stat({ label, value, color = "#E9ECF2" }: { label: string; value: string; color?: string }) {
   return (
     <div>
-      <div style={{ fontSize: 10, color: "#7D8594", textTransform: "uppercase", letterSpacing: 0.5 }}>{label}</div>
+      <div style={{ fontSize: 10, color: "#8B93A3", textTransform: "uppercase", letterSpacing: 0.5 }}>{label}</div>
       <div style={{ fontSize: 16, fontWeight: 600, color }}>{value}</div>
     </div>
   );
@@ -1418,7 +1418,7 @@ function Stat({ label, value, color = "#E9ECF2" }: { label: string; value: strin
 function SectionHeader({ children }: { children: React.ReactNode }) {
   return (
     <div style={{
-      fontSize: 11, color: "#A6AEBB", textTransform: "uppercase", letterSpacing: 0.5,
+      fontSize: 11, color: "#B0B8C5", textTransform: "uppercase", letterSpacing: 0.5,
       fontWeight: 600, marginTop: 8,
     }}>{children}</div>
   );

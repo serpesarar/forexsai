@@ -21,7 +21,7 @@ const SYMBOL_COLORS: Record<string, string> = {
 };
 
 function wrColor(wr: number | null): string {
-  if (wr == null) return "text-white/55";
+  if (wr == null) return "text-ink-3";
   if (wr >= 60) return "text-green-400";
   if (wr >= 50) return "text-yellow-400";
   return "text-red-400";
@@ -78,7 +78,7 @@ export default function ReplayCorrectionPanel() {
   if (report.isLoading) {
     return (
       <div className="rounded-xl border border-white/5 bg-white/[0.02] p-5 min-h-[200px] flex items-center justify-center">
-        <span className="text-sm text-white/45">Replay raporu yükleniyor…</span>
+        <span className="text-sm text-ink-3">Replay raporu yükleniyor…</span>
       </div>
     );
   }
@@ -96,7 +96,7 @@ export default function ReplayCorrectionPanel() {
   if (!scopes.length) {
     return (
       <div className="rounded-xl border border-white/5 bg-white/[0.02] p-5">
-        <div className="text-sm text-white/55">
+        <div className="text-sm text-ink-3">
           Henüz replay düzeltmesi yok. <code className="text-amber-400">/api/replay/run</code> çalıştırılmalı.
         </div>
       </div>
@@ -133,14 +133,14 @@ export default function ReplayCorrectionPanel() {
                 {a.symbol}
               </div>
               <div className="mt-1.5 flex items-baseline gap-1.5">
-                <span className="text-[11px] text-white/55 line-through">{fmtPct(owr)}</span>
-                <span className="text-white/45">→</span>
+                <span className="text-[11px] text-ink-3 line-through">{fmtPct(owr)}</span>
+                <span className="text-ink-3">→</span>
                 <span className={`text-lg font-bold ${wrColor(cwr)}`}>{fmtPct(cwr)}</span>
               </div>
               <div className="mt-0.5 text-[10px] text-red-400/80">
                 {drop > 0 ? `−${drop.toFixed(1)} puan şişirme` : "doğru"}
               </div>
-              <div className="mt-1 text-[10px] text-white/55">
+              <div className="mt-1 text-[10px] text-ink-3">
                 {a.n.toLocaleString()} sinyal · {a.flipped.toLocaleString()} verdict değişti
               </div>
             </div>
@@ -150,7 +150,7 @@ export default function ReplayCorrectionPanel() {
 
       {/* Sort control */}
       <div className="flex items-center gap-2 text-[11px]">
-        <span className="text-white/45">Sırala:</span>
+        <span className="text-ink-3">Sırala:</span>
         {([
           ["impact", "Etki (pip)"],
           ["drop", "WR düşüşü"],
@@ -162,7 +162,7 @@ export default function ReplayCorrectionPanel() {
             className={`rounded px-2 py-0.5 transition-colors ${
               sortBy === k
                 ? "bg-cyan-500/20 text-cyan-300"
-                : "bg-white/[0.03] text-white/55 hover:text-white/60"
+                : "bg-white/[0.03] text-ink-3 hover:text-ink-2"
             }`}
           >
             {label}
@@ -174,7 +174,7 @@ export default function ReplayCorrectionPanel() {
       <div className="overflow-x-auto">
         <table className="w-full text-[11px]">
           <thead>
-            <tr className="text-left text-white/45 border-b border-white/5">
+            <tr className="text-left text-ink-3 border-b border-white/5">
               <th className="py-1.5 pr-2 font-medium">Sembol</th>
               <th className="py-1.5 px-2 font-medium">Model</th>
               <th className="py-1.5 px-2 font-medium">Yön</th>
@@ -192,20 +192,20 @@ export default function ReplayCorrectionPanel() {
                 <td className={`py-1.5 pr-2 font-medium ${SYMBOL_COLORS[s.symbol] ?? "text-white"}`}>
                   {s.symbol.replace(".INDX", "").replace(".FOREX", "")}
                 </td>
-                <td className="py-1.5 px-2 text-white/60">{s.model_type ?? "—"}</td>
+                <td className="py-1.5 px-2 text-ink-2">{s.model_type ?? "—"}</td>
                 <td className={`py-1.5 px-2 font-medium ${
                   s.direction === "BUY" ? "text-green-400/80" : "text-red-400/80"
                 }`}>
                   {s.direction ?? "—"}
                 </td>
-                <td className="py-1.5 px-2 text-right text-white/50">{s.n}</td>
-                <td className="py-1.5 px-2 text-right text-white/55 line-through">
+                <td className="py-1.5 px-2 text-right text-ink-3">{s.n}</td>
+                <td className="py-1.5 px-2 text-right text-ink-3 line-through">
                   {fmtPct(s.orig_win_rate)}
                 </td>
                 <td className={`py-1.5 px-2 text-right font-bold ${wrColor(s.corr_win_rate)}`}>
                   {fmtPct(s.corr_win_rate)}
                 </td>
-                <td className="py-1.5 px-2 text-right text-white/50">
+                <td className="py-1.5 px-2 text-right text-ink-3">
                   {s.flip_rate_pct.toFixed(0)}%
                 </td>
                 <td className={`py-1.5 pl-2 text-right font-medium ${
@@ -219,7 +219,7 @@ export default function ReplayCorrectionPanel() {
           </tbody>
         </table>
         {scopes.length > 40 && (
-          <div className="mt-2 text-[10px] text-white/45">
+          <div className="mt-2 text-[10px] text-ink-3">
             İlk 40 scope gösteriliyor ({scopes.length} toplam).
           </div>
         )}

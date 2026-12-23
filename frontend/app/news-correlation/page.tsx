@@ -28,6 +28,8 @@ import {
 } from "@/lib/chart/newsCorrelationTimeline";
 import { useNewsMarkers } from "@/hooks/useNewsMarkers";
 import Link from "next/link";
+import { fetchCoreQuotes, useTimeframeTrends } from "@/lib/api/market";
+import { fetchLiveCalendar, type CalendarEvent } from "@/lib/api/liveCalendar";
 import type { EnrichedNews } from "@/types/news-correlation";
 import NewsDetailModal from "@/components/NewsDetailModal";
 
@@ -142,7 +144,6 @@ const PAGE_T: Record<string, Record<string, string>> = {
     noNewsDetail: "Supabase enriched_news table may be empty or API is not responding",
     showAllNews: "Show all news",
     retryApi: "Retry API",
-    loadTestNews: "🧪 Load Test News",
     importance: "Importance",
     confidence: "Confidence",
     fallbackAnalysis: "Fallback Analysis",
@@ -225,8 +226,6 @@ const PAGE_T: Record<string, Record<string, string>> = {
     noNearbyCatalyst: "No nearby catalyst was matched to this candle.",
     noNewsFound: "No news found.",
     newsStatusChanged: "News feed status changed.",
-    loadTestNewsTitle: "Load test news data",
-    testLabel: "🧪 Test",
     refreshLabel: "Refresh",
     mon: "Mon",
     tue: "Tue",
@@ -281,7 +280,6 @@ const PAGE_T: Record<string, Record<string, string>> = {
     noNewsDetail: "Supabase enriched_news tablosu boş olabilir veya API yanıt vermiyor",
     showAllNews: "Tüm haberleri göster",
     retryApi: "API Tekrar Dene",
-    loadTestNews: "🧪 Test Haberleri Yükle",
     importance: "Önem",
     confidence: "Güven",
     fallbackAnalysis: "Yedek Analiz",
@@ -364,8 +362,6 @@ const PAGE_T: Record<string, Record<string, string>> = {
     noNearbyCatalyst: "Bu mum için yakın bir katalizör eşleşmedi.",
     noNewsFound: "Haber bulunamadı.",
     newsStatusChanged: "Haber akışı durumu değişti.",
-    loadTestNewsTitle: "Test haber verisini yükle",
-    testLabel: "🧪 Test",
     refreshLabel: "Yenile",
     mon: "Pzt",
     tue: "Sal",
@@ -864,10 +860,41 @@ const TIMEFRAME_TO_MINUTES: Record<string, number> = {
   "1d": 1440,
 };
 
+const BACKEND_SYMBOLS: Record<string, string> = { NDX: "NDX.INDX", DAX: "GDAXI.INDX", USOIL: "USOIL.FOREX" };
+const toBackendSymbol = (symbol: string) => BACKEND_SYMBOLS[symbol] ?? symbol;
+
+/** Yayımlanmış takvim olayı → bu sayfanın olay tipi. Yön ve senaryo üretilmez. */
+function toEconomicEvent(e: CalendarEvent): EconomicEvent {
+  return {
+    id: e.id, timestamp: e.timestamp, title: e.title, title_tr: e.title, currency: e.currency,
+    impact: e.impact as EconomicEvent["impact"],
+    forecast: e.forecast ?? undefined, previous: e.previous ?? undefined,
+    predicted_direction: "neutral", affected_symbols: e.affected_symbols,
+    impact_analysis: "", impact_analysis_tr: "", description: "", description_tr: "",
+    why_it_matters: "", why_it_matters_tr: "", typical_market_reaction: "", typical_market_reaction_tr: "",
+    is_upcoming: Date.parse(e.timestamp) > Date.now(),
+  };
+}
+
+/** PULSE 3 motorunun o zaman dilimi için ölçtüğü trend. */
+function TrendBadge({ label, tf, bias, locale }: { label: string; tf: string; bias: Record<string, string>; locale: string }) {
+  const trend = bias[tf];
+  const up = /up|bull/i.test(trend ?? "");
+  const down = /down|bear/i.test(trend ?? "");
+  const text = !trend ? localeCopy(locale, "No data", "Veri yok")
+    : up ? localeCopy(locale, "Up", "Yukarı") : down ? localeCopy(locale, "Down", "Aşağı") : localeCopy(locale, "Neutral", "Nötr");
+  return (
+    <div className="flex flex-col rounded-xl border border-white/[0.08] bg-panel px-4 py-3">
+      <span className="text-[11px] text-ink-3">{label} · {tf}</span>
+      <span className={cn("text-sm font-semibold", up ? "text-up" : down ? "text-down" : "text-ink-2")}>{text}</span>
+    </div>
+  );
+}
+
 function getSidebarItems(locale: string) {
   const t = getT(locale);
   return [
-    { icon: Bell, label: t.alerts, href: "/alerts", badge: 3 },
+    { icon: Bell, label: t.alerts, href: "/alerts", badge: null },
     { icon: Star, label: t.watchlist, href: "/watchlist", badge: null },
     { icon: Wallet, label: t.smartTrades, href: "/news-correlation", badge: null, active: true },
     { icon: Calendar, label: t.economicCalendar, href: "/calendar", badge: null },
@@ -1054,13 +1081,14 @@ const NEWS_FLOW_ENABLED = false;
 
 export default function NewsCorrelationDashboard({ embedded = false }: NewsCorrelationDashboardProps) {
   const [selectedSymbol, setSelectedSymbol] = useState("XAUUSD");
+  const { data: bias = {} } = useTimeframeTrends(toBackendSymbol(selectedSymbol));
   const [timeframe, setTimeframe] = useState("1h");
   const [chartData, setChartData] = useState<ChartCandle[]>([]);
   const [symbols, setSymbols] = useState<SymbolData[]>(INITIAL_SYMBOLS);
   const [news, setNews] = useState<EnrichedNews[]>([]);
   const [loading, setLoading] = useState(true);
   const [newsLoading, setNewsLoading] = useState(true);
-  const [newsStatus, setNewsStatus] = useState<"idle" | "api" | "empty" | "mock" | "error">("idle");
+  const [newsStatus, setNewsStatus] = useState<"idle" | "api" | "empty" | "error">("idle");
   const [newsStatusMessage, setNewsStatusMessage] = useState<string | null>(null);
   const [newsLastUpdatedAt, setNewsLastUpdatedAt] = useState<Date | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -1083,23 +1111,21 @@ export default function NewsCorrelationDashboard({ embedded = false }: NewsCorre
   const [loadingExplanation, setLoadingExplanation] = useState(false);
 
   // Calendar tab states
-  const [activeTab, setActiveTab] = useState<"news" | "economic" | "earnings">(NEWS_FLOW_ENABLED ? "news" : "economic");
+  const [activeTab, setActiveTab] = useState<"news" | "economic">(NEWS_FLOW_ENABLED ? "news" : "economic");
   const [economicEvents, setEconomicEvents] = useState<EconomicEvent[]>([]);
-  const [earningsEvents, setEarningsEvents] = useState<EarningsEvent[]>([]);
+
+  const [economicFailed, setEconomicFailed] = useState(false);
   const [economicLoading, setEconomicLoading] = useState(false);
-  const [earningsLoading, setEarningsLoading] = useState(false);
 
   // Selected event modals
   const [selectedEconomicEvent, setSelectedEconomicEvent] = useState<EconomicEvent | null>(null);
-  const [selectedEarningsEvent, setSelectedEarningsEvent] = useState<EarningsEvent | null>(null);
+
   const markerLookbackHours = getMarkerLookbackHours(timeframe);
   const markerLimit = timeframe === "1d" ? 120 : timeframe === "4h" ? 90 : timeframe === "1h" ? 72 : 60;
   const { markers: newsMarkers, error: newsMarkersError } = useNewsMarkers(selectedSymbol, markerLookbackHours, 5, markerLimit, NEWS_FLOW_ENABLED);
   const mappedChartMarkers = useMemo(() => buildMappedChartMarkers(newsMarkers, chartData), [newsMarkers, chartData]);
   const renderableChartMarkers = useMemo(() => buildRenderableChartMarkers(mappedChartMarkers), [mappedChartMarkers]);
   const [isEconomicModalOpen, setIsEconomicModalOpen] = useState(false);
-  const [isEarningsModalOpen, setIsEarningsModalOpen] = useState(false);
-  const [loadingEventDetail, setLoadingEventDetail] = useState(false);
 
   const chartContainerRef = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi | null>(null);
@@ -1113,8 +1139,7 @@ export default function NewsCorrelationDashboard({ embedded = false }: NewsCorre
   const currentLocaleRef = useRef(currentLocale);
   const chartRequestIdRef = useRef(0);
   const lastAutoFitKeyRef = useRef("");
-  const economicDetailLocaleRef = useRef<string | null>(null);
-  const earningsDetailLocaleRef = useRef<string | null>(null);
+
   const fetchAIExplanationRef = useRef<(candle: ChartCandle) => Promise<void> | void>(() => undefined);
 
   // Mount effect
@@ -1208,95 +1233,8 @@ export default function NewsCorrelationDashboard({ embedded = false }: NewsCorre
     }
   }, [selectedSymbol, timeframe]);
 
-  // Mock news for testing when API returns empty
-  const getMockNews = useCallback((): EnrichedNews[] => {
-    const now = new Date();
-    return [
-      {
-        id: "mock-1",
-        timestamp: new Date(now.getTime() - 30 * 60000).toISOString(),
-        source: "Reuters",
-        headline: "Gold prices surge as Fed signals potential rate cuts",
-        content: "Gold prices jumped 1.5% after Federal Reserve Chair Jerome Powell hinted at possible interest rate cuts in the coming months. The precious metal is trading at $2,450, approaching key resistance levels.",
-        category: "markets",
-        url: "#",
-        impacts: [
-          { symbol: "XAUUSD", direction: "bullish", score: 8, confidence: 0.85, reasoning: "Rate cuts typically weaken USD and boost gold", emoji: "🟡" },
-          { symbol: "DXY", direction: "bearish", score: 7, confidence: 0.80, reasoning: "Fed dovish stance weakens dollar", emoji: "💵" }
-        ],
-        sentiment: "risk_on",
-        volatilityExpectation: "high",
-        urgency: "high",
-        eventDuration: "short_term",
-        affectedCandles: [],
-        aiConfidence: 85,
-        analysisTimestamp: now.toISOString()
-      },
-      {
-        id: "mock-2",
-        timestamp: new Date(now.getTime() - 2 * 60 * 60000).toISOString(),
-        source: "Bloomberg",
-        headline: "Oil prices climb on Middle East tensions",
-        content: "Crude oil prices rose 2% amid escalating geopolitical tensions in the Middle East. Supply concerns are driving WTI above $85 per barrel.",
-        category: "commodities",
-        url: "#",
-        impacts: [
-          { symbol: "USOIL", direction: "bullish", score: 9, confidence: 0.92, reasoning: "Supply disruption fears drive oil prices", emoji: "🛢️" },
-          { symbol: "XAUUSD", direction: "bullish", score: 6, confidence: 0.70, reasoning: "Geopolitical risk increases safe haven demand", emoji: "🟡" }
-        ],
-        sentiment: "risk_off",
-        volatilityExpectation: "high",
-        urgency: "breaking",
-        eventDuration: "long_term",
-        affectedCandles: [],
-        aiConfidence: 92,
-        analysisTimestamp: now.toISOString()
-      },
-      {
-        id: "mock-3",
-        timestamp: new Date(now.getTime() - 4 * 60 * 60000).toISOString(),
-        source: "CNBC",
-        headline: "NASDAQ reaches new highs on tech earnings",
-        content: "Technology stocks led the NASDAQ to record levels as major companies reported better-than-expected quarterly results. AI-related stocks showing strong momentum.",
-        category: "markets",
-        url: "#",
-        impacts: [
-          { symbol: "NDX", direction: "bullish", score: 8, confidence: 0.78, reasoning: "Strong tech earnings drive index higher", emoji: "📈" },
-          { symbol: "VIX", direction: "bearish", score: 7, confidence: 0.75, reasoning: "Positive sentiment reduces volatility", emoji: "📉" }
-        ],
-        sentiment: "risk_on",
-        volatilityExpectation: "medium",
-        urgency: "high",
-        eventDuration: "short_term",
-        affectedCandles: [],
-        aiConfidence: 78,
-        analysisTimestamp: now.toISOString()
-      },
-      {
-        id: "mock-4",
-        timestamp: new Date(now.getTime() - 6 * 60 * 60000).toISOString(),
-        source: "ForexLive",
-        headline: "DAX falls on German manufacturing data disappointment",
-        content: "German DAX index declined 0.8% after PMI data showed manufacturing sector contraction continuing. ECB policy expectations shifting.",
-        category: "markets",
-        url: "#",
-        impacts: [
-          { symbol: "DAX", direction: "bearish", score: 7, confidence: 0.72, reasoning: "Weak manufacturing data hurts German equities", emoji: "🇩🇪" },
-          { symbol: "EURUSD", direction: "bearish", score: 6, confidence: 0.68, reasoning: "Economic weakness pressures Euro", emoji: "💶" }
-        ],
-        sentiment: "risk_off",
-        volatilityExpectation: "medium",
-        urgency: "medium",
-        eventDuration: "short_term",
-        affectedCandles: [],
-        aiConfidence: 72,
-        analysisTimestamp: now.toISOString()
-      }
-    ];
-  }, []);
-
   // Fetch news
-  const fetchNews = useCallback(async (useMock = false) => {
+  const fetchNews = useCallback(async () => {
     if (!NEWS_FLOW_ENABLED) {
       setNews([]);
       setNewsStatus("empty");
@@ -1308,17 +1246,6 @@ export default function NewsCorrelationDashboard({ embedded = false }: NewsCorre
 
     try {
       setNewsLoading(true);
-
-      // Use mock data only when explicitly requested
-      if (useMock) {
-        console.log("[News] Using mock data for testing");
-        setNews(sortNewsByTimestamp(getMockNews()));
-        setNewsStatus("mock");
-        setNewsStatusMessage("Showing manual test news data.");
-        setNewsLastUpdatedAt(new Date());
-        setNewsLoading(false);
-        return;
-      }
 
       // Try multiple strategies to fetch news
       let newsData: any[] = [];
@@ -1394,74 +1321,32 @@ export default function NewsCorrelationDashboard({ embedded = false }: NewsCorre
     } finally {
       setNewsLoading(false);
     }
-  }, [selectedSymbol, getMockNews, currentLocale]);
+  }, [selectedSymbol, currentLocale]);
 
   // Fetch economic calendar
   const fetchEconomicCalendar = useCallback(async () => {
     try {
       setEconomicLoading(true);
-      const response = await fetcher<{ success: boolean; events: EconomicEvent[] }>(
-        `/api/calendar/economic?days=14&lang=${encodeURIComponent(currentLocale)}`
-      );
-      if (response.success) {
-        setEconomicEvents(response.events);
-      }
+      const calendar = await fetchLiveCalendar();
+      setEconomicFailed(!calendar.available);
+      setEconomicEvents(calendar.events.filter((e) => e.impact !== "Holiday").map(toEconomicEvent));
     } catch (err) {
       console.error("Error fetching economic calendar:", err);
       setEconomicEvents([]);
+      setEconomicFailed(true);
     } finally {
       setEconomicLoading(false);
     }
-  }, [currentLocale]);
-
-  // Fetch earnings calendar
-  const fetchEarningsCalendar = useCallback(async () => {
-    try {
-      setEarningsLoading(true);
-      const response = await fetcher<{ success: boolean; earnings: EarningsEvent[] }>(
-        `/api/calendar/earnings?days=14&lang=${encodeURIComponent(currentLocale)}`
-      );
-      if (response.success) {
-        setEarningsEvents(response.earnings);
-      }
-    } catch (err) {
-      console.error("Error fetching earnings calendar:", err);
-      setEarningsEvents([]);
-    } finally {
-      setEarningsLoading(false);
-    }
-  }, [currentLocale]);
+  }, []);
 
   // Fetch live prices via REST API
   const fetchLivePrices = useCallback(async () => {
     try {
-      const response = await fetcher<{
-        success: boolean;
-        data: {
-          [key: string]: {
-            price: number;
-            change: number;
-            changePercent: number;
-            available: boolean;
-          }
-        }
-      }>(`/api/prices`);
-
-      if (response?.success && response.data) {
-        setSymbols(prev => prev.map(sym => {
-          const data = response.data[sym.symbol];
-          if (data && data.available) {
-            return {
-              ...sym,
-              price: data.price,
-              change: data.change,
-              changePercent: data.changePercent,
-            };
-          }
-
-          return sym;
-        }));
-      }
+      const quotes = await fetchCoreQuotes();
+      setSymbols((prev) => prev.map((sym) => {
+        const q = quotes[toBackendSymbol(sym.symbol)];
+        return q ? { ...sym, price: q.price, change: q.change ?? 0, changePercent: q.changePct ?? 0 } : sym;
+      }));
     } catch (err) {
       console.error("[Prices] REST fetch failed:", err);
     }
@@ -1504,8 +1389,6 @@ export default function NewsCorrelationDashboard({ embedded = false }: NewsCorre
                   return {
                     ...sym,
                     price: payload.price,
-                    change: payload.change,
-                    changePercent: payload.changePercent,
                   };
                 }
                 return sym;
@@ -1536,7 +1419,7 @@ export default function NewsCorrelationDashboard({ embedded = false }: NewsCorre
     connectWebSocket();
 
     // Periodic REST fallback every 10 seconds
-    const interval = setInterval(fetchLivePrices, 10000);
+    const interval = setInterval(fetchLivePrices, 30000);
 
     return () => {
       clearInterval(interval);
@@ -1742,7 +1625,7 @@ export default function NewsCorrelationDashboard({ embedded = false }: NewsCorre
       height: container.clientHeight || 420,
       layout: {
         background: { color: "#0E1015" },
-        textColor: "#7D8594",
+        textColor: "#8B93A3",
         fontFamily: "Inter, system-ui, sans-serif",
       },
       grid: {
@@ -1859,63 +1742,16 @@ export default function NewsCorrelationDashboard({ embedded = false }: NewsCorre
     candlestickSeriesRef.current.setMarkers(renderableChartMarkers as any);
   }, [chartData, mappedChartMarkers, renderableChartMarkers]);
 
-  const openEconomicEvent = useCallback(async (event: EconomicEvent) => {
+  const openEconomicEvent = useCallback((event: EconomicEvent) => {
     setSelectedEconomicEvent(event);
     setIsEconomicModalOpen(true);
-    setLoadingEventDetail(true);
-    economicDetailLocaleRef.current = currentLocale;
-
-    try {
-      const detailRes = await fetcher<{ success: boolean; event: CalendarEventDetail }>(
-        `/api/calendar/event/${event.id}?lang=${encodeURIComponent(currentLocale)}`
-      );
-
-      if (detailRes.success && detailRes.event) {
-        setSelectedEconomicEvent((prev) => prev ? {
-          ...prev,
-          ...detailRes.event,
-          scenarios: detailRes.event.scenarios ?? prev.scenarios,
-          trading_tips: detailRes.event.trading_tips ?? prev.trading_tips,
-        } : prev);
-      }
-    } catch (err) {
-      console.error("Error fetching economic detail:", err);
-    } finally {
-      setLoadingEventDetail(false);
-    }
-  }, [currentLocale]);
-
-  const openEarningsEvent = useCallback(async (event: EarningsEvent) => {
-    setSelectedEarningsEvent(event);
-    setIsEarningsModalOpen(true);
-    setLoadingEventDetail(true);
-    earningsDetailLocaleRef.current = currentLocale;
-
-    try {
-      const detailRes = await fetcher<{ success: boolean; event: CalendarEventDetail }>(
-        `/api/calendar/event/${event.id}?lang=${encodeURIComponent(currentLocale)}`
-      );
-
-      if (detailRes.success && detailRes.event) {
-        setSelectedEarningsEvent((prev) => prev ? {
-          ...prev,
-          ...detailRes.event,
-          scenarios: detailRes.event.scenarios ?? prev.scenarios,
-          trading_tips: detailRes.event.trading_tips ?? prev.trading_tips,
-        } : prev);
-      }
-    } catch (err) {
-      console.error("Error fetching earnings detail:", err);
-    } finally {
-      setLoadingEventDetail(false);
-    }
-  }, [currentLocale]);
+  }, []);
 
   const handleNewsClick = (newsItem: EnrichedNews | MatchedNewsItem) => {
     if (isMatchedNewsItem(newsItem) && newsItem.catalyst_type === "economic") {
       const matchedEvent = economicEvents.find((event) => event.id === newsItem.event_id || event.id === newsItem.id);
       if (matchedEvent || newsItem.event_id) {
-        void openEconomicEvent(matchedEvent || {
+        openEconomicEvent(matchedEvent || {
           id: newsItem.event_id || newsItem.id,
           timestamp: newsItem.timestamp,
           title: newsItem.headline_en || newsItem.headline,
@@ -1925,22 +1761,6 @@ export default function NewsCorrelationDashboard({ embedded = false }: NewsCorre
           predicted_direction: normalizeImpactDirection(newsItem.direction),
           affected_symbols: newsItem.affected_symbols || [selectedSymbol],
         } as EconomicEvent);
-        return;
-      }
-    }
-
-    if (isMatchedNewsItem(newsItem) && newsItem.catalyst_type === "earnings") {
-      const matchedEvent = earningsEvents.find((event) => event.id === newsItem.event_id || event.id === newsItem.id);
-      if (matchedEvent || newsItem.event_id) {
-        void openEarningsEvent(matchedEvent || {
-          id: newsItem.event_id || newsItem.id,
-          timestamp: newsItem.timestamp,
-          ticker: selectedSymbol,
-          company: newsItem.headline_en || newsItem.headline,
-          time: "after_market",
-          predicted_direction: normalizeImpactDirection(newsItem.direction),
-          affected_symbols: newsItem.affected_symbols || [selectedSymbol],
-        } as EarningsEvent);
         return;
       }
     }
@@ -1993,40 +1813,7 @@ export default function NewsCorrelationDashboard({ embedded = false }: NewsCorre
     }
   }, [activeTab, economicEvents.length, fetchEconomicCalendar]);
 
-  useEffect(() => {
-    if (activeTab === "earnings" && earningsEvents.length === 0) {
-      fetchEarningsCalendar();
-    }
-  }, [activeTab, earningsEvents.length, fetchEarningsCalendar]);
-
-  useEffect(() => {
-    if (activeTab === "economic" && economicEvents.length > 0) {
-      fetchEconomicCalendar();
-    }
-    if (activeTab === "earnings" && earningsEvents.length > 0) {
-      fetchEarningsCalendar();
-    }
-  }, [activeTab, currentLocale, economicEvents.length, earningsEvents.length, fetchEconomicCalendar, fetchEarningsCalendar]);
-
-  useEffect(() => {
-    if (
-      isEconomicModalOpen &&
-      selectedEconomicEvent &&
-      economicDetailLocaleRef.current !== currentLocale
-    ) {
-      void openEconomicEvent(selectedEconomicEvent);
-    }
-  }, [currentLocale, isEconomicModalOpen, openEconomicEvent, selectedEconomicEvent?.id]);
-
-  useEffect(() => {
-    if (
-      isEarningsModalOpen &&
-      selectedEarningsEvent &&
-      earningsDetailLocaleRef.current !== currentLocale
-    ) {
-      void openEarningsEvent(selectedEarningsEvent);
-    }
-  }, [currentLocale, isEarningsModalOpen, openEarningsEvent, selectedEarningsEvent?.id]);
+  const highImpactNews = news.filter((n) => n.urgency === "breaking" || n.urgency === "high").length;
 
   const filteredNews = news.filter((n) => {
     if (newsFilter === "all") return true;
@@ -2106,31 +1893,16 @@ export default function NewsCorrelationDashboard({ embedded = false }: NewsCorre
                 {selectedSymbol} - {currentSymbol?.name} {getT(currentLocale).marketAnalysis}
               </h1>
               <div className="hidden items-center gap-3 flex-wrap lg:flex">
-                <div className="flex items-center gap-3 px-4 py-3 rounded-xl border bg-green-500/10 border-green-500/30">
-                  <div className="flex flex-col">
-                    <span className="text-[10px] text-gray-500 uppercase">{getT(currentLocale).swingTrading}</span>
-                    <span className="text-sm font-semibold text-green-400 flex items-center gap-1">
-                      {getT(currentLocale).bullish} <TrendingUp className="w-4 h-4" />
-                    </span>
-                  </div>
+                <TrendBadge label={getT(currentLocale).swingTrading} tf="4h" bias={bias} locale={currentLocale} />
+                <TrendBadge label={getT(currentLocale).dayTrading} tf="5m" bias={bias} locale={currentLocale} />
+                {NEWS_FLOW_ENABLED && (
+                <div className="flex flex-col rounded-xl border border-white/[0.08] bg-panel px-4 py-3">
+                  <span className="text-[11px] text-ink-3">{getT(currentLocale).newsFeed}</span>
+                  <span className="text-sm font-semibold text-ink">
+                    {localeCopy(currentLocale, `${highImpactNews} high-impact`, `${highImpactNews} yüksek etkili`)}
+                  </span>
                 </div>
-                <div className="flex items-center gap-3 px-4 py-3 rounded-xl border bg-red-500/10 border-red-500/30">
-                  <div className="flex flex-col">
-                    <span className="text-[10px] text-gray-500 uppercase">{getT(currentLocale).dayTrading}</span>
-                    <span className="text-sm font-semibold text-red-400 flex items-center gap-1">
-                      {getT(currentLocale).slightlyBearish} <TrendingDown className="w-4 h-4" />
-                    </span>
-                  </div>
-                </div>
-                <div className="flex items-center gap-3 px-4 py-3 rounded-xl border bg-purple-500/10 border-purple-500/30">
-                  <div className="flex flex-col">
-                    <span className="text-[10px] text-gray-500 uppercase">{getT(currentLocale).newsFeed}</span>
-                    <span className="text-sm font-semibold text-purple-400 flex items-center gap-1">
-                      <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
-                      {getT(currentLocale).highImpact}
-                    </span>
-                  </div>
-                </div>
+                )}
               </div>
             </div>
 
@@ -2166,14 +1938,6 @@ export default function NewsCorrelationDashboard({ embedded = false }: NewsCorre
                   <div className="bg-gray-900/90 backdrop-blur px-3 py-2 rounded-lg border border-gray-800">
                     <span className="text-xs text-gray-400">{getT(currentLocale).currentPrice}:</span>
                     <span className="text-sm text-white ml-2 font-mono">${currentSymbol.price.toFixed(2)}</span>
-                  </div>
-                  <div className="bg-gray-900/90 backdrop-blur px-3 py-2 rounded-lg border border-gray-800">
-                    <span className="text-xs text-gray-400">{getT(currentLocale).pullbackPrice}:</span>
-                    <span className="text-sm text-white ml-2 font-mono">${(currentSymbol.price * 1.02).toFixed(2)}</span>
-                  </div>
-                  <div className="bg-gray-900/90 backdrop-blur px-3 py-2 rounded-lg border border-gray-800">
-                    <span className="text-xs text-gray-400">{getT(currentLocale).targetPrice}:</span>
-                    <span className="text-sm text-red-400 ml-2 font-mono">${(currentSymbol.price * 0.98).toFixed(2)}</span>
                   </div>
                 </div>
               )}
@@ -2420,13 +2184,6 @@ export default function NewsCorrelationDashboard({ embedded = false }: NewsCorre
               </div>
             </div>
 
-            {/* Bottom bias */}
-            <div className="hidden border-t border-gray-800 bg-gray-900/30 p-4 lg:block">
-              <p className="text-sm text-gray-400">
-                Day trading bias on <span className="text-white font-semibold">{selectedSymbol}</span> is{" "}
-                <span className="text-red-400 font-semibold bg-red-500/10 px-2 py-0.5 rounded">slightly bearish</span>
-              </p>
-            </div>
           </div>
 
           {/* News Panel with Tabs */}
@@ -2466,19 +2223,6 @@ export default function NewsCorrelationDashboard({ embedded = false }: NewsCorre
                   <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-amber-500" />
                 )}
               </button>
-              <button
-                onClick={() => setActiveTab("earnings")}
-                className={cn(
-                  "flex-1 h-12 flex items-center justify-center gap-2 text-sm font-medium transition-all relative",
-                  activeTab === "earnings" ? "text-white" : "text-gray-500 hover:text-gray-300"
-                )}
-              >
-                <Building2 className="w-4 h-4" />
-                <span>{getT(currentLocale).earnings}</span>
-                {activeTab === "earnings" && (
-                  <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-500" />
-                )}
-              </button>
             </div>
 
             {/* News Tab Content */}
@@ -2492,8 +2236,6 @@ export default function NewsCorrelationDashboard({ embedded = false }: NewsCorre
                         "w-2 h-2 rounded-full",
                         newsFeedIsFresh
                           ? "bg-green-500 animate-pulse"
-                          : newsStatus === "mock"
-                            ? "bg-amber-500"
                             : newsStatus === "error"
                               ? "bg-red-500"
                               : "bg-gray-600"
@@ -2501,8 +2243,6 @@ export default function NewsCorrelationDashboard({ embedded = false }: NewsCorre
                       title={
                         newsFeedIsFresh
                           ? getT(currentLocale).newsFeedFresh
-                          : newsStatus === "mock"
-                            ? getT(currentLocale).newsFeedMock
                             : newsStatus === "error"
                               ? getT(currentLocale).newsFeedError
                               : getT(currentLocale).newsFeedStale
@@ -2526,15 +2266,6 @@ export default function NewsCorrelationDashboard({ embedded = false }: NewsCorre
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    {news.length === 0 && !newsLoading && (
-                      <button
-                        onClick={() => { fetchNews(true); }}
-                        className="px-2 py-1 bg-purple-500/20 text-purple-400 rounded-md text-[10px] hover:bg-purple-500/30 transition-colors"
-                        title={getT(currentLocale).loadTestNewsTitle}
-                      >
-                        {getT(currentLocale).testLabel}
-                      </button>
-                    )}
                     <select
                       value={currentLocale}
                       onChange={(e) => setCurrentLocale(e.target.value)}
@@ -2546,7 +2277,7 @@ export default function NewsCorrelationDashboard({ embedded = false }: NewsCorre
                       <option value="es">🇪🇸 ES</option>
                       <option value="fr">🇫🇷 FR</option>
                     </select>
-                    <button onClick={() => fetchNews(false)} title={getT(currentLocale).refreshLabel} className="p-1.5 text-gray-500 hover:text-white hover:bg-gray-800 rounded-md">
+                    <button onClick={() => fetchNews()} title={getT(currentLocale).refreshLabel} className="p-1.5 text-gray-500 hover:text-white hover:bg-gray-800 rounded-md">
                       <RefreshCw className={cn("w-3.5 h-3.5", newsLoading && "animate-spin")} />
                     </button>
                   </div>
@@ -2558,8 +2289,6 @@ export default function NewsCorrelationDashboard({ embedded = false }: NewsCorre
                       "px-4 py-2 text-[11px] border-b",
                       newsStatus === "error"
                         ? "bg-red-500/10 text-red-300 border-red-500/20"
-                        : newsStatus === "mock"
-                          ? "bg-amber-500/10 text-amber-300 border-amber-500/20"
                           : "bg-gray-900/70 text-gray-400 border-gray-800"
                     )}
                   >
@@ -2594,16 +2323,10 @@ export default function NewsCorrelationDashboard({ embedded = false }: NewsCorre
                       ) : (
                         <div className="flex items-center justify-center gap-2">
                           <button
-                            onClick={() => { fetchNews(false); }}
+                            onClick={() => { fetchNews(); }}
                             className="px-4 py-2 bg-gray-800 text-white rounded-lg text-sm hover:bg-gray-700 transition-colors"
                           >
                             {getT(currentLocale).retryApi}
-                          </button>
-                          <button
-                            onClick={() => { fetchNews(true); }}
-                            className="px-4 py-2 bg-purple-500 text-white rounded-lg text-sm hover:bg-purple-600 transition-colors"
-                          >
-                            {getT(currentLocale).loadTestNews}
                           </button>
                         </div>
                       )}
@@ -2646,13 +2369,13 @@ export default function NewsCorrelationDashboard({ embedded = false }: NewsCorre
                   ) : economicEvents.length === 0 ? (
                     <div className="text-center py-12">
                       <Calendar className="w-12 h-12 text-gray-600 mx-auto mb-4" />
-                      <p className="text-gray-500 text-sm">{getT(currentLocale).noEconomicEvents}</p>
+                      <p className="text-gray-500 text-sm">{economicFailed ? localeCopy(currentLocale, "The calendar source can't be reached right now.", "Takvim kaynağına şu an ulaşılamıyor.") : getT(currentLocale).noEconomicEvents}</p>
                     </div>
                   ) : (
                     economicEvents.slice(0, 20).map((event) => (
                       <div
                         key={event.id}
-                        onClick={() => void openEconomicEvent(event)}
+                        onClick={() => openEconomicEvent(event)}
                         className={cn(
                           "group relative p-4 rounded-xl border transition-all cursor-pointer overflow-hidden",
                           event.impact === "High"
@@ -2674,7 +2397,7 @@ export default function NewsCorrelationDashboard({ embedded = false }: NewsCorre
                             <div className="flex items-center gap-2">
                               <span className={cn(
                                 "px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider",
-                                event.impact === "High" && "bg-red-500/20 text-red-400 border border-red-500/30 shadow-[0_0_10px_rgba(239,68,68,0.2)]",
+                                event.impact === "High" && "bg-red-500/20 text-red-400 border border-red-500/30",
                                 event.impact === "Medium" && "bg-amber-500/20 text-amber-400 border border-amber-500/30",
                                 event.impact === "Low" && "bg-gray-700/50 text-gray-400 border border-gray-600"
                               )}>
@@ -2684,9 +2407,6 @@ export default function NewsCorrelationDashboard({ embedded = false }: NewsCorre
                                 {format(new Date(event.timestamp), "MMM d, HH:mm")}
                               </span>
                             </div>
-                            <span className={getDirectionBadgeClass(event.predicted_direction)}>
-                              {getDirectionArrow(event.predicted_direction)} {formatDirectionLabel(event.predicted_direction, currentLocale)}
-                            </span>
                           </div>
                           <h4 className="text-sm font-semibold text-white mb-2 tracking-wide">
                             {currentLocale === "tr" && event.title_tr ? event.title_tr : event.title}
@@ -2717,90 +2437,6 @@ export default function NewsCorrelationDashboard({ embedded = false }: NewsCorre
               </>
             )}
 
-            {/* Earnings Calendar Tab Content */}
-            {activeTab === "earnings" && (
-              <>
-                <div className="h-12 flex items-center justify-between px-4 border-b border-gray-800 bg-canvas">
-                  <h3 className="text-sm font-medium flex items-center gap-2">
-                    <Building2 className="w-4 h-4 text-blue-500" />
-                    {getT(currentLocale).earningsReports}
-                  </h3>
-                  <button
-                    onClick={() => fetchEarningsCalendar()}
-                    className="p-1.5 text-gray-500 hover:text-white hover:bg-gray-800 rounded-md"
-                    title={getT(currentLocale).refreshLabel}
-                  >
-                    <RefreshCw className={cn("w-3.5 h-3.5", earningsLoading && "animate-spin")} />
-                  </button>
-                </div>
-                <div className="flex-1 overflow-y-auto p-4 space-y-3">
-                  {earningsLoading ? (
-                    Array.from({ length: 4 }).map((_, i) => (
-                      <div key={i} className="h-28 bg-gray-900/50 rounded-xl animate-pulse border border-gray-800" />
-                    ))
-                  ) : earningsEvents.length === 0 ? (
-                    <div className="text-center py-12">
-                      <Building2 className="w-12 h-12 text-gray-600 mx-auto mb-4" />
-                      <p className="text-gray-500 text-sm">{getT(currentLocale).noEarningsReports}</p>
-                    </div>
-                  ) : (
-                    earningsEvents.slice(0, 20).map((event) => (
-                      <div
-                        key={event.id}
-                        onClick={() => void openEarningsEvent(event)}
-                        className="group relative p-4 rounded-xl border border-gray-800 bg-gradient-to-r from-blue-950/30 via-indigo-950/20 to-transparent hover:border-blue-500/50 transition-all cursor-pointer overflow-hidden"
-                      >
-                        {/* Glow effect */}
-                        <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 bg-gradient-to-br from-blue-500/5 to-transparent" />
-
-                        <div className="relative">
-                          <div className="flex items-center justify-between mb-3">
-                            <div className="flex items-center gap-2">
-                              <span className="px-2 py-0.5 bg-gradient-to-r from-blue-500/20 to-indigo-500/20 text-blue-400 rounded text-xs font-bold border border-blue-500/30">
-                                {event.ticker}
-                              </span>
-                              <span className="text-xs text-gray-500 font-mono">
-                                {format(new Date(event.timestamp), "MMM d")}
-                              </span>
-                              <span className={cn(
-                                "text-[10px] px-1.5 py-0.5 rounded font-medium",
-                                event.time === "after_market" ? "bg-purple-500/20 text-purple-400 border border-purple-500/30" : "bg-amber-500/20 text-amber-400 border border-amber-500/30"
-                              )}>
-                                {formatSessionShort(event.time, currentLocale)}
-                              </span>
-                            </div>
-                            <span className={getDirectionBadgeClass(event.predicted_direction)}>
-                              {getDirectionArrow(event.predicted_direction)} {formatDirectionLabel(event.predicted_direction, currentLocale)}
-                            </span>
-                          </div>
-                          <h4 className="text-sm font-semibold text-white mb-2 tracking-wide">
-                            {event.company}
-                          </h4>
-                          <div className="flex items-center gap-4 text-[11px]">
-                            {event.eps_forecast && (
-                              <span className="text-gray-500">
-                                {getT(currentLocale).epsEstimate}: <span className="text-gray-300 font-mono">{event.eps_forecast}</span>
-                              </span>
-                            )}
-                            {event.revenue_forecast && (
-                              <span className="text-gray-500">
-                                {getT(currentLocale).revenueEstimate}: <span className="text-gray-300 font-mono">{event.revenue_forecast}</span>
-                              </span>
-                            )}
-                          </div>
-                          <EventAIMetadata event={event} compact locale={currentLocale} />
-                          <p className="text-[10px] text-gray-600 mt-2 uppercase tracking-wider">{event.sector}</p>
-                          {/* Click hint */}
-                          <div className="absolute bottom-0 right-0 opacity-0 group-hover:opacity-100 transition-opacity">
-                            <span className="text-[10px] text-gray-600">{getT(currentLocale).clickDetails}</span>
-                          </div>
-                        </div>
-                      </div>
-                    ))
-                  )}
-                </div>
-              </>
-            )}
           </aside>
         </div>
       </main>
@@ -2869,16 +2505,6 @@ export default function NewsCorrelationDashboard({ embedded = false }: NewsCorre
               )}
 
               <div className="space-y-4">
-                <div>
-                  <h4 className="text-sm font-semibold text-gray-300 mb-2 flex items-center gap-2">
-                    <TrendingUp className="w-4 h-4 text-amber-500" />
-                    {getT(currentLocale).expectedDirection}
-                  </h4>
-                  <p className={cn("text-sm p-3 rounded-xl border", getDirectionBadgeClass(selectedEconomicEvent.predicted_direction))}>
-                    {formatDirectionSummary(selectedEconomicEvent.predicted_direction, currentLocale)}
-                  </p>
-                </div>
-
                 {selectedEconomicEvent.impact_analysis && (
                   <div className="p-4 rounded-xl bg-gradient-to-r from-cyan-950/20 to-transparent border border-cyan-900/30">
                     <h4 className="text-sm font-semibold text-cyan-300 mb-2 flex items-center gap-2">
@@ -2892,13 +2518,6 @@ export default function NewsCorrelationDashboard({ embedded = false }: NewsCorre
                     </p>
                   </div>
                 )}
-
-                <div>
-                  <h4 className="text-sm font-semibold text-gray-300 mb-2">{getT(currentLocale).description}</h4>
-                  <p className="text-sm text-gray-400 leading-relaxed">
-                    {currentLocale === "tr" && selectedEconomicEvent.description_tr ? selectedEconomicEvent.description_tr : selectedEconomicEvent.description}
-                  </p>
-                </div>
 
                 <div>
                   <h4 className="text-sm font-semibold text-gray-300 mb-2">{getT(currentLocale).affectedSymbols}</h4>
@@ -2920,444 +2539,11 @@ export default function NewsCorrelationDashboard({ embedded = false }: NewsCorre
                   </div>
                 )}
 
-                {/* SCENARIO VARIATIONS */}
-                <div className="mt-6 border-t border-gray-800 pt-6">
-                  <h4 className="text-sm font-semibold text-white mb-4 flex items-center gap-2">
-                    <Sparkles className="w-4 h-4 text-amber-500" />
-                    {getT(currentLocale).scenarioVariations}
-                    {loadingEventDetail && (
-                      <span className="ml-2 text-[10px] text-amber-400 animate-pulse">{getT(currentLocale).analyzingAI}</span>
-                    )}
-                  </h4>
-                  {loadingEventDetail && !selectedEconomicEvent.scenarios && (
-                    <div className="space-y-3">
-                      <div className="h-24 bg-gray-900/50 rounded-xl animate-pulse border border-gray-800" />
-                      <div className="h-24 bg-gray-900/50 rounded-xl animate-pulse border border-gray-800" />
-                    </div>
-                  )}
-                  {!loadingEventDetail && !selectedEconomicEvent.scenarios && (
-                    <p className="text-xs text-gray-500 italic">{getT(currentLocale).scenarioUnavailable}</p>
-                  )}
-
-
-                  {/* Better Than Expected */}
-                  <div className="mb-4 p-4 rounded-xl bg-gradient-to-r from-green-950/40 to-transparent border border-green-900/40">
-                    <div className="flex items-center gap-2 mb-3">
-                      <span className="w-6 h-6 rounded-full bg-green-500/20 flex items-center justify-center text-green-400 text-xs">🟢</span>
-                      <h5 className="text-sm font-semibold text-green-400">{getT(currentLocale).betterThanExpected}</h5>
-                    </div>
-                    {/* Impacts - News Card Style */}
-                    <div className="flex flex-wrap gap-1.5 mb-3">
-                      {selectedEconomicEvent.scenarios?.better_than_expected?.impacts?.map((impact: any, idx: number) => (
-                        <ImpactChip key={idx} impact={impact} />
-                      )) || (
-                          <>
-                            <span className="inline-flex items-center gap-1 px-2 py-1 rounded text-[10px] font-medium border bg-green-500/10 text-green-400 border-green-500/20">
-                              ↗ DXY +0.3%
-                            </span>
-                            <span className="inline-flex items-center gap-1 px-2 py-1 rounded text-[10px] font-medium border bg-red-500/10 text-red-400 border-red-500/20">
-                              ↘ XAUUSD -$8
-                            </span>
-                            <span className="inline-flex items-center gap-1 px-2 py-1 rounded text-[10px] font-medium border bg-red-500/10 text-red-400 border-red-500/20">
-                              ↘ NDX -0.4%
-                            </span>
-                          </>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                      <div className="flex items-center gap-3 text-xs">
-                        <span className="text-gray-500 w-20">{getT(currentLocale).first5min}</span>
-                        <span className="text-green-400">{selectedEconomicEvent.scenarios?.better_than_expected?.first_5min || localeCopy(currentLocale, "Sharp initial move", "İlk sert hareket")}</span>
-                      </div>
-                      <div className="flex items-center gap-3 text-xs">
-                        <span className="text-gray-500 w-20">{getT(currentLocale).firstHour}</span>
-                        <span className="text-green-400">{selectedEconomicEvent.scenarios?.better_than_expected?.first_hour || localeCopy(currentLocale, "Momentum continues", "Momentum devam eder")}</span>
-                      </div>
-                      <div className="flex items-center gap-3 text-xs">
-                        <span className="text-gray-500 w-20">{getT(currentLocale).dayClose}</span>
-                        <span className="text-amber-400">{selectedEconomicEvent.scenarios?.better_than_expected?.day_close || localeCopy(currentLocale, "Watch for profit taking", "Kâr satışlarına dikkat edin")}</span>
-                      </div>
-                      <div className="flex items-center gap-3 text-xs">
-                        <span className="text-gray-500 w-20">{getT(currentLocale).nextDay}</span>
-                        <span className="text-gray-400">{selectedEconomicEvent.scenarios?.better_than_expected?.next_day || localeCopy(currentLocale, "Follow-through or reversal", "Devam hareketi veya tersine dönüş")}</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Worse Than Expected */}
-                  <div className="mb-4 p-4 rounded-xl bg-gradient-to-r from-red-950/40 to-transparent border border-red-900/40">
-                    <div className="flex items-center gap-2 mb-3">
-                      <span className="w-6 h-6 rounded-full bg-red-500/20 flex items-center justify-center text-red-400 text-xs">🔴</span>
-                      <h5 className="text-sm font-semibold text-red-400">{getT(currentLocale).worseThanExpected}</h5>
-                    </div>
-                    {/* Impacts - News Card Style */}
-                    <div className="flex flex-wrap gap-1.5 mb-3">
-                      {selectedEconomicEvent.scenarios?.worse_than_expected?.impacts?.map((impact: any, idx: number) => (
-                        <ImpactChip key={idx} impact={impact} />
-                      )) || (
-                          <>
-                            <span className="inline-flex items-center gap-1 px-2 py-1 rounded text-[10px] font-medium border bg-red-500/10 text-red-400 border-red-500/20">
-                              ↘ DXY -0.3%
-                            </span>
-                            <span className="inline-flex items-center gap-1 px-2 py-1 rounded text-[10px] font-medium border bg-green-500/10 text-green-400 border-green-500/20">
-                              ↗ XAUUSD +$10
-                            </span>
-                            <span className="inline-flex items-center gap-1 px-2 py-1 rounded text-[10px] font-medium border bg-green-500/10 text-green-400 border-green-500/20">
-                              ↗ NDX +0.5%
-                            </span>
-                          </>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                      <div className="flex items-center gap-3 text-xs">
-                        <span className="text-gray-500 w-20">{getT(currentLocale).first5min}</span>
-                        <span className="text-red-400">{selectedEconomicEvent.scenarios?.worse_than_expected?.first_5min || localeCopy(currentLocale, "Sharp initial move", "İlk sert hareket")}</span>
-                      </div>
-                      <div className="flex items-center gap-3 text-xs">
-                        <span className="text-gray-500 w-20">{getT(currentLocale).firstHour}</span>
-                        <span className="text-red-400">{selectedEconomicEvent.scenarios?.worse_than_expected?.first_hour || localeCopy(currentLocale, "Momentum continues", "Momentum devam eder")}</span>
-                      </div>
-                      <div className="flex items-center gap-3 text-xs">
-                        <span className="text-gray-500 w-20">{getT(currentLocale).dayClose}</span>
-                        <span className="text-amber-400">{selectedEconomicEvent.scenarios?.worse_than_expected?.day_close || localeCopy(currentLocale, "Watch for reversals", "Tersine dönüşlere dikkat edin")}</span>
-                      </div>
-                      <div className="flex items-center gap-3 text-xs">
-                        <span className="text-gray-500 w-20">{getT(currentLocale).nextDay}</span>
-                        <span className="text-gray-400">{selectedEconomicEvent.scenarios?.worse_than_expected?.next_day || localeCopy(currentLocale, "Mean reversion possible", "Ortalamaya dönüş mümkün")}</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* As Expected */}
-                  <div className="p-4 rounded-xl bg-gradient-to-r from-gray-900/50 to-transparent border border-gray-700/50">
-                    <div className="flex items-center gap-2 mb-3">
-                      <span className="w-6 h-6 rounded-full bg-gray-700 flex items-center justify-center text-gray-400 text-xs">⚪</span>
-                      <h5 className="text-sm font-semibold text-gray-400">{getT(currentLocale).asExpected}</h5>
-                    </div>
-                    <div className="space-y-2">
-                      <div className="flex items-center gap-3 text-xs">
-                        <span className="text-gray-500 w-20">{getT(currentLocale).first5min}</span>
-                        <span className="text-gray-400">{selectedEconomicEvent.scenarios?.as_expected?.first_5min || localeCopy(currentLocale, "Minimal movement ±0.1%", "Sınırlı hareket ±0.1%")}</span>
-                      </div>
-                      <div className="flex items-center gap-3 text-xs">
-                        <span className="text-gray-500 w-20">{getT(currentLocale).firstHour}</span>
-                        <span className="text-gray-400">{selectedEconomicEvent.scenarios?.as_expected?.first_hour || localeCopy(currentLocale, "Range-bound, look for other catalysts", "Yatay seyir, diğer katalizörlere bakın")}</span>
-                      </div>
-                      <div className="flex items-center gap-3 text-xs">
-                        <span className="text-gray-500 w-20">{getT(currentLocale).restOfDay}</span>
-                        <span className="text-gray-400">{selectedEconomicEvent.scenarios?.as_expected?.day_close || localeCopy(currentLocale, "Focus shifts to technicals and other news", "Odak teknikler ve diğer haberlere kayar")}</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Trading Tips */}
-                  <div className="mt-4 p-3 rounded-lg bg-blue-950/30 border border-blue-900/30">
-                    <p className="text-[11px] text-blue-400">
-                      <span className="font-semibold">{getT(currentLocale).proTip}</span> {selectedEconomicEvent.trading_tips || localeCopy(currentLocale, "Wait 5 minutes after release for initial volatility to settle. Use limit orders, not market orders. Watch for reversals after the first hour.", "İlk volatilitenin oturması için veri sonrası 5 dakika bekleyin. Piyasa emri yerine limit emir kullanın. İlk saatin ardından olası tersine dönüşleri izleyin.")}
-                    </p>
-                  </div>
-                </div>
               </div>
             </div>
           </div>
         </div>
       )
-      }
-
-      {/* Earnings Event Detail Modal */}
-      {
-        isEarningsModalOpen && selectedEarningsEvent && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-            <div className="bg-canvas border border-gray-800 rounded-2xl max-w-lg w-full max-h-[80vh] overflow-hidden shadow-2xl">
-              <div className="h-16 flex items-center justify-between px-6 border-b border-gray-800 bg-gradient-to-r from-blue-950/30 to-transparent">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500/20 to-indigo-500/20 flex items-center justify-center border border-blue-500/30">
-                    <Building2 className="w-5 h-5 text-blue-400" />
-                  </div>
-                  <div>
-                    <h3 className="font-semibold text-white">{getT(currentLocale).earningsReport}</h3>
-                    <p className="text-xs text-gray-500">{format(new Date(selectedEarningsEvent.timestamp), "MMM d, yyyy")}</p>
-                  </div>
-                </div>
-                <button
-                  onClick={() => setIsEarningsModalOpen(false)}
-                  className="p-2 hover:bg-gray-800 rounded-lg transition-colors"
-                >
-                  <X className="w-5 h-5 text-gray-400" />
-                </button>
-              </div>
-              <div className="p-6 overflow-y-auto max-h-[60vh]">
-                <div className="flex items-center gap-2 mb-4">
-                  <span className="px-3 py-1 bg-gradient-to-r from-blue-500/20 to-indigo-500/20 text-blue-400 rounded-lg text-[10px] font-bold border border-blue-500/30">
-                    {selectedEarningsEvent.ticker}
-                  </span>
-                  <span className={cn(
-                    "text-[10px] px-2 py-0.5 rounded font-medium",
-                    selectedEarningsEvent.time === "after_market" ? "bg-purple-500/20 text-purple-400" : "bg-amber-500/20 text-amber-400"
-                  )}>
-                    {formatSessionLabel(selectedEarningsEvent.time, currentLocale)}
-                  </span>
-                </div>
-                <h2 className="text-xl font-bold text-white mb-2">{selectedEarningsEvent.company}</h2>
-                <p className="text-sm text-gray-500 mb-6">{selectedEarningsEvent.sector}</p>
-
-                <EventAIMetadata event={selectedEarningsEvent} locale={currentLocale} />
-
-                <div className="grid grid-cols-2 gap-4 mb-6">
-                  <div className="p-3 rounded-xl bg-gray-900/50 border border-gray-800">
-                    <p className="text-[10px] uppercase tracking-wider text-gray-500 mb-1">{getT(currentLocale).epsEstimate}</p>
-                    <p className="text-lg font-mono text-gray-300">{selectedEarningsEvent.eps_forecast || "N/A"}</p>
-                  </div>
-                  <div className="p-3 rounded-xl bg-gray-900/50 border border-gray-800">
-                    <p className="text-[10px] uppercase tracking-wider text-gray-500 mb-1">{getT(currentLocale).revenueEstimate}</p>
-                    <p className="text-lg font-mono text-gray-300">{selectedEarningsEvent.revenue_forecast || "N/A"}</p>
-                  </div>
-                  {selectedEarningsEvent.previous_eps && (
-                    <div className="p-3 rounded-xl bg-gray-900/50 border border-gray-800">
-                      <p className="text-[10px] uppercase tracking-wider text-gray-500 mb-1">{getT(currentLocale).previousEps}</p>
-                      <p className="text-lg font-mono text-gray-300">{selectedEarningsEvent.previous_eps}</p>
-                    </div>
-                  )}
-                  {selectedEarningsEvent.previous_revenue && (
-                    <div className="p-3 rounded-xl bg-gray-900/50 border border-gray-800">
-                      <p className="text-[10px] uppercase tracking-wider text-gray-500 mb-1">{getT(currentLocale).previousRevenue}</p>
-                      <p className="text-lg font-mono text-gray-300">{selectedEarningsEvent.previous_revenue}</p>
-                    </div>
-                  )}
-                </div>
-
-                <div className="space-y-4">
-                  <div>
-                    <h4 className="text-sm font-semibold text-gray-300 mb-2 flex items-center gap-2">
-                      <TrendingUp className="w-4 h-4 text-blue-500" />
-                      {getT(currentLocale).aiPrediction}
-                    </h4>
-                    <div className="flex items-center gap-4">
-                      <p className={cn("text-sm px-4 py-2 rounded-xl border flex-1", getDirectionBadgeClass(selectedEarningsEvent.predicted_direction))}>
-                        {selectedEarningsEvent.predicted_direction === "bullish" && getT(currentLocale).beatExpected}
-                        {selectedEarningsEvent.predicted_direction === "bearish" && getT(currentLocale).missExpected}
-                        {selectedEarningsEvent.predicted_direction === "neutral" && getT(currentLocale).inLineExpected}
-                        {selectedEarningsEvent.predicted_direction === "volatile" && getT(currentLocale).highVolExpected}
-                      </p>
-                      <div className="text-center">
-                        <p className="text-2xl font-mono text-blue-400">{Math.round(normalizeDisplayConfidence(selectedEarningsEvent.confidence))}%</p>
-                        <p className="text-[10px] text-gray-500">{getT(currentLocale).confidence}</p>
-                      </div>
-                    </div>
-                  </div>
-
-                  {selectedEarningsEvent.affected_symbols.length > 0 && (
-                    <div>
-                      <h4 className="text-sm font-semibold text-gray-300 mb-2">{getT(currentLocale).affectedSymbols}</h4>
-                      <div className="flex flex-wrap gap-2">
-                        {selectedEarningsEvent.affected_symbols.map((symbol) => (
-                          <span key={symbol} className="px-2 py-1 bg-gray-800 text-gray-400 rounded text-xs font-mono">
-                            {symbol}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {selectedEarningsEvent.analysis && (
-                    <div className="p-4 rounded-xl bg-gradient-to-r from-blue-950/20 to-transparent border border-blue-900/30">
-                      <h4 className="text-sm font-semibold text-blue-400 mb-2">{getT(currentLocale).aiAnalysis}</h4>
-                      <p className="text-sm text-gray-400 leading-relaxed">
-                        {currentLocale === "tr" && selectedEarningsEvent.analysis_tr ? selectedEarningsEvent.analysis_tr : selectedEarningsEvent.analysis}
-                      </p>
-                    </div>
-                  )}
-
-                  {selectedEarningsEvent.key_metrics.length > 0 && (
-                    <div>
-                      <h4 className="text-sm font-semibold text-gray-300 mb-2">{getT(currentLocale).keyMetrics}</h4>
-                      <div className="flex flex-wrap gap-2">
-                        {(currentLocale === "tr" && selectedEarningsEvent.key_metrics_tr ? selectedEarningsEvent.key_metrics_tr : selectedEarningsEvent.key_metrics).map((metric) => (
-                          <span key={metric} className="px-3 py-1.5 bg-blue-950/30 text-blue-400 rounded-lg text-xs border border-blue-900/30">
-                            {metric}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* SCENARIO VARIATIONS */}
-                  <div className="mt-6 border-t border-gray-800 pt-6">
-                    <h4 className="text-sm font-semibold text-white mb-4 flex items-center gap-2">
-                      <Sparkles className="w-4 h-4 text-blue-500" />
-                      {getT(currentLocale).scenarioVariations}
-                    </h4>
-
-                    {/* Beat Scenario */}
-                    <div className="mb-4 p-4 rounded-xl bg-gradient-to-r from-green-950/40 to-transparent border border-green-900/40">
-                      <div className="flex items-center gap-2 mb-3">
-                        <span className="w-6 h-6 rounded-full bg-green-500/20 flex items-center justify-center text-green-400 text-xs">✅</span>
-                        <h5 className="text-sm font-semibold text-green-400">{getT(currentLocale).beatScenario}</h5>
-                      </div>
-                      {/* Impacts - News Card Style */}
-                      <div className="flex flex-wrap gap-1.5 mb-3">
-                        {selectedEarningsEvent.scenarios?.beat?.impacts?.map((impact: any, idx: number) => (
-                          <ImpactChip key={idx} impact={impact} />
-                        )) || (
-                            <>
-                              <span className="inline-flex items-center gap-1 px-2 py-1 rounded text-[10px] font-medium border bg-green-500/10 text-green-400 border-green-500/20">
-                                ↗ {selectedEarningsEvent.ticker} +4%
-                              </span>
-                              <span className="inline-flex items-center gap-1 px-2 py-1 rounded text-[10px] font-medium border bg-green-500/10 text-green-400 border-green-500/20">
-                                ↗ NDX +0.5%
-                              </span>
-                              <span className="inline-flex items-center gap-1 px-2 py-1 rounded text-[10px] font-medium border bg-red-500/10 text-red-400 border-red-500/20">
-                                ↘ VIX -5%
-                              </span>
-                            </>
-                          )}
-                      </div>
-                      <div className="space-y-2">
-                        <div className="flex items-center gap-3 text-xs">
-                          <span className="text-gray-500 w-20">{getT(currentLocale).preMarketLabel}</span>
-                          <span className="text-green-400">{selectedEarningsEvent.scenarios?.beat?.pre_market || localeCopy(currentLocale, `Stock +3-5% • ${selectedEarningsEvent.ticker} calls spike`, `Hisse +3-5% • ${selectedEarningsEvent.ticker} call hacmi artar`)}</span>
-                        </div>
-                        <div className="flex items-center gap-3 text-xs">
-                          <span className="text-gray-500 w-20">{getT(currentLocale).openLabel}</span>
-                          <span className="text-green-400">{selectedEarningsEvent.scenarios?.beat?.open || localeCopy(currentLocale, "Gap up, momentum buyers enter", "Gap yukarı açılır, momentum alıcıları devreye girer")}</span>
-                        </div>
-                        <div className="flex items-center gap-3 text-xs">
-                          <span className="text-gray-500 w-20">{getT(currentLocale).firstHour}</span>
-                          <span className="text-amber-400">{selectedEarningsEvent.scenarios?.beat?.first_hour || localeCopy(currentLocale, "Watch for profit taking at highs", "Zirvelerde kâr satışlarına dikkat edin")}</span>
-                        </div>
-                        <div className="flex items-center gap-3 text-xs">
-                          <span className="text-gray-500 w-20">{getT(currentLocale).sectorLabel}</span>
-                          <span className="text-blue-400">{selectedEarningsEvent.scenarios?.beat?.sector_effect || localeCopy(currentLocale, `${selectedEarningsEvent.sector} peers likely rally`, `${selectedEarningsEvent.sector} benzerleri yükseliş gösterebilir`)}</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Miss Scenario */}
-                    <div className="mb-4 p-4 rounded-xl bg-gradient-to-r from-red-950/40 to-transparent border border-red-900/40">
-                      <div className="flex items-center gap-2 mb-3">
-                        <span className="w-6 h-6 rounded-full bg-red-500/20 flex items-center justify-center text-red-400 text-xs">❌</span>
-                        <h5 className="text-sm font-semibold text-red-400">{getT(currentLocale).missScenario}</h5>
-                      </div>
-                      {/* Impacts - News Card Style */}
-                      <div className="flex flex-wrap gap-1.5 mb-3">
-                        {selectedEarningsEvent.scenarios?.miss?.impacts?.map((impact: any, idx: number) => (
-                          <ImpactChip key={idx} impact={impact} />
-                        )) || (
-                            <>
-                              <span className="inline-flex items-center gap-1 px-2 py-1 rounded text-[10px] font-medium border bg-red-500/10 text-red-400 border-red-500/20">
-                                ↘ {selectedEarningsEvent.ticker} -6%
-                              </span>
-                              <span className="inline-flex items-center gap-1 px-2 py-1 rounded text-[10px] font-medium border bg-red-500/10 text-red-400 border-red-500/20">
-                                ↘ NDX -0.4%
-                              </span>
-                              <span className="inline-flex items-center gap-1 px-2 py-1 rounded text-[10px] font-medium border bg-green-500/10 text-green-400 border-green-500/20">
-                                ↗ VIX +8%
-                              </span>
-                            </>
-                          )}
-                      </div>
-                      <div className="space-y-2">
-                        <div className="flex items-center gap-3 text-xs">
-                          <span className="text-gray-500 w-20">{getT(currentLocale).preMarketLabel}</span>
-                          <span className="text-red-400">{selectedEarningsEvent.scenarios?.miss?.pre_market || localeCopy(currentLocale, `Stock -4-7% • Put volume surges`, "Hisse -4-7% • Put hacmi yükselir")}</span>
-                        </div>
-                        <div className="flex items-center gap-3 text-xs">
-                          <span className="text-gray-500 w-20">{getT(currentLocale).openLabel}</span>
-                          <span className="text-red-400">{selectedEarningsEvent.scenarios?.miss?.open || localeCopy(currentLocale, "Gap down, stop losses trigger", "Gap aşağı açılır, stoplar çalışır")}</span>
-                        </div>
-                        <div className="flex items-center gap-3 text-xs">
-                          <span className="text-gray-500 w-20">{getT(currentLocale).firstHour}</span>
-                          <span className="text-amber-400">{selectedEarningsEvent.scenarios?.miss?.first_hour || localeCopy(currentLocale, "Dead cat bounce possible, then fade", "Kısa tepki yükselişi görülebilir, ardından zayıflama")}</span>
-                        </div>
-                        <div className="flex items-center gap-3 text-xs">
-                          <span className="text-gray-500 w-20">{getT(currentLocale).sectorLabel}</span>
-                          <span className="text-red-400">{selectedEarningsEvent.scenarios?.miss?.sector_effect || localeCopy(currentLocale, `${selectedEarningsEvent.sector} peers may decline`, `${selectedEarningsEvent.sector} benzerleri düşebilir`)}</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Mixed Scenario */}
-                    <div className="mb-4 p-4 rounded-xl bg-gradient-to-r from-amber-950/40 to-transparent border border-amber-900/40">
-                      <div className="flex items-center gap-2 mb-3">
-                        <span className="w-6 h-6 rounded-full bg-amber-500/20 flex items-center justify-center text-amber-400 text-xs">⚠️</span>
-                        <h5 className="text-sm font-semibold text-amber-400">{getT(currentLocale).mixedScenario}</h5>
-                      </div>
-                      {/* Impacts - News Card Style */}
-                      <div className="flex flex-wrap gap-1.5 mb-3">
-                        {selectedEarningsEvent.scenarios?.mixed?.impacts?.map((impact: any, idx: number) => (
-                          <ImpactChip key={idx} impact={impact} />
-                        )) || (
-                            <>
-                              <span className="inline-flex items-center gap-1 px-2 py-1 rounded text-[10px] font-medium border bg-amber-500/10 text-amber-400 border-amber-500/20">
-                                → {selectedEarningsEvent.ticker} ±2%
-                              </span>
-                              <span className="inline-flex items-center gap-1 px-2 py-1 rounded text-[10px] font-medium border bg-gray-700/50 text-gray-400 border-gray-600">
-                                → NDX ±0.2%
-                              </span>
-                            </>
-                          )}
-                      </div>
-                      <div className="space-y-2">
-                        <div className="flex items-center gap-3 text-xs">
-                          <span className="text-gray-500 w-20">{getT(currentLocale).preMarketLabel}</span>
-                          <span className="text-amber-400">{selectedEarningsEvent.scenarios?.mixed?.pre_market || localeCopy(currentLocale, "Volatile ±2% • Direction unclear", "Volatil ±2% • Yön belirsiz")}</span>
-                        </div>
-                        <div className="flex items-center gap-3 text-xs">
-                          <span className="text-gray-500 w-20">{getT(currentLocale).guidanceLabel}</span>
-                          <span className="text-amber-400">{selectedEarningsEvent.scenarios?.mixed?.guidance_importance || localeCopy(currentLocale, "Forward guidance becomes key driver", "İleriye dönük rehberlik ana belirleyici olur")}</span>
-                        </div>
-                        <div className="flex items-center gap-3 text-xs">
-                          <span className="text-gray-500 w-20">{getT(currentLocale).firstHour}</span>
-                          <span className="text-gray-400">{selectedEarningsEvent.scenarios?.mixed?.trading_approach || localeCopy(currentLocale, "Wait for conference call clarity", "Konferans görüşmesindeki netliği bekleyin")}</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* In Line */}
-                    <div className="p-4 rounded-xl bg-gradient-to-r from-gray-900/50 to-transparent border border-gray-700/50">
-                      <div className="flex items-center gap-2 mb-3">
-                        <span className="w-6 h-6 rounded-full bg-gray-700 flex items-center justify-center text-gray-400 text-xs">➖</span>
-                        <h5 className="text-sm font-semibold text-gray-400">{getT(currentLocale).inLineScenario}</h5>
-                      </div>
-                      {/* Impacts - News Card Style */}
-                      <div className="flex flex-wrap gap-1.5 mb-3">
-                        {selectedEarningsEvent.scenarios?.inline?.impacts?.map((impact: any, idx: number) => (
-                          <ImpactChip key={idx} impact={impact} />
-                        )) || (
-                            <>
-                              <span className="inline-flex items-center gap-1 px-2 py-1 rounded text-[10px] font-medium border bg-gray-700/50 text-gray-400 border-gray-600">
-                                → {selectedEarningsEvent.ticker} ±1%
-                              </span>
-                              <span className="inline-flex items-center gap-1 px-2 py-1 rounded text-[10px] font-medium border bg-gray-700/50 text-gray-400 border-gray-600">
-                                → NDX ±0.1%
-                              </span>
-                            </>
-                          )}
-                      </div>
-                      <div className="space-y-2">
-                        <div className="flex items-center gap-3 text-xs">
-                          <span className="text-gray-500 w-20">{getT(currentLocale).preMarketLabel}</span>
-                          <span className="text-gray-400">{selectedEarningsEvent.scenarios?.inline?.pre_market || localeCopy(currentLocale, "±1% move • Options IV crush likely", "±1% hareket • Opsiyon IV düşüşü olası")}</span>
-                        </div>
-                        <div className="flex items-center gap-3 text-xs">
-                          <span className="text-gray-500 w-20">{getT(currentLocale).guidanceLabel}</span>
-                          <span className="text-gray-400">{selectedEarningsEvent.scenarios?.inline?.guidance_focus || localeCopy(currentLocale, "Stock direction depends on forward outlook", "Hissenin yönü ileriye dönük rehberliğe bağlıdır")}</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Trading Tips */}
-                    <div className="mt-4 p-3 rounded-lg bg-purple-950/30 border border-purple-900/30">
-                      <p className="text-[11px] text-purple-400">
-                        <span className="font-semibold">{getT(currentLocale).proTip}</span> {selectedEarningsEvent.trading_tips || localeCopy(currentLocale, `For ${selectedEarningsEvent.time === "after_market" ? "after-hours" : "pre-market"} earnings, liquidity is lower and spreads wider. Consider waiting for regular session open for better fills. Watch for post-earnings drift in following days.`, `${formatSessionLabel(selectedEarningsEvent.time, currentLocale)} açıklanan bilançolarda likidite daha düşüktür ve spreadler daha geniştir. Daha iyi dolum için normal seans açılışını beklemeyi değerlendirin. Sonraki günlerde bilanço sonrası sürüklenmeyi izleyin.`)}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        )
       }
     </div >
   );

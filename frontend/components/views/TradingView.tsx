@@ -23,7 +23,7 @@ const RhythmDetectorSimple = lazy(() => import("../../components/RhythmDetectorS
 
 const PanelLoader = () => (
   <div className="flex items-center justify-center rounded-xl border border-white/5 bg-white/[0.02] min-h-[200px]">
-    <LoadingIcon size={24} className="animate-spin text-white/45" />
+    <LoadingIcon size={24} className="animate-spin text-ink-3" />
   </div>
 );
 

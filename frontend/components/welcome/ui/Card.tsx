@@ -53,7 +53,7 @@ export function AnimatedCard({
           </h3>
         )}
         {description && (
-          <p className="text-ink/70 text-sm md:text-base leading-relaxed">
+          <p className="text-ink-2 text-sm md:text-base leading-relaxed">
             {description}
           </p>
         )}

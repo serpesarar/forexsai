@@ -80,7 +80,7 @@ const getThemeColors = (direction: string) => {
   const isDown = direction === "down";
   return {
     accent: isUp ? "var(--accent-positive)" : isDown ? "var(--accent-negative)" : "var(--accent-warning)",
-    glow: isUp ? "rgba(46,212,154,0.08)" : isDown ? "rgba(255,92,108,0.08)" : "rgba(240,180,76,0.08)",
+    glow: isUp ? "rgba(46,212,154,0.08)" : isDown ? "rgba(255, 107, 122,0.08)" : "rgba(240,180,76,0.08)",
     bg: isUp ? "var(--success-bg)" : isDown ? "var(--danger-bg)" : "var(--warning-bg)",
   };
 };

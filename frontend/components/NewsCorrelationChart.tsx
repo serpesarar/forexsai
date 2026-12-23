@@ -29,7 +29,7 @@ interface NewsCorrelationChartProps {
 const chartColors = {
   background: "#0a0a0f",
   grid: "#1D2129",
-  text: "#A6AEBB",
+  text: "#B0B8C5",
   border: "#334155",
   upColor: "#22c55e",
   downColor: "#ef4444",

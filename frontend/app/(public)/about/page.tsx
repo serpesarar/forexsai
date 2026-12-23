@@ -113,7 +113,7 @@ export default function AboutPage() {
                         <span className="bg-gradient-to-br from-gray-100 via-gray-300 to-gray-500 bg-clip-text text-transparent tracking-[0.1em]">
                             FOREXS
                         </span>
-                        <span className="font-light text-white/60 tracking-[0.15em] ml-3">AI</span>
+                        <span className="font-light text-ink-2 tracking-[0.15em] ml-3">AI</span>
                     </h1>
                     <p className="text-lg text-gray-500 max-w-2xl mx-auto font-light leading-relaxed border-l-2 border-cyan-500/30 pl-5 text-left mx-auto">
                         {t("about.hero.subtitle") || "Built by traders, for traders. We combine decades of market history with modern machine learning to give independent traders institutional-grade analysis."}
@@ -165,7 +165,7 @@ export default function AboutPage() {
                                 style={{ backgroundImage: `linear-gradient(rgba(255,255,255,0.3) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.3) 1px, transparent 1px)`, backgroundSize: '40px 40px' }} />
                             <svg className="absolute inset-0 w-full h-full opacity-20" viewBox="0 0 100 100" preserveAspectRatio="none">
                                 <path d="M0,80 C20,70 40,90 60,60 S80,40 100,20" fill="none" stroke="#06b6d4" strokeWidth="0.5" />
-                                <path d="M0,90 C30,80 50,85 70,50 S90,30 100,10" fill="none" stroke="#A6AEBB" strokeWidth="0.5" />
+                                <path d="M0,90 C30,80 50,85 70,50 S90,30 100,10" fill="none" stroke="#B0B8C5" strokeWidth="0.5" />
                             </svg>
                             <div className="absolute bottom-6 left-6 right-6">
                                 <div className="p-4 rounded-xl bg-black/70 backdrop-blur-md border border-white/[0.08]">

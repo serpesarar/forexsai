@@ -20,6 +20,8 @@ export interface ModelVote {
   conf: number; // 0-100
   note: string; // tek cümle
   color: string; // hex accent
+  /** Model yanıt vermedi: yön yerine "—" gösterilir. */
+  missing?: boolean;
 }
 
 export interface IndicatorItem {
@@ -43,6 +45,7 @@ export interface NewsItem {
   sentiment: "pos" | "neg" | "neu";
   impact: 1 | 2 | 3;
   source: string;
+  url?: string;
 }
 
 export interface SessionInfo {
@@ -73,19 +76,11 @@ export function NeuralCard({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-40px" }}
       transition={{ duration: 0.65, delay, ease: [0.22, 1, 0.36, 1] }}
-      className={`relative overflow-hidden rounded-2xl border border-white/[0.07] bg-canvas/80 backdrop-blur-md ${className}`}
+      className={`relative overflow-hidden rounded-2xl border border-white/[0.08] bg-panel shadow-elev-1 ${className}`}
     >
-      {/* top energy line */}
-      <motion.div
-        aria-hidden
-        className="absolute top-0 left-0 h-px w-full"
-        style={{ background: "linear-gradient(90deg, transparent, rgba(34,211,238,0.5), transparent)" }}
-        animate={{ x: ["-100%", "100%"] }}
-        transition={{ repeat: Infinity, duration: 4.5, ease: "easeInOut", repeatDelay: 2 }}
-      />
       <header className="flex items-center justify-between px-5 pt-4 pb-3">
         <div className="flex items-center gap-2.5">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-white/[0.08] bg-white/[0.03] text-cyan-400">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-white/[0.08] bg-white/[0.03] text-ink-3">
             {icon}
           </span>
           <h3 className="font-mono text-[11px] uppercase tracking-[0.3em] text-gray-400">{title}</h3>
@@ -103,8 +98,8 @@ function LiveBadge() {
     <span className="flex items-center gap-1.5">
       <motion.span
         className="h-1.5 w-1.5 rounded-full bg-emerald-400"
-        animate={{ opacity: [1, 0.25, 1] }}
-        transition={{ repeat: Infinity, duration: 1.8 }}
+        animate={{ opacity: [1, 0.55, 1] }}
+        transition={{ repeat: Infinity, duration: 3 }}
       />
       <span className="font-mono text-[9px] tracking-[0.25em] text-gray-600">{L("CANLI", "LIVE")}</span>
     </span>
@@ -113,11 +108,22 @@ function LiveBadge() {
 
 // ── Plain-language comment line ────────────────────────────────────────────
 export function Comment({ children, tone = "neutral" }: { children: ReactNode; tone?: "pos" | "neg" | "neutral" }) {
-  const color = tone === "pos" ? "text-emerald-400/90" : tone === "neg" ? "text-red-400/90" : "text-gray-400";
+  const color = tone === "pos" ? "text-up" : tone === "neg" ? "text-down" : "text-ink-2";
   return (
     <p className={`mt-3 text-[13px] leading-relaxed font-light ${color}`}>
       <span className="mr-1.5 text-cyan-500/70">◆</span>
       {children}
+    </p>
+  );
+}
+
+/** Kaynak yok ya da henüz gelmedi. Örnek değer göstermek yerine bu kullanılır. */
+export function NoData({ loading, children }: { loading?: boolean; children?: ReactNode }) {
+  const { L } = useNeuralLocale();
+  if (loading) return <div className="h-24 animate-pulse rounded-xl bg-white/[0.03]" role="status" aria-label={L("Yükleniyor", "Loading")} />;
+  return (
+    <p className="rounded-xl border border-dashed border-white/[0.09] px-4 py-6 text-center text-[13px] text-ink-3">
+      {children ?? L("Bu kaynaktan şu an veri gelmiyor.", "This source isn't sending data right now.")}
     </p>
   );
 }
@@ -159,7 +165,7 @@ export function VixGauge({ value, change, comment, tone }: { value: number; chan
           return <div key={z.tr} style={{ width: `${w}%`, background: `${z.color}40` }} />;
         })}
         <motion.div
-          className="absolute top-1/2 -translate-y-1/2 h-4 w-4 rounded-full border-2 border-white bg-black shadow-[0_0_12px_rgba(255,255,255,0.5)]"
+          className="absolute top-1/2 -translate-y-1/2 h-4 w-4 rounded-full border-2 border-white bg-black"
           initial={{ left: "0%" }}
           whileInView={{ left: `calc(${pct}% - 8px)` }}
           viewport={{ once: true }}
@@ -180,7 +186,7 @@ export function MacroTiles({
   comment,
   tone,
 }: {
-  items: { label: string; value: string; change: string; up: boolean }[];
+  items: { label: string; value: string; z: number | null }[];
   comment: string;
   tone: "pos" | "neg" | "neutral";
 }) {
@@ -191,8 +197,8 @@ export function MacroTiles({
           <div key={m.label} className="rounded-xl border border-white/[0.06] bg-white/[0.02] px-3 py-3 text-center">
             <div className="font-mono text-[9px] tracking-[0.25em] text-gray-600 mb-1">{m.label}</div>
             <div className="font-mono text-sm text-white">{m.value}</div>
-            <div className={`font-mono text-[10px] mt-0.5 ${m.up ? "text-emerald-400" : "text-red-400"}`}>
-              {m.up ? "▲" : "▼"} {m.change}
+            <div className="font-mono text-[10px] mt-0.5 text-ink-3">
+              {m.z === null ? "—" : `${m.z >= 0 ? "▲ +" : "▼ −"}${Math.abs(m.z).toFixed(1)}σ`}
             </div>
           </div>
         ))}
@@ -297,7 +303,7 @@ export function NewsList({ items }: { items: NewsItem[] }) {
     <div className="space-y-3">
       {items.map((n, i) => (
         <motion.article
-          key={n.title}
+          key={`${n.time}-${n.title}`}
           initial={{ opacity: 0, y: 14 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
@@ -308,7 +314,11 @@ export function NewsList({ items }: { items: NewsItem[] }) {
             {SENT[n.sentiment].icon}
           </span>
           <div className="min-w-0 flex-1">
-            <p className="text-[13px] leading-snug text-gray-200">{n.title}</p>
+            {n.url ? (
+              <a href={n.url} target="_blank" rel="noopener noreferrer" className="text-[13px] leading-snug text-gray-200 hover:text-white hover:underline">{n.title}</a>
+            ) : (
+              <p className="text-[13px] leading-snug text-gray-200">{n.title}</p>
+            )}
             <div className="mt-1 flex items-center gap-2.5 font-mono text-[9px] tracking-[0.15em] text-gray-600">
               <span>{n.time}</span>
               <span>·</span>
@@ -459,12 +469,12 @@ export function DecisionTimeline({ points }: { points: { t: string; dir: Dir; co
           const last = i === points.length - 1;
           return (
             <motion.div
-              key={p.t}
+              key={`${p.t}-${i}`}
               initial={{ opacity: 0, y: 12 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.1, duration: 0.5 }}
-              className="relative flex min-w-[70px] flex-col items-center gap-2"
+              className="relative flex min-w-[84px] flex-col items-center gap-2"
             >
               <span className={`relative z-10 h-[18px] w-[18px] rounded-full border-2 ${last ? "border-cyan-300 bg-cyan-500/30" : "border-white/20 bg-canvas"}`}>
                 {last && (
@@ -494,20 +504,20 @@ function TimelineNote() {
   return (
     <Comment>
       {L(
-        "Core gün boyunca kararını yeniden değerlendirir — çizgideki tutarlılık, sinyalin arkasındaki kararlılığı gösterir.",
-        "The Core keeps re-evaluating its call through the day — consistency along this line shows conviction behind the signal."
+        "Çekirdeğin kayda geçen son BUY/SELL kararları. BEKLE anları kaydedilmez.",
+        "The Core's last recorded BUY/SELL decisions. HOLD moments aren't recorded."
       )}
     </Comment>
   );
 }
 
 // ── Position size calculator (interaktif) ──────────────────────────────────
-export function PositionCalc({ slPoints, symbolNote }: { slPoints: number; symbolNote: string }) {
+export function PositionCalc({ slPoints, usdPerPoint, symbolNote }: { slPoints: number; usdPerPoint: number; symbolNote: string }) {
   const { L } = useNeuralLocale();
   const [balance, setBalance] = useState(10000);
   const [risk, setRisk] = useState(1.0);
   const riskUsd = (balance * risk) / 100;
-  const lots = riskUsd / slPoints; // demo varsayımı: 1 lot = 1$/puan
+  const lots = riskUsd / (slPoints * usdPerPoint);
 
   return (
     <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4">
@@ -607,7 +617,7 @@ export function WhaleCotPanel({
       {/* -1 .. +1 pressure bar */}
       <div className="relative h-2.5 rounded-full overflow-hidden bg-gradient-to-r from-red-500/35 via-white/[0.06] to-emerald-500/35">
         <motion.div
-          className="absolute top-1/2 -translate-y-1/2 h-4 w-4 rounded-full border-2 border-white bg-black shadow-[0_0_12px_rgba(255,255,255,0.5)]"
+          className="absolute top-1/2 -translate-y-1/2 h-4 w-4 rounded-full border-2 border-white bg-black"
           initial={{ left: "50%" }}
           whileInView={{ left: `calc(${pct}% - 8px)` }}
           viewport={{ once: true }}
@@ -633,9 +643,9 @@ export function WhaleCotPanel({
 
       <Comment tone={bull ? "pos" : bear ? "neg" : "neutral"}>
         {bull
-          ? L("Büyük oyuncular alım tarafında yığılmış — kurumsal para yukarıyı destekliyor (CFTC COT verisi, haftalık).", "Big players are stacked on the long side — institutional money backs the upside (CFTC COT data, weekly).")
+          ? L("Büyük oyuncular alım tarafında yığılmış — kurumsal para yukarıyı destekliyor (CFTC COT raporu, haftalık).", "Big players are stacked on the long side — institutional money backs the upside (CFTC COT data, weekly).")
           : bear
-          ? L("Büyük oyuncular satış tarafında — kurumsal para aşağı yönü destekliyor (CFTC COT verisi, haftalık).", "Big players lean short — institutional money backs the downside (CFTC COT data, weekly).")
+          ? L("Büyük oyuncular satış tarafında — kurumsal para aşağı yönü destekliyor (CFTC COT raporu, haftalık).", "Big players lean short — institutional money backs the downside (CFTC COT data, weekly).")
           : L("Kurumsal konumlanma dengede — COT tarafından net bir yön sinyali yok.", "Institutional positioning is balanced — no clear directional signal from COT.")}
       </Comment>
     </div>
@@ -650,20 +660,20 @@ export function OilIntelPanel({
   recession,
   bdti,
   bcti,
-  storage,
+  storageMmBbl,
+  vessels,
   physical,
-  summary,
   mapHref = "/oil",
 }: {
   regime: string;
   bias: string;
   conf: number;
   recession: number;
-  bdti: number;
-  bcti: number;
-  storage: number;
+  bdti: number | null;
+  bcti: number | null;
+  storageMmBbl: number | null;
+  vessels: number | null;
   physical: number;
-  summary: string;
   mapHref?: string;
 }) {
   const { L } = useNeuralLocale();
@@ -693,9 +703,9 @@ export function OilIntelPanel({
 
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
         {[
-          { l: L("BDTI (KİRLİ TANKER)", "BDTI (DIRTY TANKER)"), v: bdti.toFixed(1) },
-          { l: L("BCTI (TEMİZ TANKER)", "BCTI (CLEAN TANKER)"), v: bcti.toFixed(1) },
-          { l: L("YÜZEN DEPOLAMA", "FLOATING STORAGE"), v: `%${storage}` },
+          { l: L("BDTI (KİRLİ TANKER)", "BDTI (DIRTY TANKER)"), v: bdti?.toFixed(0) ?? "—" },
+          { l: L("BCTI (TEMİZ TANKER)", "BCTI (CLEAN TANKER)"), v: bcti?.toFixed(0) ?? "—" },
+          { l: L("YÜZEN DEPOLAMA", "FLOATING STORAGE"), v: storageMmBbl === null ? "—" : L(`${storageMmBbl.toFixed(1)} mn varil`, `${storageMmBbl.toFixed(1)}M bbl`) },
           { l: L("RESESYON OLASILIĞI", "RECESSION PROB."), v: `%${recession}` },
         ].map((t) => (
           <div key={t.l} className="rounded-xl border border-white/[0.06] bg-white/[0.02] px-2 py-2.5 text-center">
@@ -723,8 +733,8 @@ export function OilIntelPanel({
 
       <Comment tone={bull ? "pos" : "neg"}>
         {L(
-          `Tanker navlunları + yüzen depolama + vadeli eğri birlikte okunuyor. Motor özeti: ${summary}`,
-          `Tanker freight + floating storage + the futures curve read together. Engine summary: ${summary}`
+          `${vessels === null ? "" : `Uydu/AIS takibinde ${vessels} depo tankeri var. `}Fiziksel skor ve resesyon olasılığı sistemin kendi model tahminidir.`,
+          `${vessels === null ? "" : `${vessels} storage tankers tracked by AIS. `}The physical score and recession probability are the system's own model estimates.`
         )}
       </Comment>
     </div>

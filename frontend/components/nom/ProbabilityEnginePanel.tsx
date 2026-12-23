@@ -170,14 +170,14 @@ function ReliabilityChart({ side, s }: { side: string; s: NomCalSide }) {
       <svg viewBox={`0 0 ${W} ${Hh}`} className="h-auto w-full max-w-xs" role="img" aria-label={`${side} kalibrasyon grafiği`}>
         <line x1={sx(0)} y1={sy(0)} x2={sx(maxP)} y2={sy(maxP)} stroke="#475569" strokeDasharray="3 3" />
         {ref.map((r, i) => (
-          <line key={i} x1={sx(r.pred)} x2={sx(r.pred)} y1={sy(r.ci_lo)} y2={sy(r.ci_hi)} stroke="#7D8594" strokeWidth="4" strokeLinecap="round" />
+          <line key={i} x1={sx(r.pred)} x2={sx(r.pred)} y1={sy(r.ci_lo)} y2={sy(r.ci_hi)} stroke="#8B93A3" strokeWidth="4" strokeLinecap="round" />
         ))}
         {(s.kovalar ?? []).map((k, i) => (
           <circle key={i} cx={sx(k.beklenen)} cy={sy(k.gerceklesen)} r={Math.min(2 + Math.sqrt(k.n) / 3, 7)}
             fill={k.bant_icinde ? "#38bdf8" : "#f97316"} />
         ))}
-        <text x={pad} y={Hh - 6} fill="#A6AEBB" fontSize="8">tahmin P(TP)</text>
-        <text x="2" y="10" fill="#A6AEBB" fontSize="8">gerçekleşen</text>
+        <text x={pad} y={Hh - 6} fill="#B0B8C5" fontSize="8">tahmin P(TP)</text>
+        <text x="2" y="10" fill="#B0B8C5" fontSize="8">gerçekleşen</text>
       </svg>
       <div className="text-[11px] text-slate-400">
         n={s.n} · Brier becerisi {num(s.brier_beceri ?? null, 3)} · ort R {num(s.ort_R ?? null, 3)}

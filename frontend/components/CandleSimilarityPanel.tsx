@@ -67,7 +67,7 @@ const CandleChart = memo(function CandleChart({ window, future = [], height = 22
       {future.length > 0 && (
         <>
           <rect x={window.length * slot} y={0} width={future.length * slot} height={height} fill="rgba(148,163,184,0.07)" />
-          <line x1={window.length * slot} x2={window.length * slot} y1={0} y2={height} stroke="#A6AEBB" strokeDasharray="6 6" strokeWidth={2} />
+          <line x1={window.length * slot} x2={window.length * slot} y1={0} y2={height} stroke="#B0B8C5" strokeDasharray="6 6" strokeWidth={2} />
         </>
       )}
       {all.map(([o, h, l, c], i) => {

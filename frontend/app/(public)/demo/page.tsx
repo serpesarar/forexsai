@@ -66,14 +66,14 @@ export default function DemoPage() {
                 >
                     <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-cyan-500/20 bg-cyan-500/5 mb-8">
                         <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
-                        <span className="text-xs uppercase tracking-[0.3em] text-cyan-400/70">Live Demo Preview</span>
+                        <span className="text-xs uppercase tracking-[0.3em] text-cyan-400/70">Sample Preview</span>
                     </div>
 
                     <h1 className="text-5xl md:text-7xl font-bold mb-6 leading-none">
                         <span className="bg-gradient-to-br from-gray-100 via-gray-300 to-gray-500 bg-clip-text text-transparent tracking-[0.1em]">
                             SEE FOREXS
                         </span>
-                        <span className="font-light text-white/60 ml-3 tracking-[0.15em]">AI</span>
+                        <span className="font-light text-ink-2 ml-3 tracking-[0.15em]">AI</span>
                         <br />
                         <span className="font-light text-gray-600 text-3xl tracking-[0.2em]">in action</span>
                     </h1>
@@ -84,7 +84,7 @@ export default function DemoPage() {
 
                     <div className="flex flex-col sm:flex-row gap-4 justify-center">
                         <Link href="/signup">
-                            <button className="bg-gradient-to-r from-gray-700 via-gray-400 to-gray-700 border border-gray-500/50 shadow-[0_0_15px_rgba(192,192,192,0.2)] hover:shadow-[0_0_30px_rgba(192,192,192,0.4)] transition-all duration-300 text-white uppercase tracking-widest text-xs px-10 py-4 rounded-sm font-medium">
+                            <button className="bg-gradient-to-r from-gray-700 via-gray-400 to-gray-700 border border-gray-500/50 transition-all duration-300 text-white uppercase tracking-widest text-xs px-10 py-4 rounded-sm font-medium">
                                 Start Free — No Credit Card
                             </button>
                         </Link>
@@ -162,7 +162,7 @@ export default function DemoPage() {
                             <div className="text-center">
                                 <p className="text-sm text-gray-400 font-light mb-4 tracking-wide">Sign up to access live signals</p>
                                 <Link href="/signup">
-                                    <button className="bg-gradient-to-r from-gray-700 via-gray-400 to-gray-700 border border-gray-500/50 shadow-[0_0_15px_rgba(192,192,192,0.3)] hover:shadow-[0_0_25px_rgba(192,192,192,0.5)] transition-all duration-300 text-white uppercase tracking-widest text-xs px-8 py-3 rounded-sm font-medium">
+                                    <button className="bg-gradient-to-r from-gray-700 via-gray-400 to-gray-700 border border-gray-500/50 transition-all duration-300 text-white uppercase tracking-widest text-xs px-8 py-3 rounded-sm font-medium">
                                         Get Free Access
                                     </button>
                                 </Link>
@@ -220,7 +220,7 @@ export default function DemoPage() {
                     <p className="text-gray-600 font-light mb-10 max-w-md mx-auto">Free forever plan. No credit card required. Upgrade to Pro when you need more.</p>
                     <div className="flex flex-col sm:flex-row gap-4 justify-center">
                         <Link href="/signup">
-                            <button className="bg-gradient-to-r from-gray-700 via-gray-400 to-gray-700 border border-gray-500/50 shadow-[0_0_15px_rgba(192,192,192,0.2)] hover:shadow-[0_0_30px_rgba(192,192,192,0.4)] transition-all duration-300 text-white uppercase tracking-widest text-xs px-12 py-4 rounded-sm font-medium">
+                            <button className="bg-gradient-to-r from-gray-700 via-gray-400 to-gray-700 border border-gray-500/50 transition-all duration-300 text-white uppercase tracking-widest text-xs px-12 py-4 rounded-sm font-medium">
                                 Create Free Account
                             </button>
                         </Link>

@@ -486,7 +486,7 @@ export default function HarmonicVisualizerPanel() {
                                             y1={projectedPoint.y}
                                             x2={projectedPoint.x}
                                             y2={arrowY}
-                                            stroke={dir === 'BULLISH' ? '#2ED49A' : '#FF5C6C'}
+                                            stroke={dir === 'BULLISH' ? '#2ED49A' : '#FF6B7A'}
                                             strokeWidth={2.5}
                                             strokeDasharray="4,3"
                                             opacity={0.8}
@@ -495,7 +495,7 @@ export default function HarmonicVisualizerPanel() {
                                             points={dir === 'BULLISH'
                                                 ? `${projectedPoint.x - 6},${arrowY + 8} ${projectedPoint.x},${arrowY} ${projectedPoint.x + 6},${arrowY + 8}`
                                                 : `${projectedPoint.x - 6},${arrowY - 8} ${projectedPoint.x},${arrowY} ${projectedPoint.x + 6},${arrowY - 8}`}
-                                            fill={dir === 'BULLISH' ? '#2ED49A' : '#FF5C6C'}
+                                            fill={dir === 'BULLISH' ? '#2ED49A' : '#FF6B7A'}
                                             opacity={0.8}
                                         />
                                     </g>
@@ -744,7 +744,7 @@ export default function HarmonicVisualizerPanel() {
 
                             <div className={styles.detailRow}>
                                 <span>{t("harmonicVisualizer.expectedMove")}</span>
-                                <strong style={{ color: selectedPattern.direction === "BULLISH" ? "#2ED49A" : "#FF5C6C" }}>
+                                <strong style={{ color: selectedPattern.direction === "BULLISH" ? "#2ED49A" : "#FF6B7A" }}>
                                     {selectedPattern.direction === "BULLISH" ? `${t("harmonicVisualizer.upward")} ↑` : `${t("harmonicVisualizer.downward")} ↓`}
                                 </strong>
                             </div>

@@ -1,5 +1,10 @@
 import type { Config } from "tailwindcss";
 
+import { hueFill, hueRamp, hueText, mapFamilies } from "./lib/design/palette";
+
+const role = (name: string) => `rgb(var(--fx-${name}) / <alpha-value>)`;
+
+// Neutral surfaces and lines: the dark steps are the elevation tokens themselves.
 const GRAPHITE = {
   50: "#F4F6FA",
   100: "#E9ECF2",
@@ -8,12 +13,25 @@ const GRAPHITE = {
   400: "#9CA4B3",
   500: "#7F8797",
   600: "#4C5362",
-  700: "#30353F",
-  800: "#1D2129",
-  900: "#15181E",
-  950: "#0E1015",
+  700: "#343A46",
+  800: role("raised"),
+  900: role("panel"),
+  950: role("canvas"),
 };
-const GRAPHITE_TEXT = { 200: "#E3E7EE", 300: "#CDD3DD", 400: "#A6AEBB", 500: "#858D9C", 600: "#747C8B", 700: "#6A7281", 800: "#5E6675" };
+// Neutral text collapses onto the label tiers, so brightness always means priority. ink-4 must be asked for by name.
+const LABELS = {
+  50: role("ink"),
+  100: role("ink"),
+  200: role("ink"),
+  300: "#CCD2DC",
+  400: role("ink-2"),
+  500: role("ink-3"),
+  600: role("ink-3"),
+  700: role("ink-3"),
+  800: role("ink-3"),
+};
+const NEUTRALS = ["gray", "slate", "zinc", "neutral"];
+const neutrals = <T,>(ramp: T) => Object.fromEntries(NEUTRALS.map((name) => [name, ramp]));
 
 const config: Config = {
   content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}", "./lib/**/*.{ts,tsx}"],
@@ -33,24 +51,22 @@ const config: Config = {
     },
     extend: {
       colors: {
-        // Calm Contrast roles (values live in app/theme.tokens.css)
-        canvas: "rgb(var(--fx-canvas) / <alpha-value>)",
-        panel: "rgb(var(--fx-panel) / <alpha-value>)",
-        raised: "rgb(var(--fx-raised) / <alpha-value>)",
-        ink: {
-          DEFAULT: "rgb(var(--fx-ink) / <alpha-value>)",
-          2: "rgb(var(--fx-ink-2) / <alpha-value>)",
-          3: "rgb(var(--fx-ink-3) / <alpha-value>)",
-        },
-        up: "rgb(var(--fx-up) / <alpha-value>)",
-        down: "rgb(var(--fx-down) / <alpha-value>)",
-        info: "rgb(var(--fx-info) / <alpha-value>)",
-        warn: "rgb(var(--fx-warn) / <alpha-value>)",
-        // Every neutral family resolves to one graphite ramp so pages stop drifting between blue, grey and black.
-        gray: GRAPHITE,
-        slate: GRAPHITE,
-        zinc: GRAPHITE,
-        neutral: GRAPHITE,
+        // Luminance hierarchy roles (values live in app/theme.tokens.css)
+        well: role("well"),
+        canvas: role("canvas"),
+        panel: role("panel"),
+        raised: role("raised"),
+        overlay: role("overlay"),
+        ink: { DEFAULT: role("ink"), 2: role("ink-2"), 3: role("ink-3"), 4: role("ink-4") },
+        line: role("line"),
+        up: role("up"),
+        down: role("down"),
+        info: role("info"),
+        warn: role("warn"),
+        action: role("action"),
+        // One graphite ramp and one tone per meaning, so pages stop drifting between shades.
+        ...neutrals(GRAPHITE),
+        ...mapFamilies(hueRamp),
         background: "rgb(var(--fx-canvas) / <alpha-value>)",
         card: "var(--bg-card)",
         accent: "var(--accent)",
@@ -59,28 +75,34 @@ const config: Config = {
         textPrimary: "var(--text-primary)",
         textSecondary: "var(--text-secondary)",
       },
-      // Text needs its own steps: brighter than the same step used as a surface, and no pure white glare.
       textColor: {
         white: "#F7F9FC",
-        gray: GRAPHITE_TEXT,
-        slate: GRAPHITE_TEXT,
-        zinc: GRAPHITE_TEXT,
-        neutral: GRAPHITE_TEXT,
+        ...neutrals(LABELS),
+        ...mapFamilies(hueText),
       },
+      placeholderColor: neutrals(LABELS),
       backgroundColor: {
-        black: "#0B0D11",
+        black: role("well"),
+        ...mapFamilies(hueFill),
       },
+      // White hairlines read as noise once surfaces differ in tone; the token is cooler and dimmer.
+      borderColor: { white: role("line") },
+      divideColor: { white: role("line") },
+      // Emphasis comes from tone, not from colored glow. The legacy glow names stay valid.
       boxShadow: {
-        glass: "0 18px 35px rgba(0, 0, 0, 0.5), 0 0 15px rgba(79, 140, 255, 0.03)",
-        "glow-sm": "0 0 15px rgba(79, 140, 255, 0.15)",
-        "glow-md": "0 0 30px rgba(79, 140, 255, 0.2)",
-        "glow-lg": "0 0 50px rgba(79, 140, 255, 0.25)",
-        "glow-success": "0 0 30px rgba(22, 199, 132, 0.2)",
-        "glow-danger": "0 0 30px rgba(234, 57, 67, 0.2)",
-        "glow-warning": "0 0 30px rgba(245, 166, 35, 0.2)",
-        "neon": "0 0 5px rgba(79, 140, 255, 0.2), 0 0 20px rgba(79, 140, 255, 0.1)",
-        "neon-pink": "0 0 5px rgba(234, 57, 67, 0.2), 0 0 20px rgba(234, 57, 67, 0.1)",
-        "card-hover": "0 25px 50px -12px rgba(0, 0, 0, 0.6), 0 0 30px rgba(79, 140, 255, 0.1)",
+        "elev-1": "var(--shadow-elev-1)",
+        "elev-2": "var(--shadow-elev-2)",
+        "elev-3": "var(--shadow-elev-3)",
+        glass: "var(--shadow-elev-2)",
+        "card-hover": "var(--shadow-elev-2)",
+        "glow-sm": "var(--shadow-elev-1)",
+        "glow-md": "var(--shadow-elev-2)",
+        "glow-lg": "var(--shadow-elev-2)",
+        "glow-success": "var(--glow-positive)",
+        "glow-danger": "var(--glow-negative)",
+        "glow-warning": "var(--shadow-elev-1)",
+        neon: "var(--glow-info)",
+        "neon-pink": "var(--glow-negative)",
       },
       backdropBlur: {
         glass: "10px",
@@ -129,8 +151,13 @@ const config: Config = {
           "50%": { transform: "translateY(-10px)" },
         },
         "glow-pulse": {
-          "0%, 100%": { opacity: "1", filter: "brightness(1)" },
-          "50%": { opacity: "0.8", filter: "brightness(1.2)" },
+          "0%, 100%": { opacity: "1" },
+          "50%": { opacity: "0.85" },
+        },
+        // Status dots breathe instead of blinking: the eye is not pulled away from the numbers
+        pulse: {
+          "0%, 100%": { opacity: "1" },
+          "50%": { opacity: "0.6" },
         },
         "slide-up": {
           "0%": { transform: "translateY(20px)", opacity: "0" },

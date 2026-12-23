@@ -124,7 +124,7 @@ function FanChart({ bands, entry, stop, target }: { bands: number[][]; entry: nu
       <polyline points={bands.map((r, i) => `${x(i)},${y(r[2])}`).join(" ")} fill="none" stroke="#a5b4fc" strokeWidth={2} vectorEffect="non-scaling-stroke" />
       {line(target, "#22c55e", "8 6")}
       {line(stop, "#ef4444", "8 6")}
-      {line(entry, "#A6AEBB")}
+      {line(entry, "#B0B8C5")}
     </svg>
   );
 }

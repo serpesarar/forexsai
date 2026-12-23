@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuthStore, useIsAuthenticated } from "../lib/auth/store";
+import { isNativePlatform } from "../lib/mobile/nativeBridge";
 import { Activity, Loader2 } from "lucide-react";
 
 // Demo mode: only on localhost + env flag
@@ -10,7 +11,8 @@ const isDemoMode = (): boolean => {
   if (typeof window === "undefined") return false;
   const host = window.location.hostname;
   const isLocalhost = host === "localhost" || host === "127.0.0.1";
-  return isLocalhost && process.env.NEXT_PUBLIC_DEMO_MODE === "true";
+  // iOS/Android uygulamasının adresi de "localhost"tur; mağaza sürümü demo oturumu açmamalı
+  return isLocalhost && !isNativePlatform() && process.env.NEXT_PUBLIC_DEMO_MODE === "true";
 };
 
 const waitForHydration = (): Promise<void> => {

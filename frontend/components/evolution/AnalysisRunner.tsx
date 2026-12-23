@@ -56,7 +56,7 @@ const CAT_ACCENT: Record<string, string> = {
   calibration: "#FCD34D",
   backtest: "#60A5FA",
   data_repair: "#FB923C",
-  other: "#A6AEBB",
+  other: "#B0B8C5",
 };
 
 function StatusBadge({ status }: { status: RunMeta["status"] }) {
@@ -341,7 +341,7 @@ export default function AnalysisRunner() {
       <div className="space-y-4">
         {orderedCats.map((cat) => {
           const isOpen = searching ? true : expanded[cat] ?? false;
-          const accent = CAT_ACCENT[cat] ?? "#A6AEBB";
+          const accent = CAT_ACCENT[cat] ?? "#B0B8C5";
           return (
             <GlassCard key={cat}>
               <button onClick={() => setExpanded((p) => ({ ...p, [cat]: !isOpen }))} className="flex w-full items-center justify-between">

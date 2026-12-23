@@ -83,7 +83,7 @@ export default function PremiumHeader({
           <div className="flex items-center gap-8">
             <Link href="/" className="group flex items-center gap-3 relative">
               {/* Logo Icon */}
-              <div className="relative w-10 h-10 flex items-center justify-center rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 shadow-[0_0_20px_rgba(37,99,235,0.3)] group-hover:shadow-[0_0_30px_rgba(37,99,235,0.5)] transition-all duration-300 transform group-hover:scale-105">
+              <div className="relative w-10 h-10 flex items-center justify-center rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 transition-all duration-300 transform group-hover:scale-105">
                 <Activity className="text-white w-6 h-6" />
                 <div className="absolute inset-0 rounded-xl bg-white/20 opacity-0 group-hover:opacity-100 transition-opacity" />
               </div>
@@ -143,7 +143,7 @@ export default function PremiumHeader({
             <button
               onClick={fetchAll}
               disabled={isLoading}
-              className="group relative flex items-center gap-2 px-6 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-bold text-sm shadow-[0_0_20px_rgba(37,99,235,0.4)] hover:shadow-[0_0_30px_rgba(37,99,235,0.6)] transition-all duration-300 active:scale-95 disabled:opacity-50 disabled:pointer-events-none overflow-hidden"
+              className="group relative flex items-center gap-2 px-6 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-bold text-sm transition-all duration-300 active:scale-95 disabled:opacity-50 disabled:pointer-events-none overflow-hidden"
             >
               <div className="absolute inset-0 flex items-center justify-center">
                 <div className="w-[200%] h-full bg-gradient-to-r from-transparent via-white/20 to-transparent skew-x-[-20deg] translate-x-[-150%] group-hover:animate-shine" />

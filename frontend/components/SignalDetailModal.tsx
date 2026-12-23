@@ -176,7 +176,7 @@ function getSourceColor(source: string): string {
   if (upper.includes("EMEL")) return "#8B5CF6"; // purple
   if (upper.includes("CLEAR")) return "#10B981"; // green
   if (upper.includes("SMC")) return "#F59E0B"; // amber
-  return "#7D8594"; // gray
+  return "#8B93A3"; // gray
 }
 
 // ── Components ──────────────────────────────────────────────────────────────

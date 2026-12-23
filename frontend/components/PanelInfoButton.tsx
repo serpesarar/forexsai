@@ -27,7 +27,7 @@ export function PanelInfoButton({ panelId, className = "" }: PanelInfoButtonProp
           bg-white/5 hover:bg-accent/20 border border-white/10 hover:border-accent/40
           text-gray-400 hover:text-accent
           transition-all duration-200 hover:scale-110 active:scale-95
-          hover:shadow-[0_0_12px_rgba(0,224,198,0.25)]
+         
           ${className}`}
                 title="Info"
             >
