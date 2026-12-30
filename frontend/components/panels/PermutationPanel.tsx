@@ -386,7 +386,7 @@ export function PermutationPanel({ symbol: propSymbol }: PermutationPanelProps) 
                                     className="h-full rounded-full"
                                     style={{
                                       width: `${(row.win_rate || 0) * 100}%`,
-                                      backgroundColor: (row.win_rate || 0) >= 0.5 ? '#7FDCA6' : '#FF9184',
+                                      backgroundColor: (row.win_rate || 0) >= 0.5 ? '#34D399' : '#F87171',
                                       opacity: 0.9
                                     }}
                                   />
@@ -470,7 +470,7 @@ export function PermutationPanel({ symbol: propSymbol }: PermutationPanelProps) 
                                     className="h-full rounded-full"
                                     style={{
                                       width: `${(row.win_rate || 0) * 100}%`,
-                                      backgroundColor: (row.win_rate || 0) >= 0.55 ? '#7FDCA6' : (row.win_rate || 0) >= 0.45 ? '#FBC55F' : '#FF9184',
+                                      backgroundColor: (row.win_rate || 0) >= 0.55 ? '#34D399' : (row.win_rate || 0) >= 0.45 ? '#FBBF24' : '#F87171',
                                       opacity: 0.9
                                     }}
                                   />

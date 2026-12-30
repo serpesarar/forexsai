@@ -1,9 +1,9 @@
 "use client";
 
 /**
- * Ana ekran. İki görünümü var: takip listesiyle birlikte büyük grafik ve tüm piyasalar.
+ * Ana ekran. İki görünümü var: piyasa şeridi, büyük grafik ve altı modelin görüşü; ya da tüm piyasalar.
  * Kısayollar: G görünümü değiştirir, 1–6 takip listesindeki sıraya gider, ⌘K arama açar.
- * Telefonda grafik ekranı kaplar, takip listesi grafiğin kendi piyasa seçicisine bırakılır.
+ * Telefonda grafik ekranı kaplar, piyasa seçimi grafiğin kendi seçicisine, görüşler tek satıra iner.
  */
 import dynamic from "next/dynamic";
 import Link from "next/link";
@@ -14,12 +14,14 @@ import { useFavoriteSymbols } from "@/components/aether/SymbolPickerPopover";
 import type { CanonicalSymbol } from "@/components/aether/types";
 import { Mascot } from "@/components/feedback/Mascot";
 import { Greeting } from "@/components/home/Greeting";
+import { MarketRibbon } from "@/components/home/MarketRibbon";
 import { MarketsView } from "@/components/home/MarketsView";
+import { ModelCockpit, ModelStrip } from "@/components/home/ModelCockpit";
 import { useHomeMarkets } from "@/components/home/useHomeMarkets";
-import { Watchlist } from "@/components/home/Watchlist";
 import NeuralNav, { type HomeViewMode } from "@/components/neural/NeuralNav";
 import { useNeuralLocale } from "@/components/neural/i18n";
 import { Segmented } from "@/components/ui/Segmented";
+import { signalSlug } from "@/lib/market/names";
 
 function ChartLoading() {
   const { L } = useNeuralLocale();
@@ -43,7 +45,7 @@ function HomeInner() {
 
   const [viewMode, setViewMode] = useState<HomeViewMode>("chart");
   const [activeSymbol, setActiveSymbol] = useState<CanonicalSymbol>("NDX.INDX");
-  const [listOpen, setListOpen] = useState(true);
+  const [modelsOpen, setModelsOpen] = useState(true);
   const [restored, setRestored] = useState(false);
 
   useEffect(() => {
@@ -51,7 +53,7 @@ function HomeInner() {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}");
       if (saved.viewMode === "chart" || saved.viewMode === "command") setViewMode(saved.viewMode);
       if (typeof saved.activeSymbol === "string" && saved.activeSymbol.trim()) setActiveSymbol(saved.activeSymbol);
-      if (typeof saved.listOpen === "boolean") setListOpen(saved.listOpen);
+      if (typeof saved.modelsOpen === "boolean") setModelsOpen(saved.modelsOpen);
     } catch {
       // bozuk ya da erişilemeyen kayıt: varsayılanlarla devam
     }
@@ -61,11 +63,11 @@ function HomeInner() {
   useEffect(() => {
     if (!restored) return;
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ viewMode, activeSymbol, listOpen }));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ viewMode, activeSymbol, modelsOpen }));
     } catch {
       // gizli pencerede kayıt kapalı olabilir
     }
-  }, [restored, viewMode, activeSymbol, listOpen]);
+  }, [restored, viewMode, activeSymbol, modelsOpen]);
 
   const listed = useMemo(() => {
     const pinned = registry.filter((i) => favorites.includes(i.symbol)).slice(0, MAX_LIST);
@@ -96,6 +98,17 @@ function HomeInner() {
   }, []);
 
   const chart = viewMode === "chart";
+  const slug = signalSlug(activeSymbol);
+
+  // Görüşler ya yan panelde ya tek satırda durur; ikisi birden veri çekmesin diye yalnız biri kurulur.
+  const [wide, setWide] = useState<boolean | null>(null);
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1280px)");
+    const sync = () => setWide(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
 
   // Telefon ve tablette grafik ekranın sahibidir: arkadaki sayfa kaymamalı.
   useEffect(() => {
@@ -131,20 +144,21 @@ function HomeInner() {
           : "min-h-screen"
       }`}
     >
-      <NeuralNav>{view(chart ? "lg:hidden" : "sm:hidden")}</NeuralNav>
+      <NeuralNav>{view("")}</NeuralNav>
 
       {chart ? (
         <main id="icerik" tabIndex={-1} className="flex min-h-0 flex-1 flex-col !p-0 outline-none lg:block">
-          <div className="mx-auto hidden max-w-[1760px] px-6 py-4 lg:block">
-            <Greeting symbol={activeSymbol} quote={quotes[activeSymbol]}>{view("")}</Greeting>
+          <div className="mx-auto hidden max-w-[1760px] px-6 py-3 lg:block">
+            <MarketRibbon items={listed} quotes={quotes} active={activeSymbol} onSelect={setActiveSymbol} onBrowse={() => setViewMode("command")}>
+              <Greeting compact symbol={activeSymbol} quote={quotes[activeSymbol]} />
+            </MarketRibbon>
           </div>
-          <div className="mx-auto flex min-h-0 w-full max-w-[1760px] flex-1 gap-3 lg:h-[calc(100dvh-65px-92px-20px)] lg:max-h-[1100px] lg:min-h-[600px] lg:flex-none lg:px-6">
-            <div className="hidden lg:flex">
-              <Watchlist items={listed} quotes={quotes} active={activeSymbol} open={listOpen} onOpenChange={setListOpen} onSelect={setActiveSymbol} onBrowse={() => setViewMode("command")} />
-            </div>
-            <section aria-label={L("Grafik", "Chart")} className="min-h-0 min-w-0 flex-1 overflow-hidden lg:rounded-3xl">
+          {wide === false && slug && <ModelStrip symbol={activeSymbol} slug={slug} />}
+          <div className="mx-auto flex min-h-0 w-full max-w-[1760px] flex-1 gap-3 lg:h-[calc(100dvh-65px-108px-60px-16px)] xl:h-[calc(100dvh-65px-108px-16px)] lg:max-h-[1100px] lg:min-h-[520px] xl:min-h-[580px] lg:flex-none lg:px-6">
+            <section aria-label={L("Grafik", "Chart")} className="min-h-0 min-w-0 flex-1 overflow-hidden border-line/[0.1] lg:rounded-3xl lg:border">
               <AetherChartStudio embedded externalSymbol={activeSymbol} onSymbolChange={setActiveSymbol} />
             </section>
+            {wide && slug && <ModelCockpit symbol={activeSymbol} slug={slug} open={modelsOpen} onOpenChange={setModelsOpen} />}
           </div>
           <section aria-label={L("Merak edersen", "If you're curious")} className="mx-auto hidden w-full max-w-[1760px] px-6 pb-12 pt-10 lg:block">
             <h2 className="mb-3 font-display text-xl font-bold">{L("Merak edersen", "If you're curious")}</h2>
@@ -164,7 +178,7 @@ function HomeInner() {
       ) : (
         <main id="icerik" tabIndex={-1} className="mx-auto max-w-[1240px] !px-4 !pb-12 !pt-5 outline-none md:!px-6">
           <div className="mb-6">
-            <Greeting symbol={activeSymbol} quote={quotes[activeSymbol]}>{view("max-sm:hidden")}</Greeting>
+            <Greeting symbol={activeSymbol} quote={quotes[activeSymbol]} />
           </div>
           <MarketsView registry={registry} quotes={quotes} favorites={favorites} onToggleFavorite={toggleFavorite} onOpen={openInChart} failed={failed} />
         </main>

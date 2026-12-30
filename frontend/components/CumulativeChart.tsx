@@ -48,8 +48,8 @@ export default function CumulativeChart({ data, isLoading = false }: CumulativeC
                   <stop offset="100%" stopColor="#4ade80" stopOpacity={0.05} />
                 </linearGradient>
                 <linearGradient id="negativeFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#FF9184" stopOpacity={0.4} />
-                  <stop offset="100%" stopColor="#FF9184" stopOpacity={0.05} />
+                  <stop offset="0%" stopColor="#F87171" stopOpacity={0.4} />
+                  <stop offset="100%" stopColor="#F87171" stopOpacity={0.05} />
                 </linearGradient>
               </defs>
               <CartesianGrid stroke="rgba(255,255,255,0.05)" vertical={false} />
@@ -81,7 +81,7 @@ export default function CumulativeChart({ data, isLoading = false }: CumulativeC
               <Area
                 type="monotone"
                 dataKey="negative"
-                stroke="#FF9184"
+                stroke="#F87171"
                 fill="url(#negativeFill)"
                 strokeWidth={2}
                 dot={false}

@@ -25,7 +25,7 @@ export function Sheet({ title, badge, onClose, children, footer, wide = false }:
   return createPortal(
     <motion.div
       initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: DURATION.quick }}
-      className="fixed inset-0 z-[90] flex items-end justify-center bg-[#1B131D]/75 p-3 sm:items-center sm:p-6"
+      className="fixed inset-0 z-[90] flex items-end justify-center bg-[#020307]/75 p-3 sm:items-center sm:p-6"
       onClick={onClose}
     >
       <motion.div

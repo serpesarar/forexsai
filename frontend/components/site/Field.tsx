@@ -5,7 +5,7 @@ import { AlertCircle, CheckCircle2, Eye, EyeOff } from "lucide-react";
 import { useSiteCopy } from "@/lib/site";
 
 export const INPUT =
-  "h-[52px] w-full rounded-2xl border border-line/[0.14] bg-well px-4 text-[16px] text-ink placeholder:text-ink-3 transition-colors hover:border-line/25 focus:border-warn focus:ring-2 focus:ring-warn/40";
+  "h-[52px] w-full rounded-2xl border border-line/[0.14] bg-well px-4 text-[16px] text-ink placeholder:text-ink-3 transition-colors hover:border-line/25 focus:border-brand focus:ring-2 focus:ring-brand/40";
 
 interface FieldProps extends InputHTMLAttributes<HTMLInputElement> {
   label: string;

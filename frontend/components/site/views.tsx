@@ -130,7 +130,7 @@ export function AboutView() {
         </dl>
         <p className="mt-10 text-[16px] leading-7 text-ink-2">
           <strong className="font-semibold text-ink">{about.contactTitle}.</strong> {about.contactText}{" "}
-          <a href={`mailto:${CONTACT.support}`} className="text-warn underline underline-offset-4">{CONTACT.support}</a>
+          <a href={`mailto:${CONTACT.support}`} className="text-brand underline underline-offset-4">{CONTACT.support}</a>
         </p>
       </Section>
       <ClosingCta title={home.closingTitle} />

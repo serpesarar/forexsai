@@ -299,7 +299,7 @@ export default function ModelDetailModal({ open, onClose, votes, details, debate
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: DURATION.quick }}
-          className="fixed inset-0 z-[90] flex items-center justify-center bg-[#1B131D]/75 p-4"
+          className="fixed inset-0 z-[90] flex items-center justify-center bg-[#020307]/75 p-4"
           onClick={onClose}
           role="dialog"
           aria-modal="true"

@@ -545,8 +545,8 @@ describe("AetherChartStudio Space Black Matte & Time Machine v3", () => {
     };
     const modelEn = hydrateChartModel("NDX.INDX", "1h", mockBundle, undefined, { lang: "en" });
     const modelTr = hydrateChartModel("NDX.INDX", "1h", mockBundle, undefined, { lang: "tr" });
-    expect(modelEn.fakeoutLabel).toContain("P(fake) 34%");
-    expect(modelTr.fakeoutLabel).toContain("P(sahte) 34%");
+    expect(modelEn.fakeoutLabel).toContain("false-break odds 34%");
+    expect(modelTr.fakeoutLabel).toContain("sahte kırılım olasılığı %34");
   });
 
   it("handles corrupt savedProfiles localStorage safely without crashing", () => {

@@ -299,7 +299,7 @@ function PatternChart({ pat }: { pat: DetectedPattern }) {
       {pat.candles.map((c, i) => {
         const x = toX(i);
         const up = c.c >= c.o;
-        const col = up ? "#7FDCA6" : "#FF9184";
+        const col = up ? "#34D399" : "#F87171";
         const cw = (W - PAD - PAD_R) / total;
         return (
           <motion.g key={i} initial={{ opacity: 0 }} animate={{ opacity: 0.65 }} transition={{ delay: Math.min(i * 0.015, 0.5) }}>
@@ -316,8 +316,8 @@ function PatternChart({ pat }: { pat: DetectedPattern }) {
         width={68}
         height={Math.max(3, toY(pat.przLow) - toY(pat.przHigh))}
         rx="4"
-        fill={pat.dirUp ? "rgba(127,220,166,0.12)" : "rgba(255,145,132,0.12)"}
-        stroke={pat.dirUp ? "#7FDCA6" : "#FF9184"}
+        fill={pat.dirUp ? "rgba(52,211,153,0.12)" : "rgba(248,113,113,0.12)"}
+        stroke={pat.dirUp ? "#34D399" : "#F87171"}
         strokeOpacity="0.45"
         strokeDasharray="4 3"
         initial={{ opacity: 0, scale: 0.8 }}
@@ -329,7 +329,7 @@ function PatternChart({ pat }: { pat: DetectedPattern }) {
       <motion.path
         d={pivotPath}
         fill="none"
-        stroke="#A6C1FF"
+        stroke="#7DAAFF"
         strokeWidth="1.8"
         strokeLinejoin="round"
         initial={{ pathLength: 0 }}
@@ -341,7 +341,7 @@ function PatternChart({ pat }: { pat: DetectedPattern }) {
       {isProjection && <motion.path
         d={projPath}
         fill="none"
-        stroke={pat.dirUp ? "#7FDCA6" : "#FF9184"}
+        stroke={pat.dirUp ? "#34D399" : "#F87171"}
         strokeWidth="1.6"
         strokeDasharray="6 5"
         initial={{ pathLength: 0, opacity: 0 }}
@@ -351,11 +351,11 @@ function PatternChart({ pat }: { pat: DetectedPattern }) {
 
       {/* D target: pulsing rings + label */}
       {isProjection && <g>
-        <circle cx={toX(pat.projected.i)} cy={toY(pat.projected.p)} r="4.5" fill={pat.dirUp ? "#7FDCA6" : "#FF9184"} />
-        <text x={toX(pat.projected.i) + 12} y={toY(pat.projected.p) - 10} fill={pat.dirUp ? "#7FDCA6" : "#FF9184"} fontSize="13" fontWeight="700">
+        <circle cx={toX(pat.projected.i)} cy={toY(pat.projected.p)} r="4.5" fill={pat.dirUp ? "#34D399" : "#F87171"} />
+        <text x={toX(pat.projected.i) + 12} y={toY(pat.projected.p) - 10} fill={pat.dirUp ? "#34D399" : "#F87171"} fontSize="13" fontWeight="700">
           D? {fmtP(pat.projected.p)}
         </text>
-        <text x={toX(pat.projected.i) + 12} y={toY(pat.projected.p) + 6} fill="#D6C6CF" fontSize="13">
+        <text x={toX(pat.projected.i) + 12} y={toY(pat.projected.p) + 6} fill="#B8C2D4" fontSize="13">
           {L("olası dönüş", "may turn here")}
         </text>
       </g>}
@@ -363,8 +363,8 @@ function PatternChart({ pat }: { pat: DetectedPattern }) {
       {/* boyun / kenar: formasyonu tamamlayan (tamamlamış) kırılım seviyesi */}
       {breakY !== null && (
         <g>
-          <line x1={PAD} x2={W - PAD_R + 62} y1={breakY} y2={breakY} stroke="#FBC55F" strokeOpacity="0.8" strokeWidth="1.2" strokeDasharray="6 4" />
-          <text x={W - PAD_R - 4} y={breakY - 5} textAnchor="end" fill="#FBC55F" fontSize="13">
+          <line x1={PAD} x2={W - PAD_R + 62} y1={breakY} y2={breakY} stroke="#FBBF24" strokeOpacity="0.8" strokeWidth="1.2" strokeDasharray="6 4" />
+          <text x={W - PAD_R - 4} y={breakY - 5} textAnchor="end" fill="#FBBF24" fontSize="13">
             {L("Kırılım seviyesi", "Break level")} {fmtP(pat.breakoutLevel!)}
           </text>
         </g>
@@ -375,13 +375,13 @@ function PatternChart({ pat }: { pat: DetectedPattern }) {
         <g>
           <motion.line
             x1={PAD} x2={W - PAD_R + 62} y1={tpY} y2={tpY}
-            stroke="#7FDCA6" strokeWidth="1.4" strokeDasharray="7 5"
+            stroke="#34D399" strokeWidth="1.4" strokeDasharray="7 5"
             initial={{ opacity: 0 }}
             animate={{ opacity: 0.9 }}
           />
           <motion.g initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.0 }}>
-            <rect x={PAD + 2} y={tpY - 26} width={132} height={22} rx="11" fill="#231925" stroke="#7FDCA6" strokeOpacity="0.6" strokeWidth="0.6" />
-            <text x={PAD + 8} y={tpY - 10.5} fill="#7FDCA6" fontSize="13" fontWeight="700">
+            <rect x={PAD + 2} y={tpY - 26} width={132} height={22} rx="11" fill="#04060C" stroke="#34D399" strokeOpacity="0.6" strokeWidth="0.6" />
+            <text x={PAD + 8} y={tpY - 10.5} fill="#34D399" fontSize="13" fontWeight="700">
               {L("Hedef", "Target")} {fmtP(pat.targetLevel!)}
             </text>
           </motion.g>
@@ -391,8 +391,8 @@ function PatternChart({ pat }: { pat: DetectedPattern }) {
       {/* pivot dots + tags */}
       {pat.pivots.map((pv, i) => (
         <motion.g key={pv.tag} initial={{ opacity: 0, scale: 0 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.35 + i * 0.18, type: "spring", stiffness: 300, damping: 16 }}>
-          <circle cx={toX(pv.i)} cy={toY(pv.p)} r="4" fill="#231925" stroke="#A6C1FF" strokeWidth="1.6" />
-          <text x={toX(pv.i)} y={toY(pv.p) - 9} textAnchor="middle" fill="#FFF6EF" fontSize="13" fontWeight="700">
+          <circle cx={toX(pv.i)} cy={toY(pv.p)} r="4" fill="#04060C" stroke="#7DAAFF" strokeWidth="1.6" />
+          <text x={toX(pv.i)} y={toY(pv.p) - 9} textAnchor="middle" fill="#F4F8FF" fontSize="13" fontWeight="700">
             {pv.tag}
           </text>
         </motion.g>
@@ -401,8 +401,8 @@ function PatternChart({ pat }: { pat: DetectedPattern }) {
       {/* current price line (subtle) */}
       {nowY !== null && (
         <g>
-          <line x1={PAD} x2={W - PAD_R + 62} y1={nowY} y2={nowY} stroke="#FFF6EF" strokeOpacity="0.35" strokeWidth="1" strokeDasharray="2 4" />
-          <text x={W - 4} y={nowY - 4} textAnchor="end" fill="#FFF6EF" fillOpacity="0.75" fontSize="13">
+          <line x1={PAD} x2={W - PAD_R + 62} y1={nowY} y2={nowY} stroke="#F4F8FF" strokeOpacity="0.35" strokeWidth="1" strokeDasharray="2 4" />
+          <text x={W - 4} y={nowY - 4} textAnchor="end" fill="#F4F8FF" fillOpacity="0.75" fontSize="13">
             {L("Şimdi", "Now")} {fmtP(pat.lastPrice!)}
           </text>
         </g>
@@ -411,11 +411,11 @@ function PatternChart({ pat }: { pat: DetectedPattern }) {
       {/* PATTERN BROKE — bozulma çizgisi */}
       {invY !== null && (
         <g>
-          <line x1={PAD} x2={W - PAD_R + 62} y1={invY} y2={invY} stroke="#FF9184" strokeWidth="1.4" strokeDasharray={pat.broken ? undefined : "8 5"} />
+          <line x1={PAD} x2={W - PAD_R + 62} y1={invY} y2={invY} stroke="#F87171" strokeWidth="1.4" strokeDasharray={pat.broken ? undefined : "8 5"} />
           {/* label */}
           <motion.g initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.9 }}>
-            <rect x={PAD + 2} y={invY - 26} width={pat.broken ? 150 : 210} height={22} rx="11" fill="#231925" stroke="#FF9184" strokeOpacity="0.6" strokeWidth="0.6" />
-            <text x={PAD + 8} y={invY - 10.5} fill="#FF9184" fontSize="13" fontWeight="700">
+            <rect x={PAD + 2} y={invY - 26} width={pat.broken ? 150 : 210} height={22} rx="11" fill="#04060C" stroke="#F87171" strokeOpacity="0.6" strokeWidth="0.6" />
+            <text x={PAD + 8} y={invY - 10.5} fill="#F87171" fontSize="13" fontWeight="700">
               {pat.broken
                 ? `${L("Bozuldu", "Broken")} · ${fmtP(pat.invalidation!)}`
                 : `${fmtP(pat.invalidation!)} ${pat.dirUp ? L("altında bozulur", "and below breaks it") : L("üstünde bozulur", "and above breaks it")}`}
@@ -431,7 +431,7 @@ function PatternChart({ pat }: { pat: DetectedPattern }) {
         const mx = (toX(a.i) + toX(b.i)) / 2;
         const my = (toY(a.p) + toY(b.p)) / 2;
         return (
-          <motion.text key={r.label} x={mx} y={my - 8} textAnchor="middle" fill="#D6C6CF" fontSize="13"
+          <motion.text key={r.label} x={mx} y={my - 8} textAnchor="middle" fill="#B8C2D4" fontSize="13"
             initial={{ opacity: 0 }} animate={{ opacity: 0.9 }} transition={{ delay: 1.3 + i * 0.15 }}>
             {r.label}
           </motion.text>
@@ -443,15 +443,15 @@ function PatternChart({ pat }: { pat: DetectedPattern }) {
         <g pointerEvents="none">
           {/* dikey çizgi (mum hizasına yapışır) */}
           <line x1={hoverInfo.snapX} x2={hoverInfo.snapX} y1={PAD} y2={H - PAD}
-            stroke="#FFF6EF" strokeOpacity="0.35" strokeWidth="0.8" strokeDasharray="3 3" />
+            stroke="#F4F8FF" strokeOpacity="0.35" strokeWidth="0.8" strokeDasharray="3 3" />
           {/* yatay çizgi (imleç fiyatı) */}
           <line x1={PAD} x2={W - PAD_R + 62} y1={hoverInfo.y} y2={hoverInfo.y}
-            stroke="#FFF6EF" strokeOpacity="0.3" strokeWidth="0.8" strokeDasharray="3 3" />
+            stroke="#F4F8FF" strokeOpacity="0.3" strokeWidth="0.8" strokeDasharray="3 3" />
           {/* sağda fiyat rozeti */}
           <g>
             <rect x={W - PAD_R + 40} y={hoverInfo.y - 9} width={PAD_R - 44} height={18} rx="3"
-              fill="#483748" fillOpacity="0.92" stroke="#FFF6EF" strokeOpacity="0.5" strokeWidth="0.6" />
-            <text x={W - PAD_R + 46} y={hoverInfo.y + 3.5} fill="#FFF6EF" fontSize="13"
+              fill="#483748" fillOpacity="0.92" stroke="#F4F8FF" strokeOpacity="0.5" strokeWidth="0.6" />
+            <text x={W - PAD_R + 46} y={hoverInfo.y + 3.5} fill="#F4F8FF" fontSize="13"
               fontWeight="700">
               {fmtP(hoverInfo.price)}
             </text>
@@ -461,9 +461,9 @@ function PatternChart({ pat }: { pat: DetectedPattern }) {
             <g>
               <rect x={Math.min(Math.max(hoverInfo.snapX - 38, PAD), W - PAD_R - 40)} y={H - PAD - 16}
                 width={76} height={15} rx="3"
-                fill="#483748" fillOpacity="0.92" stroke="#FFF6EF" strokeOpacity="0.5" strokeWidth="0.6" />
+                fill="#483748" fillOpacity="0.92" stroke="#F4F8FF" strokeOpacity="0.5" strokeWidth="0.6" />
               <text x={Math.min(Math.max(hoverInfo.snapX - 38, PAD), W - PAD_R - 40) + 38} y={H - PAD - 5}
-                textAnchor="middle" fill="#FFF6EF" fontSize="13" fontWeight="700">
+                textAnchor="middle" fill="#F4F8FF" fontSize="13" fontWeight="700">
                 {fmtT(hoverInfo.t)}{hoverInfo.candle ? "" : " ?"}
               </text>
             </g>
@@ -476,8 +476,8 @@ function PatternChart({ pat }: { pat: DetectedPattern }) {
             return (
               <g>
                 <rect x={boxX} y={PAD + 2} width={300} height={22} rx="11"
-                  fill="#231925" fillOpacity="0.94" stroke={up ? "#7FDCA6" : "#FF9184"} strokeOpacity="0.45" strokeWidth="0.7" />
-                <text x={boxX + 7} y={PAD + 17} fontSize="13" fill={up ? "#7FDCA6" : "#FF9184"}>
+                  fill="#04060C" fillOpacity="0.94" stroke={up ? "#34D399" : "#F87171"} strokeOpacity="0.45" strokeWidth="0.7" />
+                <text x={boxX + 7} y={PAD + 17} fontSize="13" fill={up ? "#34D399" : "#F87171"}>
                   {`${L("Açılış", "Open")} ${fmtP(c.o)}  ${L("Kapanış", "Close")} ${fmtP(c.c)}`}
                 </text>
               </g>
@@ -490,7 +490,7 @@ function PatternChart({ pat }: { pat: DetectedPattern }) {
               y={toY(hoverInfo.candle.h) - 2}
               width={((W - PAD - PAD_R) / total) * 0.8}
               height={Math.max(4, toY(hoverInfo.candle.l) - toY(hoverInfo.candle.h) + 4)}
-              rx="2" fill="none" stroke="#FFF6EF" strokeOpacity="0.55" strokeWidth="0.8"
+              rx="2" fill="none" stroke="#F4F8FF" strokeOpacity="0.55" strokeWidth="0.8"
             />
           )}
         </g>
@@ -554,7 +554,7 @@ export default function PatternsPanel({ patterns, scanned, loading, symbol }: { 
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[90] flex items-center justify-center bg-[#1B131D]/75 p-4"
+            className="fixed inset-0 z-[90] flex items-center justify-center bg-[#020307]/75 p-4"
             onClick={() => setSel(null)}
             role="dialog"
             aria-modal="true"

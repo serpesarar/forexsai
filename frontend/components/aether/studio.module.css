@@ -11,7 +11,7 @@
   --ink: rgb(var(--fx-ink));
   --muted: rgb(var(--fx-ink-2));
   --muted-2: rgb(var(--fx-ink-3));
-  --accent: rgb(var(--fx-warn));
+  --accent: rgb(var(--fx-brand));
   --accent-cool: rgb(var(--fx-info));
   --up: rgb(var(--fx-up));
   --down: rgb(var(--fx-down));
@@ -551,7 +551,7 @@
 }
 
 .studio .shade {
-  background: rgb(27 19 29 / 0.7);
+  background: rgb(2 3 7 / 0.7);
 }
 
 .mobileBar {

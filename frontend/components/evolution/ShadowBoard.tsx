@@ -40,10 +40,10 @@ import { Badge, GlassCard, Section, Skeleton, cx, timeAgo } from "./ui";
 
 /** Renk KAYNAĞI beklentidir — WR değil. Bilerek böyle. */
 function rColor(v: number | null | undefined): string {
-  if (v === null || v === undefined) return "#B3A1AD";
-  if (v > 0.05) return "#7FDCA6";
-  if (v < -0.05) return "#FF9184";
-  return "#D6C6CF";
+  if (v === null || v === undefined) return "#929EB4";
+  if (v > 0.05) return "#34D399";
+  if (v < -0.05) return "#F87171";
+  return "#B8C2D4";
 }
 
 function fmtR(v: number | null | undefined, digits = 3): string {
@@ -428,25 +428,25 @@ export default function ShadowBoard({ days }: { days: number }) {
           label="gölge kapı"
           value={shadowGateCount}
           sub={`${liveGateCount} kapı gerçekten blokluyor`}
-          color="#A6C1FF"
+          color="#7DAAFF"
         />
         <StatTile
           label="ölçülmüş kapı"
           value={gates?.measured_gates ?? 0}
           sub={`${gates?.signals_with_shadow_verdict ?? 0} sinyalde verdikt var`}
-          color="#A6C1FF"
+          color="#7DAAFF"
         />
         <StatTile
           label="gölge sinyal"
           value={models?.families.reduce((a, f) => a + f.total, 0) ?? 0}
           sub="ters + deney modelleri"
-          color="#A6C1FF"
+          color="#7DAAFF"
         />
         <StatTile
           label="kâğıt-işlem"
           value={trades?.total ?? 0}
           sub={trades?.last_at ? `son: ${timeAgo(trades.last_at)}` : "—"}
-          color="#A6C1FF"
+          color="#7DAAFF"
         />
       </div>
 

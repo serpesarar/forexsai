@@ -107,7 +107,7 @@ function ConfidenceRing({ value, size = 100, direction }: { value: number; size?
   const radius = (size - 10) / 2;
   const circumference = 2 * Math.PI * radius;
   const offset = circumference - (value / 100) * circumference;
-  const strokeColor = direction === "BUY" ? "#7FDCA6" : direction === "SELL" ? "#FF9184" : "#A6C1FF";
+  const strokeColor = direction === "BUY" ? "#34D399" : direction === "SELL" ? "#F87171" : "#7DAAFF";
 
   return (
     <div className="relative" style={{ width: size, height: size }}>
@@ -207,23 +207,23 @@ function ModelDot({ label, modelId, direction, agrees, confidence, insight }: {
 
   if (insight.isPending) {
     // Pending confirmation — blink yellow
-    color = "#FBC55F";
-    glow = "0 0 8px #FBC55F";
+    color = "#FBBF24";
+    glow = "0 0 8px #FBBF24";
     animClass = "animate-pulse";
     tooltip += ` \u2014 Awaiting for combo: ${insight.pendingCombo} (${Math.round(insight.pendingComboWR * 100)}% WR)`;
   } else if (!agrees) {
     color = "rgba(255,255,255,0.15)";
   } else if (insight.bestWinRate >= 0.60) {
     // Strong combo — bright green with intense glow
-    color = direction === "SELL" ? "#FF9184" : "#7FDCA6";
+    color = direction === "SELL" ? "#F87171" : "#34D399";
     glow = `0 0 10px ${color}, 0 0 20px ${color}40`;
     tooltip += ` \u2014 Active combo: ${insight.bestCombo} (${Math.round(insight.bestWinRate * 100)}% WR)`;
   } else if (insight.bestWinRate >= 0.50) {
-    color = direction === "SELL" ? "#FF9184" : "#7FDCA6";
+    color = direction === "SELL" ? "#F87171" : "#34D399";
     glow = `0 0 6px ${color}`;
     tooltip += ` \u2014 Combo: ${insight.bestCombo} (${Math.round(insight.bestWinRate * 100)}% WR)`;
   } else if (agrees) {
-    color = direction === "BUY" ? "#7FDCA6" : direction === "SELL" ? "#FF9184" : "rgba(255,255,255,0.3)";
+    color = direction === "BUY" ? "#34D399" : direction === "SELL" ? "#F87171" : "rgba(255,255,255,0.3)";
     glow = `0 0 4px ${color}`;
   } else {
     color = "rgba(255,255,255,0.15)";
@@ -238,7 +238,7 @@ function ModelDot({ label, modelId, direction, agrees, confidence, insight }: {
         style={{
           backgroundColor: color,
           boxShadow: glow,
-          border: insight.isPending ? "1.5px solid #FBC55F" : insight.bestWinRate >= 0.60 ? `1.5px solid ${color}` : "none",
+          border: insight.isPending ? "1.5px solid #FBBF24" : insight.bestWinRate >= 0.60 ? `1.5px solid ${color}` : "none",
         }}
       />
       <span className={`text-[12px] font-medium ${
@@ -254,8 +254,8 @@ function TechConditionDot({ name, passed }: { name: string; passed: boolean }) {
       <div
         className="w-2 h-2 rounded-full flex-shrink-0"
         style={{
-          backgroundColor: passed ? "#7FDCA6" : "rgba(255,255,255,0.12)",
-          boxShadow: passed ? "0 0 4px #7FDCA6" : "none",
+          backgroundColor: passed ? "#34D399" : "rgba(255,255,255,0.12)",
+          boxShadow: passed ? "0 0 4px #34D399" : "none",
         }}
       />
       <span className={passed ? "text-ink" : "text-ink-3"}>
@@ -393,7 +393,7 @@ export default function MetaEnginePanel({ symbol }: MetaEnginePanelProps) {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-info/15 flex items-center justify-center">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A6C1FF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7DAAFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M12 2L2 7l10 5 10-5-10-5z" />
                 <path d="M2 17l10 5 10-5" />
                 <path d="M2 12l10 5 10-5" />
@@ -422,7 +422,7 @@ export default function MetaEnginePanel({ symbol }: MetaEnginePanelProps) {
             const sig = signals[sym] as MetaSignalData | undefined;
             const isActive = sym === activeSymbol;
             const dir = sig?.direction || "HOLD";
-            const dotColor = dir === "BUY" ? "#7FDCA6" : dir === "SELL" ? "#FF9184" : "rgba(255,255,255,0.2)";
+            const dotColor = dir === "BUY" ? "#34D399" : dir === "SELL" ? "#F87171" : "rgba(255,255,255,0.2)";
 
             return (
               <button
@@ -474,12 +474,12 @@ export default function MetaEnginePanel({ symbol }: MetaEnginePanelProps) {
                     className="px-3 py-1 rounded-full text-xs font-bold"
                     style={{
                       backgroundColor:
-                        currentSignal.strength === "STRONG" ? "rgba(127,220,166,0.15)"
-                        : currentSignal.strength === "MODERATE" ? "rgba(166, 193, 255,0.15)"
+                        currentSignal.strength === "STRONG" ? "rgba(52,211,153,0.15)"
+                        : currentSignal.strength === "MODERATE" ? "rgba(125, 170, 255,0.15)"
                         : "rgba(255,255,255,0.06)",
                       color:
-                        currentSignal.strength === "STRONG" ? "#7FDCA6"
-                        : currentSignal.strength === "MODERATE" ? "#A6C1FF"
+                        currentSignal.strength === "STRONG" ? "#34D399"
+                        : currentSignal.strength === "MODERATE" ? "#7DAAFF"
                         : "#8B93A3",
                     }}
                   >
@@ -501,7 +501,7 @@ export default function MetaEnginePanel({ symbol }: MetaEnginePanelProps) {
                           HIGH_RISK: { bg: "rgba(234,88,12,0.16)", border: "rgba(234,88,12,0.4)", text: "#fdba74" },
                           WARNING: { bg: "rgba(245,158,11,0.15)", border: "rgba(245,158,11,0.35)", text: "#fcd34d" },
                           ELEVATED: { bg: "rgba(234,179,8,0.12)", border: "rgba(234,179,8,0.3)", text: "#fde68a" },
-                        }[lvl] || { bg: "rgba(107,114,128,0.15)", border: "rgba(107,114,128,0.3)", text: "#D6C6CF" };
+                        }[lvl] || { bg: "rgba(107,114,128,0.15)", border: "rgba(107,114,128,0.3)", text: "#B8C2D4" };
                         return {
                           backgroundColor: colors.bg,
                           borderColor: colors.border,
@@ -589,7 +589,7 @@ export default function MetaEnginePanel({ symbol }: MetaEnginePanelProps) {
                   {t("meta_engine.tech_validation")}
                 </span>
                 <span className="text-sm font-bold" style={{
-                  color: (currentSignal.technical_score || 0) >= 0.6 ? "#7FDCA6" : (currentSignal.technical_score || 0) >= 0.4 ? "#FBC55F" : "#FF9184"
+                  color: (currentSignal.technical_score || 0) >= 0.6 ? "#34D399" : (currentSignal.technical_score || 0) >= 0.4 ? "#FBBF24" : "#F87171"
                 }}>
                   {Math.round((currentSignal.technical_score || 0) * 100)}%
                 </span>
@@ -601,7 +601,7 @@ export default function MetaEnginePanel({ symbol }: MetaEnginePanelProps) {
                   className="h-1.5 rounded-full transition-all duration-700"
                   style={{
                     width: `${Math.round((currentSignal.technical_score || 0) * 100)}%`,
-                    backgroundColor: (currentSignal.technical_score || 0) >= 0.6 ? "#7FDCA6" : (currentSignal.technical_score || 0) >= 0.4 ? "#FBC55F" : "#FF9184",
+                    backgroundColor: (currentSignal.technical_score || 0) >= 0.6 ? "#34D399" : (currentSignal.technical_score || 0) >= 0.4 ? "#FBBF24" : "#F87171",
                   }}
                 />
               </div>
@@ -627,10 +627,10 @@ export default function MetaEnginePanel({ symbol }: MetaEnginePanelProps) {
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
                   {[
                     { label: "Entry", value: currentSignal.entry_price, color: "#F3F5F8" },
-                    { label: "TP1", value: currentSignal.take_profit_1, color: "#7FDCA6" },
-                    { label: "TP2", value: currentSignal.take_profit_2, color: "#7FDCA6" },
-                    { label: "SL", value: currentSignal.stop_loss, color: "#FF9184" },
-                    { label: "R:R", value: currentSignal.risk_reward, color: "#A6C1FF" },
+                    { label: "TP1", value: currentSignal.take_profit_1, color: "#34D399" },
+                    { label: "TP2", value: currentSignal.take_profit_2, color: "#34D399" },
+                    { label: "SL", value: currentSignal.stop_loss, color: "#F87171" },
+                    { label: "R:R", value: currentSignal.risk_reward, color: "#7DAAFF" },
                   ].map((item) => (
                     <div key={item.label} className="text-center">
                       <div className="text-[12px] text-ink-3 mb-0.5">{item.label}</div>
@@ -657,7 +657,7 @@ export default function MetaEnginePanel({ symbol }: MetaEnginePanelProps) {
                     <span className="text-[13px] font-mono text-ink-2">{alt.combo_key}</span>
                     <div className="flex items-center gap-3 text-[13px]">
                       <span className="text-ink-3">{alt.total_signals} {t("meta_engine.signals")}</span>
-                      <span className="font-semibold" style={{ color: (alt.win_rate || 0) >= 0.6 ? "#7FDCA6" : "#FBC55F" }}>
+                      <span className="font-semibold" style={{ color: (alt.win_rate || 0) >= 0.6 ? "#34D399" : "#FBBF24" }}>
                         {Math.round((alt.win_rate || 0) * 100)}% WR
                       </span>
                     </div>
@@ -693,7 +693,7 @@ function computePanelBorderStyle(alerts?: PatternAlerts, direction?: string) {
   } else if (alerts.alert_level === "caution") {
     accent = "#F59E0B";          // amber — universal warning
   } else if (alerts.alert_level === "trusted") {
-    accent = direction === "SELL" ? "#EF4444" : "#7FDCA6";
+    accent = direction === "SELL" ? "#EF4444" : "#34D399";
   }
   const css = `
     @keyframes ${animationName} {
@@ -734,11 +734,11 @@ function PatternAlertBanner({ alerts, direction }: {
   const accent = isBlocked ? "#A855F7"     // magenta: extreme toxic
               : isCaution ? "#F59E0B"     // amber: warning
               : isSell ? "#EF4444"          // red: trusted SELL (SELL direction)
-              : "#7FDCA6";                  // green: trusted BUY (BUY direction)
+              : "#34D399";                  // green: trusted BUY (BUY direction)
   const bg = isBlocked ? "rgba(168,85,247,0.10)"
             : isCaution ? "rgba(245,158,11,0.10)"
             : isSell ? "rgba(239,68,68,0.10)"
-            : "rgba(127,220,166,0.10)";
+            : "rgba(52,211,153,0.10)";
   const emoji = isBlocked ? "⛔" : isCaution ? "⚠️" : isTrusted ? (isSell ? "🔻" : "🔺") : "✅";
   const label = isBlocked ? "BLOCK SETUP — DİKKAT"
               : isCaution ? "RİSKLİ KURULUM"

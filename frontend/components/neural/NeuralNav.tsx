@@ -48,7 +48,7 @@ export default function NeuralNav({ children }: { children?: ReactNode } = {}) {
 
   return (
     <>
-      <a href="#icerik" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-full focus:bg-warn focus:px-5 focus:py-3 focus:font-semibold focus:text-canvas">
+      <a href="#icerik" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-full focus:bg-brand focus:px-5 focus:py-3 focus:font-semibold focus:text-canvas">
         {L("İçeriğe geç", "Skip to content")}
       </a>
       <nav aria-label={L("Ana menü", "Main menu")} className="sticky top-0 z-50 border-b border-line/[0.07] bg-canvas">

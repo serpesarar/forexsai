@@ -24,7 +24,7 @@ export function PageShell({ title, subtitle, actions, back, narrow = false, chil
             <h1 className="text-balance font-display !text-[34px] !font-bold !leading-[1.08] md:!text-[46px]">{title}</h1>
             {subtitle && <p className="mt-2 max-w-2xl text-[17px] leading-7 text-ink-2">{subtitle}</p>}
           </div>
-          {actions}
+          {actions && <div className="md:max-w-[60%] md:shrink-0">{actions}</div>}
         </header>
         {children}
       </div>
@@ -121,6 +121,6 @@ export function Choice<T extends string | number>(props: { label: string; option
 }
 
 export const TH = "px-6 py-3 text-[14px] font-medium text-ink-2";
-export const PRIMARY = "inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-warn px-6 text-[16px] font-semibold text-canvas transition-colors hover:bg-warn/90 disabled:opacity-50";
+export const PRIMARY = "inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-brand px-6 text-[16px] font-semibold text-canvas transition-colors hover:bg-brand/90 disabled:opacity-50";
 export const SECONDARY = "inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-raised px-6 text-[16px] font-semibold text-ink transition-colors hover:bg-overlay disabled:opacity-50";
-export const FIELD = "min-h-[52px] w-full rounded-2xl border border-line/[0.14] bg-well px-4 text-[16px] text-ink placeholder:text-ink-3 focus:border-warn";
+export const FIELD = "min-h-[52px] w-full rounded-2xl border border-line/[0.14] bg-well px-4 text-[16px] text-ink placeholder:text-ink-3 focus:border-brand";

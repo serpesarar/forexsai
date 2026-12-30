@@ -371,7 +371,7 @@ function GaugeCard({ gauge }: { gauge: MacroGauge }) {
                 />
                 <circle cx={CX} cy={CY - R + 8} r="1.8" fill="#fff" opacity="0.85" />
               </g>
-              <circle cx={CX} cy={CY} r="7" fill="#231925" stroke={isLoading || isError ? "#30353F" : gauge.color} strokeWidth="2" />
+              <circle cx={CX} cy={CY} r="7" fill="#04060C" stroke={isLoading || isError ? "#30353F" : gauge.color} strokeWidth="2" />
               <circle cx={CX} cy={CY} r="2.5" fill={isLoading || isError ? "#30353F" : gauge.color} />
             </svg>
           </div>
@@ -381,7 +381,7 @@ function GaugeCard({ gauge }: { gauge: MacroGauge }) {
             <div className="text-[12px] font-bold text-gray-400 leading-tight">
               {labelText}
             </div>
-            <div className="text-[15px] font-extrabold tabular-nums leading-tight" style={{ color: isLoading || isError ? "#D6C6CF" : gauge.color }}>
+            <div className="text-[15px] font-extrabold tabular-nums leading-tight" style={{ color: isLoading || isError ? "#B8C2D4" : gauge.color }}>
               {display}
             </div>
             <div className="text-[12px] text-gray-500 leading-tight">

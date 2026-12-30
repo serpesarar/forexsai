@@ -10,10 +10,10 @@ const SKETCHES = [
     {[48, 98, 150].map((cx, i) => <circle key={cx} cx={cx} cy={[58, 50, 44][i]} r={3.5} className="fill-up" />)}
   </g>,
   <g key="band">
-    <path d="M110 26 L216 6 V66 Z" className="fill-warn/20 stroke-warn/50" />
+    <path d="M110 26 L216 6 V66 Z" className="fill-brand/20 stroke-brand/50" />
     <path d={PATH} strokeWidth={2} className={LINE} />
     <path d="M110 78H216" className="stroke-down" strokeDasharray="4 4" />
-    <circle cx={110} cy={26} r={3.5} className="fill-warn" />
+    <circle cx={110} cy={26} r={3.5} className="fill-brand" />
   </g>,
   <g key="breakout">
     <path d="M0 34H220" className="stroke-ink-3" strokeDasharray="4 5" />
@@ -24,7 +24,7 @@ const SKETCHES = [
   <g key="news">
     {[0, 1, 2, 3].map((i) => (
       <g key={i} transform={`translate(0 ${8 + i * 20})`}>
-        <rect width={34} height={8} rx={4} className={i === 0 ? "fill-warn" : "fill-raised"} />
+        <rect width={34} height={8} rx={4} className={i === 0 ? "fill-brand" : "fill-raised"} />
         <rect x={44} width={[150, 120, 164, 92][i]} height={8} rx={4} className={i === 0 ? "fill-ink-2" : "fill-line/[0.12]"} />
       </g>
     ))}

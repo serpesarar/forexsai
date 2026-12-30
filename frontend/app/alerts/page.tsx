@@ -72,7 +72,7 @@ function CreateForm({ onDone }: { onDone: () => void }) {
           </Labelled>
         </div>
         <label className="flex min-h-[44px] items-center gap-3 text-[16px]">
-          <input type="checkbox" className="h-5 w-5 accent-[rgb(var(--fx-warn))]" checked={repeat} onChange={(e) => setRepeat(e.target.checked)} />
+          <input type="checkbox" className="h-5 w-5 accent-[rgb(var(--fx-brand))]" checked={repeat} onChange={(e) => setRepeat(e.target.checked)} />
           {L("Her seferinde haber ver (en fazla saatte bir)", "Tell me every time (at most once an hour)")}
         </label>
         {create.error && <p role="alert" className="text-[16px] text-down">{L("Alarm kurulamadı:", "The alert couldn't be saved:")} {(create.error as Error).message}</p>}

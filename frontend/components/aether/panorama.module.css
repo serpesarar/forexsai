@@ -9,7 +9,7 @@
   --muted-2: rgb(var(--fx-ink-3));
   --text: rgb(var(--fx-ink));
   --ink: rgb(var(--fx-ink));
-  --accent: rgb(var(--fx-warn));
+  --accent: rgb(var(--fx-brand));
   --up: rgb(var(--fx-up));
   --down: rgb(var(--fx-down));
   position: fixed;

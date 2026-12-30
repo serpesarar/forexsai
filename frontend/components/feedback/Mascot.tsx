@@ -133,7 +133,7 @@ function Figure({ mood, still, gaze }: { mood: MascotMood; still: boolean; gaze:
         {/* Fitil gövdeden sonra, daha gevşek yayla hareket eder (follow-through) */}
         <motion.g style={{ originX: "50%", originY: "100%" }} initial={false} animate={{ rotate: still ? 0 : WICK[mood] }} transition={mood === "happy" ? { duration: 0.74, ease: EASE.standard } : { ...SPRING.playful, damping: 12 }}>
           <path d="M32 24 Q32.5 17 32 11" stroke="rgb(var(--fx-ink-3))" strokeWidth={2.4} strokeLinecap="round" fill="none" />
-          <motion.circle cx={32} cy={9} r={3.6} fill="rgb(var(--fx-warn))" initial={false} animate={{ opacity: EMBER[mood] }} transition={{ duration: 0.3 }} />
+          <motion.circle cx={32} cy={9} r={3.6} fill="rgb(var(--fx-brand))" initial={false} animate={{ opacity: EMBER[mood] }} transition={{ duration: 0.3 }} />
         </motion.g>
         <linearGradient id={wax} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0.45" stopColor="rgb(var(--fx-ink))" />

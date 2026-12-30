@@ -170,7 +170,7 @@ export default function BacklogPanel() {
             whileTap={{ scale: 0.95 }}
             onClick={submit}
             disabled={add.isPending || title.trim().length < 3}
-            className="flex shrink-0 items-center gap-1 min-h-[44px] rounded-full bg-warn px-4 text-[15px] font-semibold text-canvas transition disabled:opacity-40"
+            className="flex shrink-0 items-center gap-1 min-h-[44px] rounded-full bg-brand px-4 text-[15px] font-semibold text-canvas transition disabled:opacity-40"
           >
             <Plus size={14} /> Ekle
           </motion.button>

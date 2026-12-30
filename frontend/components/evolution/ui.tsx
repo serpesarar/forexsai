@@ -12,7 +12,7 @@ export function cx(...parts: (string | false | null | undefined)[]): string {
 
 /** Modeller adıyla ayrılır; çubuk rengi tek tutulur ki renk yalnız iyi/kötü anlamı taşısın. */
 export function modelColor(_name: string): string {
-  return "#A6C1FF";
+  return "#7DAAFF";
 }
 
 export const CATEGORY_LABELS: Record<string, string> = {
@@ -129,7 +129,7 @@ export function Ring({
   pct,
   size = 132,
   stroke = 10,
-  color = "#A6C1FF",
+  color = "#7DAAFF",
   children,
 }: {
   pct: number;
@@ -206,7 +206,7 @@ export function AnimatedNumber({ value, className = "" }: { value: number; class
 
 // ── Canlı nabız ─────────────────────────────────────────────────────────────
 
-export function PulseDot({ color = "#7FDCA6" }: { color?: string }) {
+export function PulseDot({ color = "#34D399" }: { color?: string }) {
   return (
     <span className="relative flex h-2.5 w-2.5">
       <span className="absolute inline-flex h-full w-full animate-ping rounded-full opacity-70" style={{ backgroundColor: color }} />

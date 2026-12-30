@@ -84,9 +84,9 @@ const SYMBOLS = [
 const TIMEFRAMES = ["5m", "15m", "30m", "1H", "4H"];
 
 const signalStyles: Record<string, { accent: string; glow: string; bg: string }> = {
-  CONFIRM: { accent: "var(--accent-positive)", glow: "rgba(127,220,166,0.06)", bg: "var(--success-bg)" },
-  SCOUT: { accent: "var(--accent-warning)", glow: "rgba(251,197,95,0.06)", bg: "var(--warning-bg)" },
-  HOLD: { accent: "var(--accent-info)", glow: "rgba(166, 193, 255,0.06)", bg: "var(--info-bg)" },
+  CONFIRM: { accent: "var(--accent-positive)", glow: "rgba(52,211,153,0.06)", bg: "var(--success-bg)" },
+  SCOUT: { accent: "var(--accent-warning)", glow: "rgba(251,191,36,0.06)", bg: "var(--warning-bg)" },
+  HOLD: { accent: "var(--accent-info)", glow: "rgba(125, 170, 255,0.06)", bg: "var(--info-bg)" },
 };
 
 const dirColor: Record<string, string> = { BUY: "var(--accent-positive)", SELL: "var(--accent-negative)", HOLD: "var(--accent-info)", NEUTRAL: "var(--accent-warning)" };

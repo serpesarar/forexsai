@@ -243,7 +243,7 @@ export default function SignalAuditorPanel() {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-info/15 flex items-center justify-center">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A6C1FF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7DAAFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
                 <polyline points="14 2 14 8 20 8" />
                 <line x1="16" y1="13" x2="8" y2="13" />
@@ -389,11 +389,11 @@ export default function SignalAuditorPanel() {
                   key={v}
                   className="h-10 rounded-lg flex flex-col items-center justify-center transition-all hover:scale-[1.03]"
                   style={{
-                    backgroundColor: isGood ? "rgba(127,220,166,0.12)" : isBad ? "rgba(255, 145, 132,0.12)" : "rgba(166, 193, 255,0.08)",
-                    border: isGood ? "1px solid rgba(127,220,166,0.25)" : isBad ? "1px solid rgba(255, 145, 132,0.25)" : "1px solid rgba(166, 193, 255,0.15)",
+                    backgroundColor: isGood ? "rgba(52,211,153,0.12)" : isBad ? "rgba(248, 113, 113,0.12)" : "rgba(125, 170, 255,0.08)",
+                    border: isGood ? "1px solid rgba(52,211,153,0.25)" : isBad ? "1px solid rgba(248, 113, 113,0.25)" : "1px solid rgba(125, 170, 255,0.15)",
                   }}
                 >
-                  <span className="text-xs font-bold font-mono" style={{ color: isGood ? "#7FDCA6" : isBad ? "#FF9184" : "#A6C1FF" }}>
+                  <span className="text-xs font-bold font-mono" style={{ color: isGood ? "#34D399" : isBad ? "#F87171" : "#7DAAFF" }}>
                     {wr}%
                   </span>
                   <span className="text-[12px] text-ink-3 font-mono">WR</span>
@@ -412,11 +412,11 @@ export default function SignalAuditorPanel() {
                   key={v}
                   className="h-10 rounded-lg flex flex-col items-center justify-center transition-all hover:scale-[1.03]"
                   style={{
-                    backgroundColor: isGood ? "rgba(127,220,166,0.12)" : isBad ? "rgba(255, 145, 132,0.12)" : "rgba(166, 193, 255,0.08)",
-                    border: isGood ? "1px solid rgba(127,220,166,0.25)" : isBad ? "1px solid rgba(255, 145, 132,0.25)" : "1px solid rgba(166, 193, 255,0.15)",
+                    backgroundColor: isGood ? "rgba(52,211,153,0.12)" : isBad ? "rgba(248, 113, 113,0.12)" : "rgba(125, 170, 255,0.08)",
+                    border: isGood ? "1px solid rgba(52,211,153,0.25)" : isBad ? "1px solid rgba(248, 113, 113,0.25)" : "1px solid rgba(125, 170, 255,0.15)",
                   }}
                 >
-                  <span className="text-xs font-bold font-mono" style={{ color: isGood ? "#7FDCA6" : isBad ? "#FF9184" : "#A6C1FF" }}>
+                  <span className="text-xs font-bold font-mono" style={{ color: isGood ? "#34D399" : isBad ? "#F87171" : "#7DAAFF" }}>
                     {wr}%
                   </span>
                   <span className="text-[12px] text-ink-3 font-mono">WR</span>
@@ -475,13 +475,13 @@ export default function SignalAuditorPanel() {
                         </td>
                         <td className="py-3.5 text-ink-2">{c.regime.replace(/_/g, " ")}</td>
                         <td className="py-3.5 text-center font-mono">{c.total_signals}</td>
-                        <td className="py-3.5 text-right font-mono font-bold" style={{ color: isGood ? "#7FDCA6" : isToxic ? "#FF9184" : "#F3F5F8" }}>
+                        <td className="py-3.5 text-right font-mono font-bold" style={{ color: isGood ? "#34D399" : isToxic ? "#F87171" : "#F3F5F8" }}>
                           {wr}%
                         </td>
-                        <td className="py-3.5 text-right font-mono" style={{ color: c.profit_factor >= 2.0 ? "#7FDCA6" : "#D6C6CF" }}>
+                        <td className="py-3.5 text-right font-mono" style={{ color: c.profit_factor >= 2.0 ? "#34D399" : "#B8C2D4" }}>
                           {c.profit_factor.toFixed(2)}
                         </td>
-                        <td className="py-3.5 text-right font-mono" style={{ color: c.expectancy >= 0 ? "#7FDCA6" : "#FF9184" }}>
+                        <td className="py-3.5 text-right font-mono" style={{ color: c.expectancy >= 0 ? "#34D399" : "#F87171" }}>
                           {c.expectancy >= 0 ? "+" : ""}{c.expectancy.toFixed(1)}
                         </td>
                       </tr>

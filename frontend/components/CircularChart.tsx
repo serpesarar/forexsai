@@ -40,7 +40,7 @@ export default function CircularChart({ title, winners, losers, isLoading = fals
                   cx="60"
                   cy="60"
                   r={RADIUS}
-                  stroke="#FF9184"
+                  stroke="#F87171"
                   strokeWidth="12"
                   fill="none"
                 />

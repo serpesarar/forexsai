@@ -11,7 +11,7 @@ export const viewport: Viewport = {
   minimumScale: 1,
   maximumScale: 5,
   viewportFit: "cover",
-  themeColor: "#231925",
+  themeColor: "#04060C",
 };
 
 // latin-ext şart: ğ, ş, ı ve İ bu alt kümede. Yoksa Türkçe harfler başka bir yazı tipine düşer.
@@ -20,7 +20,7 @@ const display = Gabarito({ subsets: ["latin", "latin-ext"], variable: "--font-di
 
 export const metadata: Metadata = {
   title: "ForexsAI | Six models, one calm answer",
-  description: "Six models read the NASDAQ 100, DAX, gold and oil with you and explain what they see in plain words.",
+  description: "Six models read the Nasdaq 100, DAX, gold and oil with you and explain what they see in plain words.",
   manifest: "/site.webmanifest",
   metadataBase: new URL("https://www.forexsai.com"),
   icons: {
@@ -34,7 +34,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: "ForexsAI | Six models, one calm answer",
-    description: "Six models read the NASDAQ 100, DAX, gold and oil with you and explain what they see in plain words.",
+    description: "Six models read the Nasdaq 100, DAX, gold and oil with you and explain what they see in plain words.",
     url: "https://www.forexsai.com",
     siteName: "ForexsAI",
     images: [
@@ -51,7 +51,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary",
     title: "ForexsAI | Six models, one calm answer",
-    description: "Six models read the NASDAQ 100, DAX, gold and oil with you and explain what they see in plain words.",
+    description: "Six models read the Nasdaq 100, DAX, gold and oil with you and explain what they see in plain words.",
     images: ["/android-chrome-512x512.png"],
   },
 };

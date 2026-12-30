@@ -1,21 +1,3 @@
-/* Ana sayfanın gece görünümü: siyah zemin, camgöbeği ve mor ışık. Yalnız /welcome bunu giyer. */
-.night {
-  --fx-well: 2 3 7;
-  --fx-canvas: 4 6 12;
-  --fx-panel: 11 15 26;
-  --fx-raised: 20 26 42;
-  --fx-overlay: 32 40 60;
-  --fx-ink: 244 248 255;
-  --fx-ink-2: 184 194 212;
-  --fx-ink-3: 146 158 180;
-  --fx-ink-4: 96 108 132;
-  --fx-line: 170 200 255;
-  --fx-up: 52 211 153;
-  --fx-down: 248 113 113;
-  --fx-info: 192 132 252;
-  --fx-warn: 34 211 238;
-}
-
 .conic {
   position: relative;
   isolation: isolate;

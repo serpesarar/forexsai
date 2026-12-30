@@ -253,7 +253,7 @@ export function SignalCountdownBadge({
       return {
         background: "color-mix(in srgb, #ef4444 20%, var(--bg-input))",
         border: "1px solid color-mix(in srgb, #ef4444 60%, var(--border-subtle))",
-        color: "#FF9184",
+        color: "#F87171",
         dotColor: "#ef4444",
         animation: "pulse-critical 0.8s ease-in-out infinite",
       };

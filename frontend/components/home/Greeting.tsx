@@ -25,7 +25,7 @@ function wait(ms: number, tr: boolean) {
 }
 
 /** Günün özeti: ne oldu, borsa açık mı. Yalnız olanı söyler; ne yapılacağını söylemez. */
-export function Greeting({ symbol, quote, children }: { symbol: string; quote?: HomeQuote; children?: ReactNode }) {
+export function Greeting({ symbol, quote, compact = false, children }: { symbol: string; quote?: HomeQuote; compact?: boolean; children?: ReactNode }) {
   const { locale, L } = useNeuralLocale();
   const tr = locale === "tr";
   const user = useUser();
@@ -35,7 +35,7 @@ export function Greeting({ symbol, quote, children }: { symbol: string; quote?: 
     const timer = setInterval(() => setNow(new Date()), 30_000);
     return () => clearInterval(timer);
   }, []);
-  if (!now) return <div className="h-[76px]" />;
+  if (!now) return <div className={compact ? "hidden w-[236px] shrink-0 xl:block" : "h-[76px]"} />;
 
   const name = user?.full_name?.trim().split(/\s+/)[0];
   const ny = sessionStates(now).find((s) => s.id === "NY");
@@ -48,6 +48,23 @@ export function Greeting({ symbol, quote, children }: { symbol: string; quote?: 
   const session = ny && (ny.open
     ? L(`New York borsası açık, kapanışa ${wait(+ny.closesAt - +now, true)} var.`, `New York is open and closes in ${wait(+ny.closesAt - +now, false)}.`)
     : L(`New York borsası kapalı, açılışa ${wait(+ny.opensAt - +now, true)} var.`, `New York is closed and opens in ${wait(+ny.opensAt - +now, false)}.`));
+
+  if (compact) {
+    return (
+      <div className="flex shrink-0 items-center gap-3 max-xl:sr-only xl:w-[236px]">
+        <Mascot mood={ny?.open ? "idle" : "sleepy"} size={56} label={L("Fitil'e dokun", "Tap Fitil")} />
+        <div className="min-w-0">
+          <h1 className="truncate font-display !text-[19px] font-bold leading-tight">{hello(now.getHours(), L)}{name ? `, ${name}` : ""}</h1>
+          {ny && (
+            <p className="mt-1 text-[14px] leading-snug text-ink-2">
+              {ny.open ? L("New York açık, kapanışa", "New York closes in") : L("New York kapalı, açılışa", "New York opens in")}{" "}
+              <span className="whitespace-nowrap font-semibold text-ink">{wait(ny.open ? +ny.closesAt - +now : +ny.opensAt - +now, tr)}</span>
+            </p>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex items-center gap-4">

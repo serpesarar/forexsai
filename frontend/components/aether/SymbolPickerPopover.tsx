@@ -167,7 +167,7 @@ export function SymbolPickerPopover({ registry, activeSymbol, onSelect, quotes =
     <>
       {renderTrigger(show)}
       {open && (
-        <div className="fixed inset-0 z-[100] flex items-start justify-center bg-[#1B131D]/75 p-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:pt-20" onClick={hide}>
+        <div className="fixed inset-0 z-[100] flex items-start justify-center bg-[#020307]/75 p-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:pt-20" onClick={hide}>
           <div role="dialog" aria-modal="true" aria-label={dict.allMarketsBtn} onClick={(e) => e.stopPropagation()} className="flex max-h-[min(80dvh,720px)] w-full max-w-[560px] flex-col overflow-hidden rounded-3xl bg-panel text-ink shadow-elev-3">
             <div className="flex items-center gap-2 p-3">
               <label className="flex h-12 flex-1 items-center gap-3 rounded-full bg-well px-5">

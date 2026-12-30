@@ -394,36 +394,41 @@ const PARTIAL_INTERVAL_MS = 1200;
 
 const isOilCode = (code: string) => code === "USOIL.FOREX";
 
-function requestSources(code: string): Promise<any>[] {
+/** requestSources sırası: emel, pulse, pulse-ml, pulse-v3, smc, ML tahmini, meta kararı. */
+const VOTE_SOURCES = new Set([2, 3, 4, 5, 6, 17, 18]);
+
+/** `votesOnly`: ana ekranın yan paneli yalnız oyları ve ortak kararı ister, gerisi için sunucu yorulmaz. */
+function requestSources(code: string, votesOnly: boolean): Promise<any>[] {
   const enc = encodeURIComponent(code);
-  return [
-    get(`/api/data/cached/${enc}`),
-    get(`/api/panel/regime/${enc}`),
-    get(`/api/panel/emel/${enc}`),
-    get(`/api/panel/pulse/${enc}`),
-    get(`/api/panel/pulse-ml/${enc}`),
-    get(`/api/panel/pulse-v3/${enc}`),
-    get(`/api/panel/smc/${enc}`),
-    get(`/api/macro-gauges`),
-    get(`/api/newsfeed/latest?symbol=${enc}&min_relevance=50&limit=6`),
-    get(`/api/signals/active`),
-    get(`/api/data/ohlcv?symbol=${enc}&timeframe=1h&limit=600`),
-    get(`/api/learning/predictions?symbol=${enc}&limit=${PREDICTIONS_LIMIT}`),
-    get(`/api/patterns/${enc}?timeframe=4h&limit=260`),
-    get(`/api/data/ohlcv?symbol=${enc}&timeframe=4h&limit=260`),
-    get(`/api/bias-test/recent-runs?limit=8`),
-    get(`/api/whale/dashboard`),
-    isOilCode(code) ? get(`/api/panel/oil-baltic-intelligence`) : Promise.resolve(null),
-    get(`/api/prediction/${enc}?strategy=balanced`),
+  const sources: (() => Promise<any>)[] = [
+    () => get(`/api/data/cached/${enc}`),
+    () => get(`/api/panel/regime/${enc}`),
+    () => get(`/api/panel/emel/${enc}`),
+    () => get(`/api/panel/pulse/${enc}`),
+    () => get(`/api/panel/pulse-ml/${enc}`),
+    () => get(`/api/panel/pulse-v3/${enc}`),
+    () => get(`/api/panel/smc/${enc}`),
+    () => get(`/api/macro-gauges`),
+    () => get(`/api/newsfeed/latest?symbol=${enc}&min_relevance=50&limit=6`),
+    () => get(`/api/signals/active`),
+    () => get(`/api/data/ohlcv?symbol=${enc}&timeframe=1h&limit=600`),
+    () => get(`/api/learning/predictions?symbol=${enc}&limit=${PREDICTIONS_LIMIT}`),
+    () => get(`/api/patterns/${enc}?timeframe=4h&limit=260`),
+    () => get(`/api/data/ohlcv?symbol=${enc}&timeframe=4h&limit=260`),
+    () => get(`/api/bias-test/recent-runs?limit=8`),
+    () => get(`/api/whale/dashboard`),
+    () => isOilCode(code) ? get(`/api/panel/oil-baltic-intelligence`) : Promise.resolve(null),
+    () => get(`/api/prediction/${enc}?strategy=balanced`),
     // min_confidence=40 → shadow_trade_tracker'ın `meta` kaynağıyla BİREBİR aynı
     // eşik (get_meta_signal varsayılanı). Router varsayılanı 45 olduğu için
     // açıkça geçiliyor; aksi hâlde gösterilen ile karnesi tutulan ayrışırdı.
-    get(`/api/meta/analyze/${enc}?risk_profile=balanced&min_confidence=40`),
-    get(`/api/meta/history?symbol=${enc}&limit=12`),
-    get(`/api/datahub/status`),
-    fetchLiveCalendar(code).catch(() => null),
-    get(`/api/learning/signal-map?symbol=${enc}&hours=${SIGNAL_MAP_HOURS}`),
+    () => get(`/api/meta/analyze/${enc}?risk_profile=balanced&min_confidence=40`),
+    () => get(`/api/meta/history?symbol=${enc}&limit=12`),
+    () => get(`/api/datahub/status`),
+    () => fetchLiveCalendar(code).catch(() => null),
+    () => get(`/api/learning/signal-map?symbol=${enc}&hours=${SIGNAL_MAP_HOURS}`),
   ];
+  return sources.map((load, i) => (votesOnly && !VOTE_SOURCES.has(i) ? Promise.resolve(null) : load()));
 }
 
 /**
@@ -433,9 +438,10 @@ function requestSources(code: string): Promise<any>[] {
 export async function fetchNeuralSnapshot(
   code: string,
   onPartial?: (partial: NeuralSnapshot) => void,
+  votesOnly = false,
 ): Promise<NeuralSnapshot> {
   const results: any[] = [];
-  const pending = requestSources(code).map((p, i) => p.then((v) => { results[i] = v; }));
+  const pending = requestSources(code, votesOnly).map((p, i) => p.then((v) => { results[i] = v; }));
   const timer = onPartial ? setInterval(() => {
     if (results.some(Boolean)) onPartial(assembleSnapshot(code, results));
   }, PARTIAL_INTERVAL_MS) : null;
@@ -726,7 +732,7 @@ function assembleSnapshot(code: string, results: any[]): NeuralSnapshot {
 
 // ── hook ───────────────────────────────────────────────────────────────────
 
-export function useNeuralLive(code: string, refreshMs = 45_000): NeuralLive {
+export function useNeuralLive(code: string, refreshMs = 45_000, votesOnly = false): NeuralLive {
   const [state, setState] = useState<NeuralLive>({ sourcesOk: 0, sourcesTotal: 15, loading: true });
 
   useEffect(() => {
@@ -739,7 +745,7 @@ export function useNeuralLive(code: string, refreshMs = 45_000): NeuralLive {
       const showPartial = (p: NeuralSnapshot) => {
         if (!cancelled) setState({ ...p, loading: true });
       };
-      const r = await fetchNeuralSnapshot(code, first ? showPartial : undefined);
+      const r = await fetchNeuralSnapshot(code, first ? showPartial : undefined, votesOnly);
       if (!cancelled) setState({ ...r, loading: false });
     };
     void run(true);
@@ -749,7 +755,7 @@ export function useNeuralLive(code: string, refreshMs = 45_000): NeuralLive {
       cancelled = true;
       clearInterval(timer);
     };
-  }, [code, refreshMs]);
+  }, [code, refreshMs, votesOnly]);
 
   return state;
 }

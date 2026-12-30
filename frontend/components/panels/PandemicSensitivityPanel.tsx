@@ -277,13 +277,13 @@ function Sparkline({ series }: { series: HistoryPoint[] }) {
               stroke="rgba(255,255,255,0.06)" strokeDasharray="2,3" />
           );
         })}
-        <path d={path} fill="none" stroke="#CBA8F2" strokeWidth="1.5" />
+        <path d={path} fill="none" stroke="#C084FC" strokeWidth="1.5" />
         {/* dot at last point */}
         <circle
           cx={(w * (series.length - 1)) / Math.max(1, series.length - 1)}
           cy={h - (lastPsi / 100) * h}
           r="2.5"
-          fill="#CBA8F2"
+          fill="#C084FC"
         />
       </svg>
     </div>

@@ -177,12 +177,12 @@ function CandleRadarChart({ data }: { data: Assessment }) {
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full">
         <defs>
           <linearGradient id="brp-tp" x1="0" y1={dirUp ? "1" : "0"} x2="0" y2={dirUp ? "0" : "1"}>
-            <stop offset="0" stopColor="#7FDCA6" stopOpacity="0" />
-            <stop offset="1" stopColor="#7FDCA6" stopOpacity="0.14" />
+            <stop offset="0" stopColor="#34D399" stopOpacity="0" />
+            <stop offset="1" stopColor="#34D399" stopOpacity="0.14" />
           </linearGradient>
           <linearGradient id="brp-sl" x1="0" y1={dirUp ? "0" : "1"} x2="0" y2={dirUp ? "1" : "0"}>
-            <stop offset="0" stopColor="#FF9184" stopOpacity="0" />
-            <stop offset="1" stopColor="#FF9184" stopOpacity="0.14" />
+            <stop offset="0" stopColor="#F87171" stopOpacity="0" />
+            <stop offset="1" stopColor="#F87171" stopOpacity="0.14" />
           </linearGradient>
         </defs>
 
@@ -197,16 +197,16 @@ function CandleRadarChart({ data }: { data: Assessment }) {
           <g>
             {(() => {
               const up = channelLine(lv.channel.upper), low = channelLine(lv.channel.lower);
-              return <polygon fill="#CBA8F2" fillOpacity="0.06"
+              return <polygon fill="#C084FC" fillOpacity="0.06"
                 points={`${up.x1},${up.y1} ${up.x2},${up.y2} ${low.x2},${low.y2} ${low.x1},${low.y1}`} />;
             })()}
             {([[lv.channel.upper, L("Üst sınır", "Upper edge")], [lv.channel.lower, L("Alt sınır", "Lower edge")]] as [number, string][]).map(([edge, label]) => {
               const ln = channelLine(edge);
               return (
                 <g key={label}>
-                  <line {...ln} stroke="#CBA8F2" strokeWidth={isBrokenAt(edge) ? 2.2 : 1.1} strokeDasharray="5 4" />
-                  <text x={ln.x2 - 2} y={ln.y2 + (edge === lv.channel!.upper ? -9 : 15)} fontSize="10.5" fill="#CBA8F2" textAnchor="end">{label}</text>
-                  {!underPriceTag(edge) && <text x={W - 4} y={ln.y2 + 2.5} fontSize="10.5" fill="#CBA8F2" textAnchor="end">{fmt(edge)}</text>}
+                  <line {...ln} stroke="#C084FC" strokeWidth={isBrokenAt(edge) ? 2.2 : 1.1} strokeDasharray="5 4" />
+                  <text x={ln.x2 - 2} y={ln.y2 + (edge === lv.channel!.upper ? -9 : 15)} fontSize="10.5" fill="#C084FC" textAnchor="end">{label}</text>
+                  {!underPriceTag(edge) && <text x={W - 4} y={ln.y2 + 2.5} fontSize="10.5" fill="#C084FC" textAnchor="end">{fmt(edge)}</text>}
                 </g>
               );
             })}
@@ -217,11 +217,11 @@ function CandleRadarChart({ data }: { data: Assessment }) {
         {bo && (
           <g>
             <line x1={PADL} x2={W - PADR + 4} y1={y(bo.level_price)} y2={y(bo.level_price)}
-              stroke="#FBC55F" strokeWidth="1.8" />
-            <text x={PADL + 3} y={y(bo.level_price) - 3.5} fontSize="10.5" fill="#FBC55F" fontWeight="700">
+              stroke="#FBBF24" strokeWidth="1.8" />
+            <text x={PADL + 3} y={y(bo.level_price) - 3.5} fontSize="10.5" fill="#FBBF24" fontWeight="700">
               {L(...((BROKEN_KIND[bo.level_kind] ?? ["Kırılan seviye", "Broken level"]) as [string, string]))}
             </text>
-            <text x={W - 4} y={y(bo.level_price) + 2.5} fontSize="10.5" fill="#FBC55F"
+            <text x={W - 4} y={y(bo.level_price) + 2.5} fontSize="10.5" fill="#FBBF24"
               textAnchor="end">{fmt(bo.level_price)}</text>
           </g>
         )}
@@ -236,22 +236,22 @@ function CandleRadarChart({ data }: { data: Assessment }) {
               y={Math.min(y(slPrice), y(race.entry))}
               height={Math.abs(y(slPrice) - y(race.entry))} fill="url(#brp-sl)" />
             <line x1={PADL} x2={W - PADR + 4} y1={y(tpPrice)} y2={y(tpPrice)}
-              stroke="#7FDCA6" strokeWidth="1.2" strokeDasharray="2 3" strokeOpacity="0.9" />
-            <text x={W - 4} y={y(tpPrice) + 2.5} fontSize="10.5" fill="#7FDCA6" textAnchor="end">{L("Gerçek", "Real")} {fmt(tpPrice)}</text>
+              stroke="#34D399" strokeWidth="1.2" strokeDasharray="2 3" strokeOpacity="0.9" />
+            <text x={W - 4} y={y(tpPrice) + 2.5} fontSize="10.5" fill="#34D399" textAnchor="end">{L("Gerçek", "Real")} {fmt(tpPrice)}</text>
             <line x1={PADL} x2={W - PADR + 4} y1={y(slPrice)} y2={y(slPrice)}
-              stroke="#FF9184" strokeWidth="1.2" strokeDasharray="2 3" strokeOpacity="0.9" />
-            <text x={W - 4} y={y(slPrice) + 2.5} fontSize="10.5" fill="#FF9184" textAnchor="end">{L("Sahte", "False")} {fmt(slPrice)}</text>
+              stroke="#F87171" strokeWidth="1.2" strokeDasharray="2 3" strokeOpacity="0.9" />
+            <text x={W - 4} y={y(slPrice) + 2.5} fontSize="10.5" fill="#F87171" textAnchor="end">{L("Sahte", "False")} {fmt(slPrice)}</text>
           </g>
         )}
 
         {/* S/R seviyeleri */}
         {lv.resistance && (
-          <LevelLine p={lv.resistance.price} color="#FF9184"
+          <LevelLine p={lv.resistance.price} color="#F87171"
             label={L("Direnç", "Resistance")}
             broken={isBrokenAt(lv.resistance.price)} />
         )}
         {lv.support && (
-          <LevelLine p={lv.support.price} color="#7FDCA6"
+          <LevelLine p={lv.support.price} color="#34D399"
             label={L("Destek", "Support")}
             broken={isBrokenAt(lv.support.price)} />
         )}
@@ -259,7 +259,7 @@ function CandleRadarChart({ data }: { data: Assessment }) {
         {/* mumlar */}
         {candles.map((k, i) => {
           const up = k.c >= k.o;
-          const col = up ? "#7FDCA6" : "#FF9184";
+          const col = up ? "#34D399" : "#F87171";
           const bodyT = y(Math.max(k.o, k.c)), bodyB = y(Math.min(k.o, k.c));
           const isBo = i === boIdx;
           return (
@@ -267,21 +267,21 @@ function CandleRadarChart({ data }: { data: Assessment }) {
               <line x1={x(i)} x2={x(i)} y1={y(k.h)} y2={y(k.l)} stroke={col} strokeWidth="1" />
               <rect x={x(i) - cw / 2} width={cw} y={bodyT}
                 height={Math.max(1.2, bodyB - bodyT)} fill={col} rx="0.8"
-                stroke={isBo ? "#FBC55F" : "none"} strokeWidth={isBo ? 1.4 : 0} />
+                stroke={isBo ? "#FBBF24" : "none"} strokeWidth={isBo ? 1.4 : 0} />
               {isBo && (
-                <circle cx={x(i)} cy={dirUp ? y(k.h) - 7 : y(k.l) + 7} r="3" fill="#FBC55F" />
+                <circle cx={x(i)} cy={dirUp ? y(k.h) - 7 : y(k.l) + 7} r="3" fill="#FBBF24" />
               )}
             </g>
           );
         })}
 
         {/* canlı fiyat çizgisi + etiket */}
-        <line x1={PADL} x2={W - PADR + 4} y1={lastY} y2={lastY} stroke="#FFF6EF"
+        <line x1={PADL} x2={W - PADR + 4} y1={lastY} y2={lastY} stroke="#F4F8FF"
           strokeWidth="1.3" strokeDasharray="4 3" />
         <rect x={W - PADR + 6} y={lastY - 8} width={PADR - 8} height={17} rx="8.5"
-          fill="#FFF6EF" />
+          fill="#F4F8FF" />
         <text x={W - PADR + 6 + (PADR - 8) / 2} y={lastY + 3.5} textAnchor="middle" fontSize="10.5"
-          fontWeight="700" fill="#231925">
+          fontWeight="700" fill="#04060C">
           {fmt(last ? last.c : lv.price)}
         </text>
       </svg>

@@ -24,18 +24,18 @@ const CAT_ICONS: Record<string, ReactNode> = {
 };
 
 const CAT_COLORS: Record<string, string> = {
-  signal_engine: "#A6C1FF",
-  agent: "#A6C1FF",
-  learning: "#7FDCA6",
-  gate: "#FF9184",
-  data: "#A6C1FF",
+  signal_engine: "#7DAAFF",
+  agent: "#7DAAFF",
+  learning: "#34D399",
+  gate: "#F87171",
+  data: "#7DAAFF",
   bot: "#F2A277",
-  infra: "#D6C6CF",
+  infra: "#B8C2D4",
 };
 
 function ComponentCard({ comp, index }: { comp: RegistryComponent; index: number }) {
   const [open, setOpen] = useState(false);
-  const color = CAT_COLORS[comp.category] ?? "#D6C6CF";
+  const color = CAT_COLORS[comp.category] ?? "#B8C2D4";
 
   return (
     <motion.button
@@ -99,7 +99,7 @@ export default function SystemMap() {
         <div className="mb-4 flex flex-wrap gap-2">
           {cats.map((cat) => {
             const active = activeCat === cat;
-            const color = CAT_COLORS[cat] ?? "#D6C6CF";
+            const color = CAT_COLORS[cat] ?? "#B8C2D4";
             return (
               <button
                 key={cat}

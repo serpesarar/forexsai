@@ -305,7 +305,7 @@ function ChartView({ chartData, events, symbol, newsSymbol, timeframe, loading, 
       height: 500,
       layout: {
         background: { color: "transparent" },
-        textColor: "#D6C6CF",
+        textColor: "#B8C2D4",
       },
       grid: {
         vertLines: { color: "rgba(51, 65, 85, 0.3)" },

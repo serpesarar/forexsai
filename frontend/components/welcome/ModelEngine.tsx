@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useSiteCopy } from "@/lib/site";
+import { hexagon, hexSlice } from "@/components/ui/hexagon";
 import css from "./landing.module.css";
 
 type Vote = "up" | "down" | "hold";
@@ -14,7 +15,7 @@ const ROUNDS: Vote[][] = [
 ];
 const BEATS = 18;
 const BEAT_MS = 340;
-const COLOR: Record<Vote | "none", string> = { up: "rgb(var(--fx-up))", down: "rgb(var(--fx-down))", hold: "rgb(var(--fx-ink-3))", none: "rgb(var(--fx-overlay))" };
+const COLOR: Record<Vote | "none", string> = { up: "rgb(var(--fx-up))", down: "rgb(var(--fx-down))", hold: "rgb(192 132 252)", none: "rgb(var(--fx-overlay))" };
 const ARROW: Record<Vote, string> = { up: "▲", down: "▼", hold: "◆" };
 
 interface Layout {
@@ -44,12 +45,6 @@ const TALL: Layout = {
   wire: (i) => `M${i % 2 ? 180 : 160} ${29 + Math.floor(i / 2) * 72} Q 170 ${29 + Math.floor(i / 2) * 72}, 170 ${50 + Math.floor(i / 2) * 72} V 278`,
   exit: "M170 434 V500",
 };
-
-const corner = ([cx, cy]: number[], r: number, k: number) => {
-  const a = (k / 6) * Math.PI * 2 - Math.PI / 2;
-  return `${(cx + Math.cos(a) * r).toFixed(1)} ${(cy + Math.sin(a) * r).toFixed(1)}`;
-};
-const hexagon = (c: number[], r: number) => `M${[0, 1, 2, 3, 4, 5].map((k) => corner(c, r, k)).join("L")}Z`;
 
 export function ModelEngine({ still }: { still: boolean }) {
   const { home, landing, figure } = useSiteCopy();
@@ -82,13 +77,13 @@ export function ModelEngine({ still }: { still: boolean }) {
         <svg viewBox={`0 0 ${l.w} ${l.h}`} className="absolute inset-0 h-full w-full overflow-visible" aria-hidden>
           <defs>
             <radialGradient id={`${l.id}-glow`}>
-              <stop offset="0%" stopColor={done ? COLOR[result] : "rgb(var(--fx-warn))"} stopOpacity={0.45} />
-              <stop offset="100%" stopColor="rgb(var(--fx-warn))" stopOpacity={0} />
+              <stop offset="0%" stopColor={done ? COLOR[result] : "rgb(var(--fx-brand))"} stopOpacity={0.45} />
+              <stop offset="100%" stopColor="rgb(var(--fx-brand))" stopOpacity={0} />
             </radialGradient>
           </defs>
           <circle cx={cx} cy={cy} r={r * 1.9} fill={`url(#${l.id}-glow)`} />
-          <path d={hexagon(l.core, r * 1.28)} className={`fill-none stroke-warn/30 ${css.orbit}`} strokeDasharray="2 9" strokeWidth={2} />
-          <path d={hexagon(l.core, r * 1.46)} className={`fill-none stroke-info/25 ${css.orbitBack}`} />
+          <path d={hexagon(l.core, r * 1.28)} className={`fill-none stroke-brand/30 ${css.orbit}`} strokeDasharray="2 9" strokeWidth={2} />
+          <path d={hexagon(l.core, r * 1.46)} className={`fill-none stroke-purple-400/30 ${css.orbitBack}`} />
           {round.map((_, i) => {
             const v = votes[i];
             const id = `${l.id}-wire-${i}`;
@@ -96,12 +91,12 @@ export function ModelEngine({ still }: { still: boolean }) {
               <g key={i}>
                 <path id={id} d={l.wire(i)} fill="none" stroke={COLOR[v ?? "none"]} strokeOpacity={selected === i ? 1 : 0.55} strokeWidth={selected === i ? 3 : 1.6} className="transition-[stroke] duration-500" />
                 {!still && [0, 1.1].map((begin) => (
-                  <circle key={begin} r={begin ? 2 : 3.6} fill={v ? COLOR[v] : "rgb(var(--fx-warn))"}>
+                  <circle key={begin} r={begin ? 2 : 3.6} fill={v ? COLOR[v] : "rgb(var(--fx-brand))"}>
                     <animateMotion dur={`${2.2 + i * 0.3}s`} begin={`${begin}s`} repeatCount="indefinite"><mpath href={`#${id}`} /></animateMotion>
                   </circle>
                 ))}
                 {/* Altıgenin bu modele ait dilimi */}
-                <path d={`M${cx} ${cy}L${corner(l.core, r, i)}L${corner(l.core, r, i + 1)}Z`} fill={COLOR[v ?? "none"]} fillOpacity={v ? 0.75 : 0.4} strokeWidth={3} className="stroke-canvas transition-[fill,fill-opacity] duration-500" />
+                <path d={hexSlice(l.core, r, i)} fill={COLOR[v ?? "none"]} fillOpacity={v ? 0.75 : 0.4} strokeWidth={3} className="stroke-canvas transition-[fill,fill-opacity] duration-500" />
               </g>
             );
           })}
@@ -119,7 +114,7 @@ export function ModelEngine({ still }: { still: boolean }) {
               aria-label={name}
               onClick={() => setSelected(selected === i ? null : i)}
               style={pct(...l.node.at(i), l.node.w, l.node.h)}
-              className={`absolute flex min-h-11 items-center gap-2.5 rounded-xl border px-3 text-left transition-colors md:px-4 ${selected === i ? "border-warn bg-raised" : "border-line/20 bg-panel hover:border-warn/60"}`}
+              className={`absolute flex min-h-11 items-center gap-2.5 rounded-xl border px-3 text-left transition-colors md:px-4 ${selected === i ? "border-brand bg-raised" : "border-line/20 bg-panel hover:border-brand/60"}`}
             >
               <span className="w-4 shrink-0 text-center text-[14px] transition-colors duration-500" style={{ color: COLOR[v ?? "none"] }} aria-hidden>{v ? ARROW[v] : "●"}</span>
               <span className="text-[15px] font-semibold leading-tight text-ink md:text-[16px]">{l.id === "w" ? name : short}</span>

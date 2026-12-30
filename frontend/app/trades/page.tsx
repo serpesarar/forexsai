@@ -117,7 +117,7 @@ export default function TradesPage() {
       }
     >
       {perf.isLoading ? <LoadingRows /> : !perf.data ? (
-        <StateMessage action={unauthorized ? <Link href="/login" className="inline-flex min-h-[48px] items-center rounded-full bg-warn px-6 font-semibold text-canvas">{L("Giriş yap", "Sign in")}</Link> : undefined}>
+        <StateMessage action={unauthorized ? <Link href="/login" className="inline-flex min-h-[48px] items-center rounded-full bg-brand px-6 font-semibold text-canvas">{L("Giriş yap", "Sign in")}</Link> : undefined}>
           {unauthorized
             ? L("İşlem geçmişi yalnız sana özel. Görmek için giriş yap.", "Trade history is private to your account. Sign in to see it.")
             : L("İşlem geçmişi şu an alınamıyor.", "Trade history can't be loaded right now.")}

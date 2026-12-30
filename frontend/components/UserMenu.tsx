@@ -37,7 +37,7 @@ export default function UserMenu() {
     return (
       <div className="flex items-center gap-2">
         <Link href="/login" className="flex h-11 items-center rounded-full px-4 text-[15px] font-medium text-ink-2 hover:text-ink">{L("Giriş yap", "Sign in")}</Link>
-        <Link href="/signup" className="hidden h-11 items-center rounded-full bg-warn px-5 text-[15px] font-semibold text-canvas hover:bg-warn/90 sm:flex">{L("Üye ol", "Sign up")}</Link>
+        <Link href="/signup" className="hidden h-11 items-center rounded-full bg-brand px-5 text-[15px] font-semibold text-canvas hover:bg-brand/90 sm:flex">{L("Üye ol", "Sign up")}</Link>
       </div>
     );
   }
@@ -64,7 +64,7 @@ export default function UserMenu() {
           <div className="px-3 pb-3 pt-2">
             <p className="truncate font-display text-lg font-bold">{name}</p>
             <p className="truncate text-[13px] text-ink-2">{user?.email}</p>
-            <p className="mt-1 text-[13px] text-warn">{L(...(TIERS[tier] ?? TIERS.free))}</p>
+            <p className="mt-1 text-[13px] text-brand">{L(...(TIERS[tier] ?? TIERS.free))}</p>
           </div>
 
           {links.map((l) => <MenuLink key={l.href} {...l} onClick={close} />)}
@@ -98,7 +98,7 @@ export default function UserMenu() {
                 {L("Davet kodun", "Your invite code")}
                 <span className="block text-[13px] text-ink-2">{user.referral_code} · {L(`${user.referral_count} kişi katıldı`, `${user.referral_count} joined`)}</span>
               </span>
-              <span className="text-[13px] font-semibold text-warn" aria-live="polite">{copied ? L("Kopyalandı", "Copied") : L("Kopyala", "Copy")}</span>
+              <span className="text-[13px] font-semibold text-brand" aria-live="polite">{copied ? L("Kopyalandı", "Copied") : L("Kopyala", "Copy")}</span>
             </button>
           )}
 

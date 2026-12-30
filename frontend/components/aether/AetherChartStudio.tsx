@@ -1445,7 +1445,7 @@ export function AetherChartStudio({
                   <button type="button" onClick={() => setAlertDraft(null)} className="h-12 flex-1 rounded-full bg-raised text-[15px] font-medium">
                     {dict.alertCancel}
                   </button>
-                  <button type="submit" disabled={!canSaveAlert} className="h-12 flex-1 rounded-full bg-warn text-[15px] font-semibold text-canvas hover:bg-warn/90">
+                  <button type="submit" disabled={!canSaveAlert} className="h-12 flex-1 rounded-full bg-brand text-[15px] font-semibold text-canvas hover:bg-brand/90">
                     {dict.alertSubmit}
                   </button>
                 </div>

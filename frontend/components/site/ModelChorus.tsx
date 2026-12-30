@@ -40,7 +40,7 @@ export function ModelChorus() {
             <Mascot size={76} mood={i >= awake ? "sleepy" : i === selected ? "happy" : "idle"} className="-mb-1.5 max-sm:scale-[0.82] max-sm:origin-bottom" />
             <span
               style={{ height: `${STEPS[i]}%` }}
-              className={`w-full rounded-t-2xl transition-colors ${i === selected ? "bg-warn" : "bg-overlay group-hover:bg-ink-4"}`}
+              className={`w-full rounded-t-2xl transition-colors ${i === selected ? "bg-brand" : "bg-overlay group-hover:bg-ink-4"}`}
             />
           </button>
         ))}

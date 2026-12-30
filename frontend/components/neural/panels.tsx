@@ -279,7 +279,7 @@ export function PositionCalc({ slPoints, usdPerPoint, symbolNote }: { slPoints: 
           {L("Kaybetmeyi göze aldığın pay", "Share you're willing to lose")}
           <b className="font-semibold tabular-nums text-ink">{L(`%${formatNumber(risk, 2)}`, `${formatNumber(risk, 2)}%`)}</b>
         </span>
-        <input type="range" min={0.25} max={3} step={0.25} value={risk} onChange={(e) => setRisk(parseFloat(e.target.value))} className="mt-2 h-6 w-full accent-[rgb(var(--fx-warn))]" />
+        <input type="range" min={0.25} max={3} step={0.25} value={risk} onChange={(e) => setRisk(parseFloat(e.target.value))} className="mt-2 h-6 w-full accent-[rgb(var(--fx-brand))]" />
       </label>
       <dl className="grid grid-cols-3 gap-3 rounded-2xl bg-raised p-4">
         <Stat label={L("En fazla kayıp", "Most you'd lose")} value={`$${formatNumber(riskUsd, 0)}`} />

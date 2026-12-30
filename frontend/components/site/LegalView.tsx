@@ -42,7 +42,7 @@ export function LegalView({ doc }: { doc: LegalKey }) {
             </section>
           ))}
           <p className="border-t border-line/[0.1] pt-6 text-[15px] text-ink-2">
-            {legalUi.contact}: <a href={`mailto:${CONTACT[contact]}`} className="text-warn underline underline-offset-4">{CONTACT[contact]}</a>
+            {legalUi.contact}: <a href={`mailto:${CONTACT[contact]}`} className="text-brand underline underline-offset-4">{CONTACT[contact]}</a>
           </p>
         </div>
       </Section>

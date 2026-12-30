@@ -1311,14 +1311,14 @@ export function hydrateChartModel(
   const fkDet = bundle?.fakeout?.detector;
   const fkVerdict = bundle?.fakeout?.verdict;
   const pFake = fkDet?.p_fake ?? fkDet?.fake_prob ?? fkDet?.prob;
-  const fakeProbTag = options?.lang === "en" ? "P(fake)" : "P(sahte)";
-  const fakeoutLabel = fkDet?.call
-    ? pFake != null && Number.isFinite(Number(pFake))
-      ? `${String(fkDet.call).toUpperCase()} · ${fakeProbTag} ${Math.round(Number(pFake))}%`
-      : String(fkDet.call).toUpperCase()
-    : fkVerdict
-    ? String(fkVerdict).toUpperCase()
-    : "—";
+  const en = options?.lang === "en";
+  const fkRaw = String(fkDet?.call ?? fkVerdict ?? "").toLowerCase();
+  const fakeoutLabel =
+    fkDet?.call && pFake != null && Number.isFinite(Number(pFake))
+      ? en ? `false-break odds ${Math.round(Number(pFake))}%` : `sahte kırılım olasılığı %${Math.round(Number(pFake))}`
+      : fkRaw.includes("genuine") ? (en ? "break looks real" : "kırılım gerçek görünüyor")
+      : fkRaw.includes("fake") ? (en ? "break may be false" : "kırılım sahte olabilir")
+      : "—";
 
   // Asset-class calibration (backend profile.calibration or matching institutional defaults)
   const assetClass = symInfo.asset_class || "index";

@@ -13,9 +13,9 @@ export interface WaveSegment { from: number; to: number; dir: WaveDir }
 export interface ActiveOverlay { dir: WaveDir; entry: number; tps: number[]; sl: number }
 
 const DIR_RGB: Record<WaveDir, string> = {
-  BUY: "127, 220, 166",
-  SELL: "255, 145, 132",
-  HOLD: "179, 161, 173",
+  BUY: "52, 211, 153",
+  SELL: "248, 113, 113",
+  HOLD: "146, 158, 180",
   UNKNOWN: "110, 92, 107",
 };
 
@@ -127,8 +127,8 @@ export default function SignalHistoryChart({
             const price = hi - f * (hi - lo);
             return (
               <g key={f}>
-                <line x1={PAD_L} x2={W - PAD_R} y1={y} y2={y} stroke="rgba(255,226,238,0.08)" strokeWidth="1" />
-                <text x={W - PAD_R + 6} y={y + 3} fill="#D6C6CF" fontSize="13">
+                <line x1={PAD_L} x2={W - PAD_R} y1={y} y2={y} stroke="rgba(170,200,255,0.08)" strokeWidth="1" />
+                <text x={W - PAD_R + 6} y={y + 3} fill="#B8C2D4" fontSize="13">
                   {fmt(price)}
                 </text>
               </g>
@@ -146,7 +146,7 @@ export default function SignalHistoryChart({
                     {`${dirWord(s.dir)} · ${dateLabels?.[si] ?? ""}`}
                   </title>
                 </rect>
-                {si > 0 && <line x1={x0} x2={x0} y1={PAD_T} y2={H - PAD_B} stroke="rgba(255,226,238,0.12)" strokeDasharray="2 4" strokeWidth="1" />}
+                {si > 0 && <line x1={x0} x2={x0} y1={PAD_T} y2={H - PAD_B} stroke="rgba(170,200,255,0.12)" strokeDasharray="2 4" strokeWidth="1" />}
                 {/* direction arrow at segment start */}
                 {(s.dir === "BUY" || s.dir === "SELL") && (
                   <text
@@ -161,7 +161,7 @@ export default function SignalHistoryChart({
                 )}
                 {/* date label */}
                 {dateLabels?.[si] && (
-                  <text x={x0 + 3} y={H - PAD_B + 14} fill="#D6C6CF" fontSize="13">
+                  <text x={x0 + 3} y={H - PAD_B + 14} fill="#B8C2D4" fontSize="13">
                     {dateLabels[si]}
                   </text>
                 )}
@@ -173,7 +173,7 @@ export default function SignalHistoryChart({
           {candles.map((c, i) => {
             const x = toX(i);
             const up = c.c >= c.o;
-            const col = up ? "#7FDCA6" : "#FF9184";
+            const col = up ? "#34D399" : "#F87171";
             return (
               <g
                 key={i}
@@ -214,7 +214,7 @@ export default function SignalHistoryChart({
           {active && (
             <g>
               {spreadLabels([
-                { p: active.entry, col: "255, 246, 239", tag: L("Giriş", "Entry") },
+                { p: active.entry, col: "244, 248, 255", tag: L("Giriş", "Entry") },
                 ...active.tps.map((t, i) => ({ p: t, col: DIR_RGB.BUY, tag: `${L("Hedef", "Target")} ${i + 1}` })),
                 { p: active.sl, col: DIR_RGB.SELL, tag: "Stop" },
               ], toY).map((ln) => (
@@ -228,7 +228,7 @@ export default function SignalHistoryChart({
                     strokeWidth="1"
                     strokeDasharray="5 4"
                   />
-                  <rect x={W - PAD_R + 2} y={ln.y - 11} width={PAD_R - 6} height={22} rx="11" fill="rgb(35,25,37)" stroke={`rgba(${ln.col}, 0.4)`} strokeWidth="0.6" />
+                  <rect x={W - PAD_R + 2} y={ln.y - 11} width={PAD_R - 6} height={22} rx="11" fill="rgb(4,6,12)" stroke={`rgba(${ln.col}, 0.4)`} strokeWidth="0.6" />
                   <text x={W - PAD_R + 11} y={ln.y + 4.5} fill={`rgb(${ln.col})`} fontSize="13">
                     {ln.tag} {fmt(ln.p)}
                   </text>

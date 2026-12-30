@@ -22,10 +22,10 @@ import type { DeciderDecision } from "@/lib/api/evolution";
 import { Badge, cx } from "./ui";
 
 function rColor(v: number | null | undefined): string {
-  if (v === null || v === undefined) return "#B3A1AD";
-  if (v > 0.05) return "#7FDCA6";
-  if (v < -0.05) return "#FF9184";
-  return "#D6C6CF";
+  if (v === null || v === undefined) return "#929EB4";
+  if (v > 0.05) return "#34D399";
+  if (v < -0.05) return "#F87171";
+  return "#B8C2D4";
 }
 
 function fmtR(v: number | null | undefined, digits = 2): string {
@@ -65,12 +65,12 @@ function GeometryBar({ d }: { d: DeciderDecision }) {
       <div className="flex h-1.5 overflow-hidden rounded-full bg-raised">
         <div
           className={cx("transition-opacity", lost ? "opacity-100" : "opacity-40")}
-          style={{ width: `${100 - tpPct}%`, background: "#FF9184" }}
+          style={{ width: `${100 - tpPct}%`, background: "#F87171" }}
           title={`SL mesafesi ${sl} puan`}
         />
         <div
           className={cx("transition-opacity", won ? "opacity-100" : "opacity-40")}
-          style={{ width: `${tpPct}%`, background: "#7FDCA6" }}
+          style={{ width: `${tpPct}%`, background: "#34D399" }}
           title={`TP mesafesi ${tp} puan`}
         />
       </div>

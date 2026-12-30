@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { Landing } from "@/components/welcome/Landing";
 
 export const metadata: Metadata = {
-  title: { absolute: "ForexsAI | Read the market with six models at once" },
-  description: "Model-assisted analysis, signals and tracked outcomes for the NASDAQ 100, DAX, gold and oil.",
+  title: { absolute: "ForexsAI | Altı model, tek cevap · Six models, one answer" },
+  description: "Altı model Nasdaq 100, DAX, altın ve petrole seninle birlikte bakar. Six models read the Nasdaq 100, DAX, gold and oil with you.",
   alternates: { canonical: "/welcome" },
 };
 

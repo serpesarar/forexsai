@@ -6,7 +6,7 @@ export function Switch({ checked, label, onChange }: { checked: boolean; label: 
   return (
     <button type="button" role="switch" aria-checked={checked} aria-label={label} onClick={() => onChange(!checked)}
       className="flex h-11 w-[60px] shrink-0 items-center justify-center rounded-full">
-      <span className={`block h-8 w-[52px] rounded-full p-1 transition-colors ${checked ? "bg-warn" : "bg-ink-4"}`}>
+      <span className={`block h-8 w-[52px] rounded-full p-1 transition-colors ${checked ? "bg-brand" : "bg-ink-4"}`}>
         <span className={`block h-6 w-6 rounded-full transition-transform ${checked ? "translate-x-5 bg-canvas" : "translate-x-0 bg-ink"}`} />
       </span>
     </button>

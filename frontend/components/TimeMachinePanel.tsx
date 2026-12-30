@@ -65,7 +65,7 @@ function FanChart({ bands, entry, stop, target }: { bands: number[][]; entry: nu
       <polyline points={bands.map((r, i) => `${x(i)},${y(r[2])}`).join(" ")} fill="none" stroke="rgb(var(--fx-info))" strokeWidth={2} vectorEffect="non-scaling-stroke" />
       {line(target, "rgb(var(--fx-up))", "8 6")}
       {line(stop, "rgb(var(--fx-down))", "8 6")}
-      {line(entry, "#D6C6CF")}
+      {line(entry, "#B8C2D4")}
     </svg>
   );
 }

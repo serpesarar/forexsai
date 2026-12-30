@@ -39,8 +39,8 @@ const OB_BEAR_BORDER = "rgba(245, 158, 11, 0.90)";  // #f59e0b
 // FVG → blue-teal (subtle, doesn't compete with OB or TP/SL)
 const FVG_BULL_COLOR  = "rgba(56, 189, 248, 0.10)";  // sky-300
 const FVG_BULL_BORDER = "rgba(56, 189, 248, 0.45)";
-const FVG_BEAR_COLOR  = "rgba(203, 168, 242, 0.10)"; // violet-400
-const FVG_BEAR_BORDER = "rgba(203, 168, 242, 0.40)";
+const FVG_BEAR_COLOR  = "rgba(192, 132, 252, 0.10)"; // violet-400
+const FVG_BEAR_BORDER = "rgba(192, 132, 252, 0.40)";
 
 // TP levels → 3 shades of green (bright → darker)
 const TP1_COLOR = "#22c55e";   // green-500 — closest target
@@ -247,7 +247,7 @@ export default function OrderBlockChartPanel({ timeframe: timeframeProp, onTimef
     const chart = createChart(container, {
       layout: {
         background: { type: ColorType.Solid, color: "#0a0e17" },
-        textColor: "#D6C6CF",
+        textColor: "#B8C2D4",
       },
       grid: {
         vertLines: { color: "rgba(42,46,57,0.3)" },
@@ -1072,8 +1072,8 @@ export default function OrderBlockChartPanel({ timeframe: timeframeProp, onTimef
 
           {!isLoading && chartError && (
             <div className={styles.loading} style={{ flexDirection: "column", gap: 10 }}>
-              <X size={18} style={{ color: "#FF9184" }} />
-              <span style={{ color: "#FF9184" }}>
+              <X size={18} style={{ color: "#F87171" }} />
+              <span style={{ color: "#F87171" }}>
                 {chartError.message || "Failed to load chart data"}
               </span>
               <button
@@ -1139,10 +1139,10 @@ export default function OrderBlockChartPanel({ timeframe: timeframeProp, onTimef
           const isBull = p.direction === "bullish";
           return (
             <div className={styles.statItem} style={{ color: isBull ? "#22c55e" : "#ef4444", gap: 6, display: "flex", flexWrap: "wrap" }}>
-              <span style={{ color: "#FF9184", fontWeight: 700 }}>⊗ SL {formatPrice(symbol, p.stop_loss)}</span>
+              <span style={{ color: "#F87171", fontWeight: 700 }}>⊗ SL {formatPrice(symbol, p.stop_loss)}</span>
               <span style={{ color: "#22c55e" }}>① {formatPrice(symbol, p.tp1)}</span>
               <span style={{ color: "#16a34a" }}>② {formatPrice(symbol, p.tp2)}</span>
-              <span style={{ color: "#7FDCA6" }}>③ {formatPrice(symbol, p.tp3)}</span>
+              <span style={{ color: "#34D399" }}>③ {formatPrice(symbol, p.tp3)}</span>
               <span style={{ color: "#facc15", marginLeft: 4 }}>Range {p.swing_range.toFixed(0)}pts · {p.confidence}</span>
             </div>
           );

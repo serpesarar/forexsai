@@ -8,10 +8,10 @@ import { useSiteCopy } from "@/lib/site";
 
 /** Uydurma örnekler; kartın üstünde de öyle yazar. */
 const SAMPLES = [
-  { code: "NDX.INDX", up: true, agree: 5, entry: 21847, targets: [22105, 22290, 22480], stop: 21690, path: "0,34 12,30 24,31 36,25 48,27 60,20 72,22 84,15 96,17 108,10 120,12 132,6" },
-  { code: "XAUUSD", up: true, agree: 4, entry: 3412.8, targets: [3428, 3447, 3465], stop: 3396, path: "0,30 12,32 24,26 36,28 48,22 60,25 72,18 84,21 96,14 108,16 120,11 132,8" },
-  { code: "GDAXI.INDX", up: false, agree: 4, entry: 24186, targets: [24050, 23910, 23770], stop: 24310, path: "0,8 12,12 24,10 36,16 48,14 60,20 72,18 84,25 96,23 108,29 120,27 132,33" },
-  { code: "USOIL.FOREX", up: true, agree: 5, entry: 68.42, targets: [69.1, 69.75, 70.4], stop: 67.85, path: "0,32 12,28 24,30 36,24 48,26 60,19 72,23 84,16 96,18 108,12 120,14 132,7" },
+  { code: "NDX.INDX", up: true, agree: 5, entry: 27640, targets: [27900, 28085, 28275], stop: 27480, path: "0,34 12,30 24,31 36,25 48,27 60,20 72,22 84,15 96,17 108,10 120,12 132,6" },
+  { code: "XAUUSD", up: true, agree: 4, entry: 3536.4, targets: [3552, 3571, 3589], stop: 3519, path: "0,30 12,32 24,26 36,28 48,22 60,25 72,18 84,21 96,14 108,16 120,11 132,8" },
+  { code: "GDAXI.INDX", up: false, agree: 4, entry: 26640, targets: [26505, 26365, 26225], stop: 26765, path: "0,8 12,12 24,10 36,16 48,14 60,20 72,18 84,25 96,23 108,29 120,27 132,33" },
+  { code: "USOIL.FOREX", up: true, agree: 5, entry: 77.6, targets: [78.3, 78.95, 79.6], stop: 77.05, path: "0,32 12,28 24,30 36,24 48,26 60,19 72,23 84,16 96,18 108,12 120,14 132,7" },
 ];
 const HOLD_MS = 5200;
 
@@ -91,7 +91,7 @@ export function SampleSignal({ still }: { still: boolean }) {
             onClick={() => { setIndex(i); setPicked(true); }}
             className="flex h-11 w-11 items-center justify-center rounded-full"
           >
-            <span className={`h-2 rounded-full transition-all duration-300 ${i === index ? "w-7 bg-warn" : "w-2 bg-ink-4"}`} />
+            <span className={`h-2 rounded-full transition-all duration-300 ${i === index ? "w-7 bg-brand" : "w-2 bg-ink-4"}`} />
           </button>
         ))}
       </div>

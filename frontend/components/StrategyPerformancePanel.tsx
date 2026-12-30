@@ -195,16 +195,16 @@ const STRATEGY_CONFIG: Record<string, { name: string; nameEn: string; icon: Comp
   balanced: { name: "Dengeli", nameEn: "Balanced", icon: Target, color: P.accent },
   full_power: { name: "Full Power", nameEn: "Full Power", icon: Zap, color: P.warn },
   aggressive: { name: "Agresif", nameEn: "Aggressive", icon: Flame, color: P.red },
-  nasdaq_precision: { name: "NASDAQ Precision", nameEn: "NASDAQ Precision", icon: Crosshair, color: "#8FD3D6" },
+  nasdaq_precision: { name: "NASDAQ Precision", nameEn: "NASDAQ Precision", icon: Crosshair, color: "#22D3EE" },
 };
 const AI_PANEL_SCOPE_CONFIG: Record<string, { name: string; nameEn: string; icon: ComponentType<any>; color: string }> = {
   hourly_panel: { name: "Saatlik Panel", nameEn: "Hourly Panel", icon: Bot, color: "#C084FC" },
 };
 const SMC_TIMEFRAME_CONFIG: Record<string, { name: string; nameEn: string; icon: ComponentType<any>; color: string }> = {
-  "5m": { name: "5m", nameEn: "5m", icon: Zap, color: "#CBA8F2" },
+  "5m": { name: "5m", nameEn: "5m", icon: Zap, color: "#C084FC" },
   "15m": { name: "15m", nameEn: "15m", icon: Target, color: "#93A1FF" },
   "1h": { name: "1h", nameEn: "1h", icon: TrendingUp, color: "#60A5FA" },
-  "4h": { name: "4h", nameEn: "4h", icon: Crosshair, color: "#8FD3D6" },
+  "4h": { name: "4h", nameEn: "4h", icon: Crosshair, color: "#22D3EE" },
 };
 
 const LEADER_META: Record<LeaderKey, { label: string; color: string }> = {
@@ -1010,13 +1010,13 @@ export default function StrategyPerformancePanel() {
 
             {smcLoading && !smcData ? (
               <div className="rounded-xl px-4 py-6 flex items-center justify-center" style={{ background: P.surface, border: `1px solid ${P.border}` }}>
-                <RefreshCw className="w-4 h-4 animate-spin" style={{ color: "#CBA8F2" }} />
+                <RefreshCw className="w-4 h-4 animate-spin" style={{ color: "#C084FC" }} />
               </div>
             ) : smcData && !smcData.error ? (
               <div className="space-y-6" style={{ paddingTop: 12, borderTop: `1px solid ${P.border}` }}>
                 <div className="flex items-center gap-3">
                   <div className="w-9 h-9 rounded-lg flex items-center justify-center" style={{ background: `#A855F712`, border: `1px solid #A855F720` }}>
-                    <Crosshair className="w-4.5 h-4.5" style={{ color: "#CBA8F2", width: 18, height: 18 }} />
+                    <Crosshair className="w-4.5 h-4.5" style={{ color: "#C084FC", width: 18, height: 18 }} />
                   </div>
                   <div>
                     <h4 style={{ fontFamily: FONT, fontSize: 15, fontWeight: 600, color: P.text, letterSpacing: "-0.01em" }}>Smart Money Zones Performance</h4>

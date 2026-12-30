@@ -9,7 +9,7 @@ const BASE =
   "inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-full font-semibold transition-[background-color,border-color,color,transform] duration-150 ease-out active:scale-[0.98] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-50";
 
 const VARIANTS: Record<Variant, string> = {
-  primary: "bg-warn text-canvas hover:bg-warn/90",
+  primary: "bg-brand text-canvas hover:bg-brand/90",
   secondary: "bg-raised text-ink hover:bg-overlay",
   ghost: "text-ink-2 hover:bg-line/[0.06] hover:text-ink",
 };

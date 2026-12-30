@@ -11,11 +11,11 @@ import { Boxes, Cpu, Database, HardDrive, Radio, RefreshCcw } from "lucide-react
 
 const STAGES = [
   { label: "MT5", sub: "tick + bar", icon: <Radio size={15} />, color: "#F2A277" },
-  { label: "Redis", sub: "pub/sub", icon: <Boxes size={15} />, color: "#FF9184" },
-  { label: "DataHub", sub: "tek kaynak", icon: <HardDrive size={15} />, color: "#A6C1FF" },
-  { label: "6 Model", sub: "sinyal üretimi", icon: <Cpu size={15} />, color: "#A6C1FF" },
-  { label: "Lifecycle", sub: "TP / SL takip", icon: <RefreshCcw size={15} />, color: "#7FDCA6" },
-  { label: "Supabase", sub: "kalıcı kayıt", icon: <Database size={15} />, color: "#A6C1FF" },
+  { label: "Redis", sub: "pub/sub", icon: <Boxes size={15} />, color: "#F87171" },
+  { label: "DataHub", sub: "tek kaynak", icon: <HardDrive size={15} />, color: "#7DAAFF" },
+  { label: "6 Model", sub: "sinyal üretimi", icon: <Cpu size={15} />, color: "#7DAAFF" },
+  { label: "Lifecycle", sub: "TP / SL takip", icon: <RefreshCcw size={15} />, color: "#34D399" },
+  { label: "Supabase", sub: "kalıcı kayıt", icon: <Database size={15} />, color: "#7DAAFF" },
 ];
 
 function FlowDots({ delay }: { delay: number }) {

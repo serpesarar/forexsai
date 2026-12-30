@@ -19,7 +19,7 @@ const MIN_PASSWORD = 8;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 /** Cloudflare'in her zaman geçen deneme anahtarı; gerçek anahtar ortam değişkeninden gelir. */
 const TURNSTILE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "1x00000000000000000000AA";
-const TEXT_LINK = "font-medium text-warn underline-offset-4 hover:underline";
+const TEXT_LINK = "font-medium text-brand underline-offset-4 hover:underline";
 
 export function LoginView() {
   const copy = useSiteCopy();
@@ -269,7 +269,7 @@ export function VerifyEmailView() {
   if (state === "checking") {
     return (
       <AuthShell title={auth.code.title} lead={auth.verifyLink.checking}>
-        <Loader2 size={28} className="animate-spin text-warn" aria-hidden />
+        <Loader2 size={28} className="animate-spin text-brand" aria-hidden />
       </AuthShell>
     );
   }

@@ -79,7 +79,7 @@ export function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
             <div className="grid grid-cols-3 gap-2">
               {KINDS.map(({ id, icon: Icon }) => (
                 <button key={id} type="button" aria-pressed={kind === id} onClick={() => setKind(id)}
-                  className={`flex h-11 items-center justify-center gap-2 rounded-2xl border text-[14px] font-medium transition-colors ${kind === id ? "border-warn/50 bg-warn/10 text-warn" : "border-line/[0.1] text-ink-2 hover:text-ink"}`}>
+                  className={`flex h-11 items-center justify-center gap-2 rounded-2xl border text-[14px] font-medium transition-colors ${kind === id ? "border-brand/50 bg-brand/10 text-brand" : "border-line/[0.1] text-ink-2 hover:text-ink"}`}>
                   <Icon size={16} aria-hidden />
                   {text.kinds[id]}
                 </button>

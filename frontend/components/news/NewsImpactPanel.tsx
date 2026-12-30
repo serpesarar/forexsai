@@ -66,7 +66,7 @@ const EventCard = memo(function EventCard({ event, active, onSelect }: { event: 
         {event.overlap > 0 && L(` Aynı 15 dakikada ${event.overlap} önemli olay daha oldu; payları ayıramayız.`, ` ${event.overlap} more important events happened in the same 15 minutes, so we can't separate them.`)}
       </p>
       <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[15px]">
-        {r.status !== "closed" && !active && <button type="button" onClick={() => onSelect(event)} className="min-h-[40px] font-semibold text-warn hover:underline">{L("Grafikte göster", "Show on chart")}</button>}
+        {r.status !== "closed" && !active && <button type="button" onClick={() => onSelect(event)} className="min-h-[40px] font-semibold text-brand hover:underline">{L("Grafikte göster", "Show on chart")}</button>}
         <span className="text-ink-2">{event.source}{event.n_sources > 1 && L(` ve ${event.n_sources - 1} kaynak daha`, ` and ${event.n_sources - 1} more`)}</span>
       </div>
       {(rows.length > 0 || event.also.length > 0) && (
@@ -126,7 +126,7 @@ export default function NewsImpactPanel() {
         <Pills<string> label={L("Zaman dilimi", "Timeframe")} value={tfKey} onChange={setTfKey} options={TIMEFRAMES.map((t) => ({ value: t.key, label: L(...t.label) }))} />
         <ImportanceFilter value={importance} onChange={(v) => { setImportance(v); setCandle(null); }} />
         <label className="flex min-h-[44px] items-center gap-2.5 px-2 text-[15px]">
-          <input type="checkbox" className="h-5 w-5 accent-[rgb(var(--fx-warn))]" checked={notableOnly} onChange={(e) => { setNotableOnly(e.target.checked); setCandle(null); }} /> {L("Yalnız fiyatı oynatanlar", "Only ones that moved the price")}
+          <input type="checkbox" className="h-5 w-5 accent-[rgb(var(--fx-brand))]" checked={notableOnly} onChange={(e) => { setNotableOnly(e.target.checked); setCandle(null); }} /> {L("Yalnız fiyatı oynatanlar", "Only ones that moved the price")}
         </label>
       </div>
       <div className="grid gap-5 xl:grid-cols-[3fr_2fr]">
@@ -143,7 +143,7 @@ export default function NewsImpactPanel() {
           <div className="flex min-h-[60px] flex-wrap items-center gap-x-3 px-4">
             <h2 className="font-display !text-[22px] !font-bold">{heading}</h2>
             <span className="text-[15px] text-ink-2" role="status">{total}</span>
-            {candle !== null && <button type="button" onClick={() => setCandle(null)} className="ml-auto min-h-[44px] text-[15px] font-semibold text-warn hover:underline">{L("Hepsini göster", "Show all")}</button>}
+            {candle !== null && <button type="button" onClick={() => setCandle(null)} className="ml-auto min-h-[44px] text-[15px] font-semibold text-brand hover:underline">{L("Hepsini göster", "Show all")}</button>}
           </div>
           {reactions.isLoading ? <div className="p-3"><LoadingRows rows={4} /></div>
             : reactions.isError || shown.length === 0 ? <p className="p-10 text-center text-[16px] text-ink-2">{empty}</p>

@@ -6,14 +6,14 @@ const role = (name: string) => `rgb(var(--fx-${name}) / <alpha-value>)`;
 
 // Neutral surfaces and lines: the dark steps are the elevation tokens themselves.
 const FIG = {
-  50: "#FFF6EF",
-  100: "#F6EBEA",
-  200: "#EADCE2",
-  300: "#D6C6CF",
-  400: "#B3A1AD",
-  500: "#9A8794",
-  600: "#66526A",
-  700: "#503E54",
+  50: "#F4F8FF",
+  100: "#E4EAF6",
+  200: "#CED8EA",
+  300: "#B8C2D4",
+  400: "#929EB4",
+  500: "#76829A",
+  600: "#404A64",
+  700: "#2E3850",
   800: role("raised"),
   900: role("panel"),
   950: role("canvas"),
@@ -23,7 +23,7 @@ const LABELS = {
   50: role("ink"),
   100: role("ink"),
   200: role("ink"),
-  300: "#E4D6DC",
+  300: "#D0D9EA",
   400: role("ink-2"),
   500: role("ink-3"),
   600: role("ink-3"),
@@ -63,6 +63,7 @@ const config: Config = {
         down: role("down"),
         info: role("info"),
         warn: role("warn"),
+        brand: role("brand"),
         action: role("action"),
         // One fig ramp and one tone per meaning, so pages stop drifting between shades.
         ...neutrals(FIG),
@@ -76,7 +77,7 @@ const config: Config = {
         textSecondary: "var(--text-secondary)",
       },
       textColor: {
-        white: "#FFF6EF",
+        white: "#F4F8FF",
         ...neutrals(LABELS),
         ...mapFamilies(hueText),
       },

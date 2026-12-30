@@ -46,15 +46,15 @@ const MODEL_CONFIG: Record<string, {
   label: string; labelEn: string; color: string; barColor: string; textColor: string;
   timeframes: string[];
 }> = {
-  ml: { label: "ML Model", labelEn: "ML Model", color: "#A6C1FF", barColor: "bg-blue-500", textColor: "text-blue-400", timeframes: ["1h"] },
-  pulse1: { label: "Pulse 1 — Algo", labelEn: "Pulse 1 — Algo", color: "#8FD3D6", barColor: "bg-cyan-500", textColor: "text-cyan-400", timeframes: ["15m", "30m", "1h", "4h", "1d"] },
-  pulse2: { label: "Pulse 2 — ML", labelEn: "Pulse 2 — ML", color: "#CBA8F2", barColor: "bg-purple-500", textColor: "text-purple-400", timeframes: ["15m", "30m", "1h", "4h", "1d"] },
+  ml: { label: "ML Model", labelEn: "ML Model", color: "#7DAAFF", barColor: "bg-blue-500", textColor: "text-blue-400", timeframes: ["1h"] },
+  pulse1: { label: "Pulse 1 — Algo", labelEn: "Pulse 1 — Algo", color: "#22D3EE", barColor: "bg-cyan-500", textColor: "text-cyan-400", timeframes: ["15m", "30m", "1h", "4h", "1d"] },
+  pulse2: { label: "Pulse 2 — ML", labelEn: "Pulse 2 — ML", color: "#C084FC", barColor: "bg-purple-500", textColor: "text-purple-400", timeframes: ["15m", "30m", "1h", "4h", "1d"] },
   pulse3: { label: "Pulse 3 — Scalp", labelEn: "Pulse 3 — Scalp", color: "#10B981", barColor: "bg-green-500", textColor: "text-green-400", timeframes: ["15m", "30m", "1h", "4h", "1d"] },
   emel: { label: "EMEL 9-Check", labelEn: "EMEL 9-Check", color: "#F59E0B", barColor: "bg-amber-500", textColor: "text-amber-400", timeframes: ["15m", "30m", "1h", "4h", "1d"] },
   emel_inverse: { label: "EMEL Ters", labelEn: "EMEL Inverse", color: "#D946EF", barColor: "bg-fuchsia-500", textColor: "text-fuchsia-400", timeframes: ["15m", "30m", "1h", "4h", "1d"] },
   EMEL: { label: "EMEL 9-Check", labelEn: "EMEL 9-Check", color: "#F59E0B", barColor: "bg-amber-500", textColor: "text-amber-400", timeframes: ["15m", "30m", "1h", "4h", "1d"] },
-  PULSE: { label: "Pulse 1 — Algo", labelEn: "Pulse 1 — Algo", color: "#8FD3D6", barColor: "bg-cyan-500", textColor: "text-cyan-400", timeframes: ["15m", "30m", "1h", "4h", "1d"] },
-  PULSE_ML: { label: "Pulse 2 — ML", labelEn: "Pulse 2 — ML", color: "#CBA8F2", barColor: "bg-purple-500", textColor: "text-purple-400", timeframes: ["15m", "30m", "1h", "4h", "1d"] },
+  PULSE: { label: "Pulse 1 — Algo", labelEn: "Pulse 1 — Algo", color: "#22D3EE", barColor: "bg-cyan-500", textColor: "text-cyan-400", timeframes: ["15m", "30m", "1h", "4h", "1d"] },
+  PULSE_ML: { label: "Pulse 2 — ML", labelEn: "Pulse 2 — ML", color: "#C084FC", barColor: "bg-purple-500", textColor: "text-purple-400", timeframes: ["15m", "30m", "1h", "4h", "1d"] },
   PULSE_V3: { label: "Pulse 3 — Scalp", labelEn: "Pulse 3 — Scalp", color: "#10B981", barColor: "bg-green-500", textColor: "text-green-400", timeframes: ["15m", "30m", "1h", "4h", "1d"] },
 };
 

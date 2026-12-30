@@ -23,7 +23,7 @@ function Chart({ labels }: { labels: { resistance: string; support: string; band
       ))}
       <line x1={0} x2={W} y1={y(LEVELS.resistance)} y2={y(LEVELS.resistance)} strokeDasharray="4 5" className="stroke-down/60" />
       <line x1={0} x2={W} y1={y(LEVELS.support)} y2={y(LEVELS.support)} strokeDasharray="4 5" className="stroke-up/60" />
-      <polygon points={[...upper, ...lower].join(" ")} className="fill-warn/[0.16] stroke-warn/50" />
+      <polygon points={[...upper, ...lower].join(" ")} className="fill-brand/[0.16] stroke-brand/50" />
       {CANDLES.map((k, i) => {
         const up = k.c >= k.o;
         return (
@@ -36,7 +36,7 @@ function Chart({ labels }: { labels: { resistance: string; support: string; band
       <g className="text-[14px] font-medium [&>text]:[paint-order:stroke]" strokeWidth={4} stroke="rgb(var(--fx-panel))">
         <text x={8} y={y(LEVELS.resistance) - 7} className="fill-down">{labels.resistance}</text>
         <text x={W - 6} y={y(LEVELS.support) + 17} textAnchor="end" className="fill-up">{labels.support}</text>
-        <text x={W - 6} y={y(BAND.at(-1)![1]) + 18} textAnchor="end" className="fill-warn">{labels.band}</text>
+        <text x={W - 6} y={y(BAND.at(-1)![1]) + 18} textAnchor="end" className="fill-brand">{labels.band}</text>
       </g>
     </svg>
   );
@@ -61,7 +61,7 @@ export function MarketFigure({ compact = false }: { compact?: boolean }) {
               {level.map(([label, value, tone]) => (
                 <div key={label} className="flex justify-between">
                   <dt className="text-ink-2">{label}</dt>
-                  <dd className={`tabular-nums ${tone}`}>{(value * 10 + 24_100).toLocaleString(locale === "tr" ? "tr-TR" : "en-US")}</dd>
+                  <dd className={`tabular-nums ${tone}`}>{(value * 10 + 27_000).toLocaleString(locale === "tr" ? "tr-TR" : "en-US")}</dd>
                 </div>
               ))}
             </dl>

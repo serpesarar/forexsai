@@ -114,6 +114,23 @@ function drawTechNode(
   c.restore();
 }
 
+/** Ana sayfadaki gece göğü: iki soluk ışık ve yıldızlar. Yerleri sabittir, fiyatla karışmaz. */
+function paintNightSky(ctx: CanvasRenderingContext2D, W: number, H: number) {
+  for (const [x, y, rgb, alpha] of [[W * 0.86, H * 0.42, "34,211,238", 0.1], [W * 0.12, H, "168,85,247", 0.13]] as const) {
+    const r = Math.max(W, H) * 0.5;
+    const glow = ctx.createRadialGradient(x, y, 0, x, y, r);
+    glow.addColorStop(0, `rgba(${rgb}, ${alpha})`);
+    glow.addColorStop(1, `rgba(${rgb}, 0)`);
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, W, H);
+  }
+  ctx.fillStyle = "rgba(200,220,255,0.22)";
+  for (let i = 1; i <= 60; i++) {
+    const size = i % 9 === 0 ? 1.6 : 1;
+    ctx.fillRect(((i * 0.61803) % 1) * W, ((i * 0.75488) % 1) * H, size, size);
+  }
+}
+
 export const AetherCanvas = forwardRef<AetherCanvasHandle, AetherCanvasProps>(function AetherCanvas(
   {
     model,
@@ -354,22 +371,22 @@ export const AetherCanvas = forwardRef<AetherCanvasHandle, AetherCanvasProps>(fu
     const light = theme === "light";
     // Calm Contrast: candles, prices and axis labels are bright; ground, grid and frames recede.
     const pal = {
-      bg: light ? "#FFFDFE" : "#2D212F",
-      grid: light ? "rgba(43,29,45,0.06)" : "rgba(255,226,238,0.05)",
-      axisText: light ? "#66566A" : "#D6C6CF",
-      axisBorder: light ? "rgba(43,29,45,0.1)" : "rgba(255,226,238,0.08)",
-      bull: light ? "#1A7049" : "#7FDCA6",
-      bear: light ? "#B3372F" : "#FF9184",
-      accent: light ? "#3F5BB0" : "#A6C1FF",
-      amber: light ? "#855608" : "#FBC55F",
-      purple: light ? "#7443A6" : "#CBA8F2",
-      teal: light ? "#2B7480" : "#8FD3D6",
-      crosshair: light ? "rgba(43,29,45,0.4)" : "rgba(255,246,239,0.45)",
-      pillBg: light ? "rgba(255,253,254,0.95)" : "rgba(35,25,37,0.92)",
-      pillBorder: light ? "rgba(43,29,45,0.14)" : "rgba(255,226,238,0.14)",
-      labelBg: light ? "#2B1D2D" : "#FFF6EF",
-      labelText: light ? "#FFFDFE" : "#231925",
-      lineStroke: light ? "#2B1D2D" : "#FFF6EF",
+      bg: light ? "#FFFFFF" : "#060913",
+      grid: light ? "rgba(12,18,32,0.06)" : "rgba(170,200,255,0.05)",
+      axisText: light ? "#4E5A74" : "#B8C2D4",
+      axisBorder: light ? "rgba(12,18,32,0.1)" : "rgba(170,200,255,0.08)",
+      bull: light ? "#1A7049" : "#22DDA0",
+      bear: light ? "#B3372F" : "#FF5C6E",
+      accent: light ? "#2D54B8" : "#7DAAFF",
+      amber: light ? "#8C5404" : "#FBBF24",
+      purple: light ? "#703CB4" : "#C084FC",
+      teal: light ? "#086C84" : "#22D3EE",
+      crosshair: light ? "rgba(12,18,32,0.4)" : "rgba(244,248,255,0.45)",
+      pillBg: light ? "rgba(255,255,255,0.95)" : "rgba(4,6,12,0.92)",
+      pillBorder: light ? "rgba(12,18,32,0.14)" : "rgba(170,200,255,0.14)",
+      labelBg: light ? "#0C1220" : "#F4F8FF",
+      labelText: light ? "#FFFFFF" : "#04060C",
+      lineStroke: light ? "#0C1220" : "#F4F8FF",
     };
 
     const decimals = model.decimals;
@@ -397,6 +414,7 @@ export const AetherCanvas = forwardRef<AetherCanvasHandle, AetherCanvasProps>(fu
 
     ctx.fillStyle = pal.bg;
     ctx.fillRect(0, 0, W, H);
+    if (!light) paintNightSky(ctx, W, H);
 
     const maxSeriesIdx = Math.max(0, activeSeries.length - 1);
     const rawSpan = Math.max(12, view.end - view.start);
@@ -758,7 +776,7 @@ export const AetherCanvas = forwardRef<AetherCanvasHandle, AetherCanvasProps>(fu
           ctx.lineWidth = isDragHover ? 1.35 : 1.0;
           ctx.stroke();
 
-          ctx.fillStyle = isDragHover ? (light ? "#FFFFFF" : "#231925") : chColor;
+          ctx.fillStyle = isDragHover ? (light ? "#FFFFFF" : "#04060C") : chColor;
           ctx.font = canvasFont(700);
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
@@ -835,7 +853,7 @@ export const AetherCanvas = forwardRef<AetherCanvasHandle, AetherCanvasProps>(fu
         const y2 = yOf(Math.min(fvg.top, fvg.bottom));
         const h = Math.max(4, y2 - y1);
         const w = Math.max(12, x2 - x1);
-        const rgb = fvg.type === "bull" ? "90, 200, 250" : "203, 168, 242";
+        const rgb = fvg.type === "bull" ? "90, 200, 250" : "192, 132, 252";
         ctx.fillStyle = `rgba(${rgb}, ${isLineOrArea ? 0.05 : 0.08})`;
         ctx.fillRect(x1, y1, w, h);
         ctx.strokeStyle = `rgba(${rgb}, 0.30)`;
@@ -1060,7 +1078,8 @@ export const AetherCanvas = forwardRef<AetherCanvasHandle, AetherCanvasProps>(fu
       const lastI = activeSeries.length - 1;
       const x0 = xOf(lastI);
       const tm = model.timeMachine;
-      const tmRgb = light ? "62,138,160" : "72,219,232";
+      const tmRgb = light ? "62,138,160" : "34,211,238";
+      const tmFarRgb = light ? "112,60,180" : "168,85,247";
       // Always anchor fallback cone to real market close (even when rendering Heikin Ashi)
       const lastClose = model.candles[lastI]?.close ?? activeSeries[lastI]?.close ?? tm.p50;
       const steps: number[][] =
@@ -1087,8 +1106,8 @@ export const AetherCanvas = forwardRef<AetherCanvasHandle, AetherCanvasProps>(fu
 
         // 1) Outer 90% wing (p5 -> p95)
         const gOuter = ctx.createLinearGradient(x0, 0, xEnd, 0);
-        gOuter.addColorStop(0, `rgba(${tmRgb}, 0.14)`);
-        gOuter.addColorStop(1, `rgba(${tmRgb}, 0.025)`);
+        gOuter.addColorStop(0, `rgba(${tmRgb}, 0.2)`);
+        gOuter.addColorStop(1, `rgba(${tmFarRgb}, 0.12)`);
         ctx.fillStyle = gOuter;
         ctx.beginPath();
         for (let j = 0; j <= nSteps; j++) {
@@ -1105,8 +1124,8 @@ export const AetherCanvas = forwardRef<AetherCanvasHandle, AetherCanvasProps>(fu
 
         // 2) Inner 50% core (p25 -> p75)
         const gInner = ctx.createLinearGradient(x0, 0, xEnd, 0);
-        gInner.addColorStop(0, `rgba(${tmRgb}, 0.24)`);
-        gInner.addColorStop(1, `rgba(${tmRgb}, 0.08)`);
+        gInner.addColorStop(0, `rgba(${tmRgb}, 0.38)`);
+        gInner.addColorStop(1, `rgba(${tmFarRgb}, 0.2)`);
         ctx.fillStyle = gInner;
         ctx.beginPath();
         for (let j = 0; j <= nSteps; j++) {
@@ -1121,24 +1140,18 @@ export const AetherCanvas = forwardRef<AetherCanvasHandle, AetherCanvasProps>(fu
         ctx.closePath();
         ctx.fill();
 
-        // 3) Outer boundary rails (p95 & p5)
-        ctx.strokeStyle = `rgba(${tmRgb}, 0.45)`;
-        ctx.lineWidth = 0.9;
-        ctx.setLineDash([3, 3]);
-        ctx.beginPath();
-        for (let j = 0; j <= nSteps; j++) {
-          const px = xAt(j);
-          const py = yOf(steps[j][4]);
-          if (j === 0) ctx.moveTo(px, py);
-          else ctx.lineTo(px, py);
+        // 3) Outer boundary rails: üst sınır yeşil, alt sınır kırmızı (ana sayfadaki sahneyle aynı)
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([4, 4]);
+        for (const [band, color] of [[4, pal.bull], [0, pal.bear]] as const) {
+          ctx.strokeStyle = color;
+          ctx.beginPath();
+          for (let j = 0; j <= nSteps; j++) {
+            if (j === 0) ctx.moveTo(xAt(j), yOf(steps[j][band]));
+            else ctx.lineTo(xAt(j), yOf(steps[j][band]));
+          }
+          ctx.stroke();
         }
-        for (let j = 0; j <= nSteps; j++) {
-          const px = xAt(j);
-          const py = yOf(steps[j][0]);
-          if (j === 0) ctx.moveTo(px, py);
-          else ctx.lineTo(px, py);
-        }
-        ctx.stroke();
 
         // 4) Median curve (p50)
         ctx.strokeStyle = `rgba(${tmRgb}, 0.78)`;
@@ -1174,7 +1187,7 @@ export const AetherCanvas = forwardRef<AetherCanvasHandle, AetherCanvasProps>(fu
     for (let i = startIdx; i <= endIdx; i++) {
       const c = activeSeries[i];
       const h = ((c.volume || 1) / maxVol) * volH;
-      ctx.fillStyle = c.close >= c.open ? "rgba(39,214,165,0.30)" : "rgba(255,96,122,0.30)";
+      ctx.fillStyle = c.close >= c.open ? "rgba(34,221,160,0.28)" : "rgba(255,92,110,0.28)";
       roundRect(ctx, xOf(i) - barW * 0.38, padTop + plotH - h, barW * 0.76, h, 1.5);
       ctx.fill();
     }
@@ -1342,7 +1355,18 @@ export const AetherCanvas = forwardRef<AetherCanvasHandle, AetherCanvasProps>(fu
             ctx.lineWidth = 1.3;
             ctx.stroke();
           } else {
-            ctx.fillStyle = col;
+            const lit = !light && barW >= 3;
+            if (lit) {
+              // Işıma: gölge bulanıklığı yüzlerce mumda ağır olduğu için geniş ve soluk bir gövde çizilir
+              ctx.fillStyle = `rgba(${isUp ? "34,221,160" : "255,92,110"}, ${i === endIdx ? 0.26 : 0.13})`;
+              roundRect(ctx, x - barW / 2 - 2.5, top - 2.5, barW + 5, bh + 5, 4);
+              ctx.fill();
+              const body = ctx.createLinearGradient(0, top, 0, top + bh);
+              body.addColorStop(0, isUp ? "#6CF5C8" : "#FF8D99");
+              body.addColorStop(0.35, col);
+              body.addColorStop(1, isUp ? "#0FA877" : "#D93A4E");
+              ctx.fillStyle = body;
+            } else ctx.fillStyle = col;
             roundRect(ctx, x - barW / 2, top, barW, bh, 1.5);
             ctx.fill();
           }
@@ -1393,10 +1417,10 @@ export const AetherCanvas = forwardRef<AetherCanvasHandle, AetherCanvasProps>(fu
           projected: isProjectedPt,
         };
       });
-      const hColor = light ? "#6D4AFF" : "#CBA8F2";
-      const hRgb = light ? "109, 74, 255" : "203, 168, 242";
-      const dColor = light ? "#1E8E5A" : "#7FDCA6";
-      const dRgb = light ? "30, 142, 90" : "127, 220, 166";
+      const hColor = light ? "#6D4AFF" : "#C084FC";
+      const hRgb = light ? "109, 74, 255" : "192, 132, 252";
+      const dColor = light ? "#1E8E5A" : "#34D399";
+      const dRgb = light ? "30, 142, 90" : "52, 211, 153";
 
       ctx.save();
       // 1) Dual-wing gradient fills (X-A-B realized + B-C-D realized or lighter projected)
@@ -1678,7 +1702,7 @@ export const AetherCanvas = forwardRef<AetherCanvasHandle, AetherCanvasProps>(fu
     const lastY = yOf(lastBar.close);
     const lastX = xOf(activeSeries.length - 1);
     const lastCol = lastBar.close >= lastBar.open ? pal.bull : pal.bear;
-    const lastRgb = lastBar.close >= lastBar.open ? "44,168,114" : "217,75,87";
+    const lastRgb = lastBar.close >= lastBar.open ? "34,221,160" : "255,92,110";
     ctx.strokeStyle = lastCol;
     ctx.lineWidth = 0.85;
     ctx.setLineDash([2, 4]);
@@ -1691,8 +1715,11 @@ export const AetherCanvas = forwardRef<AetherCanvasHandle, AetherCanvasProps>(fu
     if (model.isLive && lastX >= padLeft && lastX <= padLeft + plotW) {
       ctx.save();
       ctx.beginPath();
-      ctx.arc(lastX, lastY, 7.5, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(${lastRgb}, ${light ? 0.14 : 0.2})`;
+      const halo = ctx.createRadialGradient(lastX, lastY, 0, lastX, lastY, 22);
+      halo.addColorStop(0, `rgba(${lastRgb}, ${light ? 0.3 : 0.6})`);
+      halo.addColorStop(1, `rgba(${lastRgb}, 0)`);
+      ctx.arc(lastX, lastY, 22, 0, Math.PI * 2);
+      ctx.fillStyle = halo;
       ctx.fill();
       ctx.beginPath();
       ctx.arc(lastX, lastY, 3, 0, Math.PI * 2);
@@ -1775,7 +1802,7 @@ export const AetherCanvas = forwardRef<AetherCanvasHandle, AetherCanvasProps>(fu
       roundRect(ctx, pillX, lastY - 12, pillW, 24, 12);
       ctx.fill();
       ctx.save();
-      ctx.fillStyle = light ? "#FFFFFF" : "#231925";
+      ctx.fillStyle = light ? "#FFFFFF" : "#04060C";
       ctx.font = badgeFont;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
@@ -1812,7 +1839,7 @@ export const AetherCanvas = forwardRef<AetherCanvasHandle, AetherCanvasProps>(fu
       roundRect(ctx, pillX, mouse.y - 12, pillW, 24, 12);
       ctx.fill();
       ctx.save();
-      ctx.fillStyle = alertMode ? (light ? "#FFFDFE" : "#231925") : pal.labelText;
+      ctx.fillStyle = alertMode ? (light ? "#FFFFFF" : "#04060C") : pal.labelText;
       ctx.font = badgeFont;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";

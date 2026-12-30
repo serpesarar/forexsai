@@ -35,7 +35,7 @@ export function LandingHero({ still, onToggle }: { still: boolean; onToggle: () 
   const chips = reading && [
     { at: "left-[5%] top-[25%]", label: c.trend, value: c[reading.trend], tone: { up: "text-up", down: "text-down", flat: "text-ink" }[reading.trend] },
     { at: "right-[5%] top-[23%]", label: c.last, value: reading.up ? c.up : c.down, tone: reading.up ? "text-up" : "text-down" },
-    { at: "right-[8%] top-[42%]", label: c.mood, value: reading.calm ? c.calm : c.rough, tone: "text-warn" },
+    { at: "right-[8%] top-[42%]", label: c.mood, value: reading.calm ? c.calm : c.rough, tone: "text-brand" },
   ];
 
   return (
@@ -51,7 +51,7 @@ export function LandingHero({ still, onToggle }: { still: boolean; onToggle: () 
       ))}
 
       <div className="relative z-10 flex flex-col items-center px-5 pt-[17svh] text-center">
-        <p className="mb-5 text-[16px] font-medium text-warn">{landing.pill}</p>
+        <p className="mb-5 text-[16px] font-medium text-brand">{landing.pill}</p>
         <h1 className="!m-0 whitespace-nowrap !leading-none" aria-label="ForexsAI">
           <LetterCascade text="FOREXS" delay={0.2} className={`${LETTER} font-bold`} letterClassName="bg-gradient-to-b from-white via-gray-200 to-[#8d9ab5] bg-clip-text text-transparent" />
           <LetterCascade text="AI" delay={0.6} className={`${LETTER} ml-[0.12em] font-light`} letterClassName="bg-gradient-to-b from-[#a5f3fc] to-[#06b6d4] bg-clip-text text-transparent" />
@@ -64,16 +64,16 @@ export function LandingHero({ still, onToggle }: { still: boolean; onToggle: () 
         </div>
         <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:gap-4">
           <GlowLink href="/signup">{home.primary}</GlowLink>
-          <Link href="/demo" className="flex h-[54px] items-center rounded-full border border-line/25 bg-canvas/85 px-7 text-[17px] font-semibold text-ink transition-colors hover:border-warn">{home.secondary}</Link>
+          <Link href="/demo" className="flex h-[54px] items-center rounded-full border border-line/25 bg-canvas/85 px-7 text-[17px] font-semibold text-ink transition-colors hover:border-brand">{home.secondary}</Link>
         </div>
       </div>
 
       <div className="absolute inset-x-0 bottom-3 z-20 mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 text-[14px] text-ink-2 md:px-8">
-        <button type="button" onClick={(e) => { e.stopPropagation(); onToggle(); }} aria-label={still ? landing.play : landing.pause} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line/25 bg-canvas/80 text-ink hover:border-warn">
+        <button type="button" onClick={(e) => { e.stopPropagation(); onToggle(); }} aria-label={still ? landing.play : landing.pause} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line/25 bg-canvas/80 text-ink hover:border-brand">
           {still ? <Play size={17} aria-hidden /> : <Pause size={17} aria-hidden />}
         </button>
         <p className="text-center">{landing.sample}</p>
-        <a href="#motor" aria-label={landing.scroll} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line/25 bg-canvas/80 text-ink hover:border-warn">
+        <a href="#motor" aria-label={landing.scroll} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line/25 bg-canvas/80 text-ink hover:border-brand">
           <ArrowDown size={18} aria-hidden />
         </a>
       </div>
@@ -99,7 +99,7 @@ export function PriceTape() {
       <div className={`flex w-max ${css.tape}`} aria-hidden>
         {Array.from({ length: 8 }, (_, copy) => items.map(({ name, price }) => (
           <span key={`${copy}-${name}`} className="flex items-center gap-3 pr-10 text-[17px]">
-            <span className="h-2 w-2 rotate-45 bg-warn" />
+            <span className="h-2 w-2 rotate-45 bg-brand" />
             <span className="text-ink-2">{name}</span>
             <span className="font-semibold tabular-nums text-ink">{price}</span>
           </span>

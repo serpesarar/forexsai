@@ -15,10 +15,10 @@ import { Sheet } from "@/components/ui/Sheet";
 import { Badge, ProgressBar, Ring, Skeleton, cx, modelColor, timeAgo } from "./ui";
 
 function wrColor(pct: number | null): string {
-  if (pct === null) return "#B3A1AD";
-  if (pct >= 55) return "#7FDCA6";
-  if (pct >= 45) return "#FBC55F";
-  return "#FF9184";
+  if (pct === null) return "#929EB4";
+  if (pct >= 55) return "#34D399";
+  if (pct >= 45) return "#FBBF24";
+  return "#F87171";
 }
 
 const OUTCOME_LABEL: Record<string, { text: string; tone: "green" | "red" | "slate" | "amber" }> = {

@@ -486,7 +486,7 @@ function FullscreenPatternModal({
           {/* Filter */}
           <div className="flex rounded-lg border border-white/10 bg-white/5 p-1">
             {(["ALL", "NASDAQ", "XAUUSD"] as const).map(sym => (
-              <button key={sym} onClick={() => setFilter(sym)} className={`rounded-md px-3 py-1.5 text-xs font-medium transition-all ${filter === sym ? "bg-warn text-canvas" : "text-gray-400 hover:text-canvas"}`}>
+              <button key={sym} onClick={() => setFilter(sym)} className={`rounded-md px-3 py-1.5 text-xs font-medium transition-all ${filter === sym ? "bg-brand text-canvas" : "text-gray-400 hover:text-canvas"}`}>
                 {sym}
               </button>
             ))}
@@ -783,7 +783,7 @@ export default function PatternEngineV2({ symbol }: PatternEngineV2Props) {
               <button
                 key={sym}
                 onClick={() => !isSymbolLocked && setSelectedSymbol(sym)}
-                className={`rounded px-2 py-1 text-[12px] font-medium transition-all ${selectedSymbol === sym ? "bg-warn text-canvas" : "text-gray-400 hover:text-white"
+                className={`rounded px-2 py-1 text-[12px] font-medium transition-all ${selectedSymbol === sym ? "bg-brand text-canvas" : "text-gray-400 hover:text-white"
                   }`}
               >
                 {sym}

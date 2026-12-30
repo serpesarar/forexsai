@@ -88,7 +88,7 @@ export function Landing() {
             <ul className="mt-8 space-y-4">
               {landing.signalPoints.map((text) => (
                 <li key={text} className="flex gap-4 text-[17px] leading-7 text-ink">
-                  <span className="mt-2.5 h-2 w-2 shrink-0 rotate-45 bg-warn" aria-hidden />
+                  <span className="mt-2.5 h-2 w-2 shrink-0 rotate-45 bg-brand" aria-hidden />
                   {text}
                 </li>
               ))}
@@ -104,7 +104,7 @@ export function Landing() {
           {home.tools.map(({ title, text }, i) => (
             <Rise key={title} delay={(i % 2) * 0.12}>
               <TiltCard className="h-full">
-                <div className="h-full rounded-2xl border border-line/20 bg-panel p-7 transition-colors hover:border-warn/50 md:p-8">
+                <div className="h-full rounded-2xl border border-line/20 bg-panel p-7 transition-colors hover:border-brand/50 md:p-8">
                   <ToolSketch index={i} />
                   <h3 className="mt-6 font-display !text-[23px] !font-bold text-ink">{title}</h3>
                   <p className="mt-2 text-[17px] leading-7 text-ink-2">{text}</p>
@@ -133,7 +133,7 @@ export function Landing() {
         <div>
           <Title lines={landing.priceTitle} />
           <p className="mt-6 text-[18px] leading-8 text-ink-2">{pricing.lead}</p>
-          <Link href="/pricing" className="mt-3 inline-flex min-h-11 items-center text-[17px] font-semibold text-warn underline-offset-4 hover:underline">{landing.priceMore}</Link>
+          <Link href="/pricing" className="mt-3 inline-flex min-h-11 items-center text-[17px] font-semibold text-brand underline-offset-4 hover:underline">{landing.priceMore}</Link>
         </div>
         <Rise>
           <div className={`${css.conic} rounded-3xl`}>
@@ -144,7 +144,7 @@ export function Landing() {
               <ul className="mt-7 space-y-3.5">
                 {pricing.free.points.map((text) => (
                   <li key={text} className="flex gap-3 text-[17px] leading-7 text-ink">
-                    <Check size={18} className="mt-1.5 shrink-0 text-warn" aria-hidden />
+                    <Check size={18} className="mt-1.5 shrink-0 text-brand" aria-hidden />
                     {text}
                   </li>
                 ))}

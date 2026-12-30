@@ -50,7 +50,7 @@ const SideCard = memo(function SideCard({ side, s }: { side: "long" | "short"; s
           {!s.kanitli && <p className="text-warn">{L("Bu hedefin işe yaradığını kanıtlayamadık; yalnız bilgi için.", "We haven't been able to show this target works; for information only.")}</p>}
         </div>
         <details className="mt-3 text-[15px]">
-          <summary className="flex min-h-[44px] cursor-pointer items-center font-semibold text-warn">{L("En çok etkileyen 5 şey", "The 5 biggest influences")}</summary>
+          <summary className="flex min-h-[44px] cursor-pointer items-center font-semibold text-brand">{L("En çok etkileyen 5 şey", "The 5 biggest influences")}</summary>
           <ul className="space-y-2 text-ink-2">
             {s.neden.map((r) => <li key={r.ozellik}><span className="text-ink">{r.ad}</span>: {r.katki > 0 ? L("hedefi daha olası yapıyor", "makes the target more likely") : L("hedefi daha az olası yapıyor", "makes the target less likely")}</li>)}
           </ul>
@@ -99,7 +99,7 @@ const Context = memo(function Context({ c }: { c: NomContext }) {
               <span className="text-ink-2">{TF[tf] ? L(...TF[tf]) : tf}</span>
               <span className="relative h-2.5 rounded-full bg-well" aria-hidden>
                 <span className="absolute inset-y-0 left-[30%] right-[30%] bg-raised" />
-                <span className="absolute -top-[3px] h-4 w-4 -translate-x-1/2 rounded-full bg-warn" style={{ left: `${r.rsi14}%` }} />
+                <span className="absolute -top-[3px] h-4 w-4 -translate-x-1/2 rounded-full bg-brand" style={{ left: `${r.rsi14}%` }} />
               </span>
               <span className="w-36 text-right">{formatNumber(r.rsi14, 0)}, {RSI_ZONE[r.bolge] ? L(...RSI_ZONE[r.bolge]) : r.bolge}</span>
             </li>

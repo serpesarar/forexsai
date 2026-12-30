@@ -39,7 +39,7 @@ export function SiteHeader({ floating = false }: { floating?: boolean }) {
 
   return (
     <header className={`sticky top-0 z-40 transition-colors duration-300 ${clear ? "bg-transparent" : floating ? "bg-canvas/85 backdrop-blur-lg" : "bg-canvas"}`}>
-      <a href="#icerik" className="sr-only rounded-md bg-warn px-3 py-2 text-canvas focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50">
+      <a href="#icerik" className="sr-only rounded-md bg-brand px-3 py-2 text-canvas focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50">
         {nav.skip}
       </a>
       <div className="mx-auto flex h-[72px] max-w-6xl items-center gap-8 px-5 md:px-8">

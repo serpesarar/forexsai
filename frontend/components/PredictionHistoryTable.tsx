@@ -243,7 +243,7 @@ export default function PredictionHistoryTable({ symbol }: PredictionHistoryTabl
               </div>
             </div>
             <div>
-              <div className="text-2xl font-bold text-warning" style={{ color: "#FBC55F" }}>
+              <div className="text-2xl font-bold text-warning" style={{ color: "#FBBF24" }}>
                 {(correctedSummary as any).window_target_hits ?? 0}
               </div>
               <div className="text-xs text-textSecondary">

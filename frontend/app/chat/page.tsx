@@ -95,7 +95,7 @@ export default function ChatPage() {
           aria-label={L("Sorun", "Your question")}
           className="min-h-[56px] min-w-0 flex-1 rounded-full border border-line/[0.14] bg-well px-6 text-[17px] text-ink placeholder:text-ink-2"
         />
-        <button type="submit" disabled={busy || !input.trim()} aria-label={L("Gönder", "Send")} className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-warn text-canvas disabled:opacity-40">
+        <button type="submit" disabled={busy || !input.trim()} aria-label={L("Gönder", "Send")} className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-brand text-canvas disabled:opacity-40">
           <ArrowUp size={22} aria-hidden />
         </button>
       </form>

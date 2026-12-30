@@ -409,7 +409,7 @@ export default function TrendChannelChart({
             <line
               x1={l.x} y1={PAD.top}
               x2={l.x} y2={BASE_H - PAD.bottom}
-              stroke="#8FD3D6"
+              stroke="#22D3EE"
               strokeWidth={4}
               filter="url(#tcBeamGlow)"
               opacity={0.6}

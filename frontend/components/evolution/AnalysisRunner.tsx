@@ -51,13 +51,13 @@ const CATEGORY_ORDER = [
 ];
 
 const CAT_ACCENT: Record<string, string> = {
-  error_analysis: "#FF9184",
-  performance: "#A6C1FF",
-  pattern_mining: "#A6C1FF",
-  calibration: "#FBC55F",
-  backtest: "#A6C1FF",
+  error_analysis: "#F87171",
+  performance: "#7DAAFF",
+  pattern_mining: "#7DAAFF",
+  calibration: "#FBBF24",
+  backtest: "#7DAAFF",
   data_repair: "#F2A277",
-  other: "#D6C6CF",
+  other: "#B8C2D4",
 };
 
 function StatusBadge({ status }: { status: RunMeta["status"] }) {
@@ -146,7 +146,7 @@ function AnalysisCard({
             className="shrink-0 rounded-xl p-2 text-ink transition disabled:opacity-50"
             style={
               isRemote
-                ? { background: "linear-gradient(135deg, #FBC55F, #F2A277bb)", boxShadow: "0 6px 18px -6px #FBC55F" }
+                ? { background: "linear-gradient(135deg, #FBBF24, #F2A277bb)", boxShadow: "0 6px 18px -6px #FBBF24" }
                 : { background: `linear-gradient(135deg, ${accent}, ${accent}bb)`, boxShadow: `0 6px 18px -6px ${accent}` }
             }
             title={isRemote ? "MT5 bilgisayarında çalıştır" : "Çalıştır"}
@@ -238,7 +238,7 @@ function RunDrawer({ runId, analyses, onClose }: { runId: string; analyses: Anal
                 )
               }
               disabled={!run || run.status === "running" || learn.isPending || targets.length === 0}
-              className="ml-auto flex items-center gap-1.5 min-h-[44px] rounded-full bg-warn px-3.5 text-[15px] font-semibold text-canvas transition disabled:opacity-40"
+              className="ml-auto flex items-center gap-1.5 min-h-[44px] rounded-full bg-brand px-3.5 text-[15px] font-semibold text-canvas transition disabled:opacity-40"
             >
               {learn.isPending ? <Loader2 size={13} className="animate-spin" /> : <Sparkles size={13} />}
               {learn.isPending ? "Ders çıkarılıyor…" : "Ders çıkar ve öğret"}
@@ -317,7 +317,7 @@ export default function AnalysisRunner() {
       <div className="space-y-4">
         {orderedCats.map((cat) => {
           const isOpen = searching ? true : expanded[cat] ?? false;
-          const accent = CAT_ACCENT[cat] ?? "#D6C6CF";
+          const accent = CAT_ACCENT[cat] ?? "#B8C2D4";
           return (
             <GlassCard key={cat}>
               <button onClick={() => setExpanded((p) => ({ ...p, [cat]: !isOpen }))} aria-expanded={isOpen} className="flex min-h-[44px] w-full items-center justify-between text-left">

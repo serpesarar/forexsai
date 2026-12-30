@@ -41,8 +41,8 @@ export default function NewsImpactChart({ candles, groups, selected, viewKey, vi
     if (!box.current) return;
     const c = createChart(box.current, {
       autoSize: true,
-      layout: { background: { type: ColorType.Solid, color: "transparent" }, textColor: "#D6C6CF", fontSize: 12, fontFamily: "Figtree, sans-serif" },
-      grid: { vertLines: { color: "rgba(255,226,238,0.05)" }, horzLines: { color: "rgba(255,226,238,0.05)" } },
+      layout: { background: { type: ColorType.Solid, color: "transparent" }, textColor: "#B8C2D4", fontSize: 12, fontFamily: "Figtree, sans-serif" },
+      grid: { vertLines: { color: "rgba(170,200,255,0.05)" }, horzLines: { color: "rgba(170,200,255,0.05)" } },
       rightPriceScale: { borderVisible: false, scaleMargins: { top: 0.18, bottom: 0.08 } },
       timeScale: {
         borderVisible: false, timeVisible: true,
@@ -53,7 +53,7 @@ export default function NewsImpactChart({ candles, groups, selected, viewKey, vi
       localization: { timeFormatter: (t: Time) => clock(t as number) },
     });
     series.current = c.addCandlestickSeries({
-      upColor: "#7FDCA6", downColor: "#FF9184", borderVisible: false, wickUpColor: "#7FDCA6", wickDownColor: "#FF9184",
+      upColor: "#34D399", downColor: "#F87171", borderVisible: false, wickUpColor: "#34D399", wickDownColor: "#F87171",
     });
     c.subscribeClick((p) => { if (p.time) select.current(p.time as number); });
     c.timeScale().subscribeVisibleLogicalRangeChange(() => setSpacing(Math.round(c.timeScale().options().barSpacing * 2) / 2));

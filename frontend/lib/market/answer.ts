@@ -10,9 +10,9 @@ import { averageDailyRange } from "./indicators";
 
 const SYMBOL_WORDS: { code: string; name: [string, string]; pattern: RegExp }[] = [
   { code: "XAUUSD", name: ["Altın", "Gold"], pattern: /xau|gold|alt[ıi]n/i },
-  { code: "NDX.INDX", name: ["NASDAQ 100", "NASDAQ 100"], pattern: /ndx|nas(daq|100)?\b|nasdaq/i },
+  { code: "NDX.INDX", name: ["Nasdaq 100", "Nasdaq 100"], pattern: /ndx|nas(daq|100)?\b|nasdaq/i },
   { code: "GDAXI.INDX", name: ["DAX 40", "DAX 40"], pattern: /dax|ger40|alman/i },
-  { code: "USOIL.FOREX", name: ["WTI Petrol", "WTI Crude"], pattern: /oil|wti|petrol|crude/i },
+  { code: "USOIL.FOREX", name: ["Petrol (WTI)", "Oil (WTI)"], pattern: /oil|wti|petrol|crude/i },
 ];
 
 export function detectSymbol(question: string) {

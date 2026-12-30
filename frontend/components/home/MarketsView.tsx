@@ -45,7 +45,7 @@ export function MarketsView({ registry, quotes, favorites, onToggleFavorite, onO
     <>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-[15px] text-ink-2">{L("Yıldıza basınca takip listene eklenir.", "Tap a star to add it to your watchlist.")}</p>
-        <label className="flex h-12 items-center gap-3 rounded-full bg-well px-5 focus-within:outline focus-within:outline-[3px] focus-within:outline-warn sm:w-80">
+        <label className="flex h-12 items-center gap-3 rounded-full bg-well px-5 focus-within:outline focus-within:outline-[3px] focus-within:outline-brand sm:w-80">
           <Search size={18} className="shrink-0 text-ink-2" aria-hidden />
           <span className="sr-only">{L("Piyasa ara", "Search markets")}</span>
           <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={L("Altın, euro, bitcoin…", "Gold, euro, bitcoin…")} className="w-full bg-transparent text-base text-ink outline-none placeholder:text-ink-3" />

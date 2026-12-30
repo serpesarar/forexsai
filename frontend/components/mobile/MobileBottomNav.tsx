@@ -46,7 +46,7 @@ export function MobileBottomNav() {
             className={`flex h-full flex-col items-center justify-center gap-1 text-xs ${active ? "font-semibold text-ink" : "font-medium text-ink-2"}`}
           >
             {/* Seçili sekme mum alevi gibi dolar: renk, zemin ve yazı ağırlığı birlikte değişir */}
-            <span className={`relative flex h-8 w-14 items-center justify-center rounded-full transition-colors ${active ? "bg-warn text-canvas" : ""}`}>
+            <span className={`relative flex h-8 w-14 items-center justify-center rounded-full transition-colors ${active ? "bg-brand text-canvas" : ""}`}>
               <Icon size={22} strokeWidth={active ? 2.2 : 1.8} aria-hidden />
               {badge > 0 && (
                 <span className="absolute -top-1 right-1 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-ink px-1 text-xs font-bold text-canvas">

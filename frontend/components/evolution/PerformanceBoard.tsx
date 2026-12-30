@@ -18,11 +18,11 @@ import { Badge, EmptyState, GlassCard, ProgressBar, Ring, Section, Skeleton, cx,
 const MIN_RESOLVED = 10;
 
 function biasColor(pct: number | null): string {
-  if (pct === null) return "#B3A1AD";
-  if (pct >= 65) return "#7FDCA6";
-  if (pct >= 55) return "#FBC55F";
+  if (pct === null) return "#929EB4";
+  if (pct >= 65) return "#34D399";
+  if (pct >= 55) return "#FBBF24";
   if (pct >= 45) return "#F2A277";
-  return "#FF9184";
+  return "#F87171";
 }
 
 // ── Zaman-duyarlı trend: son dönem vs önceki dönem ────────────────────────
@@ -72,7 +72,7 @@ const HORIZON_LABELS: Record<string, string> = {
 };
 
 function heatCellStyle(pct: number | null, n: number): React.CSSProperties {
-  if (pct === null || n === 0) return { background: "rgba(148,163,184,0.06)", color: "#B3A1AD" };
+  if (pct === null || n === 0) return { background: "rgba(148,163,184,0.06)", color: "#929EB4" };
   const c = biasColor(pct);
   const alpha = n < 3 ? "22" : "40"; // az veri → soluk
   return { background: `${c}${alpha}`, color: c };
@@ -427,7 +427,7 @@ function HeatStrip({ timeline, tall = false }: { timeline: BiasTimelineCell[] | 
     <div className="flex items-end gap-[3px]" aria-label="Kronolojik karar şeridi (eski→yeni)">
       {cells.map((c, i) => {
         const isLast = i === cells.length - 1;
-        const color = c.ok === null ? "#475569" : c.ok ? "#7FDCA6" : "#FF9184";
+        const color = c.ok === null ? "#475569" : c.ok ? "#34D399" : "#F87171";
         const title = `${c.d} · ${c.label ?? ""} · ${c.bias}${c.ok === null ? " (çekimser)" : c.ok ? " ✓ isabet" : " ✗ ıska"}`;
         return (
           <motion.span
@@ -695,7 +695,7 @@ export default function PerformanceBoard({ overview }: { overview: Overview | un
                   <span className="text-ink-2">beceri </span>
                   <span
                     className="font-bold tabular-nums"
-                    style={{ color: overallSkill > 5 ? "#7FDCA6" : overallSkill < -5 ? "#FF9184" : "#FBC55F" }}
+                    style={{ color: overallSkill > 5 ? "#34D399" : overallSkill < -5 ? "#F87171" : "#FBBF24" }}
                   >
                     {overallSkill > 0 ? "+" : ""}{overallSkill}pp
                   </span>

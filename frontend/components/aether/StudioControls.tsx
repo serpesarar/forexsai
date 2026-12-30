@@ -199,7 +199,7 @@ function ChannelControls({ lang, model, channelSpan, setChannelSpan, channelExte
           max={max}
           value={Math.max(min, Math.min(max, channelSpan ?? span))}
           onChange={(e) => setChannelSpan(Number(e.target.value))}
-          className="mt-2 h-6 w-full accent-[rgb(var(--fx-warn))]"
+          className="mt-2 h-6 w-full accent-[rgb(var(--fx-brand))]"
         />
       </label>
       <div className="flex flex-wrap gap-2">
@@ -279,7 +279,7 @@ export function LayersPanel(props: LayersPanelProps) {
                 <React.Fragment key={key}>
                   <div className="flex items-center rounded-2xl hover:bg-raised">
                     <button type="button" role="switch" aria-checked={on} aria-label={label} onClick={() => toggle(key)} className="flex min-h-[56px] min-w-0 flex-1 items-center gap-3 px-2 py-2 text-left">
-                      <span aria-hidden className={`relative h-6 w-10 shrink-0 rounded-full transition-colors ${on ? "bg-warn" : "bg-overlay"}`}>
+                      <span aria-hidden className={`relative h-6 w-10 shrink-0 rounded-full transition-colors ${on ? "bg-brand" : "bg-overlay"}`}>
                         <span className={`absolute top-1 h-4 w-4 rounded-full transition-transform ${on ? "translate-x-5 bg-canvas" : "translate-x-1 bg-ink-2"}`} />
                       </span>
                       <span className="min-w-0">
@@ -293,7 +293,7 @@ export function LayersPanel(props: LayersPanelProps) {
                       aria-label={`${isolated ? dict.soloOff : dict.soloOn} · ${label}`}
                       title={isolated ? dict.soloOff : dict.soloOn}
                       onClick={() => setSolo(isolated ? null : key)}
-                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${isolated ? "text-warn" : "text-ink-3 hover:text-ink"}`}
+                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${isolated ? "text-brand" : "text-ink-3 hover:text-ink"}`}
                     >
                       {isolated ? <EyeOff size={18} aria-hidden /> : <Eye size={18} aria-hidden />}
                     </button>

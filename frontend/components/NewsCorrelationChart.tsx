@@ -28,8 +28,8 @@ interface NewsCorrelationChartProps {
 // Chart colors - dark theme
 const chartColors = {
   background: "#0a0a0f",
-  grid: "#382A3B",
-  text: "#D6C6CF",
+  grid: "#141A2A",
+  text: "#B8C2D4",
   border: "#334155",
   upColor: "#22c55e",
   downColor: "#ef4444",

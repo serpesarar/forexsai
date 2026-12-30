@@ -186,7 +186,7 @@ export default function PSISpeedometer() {
     { from: 20,  to: 40,  color: "#eab308" },
     { from: 40,  to: 60,  color: "#f59e0b" },
     { from: 60,  to: 80,  color: "#ea580c" },
-    { from: 80,  to: 100, color: "#FF9184" },
+    { from: 80,  to: 100, color: "#F87171" },
   ], []);
 
   const isOffline = status === "offline";
@@ -324,7 +324,7 @@ export default function PSISpeedometer() {
             </g>
 
             {/* Hub — center cap */}
-            <circle cx={CX} cy={CY} r="9" fill="#231925" stroke={isOffline ? "#30353F" : color} strokeWidth="2" />
+            <circle cx={CX} cy={CY} r="9" fill="#04060C" stroke={isOffline ? "#30353F" : color} strokeWidth="2" />
             <circle cx={CX} cy={CY} r="3.5" fill={isOffline ? "#30353F" : color} />
           </svg>
 
@@ -333,7 +333,7 @@ export default function PSISpeedometer() {
             <div
               className="text-[22px] font-extrabold tabular-nums leading-none"
               style={{
-                color: isOffline ? "#D6C6CF" : color,
+                color: isOffline ? "#B8C2D4" : color,
                 textShadow: isOffline ? "none" : `0 0 12px ${color}55`,
               }}
             >
@@ -353,7 +353,7 @@ export default function PSISpeedometer() {
           </div>
           <div
             className="text-base sm:text-lg font-extrabold leading-tight"
-            style={{ color: isOffline ? "#D6C6CF" : color }}
+            style={{ color: isOffline ? "#B8C2D4" : color }}
           >
             {isLoading ? "LOADING…" : isWarming ? "WARMING UP" : isOffline ? "OFFLINE" : LEVEL_LABELS[level]}
           </div>

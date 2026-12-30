@@ -19,10 +19,10 @@ async function getJson<T>(path: string): Promise<T> {
 }
 
 export const CORE_MARKETS = [
-  { code: "NDX.INDX", slug: "ndx", name: ["NASDAQ 100", "NASDAQ 100"] },
+  { code: "NDX.INDX", slug: "ndx", name: ["Nasdaq 100", "Nasdaq 100"] },
   { code: "GDAXI.INDX", slug: "dax", name: ["DAX 40", "DAX 40"] },
-  { code: "XAUUSD", slug: "xauusd", name: ["Altın / USD", "Gold / USD"] },
-  { code: "USOIL.FOREX", slug: "usoil", name: ["WTI Petrol", "WTI Crude"] },
+  { code: "XAUUSD", slug: "xauusd", name: ["Altın", "Gold"] },
+  { code: "USOIL.FOREX", slug: "usoil", name: ["Petrol (WTI)", "Oil (WTI)"] },
 ] as const satisfies readonly { code: string; slug: string; name: readonly [string, string] }[];
 
 export interface MarketQuote {

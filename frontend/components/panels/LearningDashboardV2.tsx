@@ -2,7 +2,7 @@
 /**
  * SIGNAL PERFORMANCE — Premium Institutional Fintech Dashboard
  * Bloomberg Terminal meets modern AI startup aesthetic.
- * Design: #231925 dark base, #2D212F cards, #A6C1FF AI accent
+ * Design: #04060C dark base, #0B0F1A cards, #7DAAFF AI accent
  */
 const FONT = "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
 
@@ -35,11 +35,11 @@ import { ModelPerformanceModal } from "./ModelPerformanceModal";
 
 const MODEL_THEME: Record<string, { label: string; color: string; Icon: any }> = {
   ml: { label: "ML_Model", color: "var(--accent-info)", Icon: SignalsIcon },
-  meta: { label: "Meta Engine", color: "#A6C1FF", Icon: LearningIcon },
-  pulse1: { label: "Pulse 1 — Algo", color: "#8FD3D6", Icon: PulseIcon },
+  meta: { label: "Meta Engine", color: "#7DAAFF", Icon: LearningIcon },
+  pulse1: { label: "Pulse 1 — Algo", color: "#22D3EE", Icon: PulseIcon },
   pulse2: { label: "Pulse 2 — ML", color: "var(--accent-purple)", Icon: SignalsIcon },
   pulse3: { label: "Pulse 3 — MTF", color: "var(--accent-positive)", Icon: PulseIcon },
-  pulse: { label: "Pulse Engine", color: "#8FD3D6", Icon: PulseIcon },
+  pulse: { label: "Pulse Engine", color: "#22D3EE", Icon: PulseIcon },
   emel: { label: "EMEL 9-Check", color: "#C084FC", Icon: EmelIcon },
   emel_inverse: { label: "Tersine NASDAQ", color: "#F97316", Icon: EmelIcon },
   hybrid: { label: "Hybrid", color: "var(--accent-warning)", Icon: LearningIcon },

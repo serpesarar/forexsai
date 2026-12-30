@@ -18,7 +18,7 @@
    BASE TOKEN DEFINITIONS (Default: Premium)
    ============================================ */
 :root {
-  /* ── "Mum ışığı": incir moru zemin, bal rengi ışık. Mum hem grafikteki mum hem ışık veren mumdur. */
+  /* ── Gece: siyaha yakın lacivert zemin, camgöbeği ışık. Ana sayfadaki mum sahnesiyle aynı palet. */
   /* ── Luminance hierarchy (single source, RGB triplets so Tailwind opacity works) ──
      Brightness means priority. Labels step down in luminance, surfaces step up with elevation:
        ink      what the user came for: prices, values, headings, the active item
@@ -28,23 +28,25 @@
        well     recessed: inputs, tracks, gaps      canvas  the page
        panel    resting card                        raised  hover, selected, nested card
        overlay  menus, sheets, dialogs                                                     */
-  --fx-well: 27 19 29;
-  --fx-canvas: 35 25 37;
-  --fx-panel: 45 33 47;
-  --fx-raised: 56 42 59;
-  --fx-overlay: 68 52 72;
-  --fx-ink: 255 246 239;
-  --fx-ink-2: 214 198 207;
-  --fx-ink-3: 179 161 173;
-  --fx-ink-4: 140 122 135;
+  --fx-well: 2 3 7;
+  --fx-canvas: 4 6 12;
+  --fx-panel: 11 15 26;
+  --fx-raised: 20 26 42;
+  --fx-overlay: 32 40 60;
+  --fx-ink: 244 248 255;
+  --fx-ink-2: 184 194 212;
+  --fx-ink-3: 146 158 180;
+  --fx-ink-4: 96 108 132;
   /* Pembemsi ince çizgi: yüzeyleri ton ayırır, çizgi yalnız kenarı bitirir */
-  --fx-line: 255 226 238;
-  --fx-up: 127 220 166;
-  --fx-down: 255 145 132;
-  --fx-info: 166 193 255;
-  --fx-warn: 251 197 95;
+  --fx-line: 170 200 255;
+  --fx-up: 52 211 153;
+  --fx-down: 248 113 113;
+  --fx-info: 125 170 255;
+  --fx-warn: 251 191 36;
+  /* Marka ışığı: ana düğme, seçili öğe, odak. Uyarı değildir. */
+  --fx-brand: 34 211 238;
   /* Solid button fill: carries white text at 4.5:1, unlike the brighter info label */
-  --fx-action: 70 99 184;
+  --fx-action: 59 95 196;
 
   /* ── Background Scale ── */
   --bg-primary: rgb(var(--fx-canvas));
@@ -68,85 +70,85 @@
   --accent-negative: rgb(var(--fx-down));
   --accent-info: rgb(var(--fx-info));
   --accent-warning: rgb(var(--fx-warn));
-  --accent-purple: #CBA8F2;
-  --accent-cyan: #8FD3D6;
+  --accent-purple: #C084FC;
+  --accent-cyan: #22D3EE;
 
   /* ── Accent Cyan Variants (Panel Headers) ── */
-  --accent-cyan-08: rgba(143, 211, 214, 0.08);
-  --accent-cyan-10: rgba(143, 211, 214, 0.10);
-  --accent-cyan-12: rgba(143, 211, 214, 0.12);
-  --accent-cyan-15: rgba(143, 211, 214, 0.15);
-  --accent-cyan-20: rgba(143, 211, 214, 0.20);
-  --accent-cyan-30: rgba(143, 211, 214, 0.30);
-  --accent-cyan-40: rgba(143, 211, 214, 0.40);
+  --accent-cyan-08: rgba(34, 211, 238, 0.08);
+  --accent-cyan-10: rgba(34, 211, 238, 0.10);
+  --accent-cyan-12: rgba(34, 211, 238, 0.12);
+  --accent-cyan-15: rgba(34, 211, 238, 0.15);
+  --accent-cyan-20: rgba(34, 211, 238, 0.20);
+  --accent-cyan-30: rgba(34, 211, 238, 0.30);
+  --accent-cyan-40: rgba(34, 211, 238, 0.40);
 
   /* ── Accent Opacity Variants (for CSS modules) ── */
-  --accent-positive-04: rgba(127, 220, 166, 0.04);
-  --accent-positive-06: rgba(127, 220, 166, 0.06);
-  --accent-positive-08: rgba(127, 220, 166, 0.08);
-  --accent-positive-10: rgba(127, 220, 166, 0.10);
-  --accent-positive-12: rgba(127, 220, 166, 0.12);
-  --accent-positive-15: rgba(127, 220, 166, 0.15);
-  --accent-positive-18: rgba(127, 220, 166, 0.18);
-  --accent-positive-20: rgba(127, 220, 166, 0.20);
-  --accent-positive-35: rgba(127, 220, 166, 0.35);
-  --accent-positive-50: rgba(127, 220, 166, 0.50);
+  --accent-positive-04: rgba(52, 211, 153, 0.04);
+  --accent-positive-06: rgba(52, 211, 153, 0.06);
+  --accent-positive-08: rgba(52, 211, 153, 0.08);
+  --accent-positive-10: rgba(52, 211, 153, 0.10);
+  --accent-positive-12: rgba(52, 211, 153, 0.12);
+  --accent-positive-15: rgba(52, 211, 153, 0.15);
+  --accent-positive-18: rgba(52, 211, 153, 0.18);
+  --accent-positive-20: rgba(52, 211, 153, 0.20);
+  --accent-positive-35: rgba(52, 211, 153, 0.35);
+  --accent-positive-50: rgba(52, 211, 153, 0.50);
 
-  --accent-negative-04: rgba(255, 145, 132, 0.04);
-  --accent-negative-06: rgba(255, 145, 132, 0.06);
-  --accent-negative-08: rgba(255, 145, 132, 0.08);
-  --accent-negative-10: rgba(255, 145, 132, 0.10);
-  --accent-negative-12: rgba(255, 145, 132, 0.12);
-  --accent-negative-15: rgba(255, 145, 132, 0.15);
-  --accent-negative-20: rgba(255, 145, 132, 0.20);
-  --accent-negative-35: rgba(255, 145, 132, 0.35);
-  --accent-negative-50: rgba(255, 145, 132, 0.50);
-  --accent-negative-60: rgba(255, 145, 132, 0.60);
+  --accent-negative-04: rgba(248, 113, 113, 0.04);
+  --accent-negative-06: rgba(248, 113, 113, 0.06);
+  --accent-negative-08: rgba(248, 113, 113, 0.08);
+  --accent-negative-10: rgba(248, 113, 113, 0.10);
+  --accent-negative-12: rgba(248, 113, 113, 0.12);
+  --accent-negative-15: rgba(248, 113, 113, 0.15);
+  --accent-negative-20: rgba(248, 113, 113, 0.20);
+  --accent-negative-35: rgba(248, 113, 113, 0.35);
+  --accent-negative-50: rgba(248, 113, 113, 0.50);
+  --accent-negative-60: rgba(248, 113, 113, 0.60);
 
-  --accent-info-08: rgba(166, 193, 255, 0.08);
-  --accent-info-12: rgba(166, 193, 255, 0.12);
-  --accent-info-15: rgba(166, 193, 255, 0.15);
-  --accent-info-20: rgba(166, 193, 255, 0.20);
-  --accent-info-35: rgba(166, 193, 255, 0.35);
+  --accent-info-08: rgba(125, 170, 255, 0.08);
+  --accent-info-12: rgba(125, 170, 255, 0.12);
+  --accent-info-15: rgba(125, 170, 255, 0.15);
+  --accent-info-20: rgba(125, 170, 255, 0.20);
+  --accent-info-35: rgba(125, 170, 255, 0.35);
 
-  --accent-warning-08: rgba(251, 197, 95, 0.08);
-  --accent-info-04: rgba(166, 193, 255, 0.04);
-  --accent-info-05: rgba(166, 193, 255, 0.05);
-  --accent-info-06: rgba(166, 193, 255, 0.06);
-  --accent-info-08: rgba(166, 193, 255, 0.08);
-  --accent-info-10: rgba(166, 193, 255, 0.10);
-  --accent-info-12: rgba(166, 193, 255, 0.12);
-  --accent-info-15: rgba(166, 193, 255, 0.15);
-  --accent-info-20: rgba(166, 193, 255, 0.20);
-  --accent-info-25: rgba(166, 193, 255, 0.25);
-  --accent-info-30: rgba(166, 193, 255, 0.30);
-  --accent-info-35: rgba(166, 193, 255, 0.35);
-  --accent-info-40: rgba(166, 193, 255, 0.40);
-  --accent-info-50: rgba(166, 193, 255, 0.50);
+  --accent-warning-08: rgba(251, 191, 36, 0.08);
+  --accent-info-04: rgba(125, 170, 255, 0.04);
+  --accent-info-05: rgba(125, 170, 255, 0.05);
+  --accent-info-06: rgba(125, 170, 255, 0.06);
+  --accent-info-08: rgba(125, 170, 255, 0.08);
+  --accent-info-10: rgba(125, 170, 255, 0.10);
+  --accent-info-12: rgba(125, 170, 255, 0.12);
+  --accent-info-15: rgba(125, 170, 255, 0.15);
+  --accent-info-20: rgba(125, 170, 255, 0.20);
+  --accent-info-25: rgba(125, 170, 255, 0.25);
+  --accent-info-30: rgba(125, 170, 255, 0.30);
+  --accent-info-35: rgba(125, 170, 255, 0.35);
+  --accent-info-40: rgba(125, 170, 255, 0.40);
+  --accent-info-50: rgba(125, 170, 255, 0.50);
 
-  --accent-warning-04: rgba(251, 197, 95, 0.04);
-  --accent-warning-06: rgba(251, 197, 95, 0.06);
-  --accent-warning-08: rgba(251, 197, 95, 0.08);
-  --accent-warning-10: rgba(251, 197, 95, 0.10);
-  --accent-warning-12: rgba(251, 197, 95, 0.12);
-  --accent-warning-15: rgba(251, 197, 95, 0.15);
-  --accent-warning-20: rgba(251, 197, 95, 0.20);
-  --accent-warning-25: rgba(251, 197, 95, 0.25);
-  --accent-warning-30: rgba(251, 197, 95, 0.30);
-  --accent-warning-35: rgba(251, 197, 95, 0.35);
-  --accent-warning-40: rgba(251, 197, 95, 0.40);
+  --accent-warning-04: rgba(251, 191, 36, 0.04);
+  --accent-warning-06: rgba(251, 191, 36, 0.06);
+  --accent-warning-08: rgba(251, 191, 36, 0.08);
+  --accent-warning-10: rgba(251, 191, 36, 0.10);
+  --accent-warning-12: rgba(251, 191, 36, 0.12);
+  --accent-warning-15: rgba(251, 191, 36, 0.15);
+  --accent-warning-20: rgba(251, 191, 36, 0.20);
+  --accent-warning-25: rgba(251, 191, 36, 0.25);
+  --accent-warning-30: rgba(251, 191, 36, 0.30);
+  --accent-warning-35: rgba(251, 191, 36, 0.35);
+  --accent-warning-40: rgba(251, 191, 36, 0.40);
 
   /* Purple accent variants */
-  --accent-purple-05: rgba(203, 168, 242, 0.05);
-  --accent-purple-08: rgba(203, 168, 242, 0.08);
-  --accent-purple-10: rgba(203, 168, 242, 0.10);
-  --accent-purple-12: rgba(203, 168, 242, 0.12);
-  --accent-purple-15: rgba(203, 168, 242, 0.15);
-  --accent-purple-20: rgba(203, 168, 242, 0.20);
-  --accent-purple-30: rgba(203, 168, 242, 0.30);
-  --accent-purple-35: rgba(203, 168, 242, 0.35);
-  --accent-purple-40: rgba(203, 168, 242, 0.40);
-  --accent-purple-50: rgba(203, 168, 242, 0.50);
+  --accent-purple-05: rgba(192, 132, 252, 0.05);
+  --accent-purple-08: rgba(192, 132, 252, 0.08);
+  --accent-purple-10: rgba(192, 132, 252, 0.10);
+  --accent-purple-12: rgba(192, 132, 252, 0.12);
+  --accent-purple-15: rgba(192, 132, 252, 0.15);
+  --accent-purple-20: rgba(192, 132, 252, 0.20);
+  --accent-purple-30: rgba(192, 132, 252, 0.30);
+  --accent-purple-35: rgba(192, 132, 252, 0.35);
+  --accent-purple-40: rgba(192, 132, 252, 0.40);
+  --accent-purple-50: rgba(192, 132, 252, 0.50);
 
   /* ── Divider ── */
   --divider: rgb(var(--fx-line) / 0.07);
@@ -164,7 +166,7 @@
   --border-subtle: rgb(var(--fx-line) / 0.08);
   --border-default: rgb(var(--fx-line) / 0.12);
   --border-strong: rgb(var(--fx-line) / 0.18);
-  --border-accent: rgba(166, 193, 255, 0.3);
+  --border-accent: rgba(125, 170, 255, 0.3);
 
   /* ── Semantic Colors ── */
   --success: var(--accent-positive);
@@ -173,70 +175,70 @@
   --info: var(--accent-info);
 
   /* ── State Colors (with opacity) ── */
-  --success-bg: rgba(127, 220, 166, 0.1);
-  --success-border: rgba(127, 220, 166, 0.2);
-  --success-bg-5: rgba(127, 220, 166, 0.05);
-  --success-bg-6: rgba(127, 220, 166, 0.06);
-  --success-bg-8: rgba(127, 220, 166, 0.08);
-  --success-bg-10: rgba(127, 220, 166, 0.1);
-  --success-bg-12: rgba(127, 220, 166, 0.12);
-  --success-bg-15: rgba(127, 220, 166, 0.15);
-  --success-bg-20: rgba(127, 220, 166, 0.2);
-  --success-border-15: rgba(127, 220, 166, 0.15);
-  --success-border-20: rgba(127, 220, 166, 0.2);
-  --success-border-25: rgba(127, 220, 166, 0.25);
-  --success-border-30: rgba(127, 220, 166, 0.3);
+  --success-bg: rgba(52, 211, 153, 0.1);
+  --success-border: rgba(52, 211, 153, 0.2);
+  --success-bg-5: rgba(52, 211, 153, 0.05);
+  --success-bg-6: rgba(52, 211, 153, 0.06);
+  --success-bg-8: rgba(52, 211, 153, 0.08);
+  --success-bg-10: rgba(52, 211, 153, 0.1);
+  --success-bg-12: rgba(52, 211, 153, 0.12);
+  --success-bg-15: rgba(52, 211, 153, 0.15);
+  --success-bg-20: rgba(52, 211, 153, 0.2);
+  --success-border-15: rgba(52, 211, 153, 0.15);
+  --success-border-20: rgba(52, 211, 153, 0.2);
+  --success-border-25: rgba(52, 211, 153, 0.25);
+  --success-border-30: rgba(52, 211, 153, 0.3);
   
-  --danger-bg: rgba(255, 145, 132, 0.1);
-  --danger-border: rgba(255, 145, 132, 0.2);
-  --danger-bg-5: rgba(255, 145, 132, 0.05);
-  --danger-bg-6: rgba(255, 145, 132, 0.06);
-  --danger-bg-8: rgba(255, 145, 132, 0.08);
-  --danger-bg-10: rgba(255, 145, 132, 0.1);
-  --danger-bg-12: rgba(255, 145, 132, 0.12);
-  --danger-bg-15: rgba(255, 145, 132, 0.15);
-  --danger-bg-20: rgba(255, 145, 132, 0.2);
-  --danger-border-15: rgba(255, 145, 132, 0.15);
-  --danger-border-20: rgba(255, 145, 132, 0.2);
-  --danger-border-25: rgba(255, 145, 132, 0.25);
-  --danger-border-30: rgba(255, 145, 132, 0.3);
+  --danger-bg: rgba(248, 113, 113, 0.1);
+  --danger-border: rgba(248, 113, 113, 0.2);
+  --danger-bg-5: rgba(248, 113, 113, 0.05);
+  --danger-bg-6: rgba(248, 113, 113, 0.06);
+  --danger-bg-8: rgba(248, 113, 113, 0.08);
+  --danger-bg-10: rgba(248, 113, 113, 0.1);
+  --danger-bg-12: rgba(248, 113, 113, 0.12);
+  --danger-bg-15: rgba(248, 113, 113, 0.15);
+  --danger-bg-20: rgba(248, 113, 113, 0.2);
+  --danger-border-15: rgba(248, 113, 113, 0.15);
+  --danger-border-20: rgba(248, 113, 113, 0.2);
+  --danger-border-25: rgba(248, 113, 113, 0.25);
+  --danger-border-30: rgba(248, 113, 113, 0.3);
   
-  --warning-bg: rgba(251, 197, 95, 0.1);
-  --warning-border: rgba(251, 197, 95, 0.2);
-  --warning-bg-5: rgba(251, 197, 95, 0.05);
-  --warning-bg-6: rgba(251, 197, 95, 0.06);
-  --warning-bg-8: rgba(251, 197, 95, 0.08);
-  --warning-bg-10: rgba(251, 197, 95, 0.1);
-  --warning-bg-12: rgba(251, 197, 95, 0.12);
-  --warning-bg-15: rgba(251, 197, 95, 0.15);
-  --warning-bg-20: rgba(251, 197, 95, 0.2);
-  --warning-border-15: rgba(251, 197, 95, 0.15);
-  --warning-border-20: rgba(251, 197, 95, 0.2);
-  --warning-border-25: rgba(251, 197, 95, 0.25);
-  --warning-border-30: rgba(251, 197, 95, 0.3);
+  --warning-bg: rgba(251, 191, 36, 0.1);
+  --warning-border: rgba(251, 191, 36, 0.2);
+  --warning-bg-5: rgba(251, 191, 36, 0.05);
+  --warning-bg-6: rgba(251, 191, 36, 0.06);
+  --warning-bg-8: rgba(251, 191, 36, 0.08);
+  --warning-bg-10: rgba(251, 191, 36, 0.1);
+  --warning-bg-12: rgba(251, 191, 36, 0.12);
+  --warning-bg-15: rgba(251, 191, 36, 0.15);
+  --warning-bg-20: rgba(251, 191, 36, 0.2);
+  --warning-border-15: rgba(251, 191, 36, 0.15);
+  --warning-border-20: rgba(251, 191, 36, 0.2);
+  --warning-border-25: rgba(251, 191, 36, 0.25);
+  --warning-border-30: rgba(251, 191, 36, 0.3);
   
-  --info-bg: rgba(166, 193, 255, 0.1);
-  --info-border: rgba(166, 193, 255, 0.2);
-  --info-bg-5: rgba(166, 193, 255, 0.05);
-  --info-bg-6: rgba(166, 193, 255, 0.06);
-  --info-bg-8: rgba(166, 193, 255, 0.08);
-  --info-bg-10: rgba(166, 193, 255, 0.1);
-  --info-bg-12: rgba(166, 193, 255, 0.12);
-  --info-bg-15: rgba(166, 193, 255, 0.15);
-  --info-bg-20: rgba(166, 193, 255, 0.2);
-  --info-border-15: rgba(166, 193, 255, 0.15);
-  --info-border-20: rgba(166, 193, 255, 0.2);
-  --info-border-25: rgba(166, 193, 255, 0.25);
-  --info-border-30: rgba(166, 193, 255, 0.3);
+  --info-bg: rgba(125, 170, 255, 0.1);
+  --info-border: rgba(125, 170, 255, 0.2);
+  --info-bg-5: rgba(125, 170, 255, 0.05);
+  --info-bg-6: rgba(125, 170, 255, 0.06);
+  --info-bg-8: rgba(125, 170, 255, 0.08);
+  --info-bg-10: rgba(125, 170, 255, 0.1);
+  --info-bg-12: rgba(125, 170, 255, 0.12);
+  --info-bg-15: rgba(125, 170, 255, 0.15);
+  --info-bg-20: rgba(125, 170, 255, 0.2);
+  --info-border-15: rgba(125, 170, 255, 0.15);
+  --info-border-20: rgba(125, 170, 255, 0.2);
+  --info-border-25: rgba(125, 170, 255, 0.25);
+  --info-border-30: rgba(125, 170, 255, 0.3);
   
-  --purple-bg: rgba(203, 168, 242, 0.1);
-  --purple-border: rgba(203, 168, 242, 0.2);
-  --purple-bg-5: rgba(203, 168, 242, 0.05);
-  --purple-bg-6: rgba(203, 168, 242, 0.06);
-  --purple-bg-10: rgba(203, 168, 242, 0.1);
-  --purple-bg-15: rgba(203, 168, 242, 0.15);
-  --purple-border-15: rgba(203, 168, 242, 0.15);
-  --purple-border-20: rgba(203, 168, 242, 0.2);
+  --purple-bg: rgba(192, 132, 252, 0.1);
+  --purple-border: rgba(192, 132, 252, 0.2);
+  --purple-bg-5: rgba(192, 132, 252, 0.05);
+  --purple-bg-6: rgba(192, 132, 252, 0.06);
+  --purple-bg-10: rgba(192, 132, 252, 0.1);
+  --purple-bg-15: rgba(192, 132, 252, 0.15);
+  --purple-border-15: rgba(192, 132, 252, 0.15);
+  --purple-border-20: rgba(192, 132, 252, 0.2);
 
   /* ── Shadow/Glow Scale ── */
   --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
@@ -291,8 +293,8 @@
 
   /* ── Scrollbar ── */
   --scrollbar-track: rgba(255, 255, 255, 0.02);
-  --scrollbar-thumb: rgba(166, 193, 255, 0.25);
-  --scrollbar-thumb-hover: rgba(166, 193, 255, 0.45);
+  --scrollbar-thumb: rgba(125, 170, 255, 0.25);
+  --scrollbar-thumb-hover: rgba(125, 170, 255, 0.45);
 
   /* ── Glass Effects ── */
   --glass-bg: rgb(var(--fx-panel) / 0.96);
@@ -305,8 +307,8 @@
   :root {
     --fx-ink: 255 255 255;
     --fx-ink-2: 236 224 230;
-    --fx-ink-3: 214 198 207;
-    --fx-ink-4: 179 161 173;
+    --fx-ink-3: 184 194 212;
+    --fx-ink-4: 146 158 180;
     --fx-line: 255 255 255;
   }
 }
@@ -317,21 +319,22 @@
 /* Açık renkli grafik: aynı roller, gündüz ışığında. Grafik ve içindeki paneller bu kapsamı kullanır. */
 [data-theme="light"] {
   color-scheme: light;
-  --fx-well: 240 229 236;
-  --fx-canvas: 251 246 248;
-  --fx-panel: 255 253 254;
-  --fx-raised: 245 236 241;
-  --fx-overlay: 235 223 230;
-  --fx-ink: 43 29 45;
-  --fx-ink-2: 82 64 86;
-  --fx-ink-3: 102 86 106;
-  --fx-ink-4: 140 122 135;
-  --fx-line: 43 29 45;
+  --fx-well: 226 232 242;
+  --fx-canvas: 244 247 252;
+  --fx-panel: 255 255 255;
+  --fx-raised: 236 241 249;
+  --fx-overlay: 222 230 242;
+  --fx-ink: 12 18 32;
+  --fx-ink-2: 56 68 92;
+  --fx-ink-3: 78 90 116;
+  --fx-ink-4: 96 108 132;
+  --fx-line: 12 18 32;
   --fx-up: 26 112 73;
   --fx-down: 179 55 47;
-  --fx-info: 63 91 176;
-  --fx-warn: 133 86 8;
-  --fx-action: 63 91 176;
+  --fx-info: 45 84 184;
+  --fx-warn: 140 84 4;
+  --fx-brand: 8 108 132;
+  --fx-action: 45 84 184;
 }
 
 :root[data-theme="premium"] {
@@ -357,23 +360,23 @@
   --accent-negative: rgb(var(--fx-down));
   --accent-info: rgb(var(--fx-info));
   --accent-warning: rgb(var(--fx-warn));
-  --accent-purple: #CBA8F2;
+  --accent-purple: #C084FC;
 
   /* Borders */
   --border-subtle: rgb(var(--fx-line) / 0.08);
   --border-default: rgb(var(--fx-line) / 0.12);
   --border-strong: rgb(var(--fx-line) / 0.18);
-  --border-accent: rgba(166, 193, 255, 0.3);
+  --border-accent: rgba(125, 170, 255, 0.3);
 
   /* State Backgrounds */
-  --success-bg: rgba(127, 220, 166, 0.1);
-  --success-border: rgba(127, 220, 166, 0.2);
-  --danger-bg: rgba(255, 145, 132, 0.1);
-  --danger-border: rgba(255, 145, 132, 0.2);
-  --warning-bg: rgba(251, 197, 95, 0.1);
-  --warning-border: rgba(251, 197, 95, 0.2);
-  --info-bg: rgba(166, 193, 255, 0.1);
-  --info-border: rgba(166, 193, 255, 0.2);
+  --success-bg: rgba(52, 211, 153, 0.1);
+  --success-border: rgba(52, 211, 153, 0.2);
+  --danger-bg: rgba(248, 113, 113, 0.1);
+  --danger-border: rgba(248, 113, 113, 0.2);
+  --warning-bg: rgba(251, 191, 36, 0.1);
+  --warning-border: rgba(251, 191, 36, 0.2);
+  --info-bg: rgba(125, 170, 255, 0.1);
+  --info-border: rgba(125, 170, 255, 0.2);
 
   /* Shadows */
   --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);

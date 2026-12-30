@@ -56,10 +56,10 @@ const KIND_LABELS: Record<string, string> = {
 };
 
 function wrColor(pct: number | null): string {
-  if (pct === null) return "#B3A1AD";
-  if (pct >= 55) return "#7FDCA6";
-  if (pct >= 45) return "#FBC55F";
-  return "#FF9184";
+  if (pct === null) return "#929EB4";
+  if (pct >= 55) return "#34D399";
+  if (pct >= 45) return "#FBBF24";
+  return "#F87171";
 }
 
 function CommandRow({ cmd }: { cmd: RemoteCommandSummary }) {
@@ -88,8 +88,8 @@ function CommandRow({ cmd }: { cmd: RemoteCommandSummary }) {
 const shortSym = (s: string) => s.replace(".INDX", "").replace(".FOREX", "");
 
 function rColor(v: number | null): string {
-  if (v === null || Math.abs(v) < 0.005) return "#B3A1AD";
-  return v > 0 ? "#7FDCA6" : "#FF9184";
+  if (v === null || Math.abs(v) < 0.005) return "#929EB4";
+  return v > 0 ? "#34D399" : "#F87171";
 }
 
 function fmtR(v: number | null | undefined, digits = 2): string {
@@ -577,8 +577,8 @@ function BotVsDeciderCard({ days }: { days: number }) {
 
 /** Sembole tıkla → o sembolün son MT5 işlemleri. */
 function netColor(v: number | null): string {
-  if (v === null || Math.abs(v) < 0.01) return "#B3A1AD";
-  return v > 0 ? "#7FDCA6" : "#FF9184";
+  if (v === null || Math.abs(v) < 0.01) return "#929EB4";
+  return v > 0 ? "#34D399" : "#F87171";
 }
 
 function fmtNet(v: number, digits = 0): string {
@@ -780,7 +780,7 @@ function BotSymbolHistoryView({ symbol, days }: { symbol: string; days: number }
             onClick={() => setTab(k)}
             className={cx(
               "min-h-[44px] rounded-full px-4 text-[15px] font-medium transition",
-              tab === k ? "bg-warn/20 text-warn ring-1 ring-warn/30" : "text-ink-2 hover:text-ink-2",
+              tab === k ? "bg-brand/20 text-brand ring-1 ring-brand/30" : "text-ink-2 hover:text-ink-2",
             )}
           >
             {label}
@@ -918,7 +918,7 @@ export default function RemoteBotBoard({ days }: { days: number }) {
               whileTap={{ scale: 0.97 }}
               onClick={() => send("sync_lessons", "Ders senkronu")}
               disabled={command.isPending}
-              className="flex items-center justify-center gap-2 min-h-[44px] rounded-full bg-warn px-3 text-[15px] font-semibold text-canvas transition disabled:opacity-40"
+              className="flex items-center justify-center gap-2 min-h-[44px] rounded-full bg-brand px-3 text-[15px] font-semibold text-canvas transition disabled:opacity-40"
             >
               {command.isPending ? <Loader2 size={13} className="animate-spin" /> : <Sparkles size={13} />}
               Dersleri Claude'a gönder
