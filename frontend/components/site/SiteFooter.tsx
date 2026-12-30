@@ -4,16 +4,19 @@ import { useState } from "react";
 import Link from "next/link";
 import { FeedbackModal } from "@/components/FeedbackModal";
 import { CONTACT, useSiteCopy } from "@/lib/site";
+import { useI18n } from "@/lib/i18n";
+import { SAI_STORY } from "@/lib/site/saiStory";
 import { Logo } from "@/components/layout/Logo";
 
 const LINK = "inline-flex min-h-11 items-center rounded text-[15px] text-ink-2 transition-colors hover:text-ink";
 
 export function SiteFooter() {
   const { nav, footer } = useSiteCopy();
+  const { locale } = useI18n();
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const columns = [
     { title: footer.product, links: [["/features", nav.features], ["/demo", nav.demo], ["/pricing", nav.pricing]] },
-    { title: footer.company, links: [["/about", nav.about], ["/careers", footer.careers]] },
+    { title: footer.company, links: [["/about", nav.about], ["/sai", SAI_STORY[locale === "tr" ? "tr" : "en"].footer], ["/careers", footer.careers]] },
     { title: footer.legal, links: [["/privacy", footer.privacy], ["/terms", footer.terms], ["/risk", footer.risk]] },
   ];
 

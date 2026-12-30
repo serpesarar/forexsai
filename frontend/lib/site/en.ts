@@ -64,7 +64,7 @@ export const en: SiteCopy = {
   landing: {
     pill: "6 models, 4 markets",
     lines: ["Don't read the chart alone.", "Six models, one answer.", "If they disagree, it says so.", "It explains why it thinks that."],
-    sample: "Sample candles. Tap to push the price.",
+    sample: "Sample candles. Tap to drop the price, and Sai lifts it.",
     chips: { trend: "Trend", last: "Last candle", mood: "Market", up: "up", down: "down", flat: "flat", calm: "calm", rough: "choppy" },
     pause: "Stop the motion",
     play: "Start the motion",
@@ -80,7 +80,7 @@ export const en: SiteCopy = {
       { to: 150, suffix: "+", label: "indicators weighed together" },
     ],
     nameTitle: ["There's a rhino", "in our name."],
-    nameLead: "“Sai” is Japanese for rhinoceros. In finance, a “gray rhino” is the big risk everyone can see coming and nobody talks about. When ours sees one, it tells you.",
+    nameLead: "“Sai” is Japanese for rhinoceros. In finance, a “gray rhino” is the big risk everyone can see coming and nobody talks about. Ours used to push falling candles back up with its horn. It learned you can't push the market, so now it tells you what's coming.",
     nameTraits: [
       { title: "Its horn is a candle", text: "Candlesticks are the language of forex. Sai wears one on its nose." },
       { title: "It never trusts one look", text: "Rhinos have poor eyesight. So Sai asks six models before it says anything." },

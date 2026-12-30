@@ -9,7 +9,7 @@ import { useMobileStore } from "@/lib/mobile/mobileStore";
 import { signalSlug } from "@/lib/market/names";
 import { MOBILE_I18N } from "./i18n";
 
-const HIDDEN_PREFIXES = ["/login", "/signup", "/forgot-password", "/reset-password", "/verify-email", "/welcome", "/about", "/blog", "/careers", "/demo", "/features", "/pricing", "/privacy", "/risk", "/terms"];
+const HIDDEN_PREFIXES = ["/login", "/signup", "/forgot-password", "/reset-password", "/verify-email", "/welcome", "/about", "/blog", "/careers", "/demo", "/features", "/pricing", "/privacy", "/risk", "/sai", "/terms"];
 
 /** Grafikte en son bakılan piyasanın görüş sayfası; yoksa Nasdaq. */
 function lastOpinionPage(): string {

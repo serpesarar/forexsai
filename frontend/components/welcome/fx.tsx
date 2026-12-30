@@ -15,11 +15,11 @@ import {
   useInView,
   useMotionValue,
   useMotionTemplate,
-  useReducedMotion,
   useScroll,
   useSpring,
   useTransform,
 } from "framer-motion";
+import { useCalmMotion } from "@/lib/useCalmMotion";
 
 // ── Scroll progress bar (fixed, top) ───────────────────────────────────────
 export function ScrollProgressBar() {
@@ -138,7 +138,7 @@ export function CountUp({
 }) {
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, margin: "10000px 0px -60px 0px" });
-  const reduced = useReducedMotion();
+  const reduced = useCalmMotion();
 
   useEffect(() => {
     const el = ref.current;
@@ -263,7 +263,7 @@ export function Marquee({
   duration?: number;
   className?: string;
 }) {
-  const reduced = useReducedMotion();
+  const reduced = useCalmMotion();
   return (
     <div
       className={`overflow-hidden ${className}`}
@@ -288,7 +288,7 @@ export function Marquee({
 
 // ── Aurora blob backdrop (section ambience) ────────────────────────────────
 export function AuroraBlobs({ className = "" }: { className?: string }) {
-  const reduced = useReducedMotion();
+  const reduced = useCalmMotion();
   const blobs = [
     { c: "rgba(34,211,238,0.10)", s: 480, x: "8%", y: "12%", d: 22 },
     { c: "rgba(168,85,247,0.09)", s: 560, x: "70%", y: "30%", d: 28 },

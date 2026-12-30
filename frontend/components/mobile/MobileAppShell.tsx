@@ -33,7 +33,7 @@ import { MobileOfflineBanner } from "./MobileOfflineBanner";
 import { MOBILE_I18N } from "./i18n";
 
 /** Tanıtım ve giriş sayfalarının kendi başlığı var; ana ekran menüye görünüm düğmesini ekler, grafik stüdyosu tam ekrandır. */
-const OWN_HEADER = ["/welcome", "/about", "/blog", "/careers", "/demo", "/features", "/pricing", "/privacy", "/risk", "/terms", "/login", "/signup", "/forgot-password", "/reset-password", "/verify-email", "/aether-studio"];
+const OWN_HEADER = ["/welcome", "/about", "/blog", "/careers", "/demo", "/features", "/pricing", "/privacy", "/risk", "/sai", "/terms", "/login", "/signup", "/forgot-password", "/reset-password", "/verify-email", "/aether-studio"];
 
 export function MobileAppShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();

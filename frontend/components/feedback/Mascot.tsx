@@ -5,11 +5,14 @@
  * kulağı gövdeden sonra, daha gevşek yayla hareket eder.
  * Rengi bilerek nötrdür (yeşil/kırmızı değil) ve yalnız arayüz olaylarına tepki verir, piyasaya değil.
  */
-import { motion, useMotionValue, useReducedMotionConfig, useSpring, type Transition } from "framer-motion";
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { motion, useMotionValue, useSpring, type Transition } from "framer-motion";
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { feedback } from "@/lib/feedback";
 import { useFeedbackPreferences } from "@/lib/feedback/preferences";
 import { EASE, SPRING, type FeedbackSpec, type MascotMood } from "@/lib/feedback/tokens";
+import { useCalmMotion } from "@/lib/useCalmMotion";
+import { SAI, SAI_COLOR, SAI_LEGS } from "./saiShape";
+import { useSaiBubble } from "./SaiBubble";
 
 const REACTION_MS = 1500;
 const BLINK_MS = 130;
@@ -27,24 +30,32 @@ const BODY: Record<MascotMood, Pose> = {
   happy: { y: [0, 2, -11, 0, 0], scaleX: [1, 1.1, 0.92, 1.07, 1], scaleY: [1, 0.86, 1.12, 0.92, 1], rotate: 0 },
   worried: { y: 1, scaleX: 1.03, scaleY: 0.94, rotate: [0, -3, 3, -2, 0] },
   sleepy: { y: 2, scaleX: 1.03, scaleY: 0.95, rotate: 3 },
+  push: { y: [0, 2, -9, -7, 0], scaleX: [1, 1.08, 0.95, 1, 1], scaleY: [1, 0.88, 1.08, 1, 1], rotate: 0 },
+};
+/** Kafa gövdeden ayrı döner: eksi yukarı. İtişte önce eğilir, sonra boynuzu savurur. */
+const HEAD: Record<MascotMood, number | number[]> = {
+  idle: 0, curious: -5, happy: [0, 7, -13, 4, 0], worried: 9, sleepy: 11, push: [0, 14, -22, -18, 0],
 };
 const EAR: Record<MascotMood, number | number[]> = {
-  idle: 0, curious: -12, happy: [0, 8, -20, 14, 0], worried: 22, sleepy: 26,
+  idle: 0, curious: -12, happy: [0, 8, -20, 14, 0], worried: 22, sleepy: 26, push: [0, 14, 20, 10, 0],
 };
-const HORN: Record<MascotMood, number> = { idle: 1, curious: 1, happy: 1, worried: 0.7, sleepy: 0.4 };
+const HORN: Record<MascotMood, number> = { idle: 1, curious: 1, happy: 1, worried: 0.7, sleepy: 0.4, push: 1 };
 const MOUTH: Record<MascotMood, string> = {
   idle: "M57 54 Q63 58 69 54.5",
   curious: "M60 55.5 Q63 57 66 55.5",
   happy: "M55.5 53 Q63 62 70 53.5",
   worried: "M57 57 Q63 53 69 57",
   sleepy: "M60 55.5 Q63 56.3 66 55.5",
+  push: "M55.5 53 Q63 62 70 53.5",
 };
+/** Bundan küçükken nefes ve kuyruk hareketi seçilmez, boşuna çalışmasın */
+const ALIVE_FROM = 52;
 /** Çizim alanı enine; yükseklik oranı buradan gelir */
 const VIEW = { x: 0, y: 3, w: 88, h: 76 };
 
-const isSequence = (mood: MascotMood) => mood === "happy" || mood === "worried";
+const isSequence = (mood: MascotMood) => mood === "happy" || mood === "worried" || mood === "push";
 const bodyTransition = (mood: MascotMood): Transition =>
-  isSequence(mood) ? { duration: 0.62, ease: EASE.standard, times: mood === "happy" ? [0, 0.2, 0.48, 0.74, 1] : undefined } : SPRING.playful;
+  isSequence(mood) ? { duration: 0.62, ease: EASE.standard, times: mood === "happy" || mood === "push" ? [0, 0.2, 0.48, 0.74, 1] : undefined } : SPRING.playful;
 
 /** Kalıcı ruh hâli; motor olay yayınladığında kısa süre tepki gösterip geri döner. */
 function useMascotMood(base: MascotMood) {
@@ -127,9 +138,11 @@ function Face({ mood, blink, gaze }: { mood: MascotMood; blink: boolean; gaze: R
   );
 }
 
-function Figure({ mood, still, gaze }: { mood: MascotMood; still: boolean; gaze: ReturnType<typeof useGaze> }) {
+export type SaiHorn = "candle" | "plain" | "broken";
+
+function Figure({ mood, still, gaze, alive, horn }: { mood: MascotMood; still: boolean; gaze: ReturnType<typeof useGaze>; alive: boolean; horn: SaiHorn }) {
   const blink = useBlink(!still && mood !== "sleepy");
-  const airborne = mood === "happy" && !still;
+  const airborne = (mood === "happy" || mood === "push") && !still;
   const id = useId();
   const skin = `url(#${id}skin)`;
   return (
@@ -146,49 +159,59 @@ function Figure({ mood, still, gaze }: { mood: MascotMood; still: boolean; gaze:
       </defs>
       <motion.ellipse cx={34} cy={76} rx={29} ry={2.4} fill="#000" opacity={0.35} initial={false} animate={{ scaleX: airborne ? [1, 1.08, 0.7, 1.05, 1] : 1 }} transition={bodyTransition(mood)} />
       <motion.g style={{ originX: "50%", originY: "100%" }} initial={false} animate={still ? BODY.idle : BODY[mood]} transition={bodyTransition(mood)}>
-        <path d="M7 51 Q2 53 4 60" fill="none" stroke="#b4bfd8" strokeWidth={3} strokeLinecap="round" />
-        <rect x={15} y={58} width={11} height={17} rx={5} fill="#7e8aa8" />
-        <rect x={36} y={58} width={11} height={17} rx={5} fill="#7e8aa8" />
-        <path d="M6 54 C6 41 16 35 30 36 L48 40 L50 60 C48 67 40 69 30 69 L17 69 C10 69 6 63 6 54Z" fill="#cdd6ea" />
-        <rect x={9} y={60} width={12} height={16} rx={5.5} fill="#cdd6ea" />
-        <rect x={30} y={60} width={12} height={16} rx={5.5} fill="#cdd6ea" />
-        <motion.g style={{ originX: "70%", originY: "100%" }} initial={false} animate={{ rotate: still ? 0 : EAR[mood] }} transition={mood === "happy" ? { duration: 0.74, ease: EASE.standard } : { ...SPRING.playful, damping: 12 }}>
-          <path d="M31 29 Q24 14 31 11 Q40 13 41 27Z" fill="#dfe5f4" />
-          <path d="M33 23 Q29.5 16 32 14.5 Q36.5 17 37 23Z" fill="#8b97b5" />
+        <path d={SAI.tail} className={alive ? "sai-tail" : undefined} fill="none" stroke={SAI_COLOR.shade} strokeWidth={3} strokeLinecap="round" />
+        {SAI_LEGS.far.map(([x, y, w, h, r]) => <rect key={x} x={x} y={y} width={w} height={h} rx={r} fill={SAI_COLOR.far} />)}
+        <path d={SAI.body} fill={SAI_COLOR.skin} />
+        {SAI_LEGS.near.map(([x, y, w, h, r]) => <rect key={x} x={x} y={y} width={w} height={h} rx={r} fill={SAI_COLOR.skin} />)}
+        <motion.g style={{ originX: "18%", originY: "73%" }} initial={false} animate={{ rotate: still ? 0 : HEAD[mood] }} transition={bodyTransition(mood)}>
+        <motion.g style={{ originX: "70%", originY: "100%" }} initial={false} animate={{ rotate: still ? 0 : EAR[mood] }} transition={isSequence(mood) && mood !== "worried" ? { duration: 0.74, ease: EASE.standard } : { ...SPRING.playful, damping: 12 }}>
+          <path d={SAI.ear} fill={SAI_COLOR.ear} />
+          <path d={SAI.earInner} fill={SAI_COLOR.earInner} />
         </motion.g>
-        <path d="M54 27 Q55 19 60 15 Q64 22 63 33Z" fill="#22b8d3" />
-        <path d="M26 40 C26 27 36 20 47 21 C57 22 62 29 66 36 C74 38 79 44 78 52 C77 60 70 64 60 63 C54 66 46 67 39 63 C30 59 26 50 26 40Z" fill={skin} />
-        <g transform="rotate(16 71 40)">
+        <path d={SAI.crest} fill={horn === "candle" ? SAI_COLOR.crest : SAI_COLOR.earInner} />
+        {horn !== "candle" && <path d={horn === "plain" ? SAI.plainHorn : SAI.brokenHorn} fill="#e6dcc8" />}
+        <path d={SAI.head} fill={skin} />
+        {horn === "candle" && <g transform="rotate(16 71 40)">
           <motion.g initial={false} animate={{ opacity: HORN[mood] }} transition={{ duration: 0.3 }}>
             <path d="M71 8V40" stroke="#22d3ee" strokeWidth={2.6} strokeLinecap="round" />
             <rect x={65.5} y={16} width={11} height={25} rx={3.5} fill={`url(#${id}horn)`} />
           </motion.g>
-        </g>
+        </g>}
         <Face mood={mood} blink={blink} gaze={gaze} />
+        </motion.g>
       </motion.g>
     </svg>
   );
 }
 
-/** label verilirse dokunulabilir düğme olur; verilmezse süstür ve ekran okuyucudan gizlenir. */
-export function Mascot({ mood: base = "idle", size = 72, label, className = "" }: {
-  mood?: MascotMood; size?: number; label?: string; className?: string;
+function TalkingSai({ label, className, onTap, children }: { label: string; className: string; onTap: () => void; children: ReactNode }) {
+  const { speak, node } = useSaiBubble();
+  return (
+    <>
+      <button type="button" aria-label={label} data-feedback="select" onClick={(e) => { onTap(); speak(e.currentTarget); }} className={`inline-block rounded-2xl ${className}`}>
+        {children}
+      </button>
+      {node}
+    </>
+  );
+}
+
+/** label verilirse dokunulabilir düğme olur ve konuşur; verilmezse süstür ve ekran okuyucudan gizlenir. */
+export function Mascot({ mood: base = "idle", size = 72, label, className = "", horn = "candle" }: {
+  mood?: MascotMood; size?: number; label?: string; className?: string; horn?: SaiHorn;
 }) {
   const enabled = useFeedbackPreferences((s) => s.mascotEnabled);
-  const still = useReducedMotionConfig() ?? false;
+  const still = useCalmMotion();
   const { mood, react } = useMascotMood(base);
   const gaze = useGaze(enabled && !still);
+  const alive = size >= ALIVE_FROM && !still;
   if (!enabled) return null;
 
   const figure = (
-    <span ref={gaze.ref} className="block" style={{ width: size * 1.06, height: (size * 1.06 * VIEW.h) / VIEW.w }} data-mascot-mood={mood}>
-      <Figure mood={mood} still={still} gaze={gaze} />
+    <span ref={gaze.ref} className={`block ${alive ? "sai-alive" : ""}`} style={{ width: size * 1.06, height: (size * 1.06 * VIEW.h) / VIEW.w }} data-mascot-mood={mood}>
+      <Figure mood={mood} still={still} gaze={gaze} alive={alive} horn={horn} />
     </span>
   );
   if (!label) return <span className={`inline-block ${className}`} aria-hidden>{figure}</span>;
-  return (
-    <button type="button" aria-label={label} data-feedback="select" onClick={() => react("happy")} className={`inline-block rounded-2xl ${className}`}>
-      {figure}
-    </button>
-  );
+  return <TalkingSai label={label} className={className} onTap={() => react("happy")}>{figure}</TalkingSai>;
 }

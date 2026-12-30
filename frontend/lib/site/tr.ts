@@ -62,7 +62,7 @@ export const tr = {
   landing: {
     pill: "6 model, 4 piyasa",
     lines: ["Grafiğe tek başına bakma.", "Altı model, tek cevap.", "Anlaşamazlarsa onu da söyler.", "Neden öyle düşündüğünü açıklar."],
-    sample: "Mumlar örnek. Dokun, fiyatı it.",
+    sample: "Mumlar örnek. Dokun, fiyat düşsün, Sai kaldırsın.",
     chips: { trend: "Eğilim", last: "Son mum", mood: "Piyasa", up: "yukarı", down: "aşağı", flat: "yatay", calm: "sakin", rough: "dalgalı" },
     pause: "Hareketi durdur",
     play: "Hareketi başlat",
@@ -78,7 +78,7 @@ export const tr = {
       { to: 150, suffix: "+", label: "gösterge birlikte tartılır" },
     ],
     nameTitle: ["Adımızda", "bir gergedan var."],
-    nameLead: "“Sai”, Japoncada gergedan demek. Finansta “gri gergedan”, üstüne geldiği görülen ama kimsenin konuşmadığı büyük risk demek. Bizimki o riski görünce susmaz, sana söyler.",
+    nameLead: "“Sai”, Japoncada gergedan demek. Finansta “gri gergedan”, üstüne geldiği görülen ama kimsenin konuşmadığı büyük risk demek. Bizimki eskiden düşen mumları boynuzuyla iterdi. Piyasanın itilmeyeceğini öğrendi, şimdi geleni sana söylüyor.",
     nameTraits: [
       { title: "Boynuzu bir mum", text: "Forex'in dili mum grafiği. Sai onu burnunun ucunda taşır." },
       { title: "Tek bakışa güvenmez", text: "Gergedanın gözü iyi görmez. Sai de bu yüzden karar vermeden altı modele sorar." },

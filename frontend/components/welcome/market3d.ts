@@ -53,6 +53,8 @@ export class SampleMarket {
   live: Candle;
   /** Canlı mumun yaşı, 0 ile 1 arası. Sahne bu kadar sola kayar. */
   age = 0;
+  /** Sai mumu iterken true: fiyat kendi başına oynamaz, mum kapanmaz */
+  held = false;
   private push = 0;
 
   constructor(private count: number, private rand: Rand, private secondsPerCandle: number, phase = 0) {
@@ -61,13 +63,22 @@ export class SampleMarket {
     this.live = { o: c, h: c, l: c, c };
   }
 
-  /** Ziyaretçi dokunduğunda fiyatı iter: +1 yukarı, -1 aşağı. */
+  /** Ziyaretçi dokunduğunda fiyatı iter: artı yukarı, eksi aşağı. */
   nudge(direction: number) {
     this.push = direction * 5;
   }
 
+  /** Canlı mumu hedefe doğru taşır (Sai'nin boynuzu). */
+  carry(target: number, amount: number) {
+    const { live } = this;
+    this.push = 0;
+    live.c += (target - live.c) * amount;
+    live.h = Math.max(live.h, live.c);
+  }
+
   /** Mum kapandıysa true döner. */
   step(dt: number): boolean {
+    if (this.held) return false;
     const { live } = this;
     live.c += ((this.rand() - 0.5) * 9 + this.push) * dt;
     this.push *= Math.exp(-dt * 2.2);

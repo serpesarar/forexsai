@@ -12,7 +12,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import AuthGuard from "@/components/AuthGuard";
 import { useFavoriteSymbols } from "@/components/aether/SymbolPickerPopover";
 import type { CanonicalSymbol } from "@/components/aether/types";
-import { Mascot } from "@/components/feedback/Mascot";
+import { SaiLoader } from "@/components/feedback/SaiLoader";
 import { Greeting } from "@/components/home/Greeting";
 import { MarketRibbon } from "@/components/home/MarketRibbon";
 import { MarketsView } from "@/components/home/MarketsView";
@@ -27,7 +27,7 @@ function ChartLoading() {
   const { L } = useNeuralLocale();
   return (
     <div role="status" className="flex h-full w-full flex-col items-center justify-center gap-3 bg-panel text-[15px] text-ink-2">
-      <Mascot size={64} />
+      <SaiLoader size={64} />
       {L("Grafik hazırlanıyor", "Getting the chart ready")}
     </div>
   );

@@ -45,3 +45,9 @@
 .fx-range::-moz-range-track { height: 4px; border-radius: 2px; background: rgb(var(--fx-overlay)); }
 .fx-range::-webkit-slider-thumb { appearance: none; width: 22px; height: 22px; margin-top: -9px; border-radius: 50%; background: rgb(var(--fx-ink)); }
 .fx-range::-moz-range-thumb { width: 22px; height: 22px; border: 0; border-radius: 50%; background: rgb(var(--fx-ink)); }
+
+/* Sai canlıdır: nefes alır, kuyruğunu sallar */
+.sai-alive { transform-origin: 50% 100%; animation: sai-breathe 3.6s ease-in-out infinite; }
+.sai-tail { transform-box: fill-box; transform-origin: 100% 0; animation: sai-wag 5.2s ease-in-out infinite; }
+@keyframes sai-breathe { 50% { transform: scale(0.99, 1.022); } }
+@keyframes sai-wag { 0%, 62%, 100% { transform: rotate(0); } 70%, 86% { transform: rotate(16deg); } 78%, 94% { transform: rotate(-12deg); } }

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuthStore, useIsAuthenticated } from "../lib/auth/store";
 import { isNativePlatform } from "../lib/mobile/nativeBridge";
-import { Mascot } from "./feedback/Mascot";
+import { SaiLoader } from "./feedback/SaiLoader";
 import { useI18nStore } from "../lib/i18n/store";
 
 // Demo mode: only on localhost + env flag
@@ -83,7 +83,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
   if (isChecking) {
     return (
       <div role="status" className="flex min-h-screen flex-col items-center justify-center gap-3 bg-canvas text-[15px] text-ink-2">
-        <Mascot size={72} />
+        <SaiLoader size={72} />
         {tr ? "Bir saniye, açılıyor" : "One moment, opening"}
       </div>
     );

@@ -80,7 +80,7 @@ export const WEB_VIBRATION: Record<HapticName, number[]> = {
 
 /* ── Olaylar ─────────────────────────────────────────────────────────────── */
 
-export type MascotMood = "idle" | "curious" | "happy" | "worried" | "sleepy";
+export type MascotMood = "idle" | "curious" | "happy" | "worried" | "sleepy" | "push";
 
 export interface FeedbackSpec {
   /** 0 sıradan dokunuş, 3 kritik. Yakın aralıkta gelen düşük öncelikli olay susar. */

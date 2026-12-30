@@ -7,12 +7,15 @@
 
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import { Check, X } from "lucide-react";
 import { Mascot } from "@/components/feedback/Mascot";
 import { useDocumentTitle } from "@/components/site/SitePage";
 import { ToolSketch } from "@/components/site/ToolSketch";
+import { useI18n } from "@/lib/i18n";
 import { useSiteCopy } from "@/lib/site";
+import { useCalmMotion } from "@/lib/useCalmMotion";
+import { SAI_STORY } from "@/lib/site/saiStory";
 import { CountUp, ScrollProgressBar, TiltCard, WordReveal } from "./fx";
 import css from "./landing.module.css";
 import { GlowLink, LandingHero, PriceTape } from "./LandingHero";
@@ -50,9 +53,10 @@ function Rise({ children, delay = 0, className = "" }: { children: ReactNode; de
 
 export function Landing() {
   const { auth, home, landing, pricing } = useSiteCopy();
-  const reduced = useReducedMotion();
+  const { locale } = useI18n();
+  const reduced = useCalmMotion();
   const [choice, setChoice] = useState<boolean | null>(null);
-  const still = choice ?? !!reduced;
+  const still = choice ?? reduced;
   useDocumentTitle(home.title);
 
   return (
@@ -98,6 +102,7 @@ export function Landing() {
                 </div>
               ))}
             </dl>
+            <Link href="/sai" className="mt-6 inline-flex min-h-11 items-center text-[17px] font-semibold text-brand underline-offset-4 hover:underline">{SAI_STORY[locale === "tr" ? "tr" : "en"].more}</Link>
           </Rise>
         </div>
       </section>
@@ -177,6 +182,7 @@ export function Landing() {
       </section>
 
       <section className={`${WRAP} flex flex-col items-center pb-28 pt-4 text-center md:pb-40`}>
+        <Mascot size={132} mood="happy" label={auth.mascot} className="mb-8" />
         <Title lines={landing.closingTitle} center />
         <div className="mt-10"><GlowLink href="/signup">{home.primary}</GlowLink></div>
         <p className="mt-5 text-[16px] text-ink-2">{home.note}</p>

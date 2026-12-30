@@ -41,6 +41,7 @@ import { useMobileStore } from "@/lib/mobile/mobileStore";
 import { AetherCanvas, type AetherCanvasHandle } from "./AetherCanvas";
 import { Logo } from "@/components/layout/Logo";
 import { Mascot } from "@/components/feedback/Mascot";
+import { SaiLoader } from "@/components/feedback/SaiLoader";
 import { Change } from "@/components/ui/Change";
 import { marketName, timeframeLabel } from "@/lib/market/names";
 import { CHART_TYPES, LayersPanel, Popover, type PresetKey } from "./StudioControls";
@@ -179,7 +180,7 @@ function ChartDataVeil({ loading, tr, onRetry }: { loading: boolean; tr: boolean
     <div className={styles.dataVeil} role="status" data-testid="chart-data-veil">
       {loading ? (
         <>
-          <Mascot size={64} />
+          <SaiLoader size={64} />
           <span>{tr ? "Fiyatlar geliyor" : "Getting prices"}</span>
         </>
       ) : (
