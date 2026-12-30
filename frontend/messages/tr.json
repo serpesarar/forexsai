@@ -132,7 +132,7 @@
     "story": {
       "title": "Hikayemiz",
       "p1": "Her şey 2014 yılında, İstanbul'da bir finans ofisinde başladı. Kurucumuz, profesyonel trader olarak geçirdiği yıllar boyunca bir gerçeği fark etti: Bireysel yatırımcılar, kurumsal oyunculara karşı ciddi bir dezavantajla mücadele ediyordu. Hedge fonları ve yatırım bankaları milyonlarca dolarlık algoritmik sistemler kullanırken, bireysel yatırımcılar hâlâ geleneksel göstergelerle savaşıyordu.",
-      "p2": "Bu adaletsizliği ortadan kaldırmak için yola çıktık. 2000 yılından bugüne kadar olan 49 milyon satır NASDAQ-100 ve XAU/USD verisini topladık. 9 ay boyunca süren yoğun bir eğitim sürecinin ardından, ForexsAi doğdu — kurumsal düzeyde analiz gücünü herkesin erişimine açan bir yapay zeka platformu."
+      "p2": "Bu adaletsizliği ortadan kaldırmak için yola çıktık. 2000 yılından bugüne kadar olan 49 milyon satır NASDAQ-100 ve XAU/USD verisini topladık. 9 ay boyunca süren yoğun bir eğitim sürecinin ardından, ForexSAI doğdu — kurumsal düzeyde analiz gücünü herkesin erişimine açan bir yapay zeka platformu."
     },
     "mission": {
       "title": "Misyonumuz",
@@ -163,7 +163,7 @@
     },
     "technology": {
       "title": "Teknolojimiz",
-      "description": "ForexsAi, son teknoloji makine öğrenmesi algoritmaları üzerine inşa edilmiştir.",
+      "description": "ForexSAI, son teknoloji makine öğrenmesi algoritmaları üzerine inşa edilmiştir.",
       "items": {
         "data": {
           "title": "49M+ Veri Satırı",
@@ -258,7 +258,7 @@
       },
       "realtime": {
         "title": "Gerçek Zamanlı Analiz",
-        "description": "Piyasa her an değişir. ForexsAi, 30 saniyede bir güncellenen analizlerle size anlık bilgi sunar. Fırsatları kaçırmayın, riskleri erkenden görün.",
+        "description": "Piyasa her an değişir. ForexSAI, 30 saniyede bir güncellenen analizlerle size anlık bilgi sunar. Fırsatları kaçırmayın, riskleri erkenden görün.",
         "bullets": [
           "30 Saniye Güncelleme: Analizler sürekli yenilenir.",
           "Canlı Fiyat Entegrasyonu: Gerçek zamanlı piyasa verileri.",
@@ -282,7 +282,7 @@
     "privacy": {
       "title": "Gizlilik Politikası",
       "lastUpdate": "Son Güncelleme: 31 Ocak 2025",
-      "intro": "ForexsAi olarak gizliliğinize büyük önem veriyoruz. Bu Gizlilik Politikası, kişisel verilerinizin nasıl toplandığını, kullanıldığını, korunduğunu ve haklarınızın neler olduğunu açıklamaktadır. Platformumuzu kullanarak bu politikayı kabul etmiş sayılırsınız.",
+      "intro": "ForexSAI olarak gizliliğinize büyük önem veriyoruz. Bu Gizlilik Politikası, kişisel verilerinizin nasıl toplandığını, kullanıldığını, korunduğunu ve haklarınızın neler olduğunu açıklamaktadır. Platformumuzu kullanarak bu politikayı kabul etmiş sayılırsınız.",
       "sections": {
         "data": {
           "title": "1. Toplanan Veriler",
@@ -402,7 +402,7 @@
           "title": "1. Hizmet Tanımı ve Kabul",
           "description": {
             "title": "1.1 Hizmetlerimiz",
-            "text": "ForexsAi, yapay zeka destekli finansal piyasa analiz platformudur. NASDAQ-100 ve XAU/USD (Altın) enstrümanları için teknik analiz, ML tabanlı tahminler, formasyon tespiti ve sentiment analizi hizmetleri sunmaktadır."
+            "text": "ForexSAI, yapay zeka destekli finansal piyasa analiz platformudur. NASDAQ-100 ve XAU/USD (Altın) enstrümanları için teknik analiz, ML tabanlı tahminler, formasyon tespiti ve sentiment analizi hizmetleri sunmaktadır."
           },
           "acceptance": {
             "title": "1.2 Kabul",
@@ -417,7 +417,7 @@
           "title": "2. Sorumluluk Reddi",
           "notAdvice": {
             "title": "2.1 Yatırım Tavsiyesi Değildir",
-            "text": "ForexsAi tarafından sunulan tüm analizler, tahminler, sinyaller ve veriler YALNIZCA bilgilendirme ve eğitim amaçlıdır. Bu içerikler herhangi bir şekilde yatırım tavsiyesi, finansal danışmanlık veya alım-satım önerisi olarak yorumlanamaz."
+            "text": "ForexSAI tarafından sunulan tüm analizler, tahminler, sinyaller ve veriler YALNIZCA bilgilendirme ve eğitim amaçlıdır. Bu içerikler herhangi bir şekilde yatırım tavsiyesi, finansal danışmanlık veya alım-satım önerisi olarak yorumlanamaz."
           },
           "noGuarantee": {
             "title": "2.2 Garanti Yokluğu",
@@ -425,7 +425,7 @@
           },
           "liability": {
             "title": "2.3 Kayıp Sorumluluğu",
-            "text": "Platformumuzun kullanımından kaynaklanan doğrudan, dolaylı, arızi, özel veya sonuç olarak ortaya çıkan herhangi bir kayıp veya zarardan ForexsAi sorumlu tutulamaz. Tüm yatırım kararları ve bunların sonuçları tamamen kullanıcının sorumluluğundadır."
+            "text": "Platformumuzun kullanımından kaynaklanan doğrudan, dolaylı, arızi, özel veya sonuç olarak ortaya çıkan herhangi bir kayıp veya zarardan ForexSAI sorumlu tutulamaz. Tüm yatırım kararları ve bunların sonuçları tamamen kullanıcının sorumluluğundadır."
           }
         },
         "prohibited": {
@@ -481,7 +481,7 @@
           "title": "6. Fikri Mülkiyet",
           "content": {
             "title": "6.1 Platform İçeriği",
-            "text": "ForexsAi platformu, logosu, tasarımları, yazılımı, algoritmaları ve tüm içerikleri fikri mülkiyet hakları kapsamında korunmaktadır."
+            "text": "ForexSAI platformu, logosu, tasarımları, yazılımı, algoritmaları ve tüm içerikleri fikri mülkiyet hakları kapsamında korunmaktadır."
           },
           "license": {
             "title": "6.2 Kullanım Lisansı",
@@ -489,7 +489,7 @@
           },
           "feedback": {
             "title": "6.3 Geri Bildirim",
-            "text": "Platforma ilişkin sağladığınız geri bildirimler, öneriler veya fikirler üzerinde herhangi bir hak talep edemezsiniz ve bunlar ForexsAi'ye devredilmiş sayılır."
+            "text": "Platforma ilişkin sağladığınız geri bildirimler, öneriler veya fikirler üzerinde herhangi bir hak talep edemezsiniz ve bunlar ForexSAI'ye devredilmiş sayılır."
           }
         },
         "disputes": {
@@ -525,7 +525,7 @@
       },
       "acceptance": {
         "title": "Kabul Beyanı",
-        "text": "ForexsAi platformuna kayıt olarak veya hizmetlerimizi kullanarak yukarıdaki tüm koşulları okuduğunuzu, anladığınızı ve kabul ettiğinizi beyan edersiniz. Bu koşulları kabul etmiyorsanız, lütfen platformumuzu kullanmayınız."
+        "text": "ForexSAI platformuna kayıt olarak veya hizmetlerimizi kullanarak yukarıdaki tüm koşulları okuduğunuzu, anladığınızı ve kabul ettiğinizi beyan edersiniz. Bu koşulları kabul etmiyorsanız, lütfen platformumuzu kullanmayınız."
       }
     },
     "risk": {
@@ -533,7 +533,7 @@
       "subtitle": "Lütfen işlem yapmadan önce dikkatlice okuyunuz",
       "critical": {
         "title": "⚠️ KRİTİK UYARI",
-        "text": "Finansal piyasalarda işlem yapmak yüksek risk içerir ve yatırılan sermayenin tamamının kaybedilmesine neden olabilir. ForexsAi tarafından sunulan içerikler YATIRIM TAVSİYESİ DEĞİLDİR. Tüm işlemler tamamen kendi sorumluluğunuzdadır."
+        "text": "Finansal piyasalarda işlem yapmak yüksek risk içerir ve yatırılan sermayenin tamamının kaybedilmesine neden olabilir. ForexSAI tarafından sunulan içerikler YATIRIM TAVSİYESİ DEĞİLDİR. Tüm işlemler tamamen kendi sorumluluğunuzdadır."
       },
       "sections": {
         "general": {
@@ -555,7 +555,7 @@
           "title": "2. Yapay Zeka ve Model Riskleri",
           "errors": {
             "title": "2.1 Model Hataları",
-            "text": "ForexsAi tarafından kullanılan makine öğrenmesi modelleri, geçmiş veriler üzerinde eğitilmiştir. Bu modeller hatalı tahminler üretebilir ve piyasa koşulları değiştiğinde performansları düşebilir."
+            "text": "ForexSAI tarafından kullanılan makine öğrenmesi modelleri, geçmiş veriler üzerinde eğitilmiştir. Bu modeller hatalı tahminler üretebilir ve piyasa koşulları değiştiğinde performansları düşebilir."
           },
           "past": {
             "title": "2.2 Geçmiş Performans Garantisi Değildir",
@@ -570,11 +570,11 @@
           "title": "3. Yatırım Tavsiyesi Değildir",
           "info": {
             "title": "3.1 Bilgilendirme Amaçlı",
-            "text": "ForexsAi platformu tarafından sunulan TÜM analizler, tahminler, sinyaller, grafikler ve AI yorumları YALNIZCA bilgilendirme ve eğitim amaçlıdır."
+            "text": "ForexSAI platformu tarafından sunulan TÜM analizler, tahminler, sinyaller, grafikler ve AI yorumları YALNIZCA bilgilendirme ve eğitim amaçlıdır."
           },
           "notLicensed": {
             "title": "3.2 Lisanslı Danışmanlık Değildir",
-            "text": "ForexsAi, SPK (Sermaye Piyasası Kurulu) veya benzeri düzenleyici kurumlar tarafından lisanslı bir yatırım danışmanlığı şirketi DEĞİLDİR."
+            "text": "ForexSAI, SPK (Sermaye Piyasası Kurulu) veya benzeri düzenleyici kurumlar tarafından lisanslı bir yatırım danışmanlığı şirketi DEĞİLDİR."
           },
           "responsibility": {
             "title": "3.3 Kişisel Sorumluluk",
@@ -618,7 +618,7 @@
       },
       "acknowledgment": {
         "title": "Kabul Beyanı",
-        "intro": "ForexsAi platformunu kullanarak aşağıdaki hususları OKUDUĞUNUZU, ANLADIĞINIZI VE KABUL ETTİĞİNİZİ beyan etmiş olursunuz:",
+        "intro": "ForexSAI platformunu kullanarak aşağıdaki hususları OKUDUĞUNUZU, ANLADIĞINIZI VE KABUL ETTİĞİNİZİ beyan etmiş olursunuz:",
         "items": [
           "Finansal piyasalarda işlem yapmanın yüksek risk içerdiğini ve sermayemizin tamamını kaybedebileceğimi biliyorum.",
           "Platform tarafından sunulan içeriklerin yatırım tavsiyesi olmadığını anlıyorum.",
@@ -680,9 +680,9 @@
     "subtitle": "AI destekli finansal analiz platformunun geleceğini birlikte inşa edelim",
     "mission": {
       "title": "Misyonumuz",
-      "text": "ForexsAi olarak, yapay zeka ve makine öğrenmesi teknolojilerini kullanarak bireysel yatırımcılara kurumsal düzeyde analiz araçları sunmayı hedefliyoruz. Ekibimize katılarak fintech sektörünün geleceğini şekillendirmeye katkıda bulunun."
+      "text": "ForexSAI olarak, yapay zeka ve makine öğrenmesi teknolojilerini kullanarak bireysel yatırımcılara kurumsal düzeyde analiz araçları sunmayı hedefliyoruz. Ekibimize katılarak fintech sektörünün geleceğini şekillendirmeye katkıda bulunun."
     },
-    "whyUs": "Neden ForexsAi?",
+    "whyUs": "Neden ForexSAI?",
     "benefits": {
       "remote": {
         "title": "Uzaktan Çalışma",
@@ -724,7 +724,7 @@
     }
   },
   "demo": {
-    "title": "ForexsAi Platform Turu",
+    "title": "ForexSAI Platform Turu",
     "subtitle": "Gerçek dashboard üzerinde interaktif bir gezinti.",
     "start": "Turu Başlat",
     "tour": {

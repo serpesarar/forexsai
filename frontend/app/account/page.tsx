@@ -46,7 +46,7 @@ function Profile() {
   return (
     <Panel className="p-6 md:p-8">
       <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
-        <Mascot size={104} label={L("Fitil'e dokun", "Tap Fitil")} />
+        <Mascot size={104} label={L("Sai'ye dokun", "Tap Sai")} />
         <div className="min-w-0 flex-1">
           <h2 className="break-words font-display !text-[28px] !font-bold !leading-tight">{firstName ? L(`Selam ${firstName}`, `Hi ${firstName}`) : L("Selam", "Hi there")}</h2>
           <p className="mt-1 break-all text-[16px] text-ink-2">{user.email}{!user.email_verified && <span className="text-warn"> · {L("henüz doğrulanmadı", "not verified yet")}</span>}</p>
@@ -96,7 +96,7 @@ function AccountContent() {
   const links: { href: string; icon: LucideIcon; title: string; hint: string }[] = [
     { href: "/account/notifications", icon: Bell, title: L("Bildirimler ve telefon", "Notifications and phone"), hint: L("Ne zaman haber verelim, ne zaman susalım", "When to tell you, when to stay quiet") },
     { href: "/account/appearance", icon: Palette, title: L("Dil", "Language"), hint: L("Türkçe ya da İngilizce", "Turkish or English") },
-    { href: "/account/feedback", icon: AudioLines, title: L("Ses, titreşim ve hareket", "Sound, haptics and motion"), hint: L("Fitil'i ve hareketleri aç, kapat", "Turn Fitil and motion on or off") },
+    { href: "/account/feedback", icon: AudioLines, title: L("Ses, titreşim ve hareket", "Sound, haptics and motion"), hint: L("Sai'yi ve hareketleri aç, kapat", "Turn Sai and motion on or off") },
     { href: "/account/settings", icon: ShieldCheck, title: L("Güvenlik", "Security"), hint: L("Şifren ve hesabını silme", "Your password and deleting your account") },
   ];
   return (

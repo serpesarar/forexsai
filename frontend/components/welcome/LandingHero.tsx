@@ -52,9 +52,9 @@ export function LandingHero({ still, onToggle }: { still: boolean; onToggle: () 
 
       <div className="relative z-10 flex flex-col items-center px-5 pt-[17svh] text-center">
         <p className="mb-5 text-[16px] font-medium text-brand">{landing.pill}</p>
-        <h1 className="!m-0 whitespace-nowrap !leading-none" aria-label="ForexsAI">
-          <LetterCascade text="FOREXS" delay={0.2} className={`${LETTER} font-bold`} letterClassName="bg-gradient-to-b from-white via-gray-200 to-[#8d9ab5] bg-clip-text text-transparent" />
-          <LetterCascade text="AI" delay={0.6} className={`${LETTER} ml-[0.12em] font-light`} letterClassName="bg-gradient-to-b from-[#a5f3fc] to-[#06b6d4] bg-clip-text text-transparent" />
+        <h1 className="!m-0 whitespace-nowrap !leading-none" aria-label="ForexSAI">
+          <LetterCascade text="FOREX" delay={0.2} className={`${LETTER} font-bold`} letterClassName="bg-gradient-to-b from-white via-gray-200 to-[#8d9ab5] bg-clip-text text-transparent" />
+          <LetterCascade text="SAI" delay={0.6} className={`${LETTER} ml-[0.12em] font-light`} letterClassName="bg-gradient-to-b from-[#a5f3fc] to-[#06b6d4] bg-clip-text text-transparent" />
         </h1>
         <p className="sr-only">{home.title}. {home.lead}</p>
         <div className="mt-5 h-9 text-[20px] text-ink md:text-[24px]" aria-hidden>

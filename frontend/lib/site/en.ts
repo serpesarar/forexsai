@@ -11,7 +11,7 @@ export const en: SiteCopy = {
     signup: "Start for free",
     openMenu: "Open menu",
     closeMenu: "Close menu",
-    home: "ForexsAI home",
+    home: "ForexSAI home",
     language: "Language",
     skip: "Skip to content",
     menu: "Pages",
@@ -28,7 +28,7 @@ export const en: SiteCopy = {
     risk: "Risk disclosure",
     feedback: "Report a problem",
     disclaimer:
-      "ForexsAI is not an investment firm. Analysis and signals are for information only and are not investment advice. You can lose all the money you put into leveraged trading.",
+      "ForexSAI is not an investment firm. Analysis and signals are for information only and are not investment advice. You can lose all the money you put into leveraged trading.",
     rights: "All rights reserved.",
   },
   home: {
@@ -78,6 +78,13 @@ export const en: SiteCopy = {
       { to: 19, suffix: "", label: "markets with a live chart" },
       { to: 6, suffix: "", label: "timeframes" },
       { to: 150, suffix: "+", label: "indicators weighed together" },
+    ],
+    nameTitle: ["There's a rhino", "in our name."],
+    nameLead: "“Sai” is Japanese for rhinoceros. In finance, a “gray rhino” is the big risk everyone can see coming and nobody talks about. When ours sees one, it tells you.",
+    nameTraits: [
+      { title: "Its horn is a candle", text: "Candlesticks are the language of forex. Sai wears one on its nose." },
+      { title: "It never trusts one look", text: "Rhinos have poor eyesight. So Sai asks six models before it says anything." },
+      { title: "It has thick skin", text: "No cheering when the market jumps, no panic when it drops. It says what it sees." },
     ],
     toolsTitle: ["Four more tools", "on your desk."],
     signalTitle: ["Signals that", "explain themselves."],
@@ -177,7 +184,7 @@ export const en: SiteCopy = {
     faqTitle: "Common questions",
     faq: [
       { q: "When does the free period end?", a: "No date is set. If a paid plan opens it will be announced in advance, and you will not be charged without your approval." },
-      { q: "Do I need to connect my broker account?", a: "No. ForexsAI only provides analysis. It does not connect to your account or send orders." },
+      { q: "Do I need to connect my broker account?", a: "No. ForexSAI only provides analysis. It does not connect to your account or send orders." },
       { q: "Will the signals make money?", a: "There is no guarantee. Signals are statistical estimates and can be wrong. The performance screen shows winning and losing signals together." },
     ],
   },
@@ -233,7 +240,7 @@ export const en: SiteCopy = {
     showPassword: "Show password",
     hidePassword: "Hide password",
     optional: "optional",
-    mascot: "Fitil, say hello",
+    mascot: "Sai, say hello",
     asideTitle: "They are waiting for you",
     asideText: "All six are looking at the Nasdaq 100, DAX, gold and oil.",
     login: {

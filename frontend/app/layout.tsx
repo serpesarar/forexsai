@@ -19,7 +19,7 @@ const body = Figtree({ subsets: ["latin", "latin-ext"], variable: "--font-body",
 const display = Gabarito({ subsets: ["latin", "latin-ext"], variable: "--font-display", display: "swap" });
 
 export const metadata: Metadata = {
-  title: "ForexsAI | Six models, one calm answer",
+  title: "ForexSAI | Six models, one calm answer",
   description: "Six models read the Nasdaq 100, DAX, gold and oil with you and explain what they see in plain words.",
   manifest: "/site.webmanifest",
   metadataBase: new URL("https://www.forexsai.com"),
@@ -33,16 +33,16 @@ export const metadata: Metadata = {
     shortcut: "/favicon.ico",
   },
   openGraph: {
-    title: "ForexsAI | Six models, one calm answer",
+    title: "ForexSAI | Six models, one calm answer",
     description: "Six models read the Nasdaq 100, DAX, gold and oil with you and explain what they see in plain words.",
     url: "https://www.forexsai.com",
-    siteName: "ForexsAI",
+    siteName: "ForexSAI",
     images: [
       {
         url: "/android-chrome-512x512.png",
         width: 512,
         height: 512,
-        alt: "ForexsAI Logo",
+        alt: "ForexSAI Logo",
       },
     ],
     locale: "en_US",
@@ -50,7 +50,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary",
-    title: "ForexsAI | Six models, one calm answer",
+    title: "ForexSAI | Six models, one calm answer",
     description: "Six models read the Nasdaq 100, DAX, gold and oil with you and explain what they see in plain words.",
     images: ["/android-chrome-512x512.png"],
   },

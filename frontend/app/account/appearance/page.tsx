@@ -28,7 +28,7 @@ export default function AppearancePage() {
           );
         })}
       </div>
-      <Panel title={L("Hareket gözünü mü yoruyor?", "Is the motion too much?")} note={L("Animasyonları azaltabilir, sesleri ve Fitil'i kapatabilirsin. Grafiğin açık renkli hâli grafik stüdyosunda.", "You can reduce animations and turn off sounds or Fitil. The light chart lives in the chart studio.")} className="mt-5">
+      <Panel title={L("Hareket gözünü mü yoruyor?", "Is the motion too much?")} note={L("Animasyonları azaltabilir, sesleri ve Sai'yi kapatabilirsin. Grafiğin açık renkli hâli grafik stüdyosunda.", "You can reduce animations and turn off sounds or Sai. The light chart lives in the chart studio.")} className="mt-5">
         <div className="p-6 pt-4"><Link href="/account/feedback" className={SECONDARY}>{L("Ses ve hareket ayarları", "Sound and motion settings")}</Link></div>
       </Panel>
     </PageShell>

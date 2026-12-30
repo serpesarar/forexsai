@@ -25,7 +25,7 @@ function Samples() {
   const { L } = useNeuralLocale();
   return (
     <Panel className="flex flex-col items-center gap-5 p-6 sm:flex-row">
-      <Mascot size={96} label={L("Fitil'e dokun", "Tap Fitil")} />
+      <Mascot size={96} label={L("Sai'ye dokun", "Tap Sai")} />
       <div className="flex-1">
         <p className="mb-3 text-center text-[16px] text-ink-2 sm:text-left">{L("Her olayın nasıl duyulup hissedildiğini dene.", "Try how each event sounds and feels.")}</p>
         <div className="flex flex-wrap justify-center gap-2 sm:justify-start">
@@ -78,7 +78,7 @@ export function FeedbackSettings() {
         <Row title={L("Hareketi azalt", "Reduce motion")} hint={L("Kapalıyken cihazının hareket ayarı geçerlidir.", "When off, your device's motion setting applies.")}>
           <Switch checked={motion === "reduced"} label={L("Hareketi azalt", "Reduce motion")} onChange={(on) => update({ motion: on ? "reduced" : "system" })} />
         </Row>
-        <Row title={L("Maskot", "Mascot")} hint={L("Fitil, boş ekranlarda ve asistanda görünür.", "Fitil appears on empty screens and in the assistant.")}>
+        <Row title={L("Maskot", "Mascot")} hint={L("Sai, boş ekranlarda ve asistanda görünür.", "Sai appears on empty screens and in the assistant.")}>
           <Switch checked={mascotEnabled} label={L("Maskot", "Mascot")} onChange={(on) => update({ mascotEnabled: on })} />
         </Row>
       </Panel>

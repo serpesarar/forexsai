@@ -113,7 +113,7 @@ export function MobileSettingsPanel() {
           onNotificationReceived: (notif) => {
             showInAppBanner({
               id: notif.id || String(Date.now()),
-              title: notif.title || "ForexsAI",
+              title: notif.title || "ForexSAI",
               body: notif.body || "",
               symbol: notif.data?.symbol,
               timeframe: notif.data?.timeframe,

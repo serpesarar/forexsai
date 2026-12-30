@@ -21,9 +21,9 @@ export const MOBILE_I18N = {
       shieldSubtitle: "Devam etmek için kilidi aç",
       unlockWith: "ile aç",
       unlockGeneric: "Kilidi aç",
-      promptTitle: "ForexsAI",
+      promptTitle: "ForexSAI",
       promptSubtitle: "Hesabını aç",
-      promptReason: "ForexsAI kilidini aç",
+      promptReason: "ForexSAI kilidini aç",
       failed: "Tanıyamadık. Tekrar dener misin?",
     },
     pushBanner: {

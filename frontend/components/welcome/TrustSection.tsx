@@ -95,7 +95,7 @@ export function TrustSection() {
               <h4 className="font-semibold text-red-200 mb-2">Risk Disclosure</h4>
               <p className="text-ink-3 leading-relaxed">
                 All trading involves risk. Past performance is not indicative of future results.
-                ForexsAi provides analytical tools only and does not constitute financial, investment, or trading advice.
+                ForexSAI provides analytical tools only and does not constitute financial, investment, or trading advice.
                 You are solely responsible for your investment decisions.
               </p>
             </div>

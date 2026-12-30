@@ -9,7 +9,7 @@ export const tr = {
     signup: "Ücretsiz başla",
     openMenu: "Menüyü aç",
     closeMenu: "Menüyü kapat",
-    home: "ForexsAI ana sayfa",
+    home: "ForexSAI ana sayfa",
     language: "Dil",
     skip: "İçeriğe geç",
     menu: "Sayfalar",
@@ -26,7 +26,7 @@ export const tr = {
     risk: "Risk bildirimi",
     feedback: "Sorun bildir",
     disclaimer:
-      "ForexsAI bir yatırım kuruluşu değildir. Sunulan analiz ve sinyaller yalnızca bilgilendirme amaçlıdır, yatırım tavsiyesi değildir. Kaldıraçlı işlemlerde yatırdığın paranın tamamını kaybedebilirsin.",
+      "ForexSAI bir yatırım kuruluşu değildir. Sunulan analiz ve sinyaller yalnızca bilgilendirme amaçlıdır, yatırım tavsiyesi değildir. Kaldıraçlı işlemlerde yatırdığın paranın tamamını kaybedebilirsin.",
     rights: "Tüm hakları saklıdır.",
   },
   home: {
@@ -76,6 +76,13 @@ export const tr = {
       { to: 19, suffix: "", label: "piyasada canlı grafik" },
       { to: 6, suffix: "", label: "zaman dilimi" },
       { to: 150, suffix: "+", label: "gösterge birlikte tartılır" },
+    ],
+    nameTitle: ["Adımızda", "bir gergedan var."],
+    nameLead: "“Sai”, Japoncada gergedan demek. Finansta “gri gergedan”, üstüne geldiği görülen ama kimsenin konuşmadığı büyük risk demek. Bizimki o riski görünce susmaz, sana söyler.",
+    nameTraits: [
+      { title: "Boynuzu bir mum", text: "Forex'in dili mum grafiği. Sai onu burnunun ucunda taşır." },
+      { title: "Tek bakışa güvenmez", text: "Gergedanın gözü iyi görmez. Sai de bu yüzden karar vermeden altı modele sorar." },
+      { title: "Derisi kalın", text: "Piyasa coşunca coşmaz, düşünce paniklemez. Ne gördüyse onu söyler." },
     ],
     toolsTitle: ["Masanda", "dört araç daha."],
     signalTitle: ["Nedenini de", "söyleyen sinyal."],
@@ -175,7 +182,7 @@ export const tr = {
     faqTitle: "Sık sorulanlar",
     faq: [
       { q: "Ücretsiz dönem ne zaman bitecek?", a: "Tarih belirlenmedi. Ücretli bir plan açılırsa önceden duyurulur, onayın olmadan ücret alınmaz." },
-      { q: "Aracı kurum hesabımı bağlayacak mıyım?", a: "Hayır. ForexsAI yalnızca analiz sunar, hesabına bağlanmaz, emir göndermez." },
+      { q: "Aracı kurum hesabımı bağlayacak mıyım?", a: "Hayır. ForexSAI yalnızca analiz sunar, hesabına bağlanmaz, emir göndermez." },
       { q: "Sinyaller kazandırır mı?", a: "Garanti yoktur. Sinyaller istatistiksel tahminlerdir ve yanılabilir. Kazananları ve kaybedenleri birlikte görebilirsin." },
     ],
   },
@@ -231,7 +238,7 @@ export const tr = {
     showPassword: "Şifreyi göster",
     hidePassword: "Şifreyi gizle",
     optional: "isteğe bağlı",
-    mascot: "Fitil, selam ver",
+    mascot: "Sai, selam ver",
     asideTitle: "Seni bekliyorlar",
     asideText: "Altısı da Nasdaq 100, DAX, altın ve petrole bakıyor.",
     login: {

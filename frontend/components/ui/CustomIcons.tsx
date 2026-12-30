@@ -871,9 +871,9 @@ export function RhythmIcon({ className, size = 18, style }: IconProps) {
 }
 
 /**
- * ForexsAILogoIcon — Logo: F harfi şeklinde sinyal dalgası
+ * ForexSAILogoIcon — Logo: F harfi şeklinde sinyal dalgası
  */
-export function ForexsAILogoIcon({ className, size = 18, style }: IconProps) {
+export function ForexSAILogoIcon({ className, size = 18, style }: IconProps) {
     return (
         <svg
             width={size}

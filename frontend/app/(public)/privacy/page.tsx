@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { LegalView } from "@/components/site/LegalView";
 
 export const metadata: Metadata = {
-  title: { absolute: "Privacy policy | ForexsAI" },
-  description: "What data ForexsAI keeps, why, and how to use your rights.",
+  title: { absolute: "Privacy policy | ForexSAI" },
+  description: "What data ForexSAI keeps, why, and how to use your rights.",
   alternates: { canonical: "/privacy" },
 };
 

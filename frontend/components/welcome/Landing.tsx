@@ -9,6 +9,7 @@ import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { Check, X } from "lucide-react";
+import { Mascot } from "@/components/feedback/Mascot";
 import { useDocumentTitle } from "@/components/site/SitePage";
 import { ToolSketch } from "@/components/site/ToolSketch";
 import { useSiteCopy } from "@/lib/site";
@@ -48,7 +49,7 @@ function Rise({ children, delay = 0, className = "" }: { children: ReactNode; de
 }
 
 export function Landing() {
-  const { home, landing, pricing } = useSiteCopy();
+  const { auth, home, landing, pricing } = useSiteCopy();
   const reduced = useReducedMotion();
   const [choice, setChoice] = useState<boolean | null>(null);
   const still = choice ?? !!reduced;
@@ -78,6 +79,27 @@ export function Landing() {
             </div>
           ))}
         </dl>
+      </section>
+
+      <section className={`${WRAP} grid grid-cols-1 items-center gap-12 pt-24 md:pt-36 lg:grid-cols-2 lg:gap-20`}>
+        <Rise className="relative flex justify-center">
+          <span lang="ja" aria-hidden className="pointer-events-none absolute inset-0 flex select-none items-center justify-center text-[300px] font-bold leading-none text-brand/[0.09] md:text-[440px]">犀</span>
+          <Mascot size={300} label={auth.mascot} className="relative max-sm:my-6 max-sm:scale-[0.8]" />
+        </Rise>
+        <div>
+          <Title lines={landing.nameTitle} />
+          <Rise>
+            <p className="mt-6 text-[18px] leading-8 text-ink-2">{landing.nameLead}</p>
+            <dl className="mt-8 space-y-5">
+              {landing.nameTraits.map(({ title, text }) => (
+                <div key={title} className="border-l-2 border-brand/60 pl-5">
+                  <dt className="text-[18px] font-semibold text-ink">{title}</dt>
+                  <dd className="mt-1 text-[17px] leading-7 text-ink-2">{text}</dd>
+                </div>
+              ))}
+            </dl>
+          </Rise>
+        </div>
       </section>
 
       <section className={`${WRAP} grid items-center gap-14 py-24 md:py-36 lg:grid-cols-2 lg:gap-20`}>

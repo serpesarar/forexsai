@@ -64,7 +64,7 @@ export default function ChatPage() {
       <div className="flex-1 space-y-4 overflow-y-auto p-4 md:p-6" aria-live="polite">
         {messages.length === 0 && (
           <div className="mx-auto flex max-w-2xl flex-col items-center pt-[8vh] text-center [@media(max-height:480px)]:pt-0">
-            <Mascot size={128} mood="curious" label={L("Fitil'e dokun", "Tap Fitil")} className="[@media(max-height:480px)]:hidden" />
+            <Mascot size={128} mood="curious" label={L("Sai'ye dokun", "Tap Sai")} className="[@media(max-height:480px)]:hidden" />
             <h1 className="mt-4 font-display !text-[36px] !font-bold !leading-tight md:!text-[48px]">{L("Neyi merak ediyorsun?", "What are you wondering?")}</h1>
             <p className="mt-2 max-w-md text-[17px] leading-7 text-ink-2">{L("Dört piyasada şu an ne olduğunu düz cümleyle anlatırım. Al ya da sat demem.", "I'll tell you what's going on in four markets in plain words. I won't tell you to buy or sell.")}</p>
             <div className="mt-8 grid w-full gap-3 sm:grid-cols-2">

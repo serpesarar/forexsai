@@ -24,7 +24,7 @@ export function Footer() {
               <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#00E0C6] to-[#3B82F6] flex items-center justify-center">
                 <span className="text-[#0B1220] font-bold text-sm">F</span>
               </div>
-              <span className="text-xl font-bold text-white">ForexsAi</span>
+              <span className="text-xl font-bold text-white">ForexSAI</span>
             </Link>
             <p className="text-sm text-ink-3 leading-relaxed">
               {t("footer.tagline")}
@@ -92,7 +92,7 @@ export function Footer() {
           className="pt-8 border-t border-white/10 flex flex-col md:flex-row items-center justify-between gap-4"
         >
           <p className="text-sm text-ink-3">
-            © {year} ForexsAi. {t("footer.copyright")}
+            © {year} ForexSAI. {t("footer.copyright")}
           </p>
           <p className="text-xs text-ink-3">
             Not financial advice. Trade responsibly.

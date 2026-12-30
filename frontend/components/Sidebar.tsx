@@ -9,7 +9,7 @@ import {
     TradingIcon,
     AnalysisIcon,
     SignalsIcon,
-    ForexsAILogoIcon,
+    ForexSAILogoIcon,
     ChevronIcon,
     SupportMailIcon,
     WebsiteIcon,
@@ -205,7 +205,7 @@ export default function Sidebar() {
                                 background: "linear-gradient(135deg, #00E0C6 0%, #3B82F6 100%)",
                                 boxShadow: "0 4px 20px rgba(0,224,198,0.4), inset 0 1px 0 rgba(255,255,255,0.2)",
                             }}>
-                            <ForexsAILogoIcon className="text-white" size={20} />
+                            <ForexSAILogoIcon className="text-white" size={20} />
                             {/* Shine effect */}
                             <div className="absolute inset-0 rounded-xl overflow-hidden">
                                 <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/20 to-transparent translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700" />
@@ -214,7 +214,7 @@ export default function Sidebar() {
                         {!collapsed && (
                             <div className="min-w-0 sidebar-fade-in">
                                 <h1 className="text-[17px] font-black tracking-tight text-white leading-none">
-                                    FOREXS<span className="text-cyan-400">AI</span>
+                                    FOREX<span className="text-cyan-400">SAI</span>
                                 </h1>
                                 <p className="text-[12px] font-bold leading-none mt-1 text-cyan-500/60">
                                     Intelligence

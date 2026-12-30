@@ -50,12 +50,12 @@ export function TopNav() {
           >
             <div className="flex items-center justify-between w-full">
               {/* Logo */}
-              <Link href="/welcome" aria-label="ForexsAi home" className="flex items-center gap-2 group">
+              <Link href="/welcome" aria-label="ForexSAI home" className="flex items-center gap-2 group">
                 <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} className="relative w-8 h-8">
-                  <Image src="/logo.png" alt="ForexsAi logo" width={32} height={32} className="w-full h-full object-contain" priority />
+                  <Image src="/logo.png" alt="ForexSAI logo" width={32} height={32} className="w-full h-full object-contain" priority />
                 </motion.div>
-                <span className="text-lg font-bold bg-gradient-to-br from-gray-100 to-gray-400 bg-clip-text text-transparent">FOREXS</span>
-                <span className="text-lg font-light text-ink-2 -ml-1">AI</span>
+                <span className="text-lg font-bold bg-gradient-to-br from-gray-100 to-gray-400 bg-clip-text text-transparent">FOREX</span>
+                <span className="text-lg font-light text-ink-2 -ml-1">SAI</span>
               </Link>
 
               {/* Desktop Nav */}

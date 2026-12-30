@@ -85,7 +85,7 @@ export const legalEn: Record<LegalKey, LegalDocument> = {
       {
         id: "cocuklar",
         title: "Age limit",
-        paragraphs: ["ForexsAI is not intended for anyone under 18. If we learn that a minor has opened an account, we delete it."],
+        paragraphs: ["ForexSAI is not intended for anyone under 18. If we learn that a minor has opened an account, we delete it."],
       },
       {
         id: "degisiklik",
@@ -96,7 +96,7 @@ export const legalEn: Record<LegalKey, LegalDocument> = {
   },
   terms: {
     title: "Terms of use",
-    lead: "The rules that apply when you use ForexsAI. You accept them when you create an account.",
+    lead: "The rules that apply when you use ForexSAI. You accept them when you create an account.",
     updated: UPDATED,
     contact: "support",
     sections: [
@@ -104,7 +104,7 @@ export const legalEn: Record<LegalKey, LegalDocument> = {
         id: "hizmet",
         title: "What the service covers",
         paragraphs: [
-          "ForexsAI is an analysis panel that provides market data, charts, model signals and news. It does not transmit orders, hold money or assets, or act as a broker.",
+          "ForexSAI is an analysis panel that provides market data, charts, model signals and news. It does not transmit orders, hold money or assets, or act as a broker.",
           "The service is in early access. Features may change, pause or be removed.",
         ],
       },
@@ -112,7 +112,7 @@ export const legalEn: Record<LegalKey, LegalDocument> = {
         id: "tavsiye",
         title: "Not investment advice",
         paragraphs: [
-          "ForexsAI is not an investment firm authorised by the Capital Markets Board of Türkiye. Nothing in the panel is investment advice, a personal recommendation or an offer to buy or sell.",
+          "ForexSAI is not an investment firm authorised by the Capital Markets Board of Türkiye. Nothing in the panel is investment advice, a personal recommendation or an offer to buy or sell.",
           "The content is prepared without knowledge of your finances, risk tolerance or goals. You are responsible for your trading decisions. Read the risk disclosure for details.",
         ],
       },
@@ -161,7 +161,7 @@ export const legalEn: Record<LegalKey, LegalDocument> = {
         id: "fikri",
         title: "Intellectual property",
         paragraphs: [
-          "The software, design, models and text belong to ForexsAI or its licensors. You receive a non-transferable permission to use the panel for personal purposes. We may use suggestions you send us to improve the service.",
+          "The software, design, models and text belong to ForexSAI or its licensors. You receive a non-transferable permission to use the panel for personal purposes. We may use suggestions you send us to improve the service.",
         ],
       },
       {
@@ -230,7 +230,7 @@ export const legalEn: Record<LegalKey, LegalDocument> = {
         id: "teknik",
         title: "Technical risks",
         paragraphs: [
-          "Data can be late, connections can drop and the panel can become unavailable. Do not rely on ForexsAI alone to manage open positions.",
+          "Data can be late, connections can drop and the panel can become unavailable. Do not rely on ForexSAI alone to manage open positions.",
         ],
       },
       {

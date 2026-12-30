@@ -96,7 +96,7 @@
       },
       "advice": {
         "title": "Not Financial Advice",
-        "description": "ForexsAi provides analytical tools. All trading decisions are your responsibility."
+        "description": "ForexSAI provides analytical tools. All trading decisions are your responsibility."
       }
     }
   },
@@ -126,7 +126,7 @@
     "story": {
       "title": "Our Story",
       "p1": "It all started in 2014, in a finance office in Istanbul. Over years as a professional trader, our founder noticed a harsh reality: Individual investors were fighting at a serious disadvantage against institutional players. While hedge funds and investment banks used million-dollar algorithmic systems, retail traders were still battling with traditional indicators.",
-      "p2": "We set out to eliminate this inequality. We collected 49 million rows of NASDAQ-100 and XAU/USD data from 2000 to present. After 9 months of intensive training, ForexsAi was born — an AI platform that brings institutional-grade analysis power to everyone."
+      "p2": "We set out to eliminate this inequality. We collected 49 million rows of NASDAQ-100 and XAU/USD data from 2000 to present. After 9 months of intensive training, ForexSAI was born — an AI platform that brings institutional-grade analysis power to everyone."
     },
     "mission": {
       "title": "Our Mission",
@@ -145,7 +145,7 @@
     },
     "technology": {
       "title": "Our Technology",
-      "description": "ForexsAi is built on cutting-edge machine learning algorithms.",
+      "description": "ForexSAI is built on cutting-edge machine learning algorithms.",
       "items": {
         "data": { "title": "49M+ Data Rows", "text": "NASDAQ-100 and XAU/USD data from 2000 to present" },
         "training": { "title": "9 Months Training", "text": "Comprehensive backtest and optimization process" },
@@ -228,7 +228,7 @@
       },
       "realtime": {
         "title": "Real-Time Analysis",
-        "description": "Markets change every moment. ForexsAi provides instant information with analysis updated every 30 seconds. Don't miss opportunities, see risks early.",
+        "description": "Markets change every moment. ForexSAI provides instant information with analysis updated every 30 seconds. Don't miss opportunities, see risks early.",
         "bullets": [
           "30-Second Updates: Analysis continuously refreshed.",
           "Live Price Integration: Real-time market data.",
@@ -252,7 +252,7 @@
     "privacy": {
       "title": "Privacy Policy",
       "lastUpdate": "Last Updated: January 31, 2025",
-      "intro": "At ForexsAi, we value your privacy. This Privacy Policy explains how your personal data is collected, used, protected, and what your rights are. By using our platform, you agree to this policy.",
+      "intro": "At ForexSAI, we value your privacy. This Privacy Policy explains how your personal data is collected, used, protected, and what your rights are. By using our platform, you agree to this policy.",
       "sections": {
         "data": {
           "title": "1. Data Collection",
@@ -307,15 +307,15 @@
       "sections": {
         "service": {
           "title": "1. Service Description and Acceptance",
-          "description": { "title": "1.1 Our Services", "text": "ForexsAi is an AI-powered financial market analysis platform. It provides technical analysis, ML-based predictions, pattern detection, and sentiment analysis services for NASDAQ-100 and XAU/USD (Gold) instruments." },
+          "description": { "title": "1.1 Our Services", "text": "ForexSAI is an AI-powered financial market analysis platform. It provides technical analysis, ML-based predictions, pattern detection, and sentiment analysis services for NASDAQ-100 and XAU/USD (Gold) instruments." },
           "acceptance": { "title": "1.2 Acceptance", "text": "By registering on our platform or using our services, you declare that you have read, understood, and accepted these Terms of Service, Privacy Policy, and Risk Disclaimer." },
           "age": { "title": "1.3 Age Requirement", "text": "You must be at least 18 years old to use our services. If you are under 18, you cannot use our platform." }
         },
         "disclaimer": {
           "title": "2. Disclaimer",
-          "notAdvice": { "title": "2.1 Not Investment Advice", "text": "All analyses, predictions, signals, and data provided by ForexsAi are for INFORMATIONAL AND EDUCATIONAL PURPOSES ONLY. This content cannot be interpreted as investment advice, financial consulting, or buy/sell recommendations." },
+          "notAdvice": { "title": "2.1 Not Investment Advice", "text": "All analyses, predictions, signals, and data provided by ForexSAI are for INFORMATIONAL AND EDUCATIONAL PURPOSES ONLY. This content cannot be interpreted as investment advice, financial consulting, or buy/sell recommendations." },
           "noGuarantee": { "title": "2.2 No Guarantee", "text": "The platform is provided 'as is' and 'as available'. No guarantee is given for the accuracy of analyses, realization of predictions, or any return. Past performance is not indicative of future results." },
-          "liability": { "title": "2.3 Liability for Losses", "text": "ForexsAi cannot be held responsible for any direct, indirect, incidental, special, or consequential loss or damage arising from the use of our platform. All investment decisions and their outcomes are entirely the user's responsibility." }
+          "liability": { "title": "2.3 Liability for Losses", "text": "ForexSAI cannot be held responsible for any direct, indirect, incidental, special, or consequential loss or damage arising from the use of our platform. All investment decisions and their outcomes are entirely the user's responsibility." }
         },
         "prohibited": {
           "title": "3. Prohibited Uses",
@@ -338,9 +338,9 @@
         },
         "ip": {
           "title": "6. Intellectual Property",
-          "content": { "title": "6.1 Platform Content", "text": "ForexsAi platform, logo, designs, software, algorithms, and all content are protected under intellectual property rights." },
+          "content": { "title": "6.1 Platform Content", "text": "ForexSAI platform, logo, designs, software, algorithms, and all content are protected under intellectual property rights." },
           "license": { "title": "6.2 Usage License", "text": "You are granted a personal, non-transferable, non-exclusive, and limited usage license. This license covers using our services only for the specified purposes." },
-          "feedback": { "title": "6.3 Feedback", "text": "You cannot claim any rights over feedback, suggestions, or ideas you provide regarding the platform, and these are considered transferred to ForexsAi." }
+          "feedback": { "title": "6.3 Feedback", "text": "You cannot claim any rights over feedback, suggestions, or ideas you provide regarding the platform, and these are considered transferred to ForexSAI." }
         },
         "disputes": {
           "title": "7. Dispute Resolution",
@@ -355,12 +355,12 @@
           "validity": { "title": "8.3 Validity", "text": "If any provision of these terms is found invalid or unenforceable, it does not affect the validity of other provisions." }
         }
       },
-      "acceptance": { "title": "Acceptance Declaration", "text": "By registering on the ForexsAi platform or using our services, you declare that you have read, understood, and accepted all the above terms. If you do not accept these terms, please do not use our platform." }
+      "acceptance": { "title": "Acceptance Declaration", "text": "By registering on the ForexSAI platform or using our services, you declare that you have read, understood, and accepted all the above terms. If you do not accept these terms, please do not use our platform." }
     },
     "risk": {
       "title": "Risk Disclaimer",
       "subtitle": "Please read carefully before trading",
-      "critical": { "title": "⚠️ CRITICAL WARNING", "text": "Trading in financial markets involves high risk and may result in the loss of all invested capital. Content provided by ForexsAi is NOT INVESTMENT ADVICE. All trades are entirely your own responsibility." },
+      "critical": { "title": "⚠️ CRITICAL WARNING", "text": "Trading in financial markets involves high risk and may result in the loss of all invested capital. Content provided by ForexSAI is NOT INVESTMENT ADVICE. All trades are entirely your own responsibility." },
       "sections": {
         "general": {
           "title": "1. General Risk Warning",
@@ -370,14 +370,14 @@
         },
         "ai": {
           "title": "2. AI and Model Risks",
-          "errors": { "title": "2.1 Model Errors", "text": "Machine learning models used by ForexsAi are trained on historical data. These models may produce incorrect predictions and their performance may decline as market conditions change." },
+          "errors": { "title": "2.1 Model Errors", "text": "Machine learning models used by ForexSAI are trained on historical data. These models may produce incorrect predictions and their performance may decline as market conditions change." },
           "past": { "title": "2.2 Past Performance Is Not a Guarantee", "text": "Backtest results and historical accuracy rates are NOT a guarantee or indicator of future performance." },
           "technical": { "title": "2.3 Technical Errors", "text": "Analyses may be incorrect due to software errors, server outages, data delays, or incorrect data flow." }
         },
         "notAdvice": {
           "title": "3. Not Investment Advice",
-          "info": { "title": "3.1 Informational Purpose", "text": "ALL analyses, predictions, signals, charts, and AI commentary provided by the ForexsAi platform are for INFORMATIONAL AND EDUCATIONAL PURPOSES ONLY." },
-          "notLicensed": { "title": "3.2 Not Licensed Advisory", "text": "ForexsAi is NOT an investment advisory company licensed by the SEC or similar regulatory bodies. Professional investment advisor consultation is recommended for professional investment decisions." },
+          "info": { "title": "3.1 Informational Purpose", "text": "ALL analyses, predictions, signals, charts, and AI commentary provided by the ForexSAI platform are for INFORMATIONAL AND EDUCATIONAL PURPOSES ONLY." },
+          "notLicensed": { "title": "3.2 Not Licensed Advisory", "text": "ForexSAI is NOT an investment advisory company licensed by the SEC or similar regulatory bodies. Professional investment advisor consultation is recommended for professional investment decisions." },
           "responsibility": { "title": "3.3 Personal Responsibility", "text": "All investment decisions you make based on data on the platform and their outcomes are entirely your responsibility." }
         },
         "market": {
@@ -396,7 +396,7 @@
       },
       "acknowledgment": {
         "title": "Acknowledgment Statement",
-        "intro": "By using the ForexsAi platform, you declare that you have READ, UNDERSTOOD, AND ACCEPTED the following:",
+        "intro": "By using the ForexSAI platform, you declare that you have READ, UNDERSTOOD, AND ACCEPTED the following:",
         "items": [
           "I know that trading in financial markets involves high risk and I may lose all my capital.",
           "I understand that content provided by the platform is not investment advice.",
@@ -458,9 +458,9 @@
     "subtitle": "Let's build the future of AI-powered financial analysis platform together",
     "mission": {
       "title": "Our Mission",
-      "text": "At ForexsAi, we aim to provide institutional-level analysis tools to individual investors using artificial intelligence and machine learning technologies. Join our team and contribute to shaping the future of the fintech sector."
+      "text": "At ForexSAI, we aim to provide institutional-level analysis tools to individual investors using artificial intelligence and machine learning technologies. Join our team and contribute to shaping the future of the fintech sector."
     },
-    "whyUs": "Why ForexsAi?",
+    "whyUs": "Why ForexSAI?",
     "benefits": {
       "remote": { "title": "Remote Work", "description": "Work from anywhere in the world" },
       "flexible": { "title": "Flexible Hours", "description": "Set your own working hours" },

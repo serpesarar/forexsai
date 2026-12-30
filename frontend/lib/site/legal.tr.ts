@@ -98,7 +98,7 @@ export const legalTr = {
       {
         id: "cocuklar",
         title: "Yaş sınırı",
-        paragraphs: ["ForexsAI 18 yaşından küçüklere yönelik değildir. 18 yaşından küçük birinin hesap açtığını öğrenirsek hesabı sileriz."],
+        paragraphs: ["ForexSAI 18 yaşından küçüklere yönelik değildir. 18 yaşından küçük birinin hesap açtığını öğrenirsek hesabı sileriz."],
       },
       {
         id: "degisiklik",
@@ -109,7 +109,7 @@ export const legalTr = {
   },
   terms: {
     title: "Kullanım koşulları",
-    lead: "ForexsAI'yi kullanırken geçerli olan kurallar. Hesap açtığınızda bu koşulları kabul etmiş olursunuz.",
+    lead: "ForexSAI'yi kullanırken geçerli olan kurallar. Hesap açtığınızda bu koşulları kabul etmiş olursunuz.",
     updated: UPDATED,
     contact: "support",
     sections: [
@@ -117,7 +117,7 @@ export const legalTr = {
         id: "hizmet",
         title: "Hizmetin kapsamı",
         paragraphs: [
-          "ForexsAI; piyasa verisi, grafik, model sinyali ve haber sunan bir analiz panelidir. Emir iletmez, para veya varlık saklamaz, aracılık yapmaz.",
+          "ForexSAI; piyasa verisi, grafik, model sinyali ve haber sunan bir analiz panelidir. Emir iletmez, para veya varlık saklamaz, aracılık yapmaz.",
           "Hizmet erken erişim dönemindedir. Özellikler değişebilir, ara verilebilir veya kaldırılabilir.",
         ],
       },
@@ -125,7 +125,7 @@ export const legalTr = {
         id: "tavsiye",
         title: "Yatırım tavsiyesi değildir",
         paragraphs: [
-          "ForexsAI, Sermaye Piyasası Kurulu tarafından yetkilendirilmiş bir yatırım kuruluşu değildir. Paneldeki hiçbir içerik yatırım danışmanlığı, kişiye özel tavsiye veya alım satım teklifi sayılmaz.",
+          "ForexSAI, Sermaye Piyasası Kurulu tarafından yetkilendirilmiş bir yatırım kuruluşu değildir. Paneldeki hiçbir içerik yatırım danışmanlığı, kişiye özel tavsiye veya alım satım teklifi sayılmaz.",
           "İçerik; mali durumunuzu, risk tercihinizi ve hedeflerinizi bilmeden hazırlanır. İşlem kararlarınızdan siz sorumlusunuz. Ayrıntılar için risk bildirimini okuyun.",
         ],
       },
@@ -174,7 +174,7 @@ export const legalTr = {
         id: "fikri",
         title: "Fikri haklar",
         paragraphs: [
-          "Yazılım, tasarım, modeller ve metinler ForexsAI'ye veya lisans verenlerine aittir. Size, paneli kişisel amaçla kullanmanız için devredilemez bir kullanım izni verilir. Gönderdiğiniz önerileri hizmeti geliştirmek için kullanabiliriz.",
+          "Yazılım, tasarım, modeller ve metinler ForexSAI'ye veya lisans verenlerine aittir. Size, paneli kişisel amaçla kullanmanız için devredilemez bir kullanım izni verilir. Gönderdiğiniz önerileri hizmeti geliştirmek için kullanabiliriz.",
         ],
       },
       {
@@ -243,7 +243,7 @@ export const legalTr = {
         id: "teknik",
         title: "Teknik riskler",
         paragraphs: [
-          "Veri gecikebilir, bağlantı kesilebilir veya panel erişilemez olabilir. Açık pozisyonlarınızı yönetmek için yalnızca ForexsAI'ye güvenmeyin.",
+          "Veri gecikebilir, bağlantı kesilebilir veya panel erişilemez olabilir. Açık pozisyonlarınızı yönetmek için yalnızca ForexSAI'ye güvenmeyin.",
         ],
       },
       {

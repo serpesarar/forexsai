@@ -8,7 +8,7 @@ import { useSiteCopy } from "@/lib/site";
 const STEPS = [16, 34, 24, 48, 38, 60];
 const WAKE_MS = 170;
 
-/** Altı model, altı Fitil. Sırayla uyanırlar; dokunulan kendini tek cümleyle anlatır. */
+/** Altı model, altı Sai. Sırayla uyanırlar; dokunulan kendini tek cümleyle anlatır. */
 export function ModelChorus() {
   const { home } = useSiteCopy();
   const [selected, setSelected] = useState(0);
@@ -37,7 +37,7 @@ export function ModelChorus() {
             onClick={() => setSelected(i)}
             className="group flex h-full flex-col items-center justify-end rounded-t-2xl focus-visible:-outline-offset-2"
           >
-            <Mascot size={76} mood={i >= awake ? "sleepy" : i === selected ? "happy" : "idle"} className="-mb-1.5 max-sm:scale-[0.82] max-sm:origin-bottom" />
+            <Mascot size={56} mood={i >= awake ? "sleepy" : i === selected ? "happy" : "idle"} className="-mb-1.5 max-sm:scale-[0.82] max-sm:origin-bottom" />
             <span
               style={{ height: `${STEPS[i]}%` }}
               className={`w-full rounded-t-2xl transition-colors ${i === selected ? "bg-brand" : "bg-overlay group-hover:bg-ink-4"}`}

@@ -7,7 +7,7 @@ import { ButtonLink } from "./Button";
 
 export function useDocumentTitle(title: string) {
   useEffect(() => {
-    document.title = `${title} | ForexsAI`;
+    document.title = `${title} | ForexSAI`;
   }, [title]);
 }
 

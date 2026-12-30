@@ -44,7 +44,7 @@ export function SiteFooter() {
         </div>
         <div className="mt-12 border-t border-line/[0.08] pt-6 text-[14px] leading-6 text-ink-2">
           <p className="max-w-3xl">{footer.disclaimer}</p>
-          <p className="mt-4">© 2026 ForexsAI. {footer.rights}</p>
+          <p className="mt-4">© 2026 ForexSAI. {footer.rights}</p>
         </div>
       </div>
       <FeedbackModal isOpen={feedbackOpen} onClose={() => setFeedbackOpen(false)} />

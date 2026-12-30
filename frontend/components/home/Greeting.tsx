@@ -52,7 +52,7 @@ export function Greeting({ symbol, quote, compact = false, children }: { symbol:
   if (compact) {
     return (
       <div className="flex shrink-0 items-center gap-3 max-xl:sr-only xl:w-[236px]">
-        <Mascot mood={ny?.open ? "idle" : "sleepy"} size={56} label={L("Fitil'e dokun", "Tap Fitil")} />
+        <Mascot mood={ny?.open ? "idle" : "sleepy"} size={56} label={L("Sai'ye dokun", "Tap Sai")} />
         <div className="min-w-0">
           <h1 className="truncate font-display !text-[19px] font-bold leading-tight">{hello(now.getHours(), L)}{name ? `, ${name}` : ""}</h1>
           {ny && (
@@ -68,7 +68,7 @@ export function Greeting({ symbol, quote, compact = false, children }: { symbol:
 
   return (
     <div className="flex items-center gap-4">
-      <Mascot mood={ny?.open ? "idle" : "sleepy"} size={60} label={L("Fitil'e dokun", "Tap Fitil")} />
+      <Mascot mood={ny?.open ? "idle" : "sleepy"} size={60} label={L("Sai'ye dokun", "Tap Sai")} />
       <div className="min-w-0 flex-1">
         <h1 className="font-display !text-2xl font-bold leading-tight text-ink">
           {hello(now.getHours(), L)}{name ? `, ${name}` : ""}
