@@ -2,9 +2,11 @@
 
 import React, { createContext, useContext, useCallback, useEffect, useRef, useState } from "react";
 import { buildWebSocketUrl } from "../lib/api/base";
+import { getLiveQuote, pushLivePrice } from "../lib/livePrices";
 
 const RECONNECT_BASE_MS = 2000;
 const RECONNECT_MAX_MS = 30000;
+const PANEL_PRICE_MS = 2000;
 const HEARTBEAT_INTERVAL_MS = 15000; // Send ping every 15s
 const HEARTBEAT_TIMEOUT_MS = 30000; // Consider dead if no pong in 30s
 
@@ -112,6 +114,7 @@ export function WebSocketProvider({ children }: Props) {
 
   const wsRef = useRef<WebSocket | null>(null);
   const reconnectAttempt = useRef(0);
+  const panelPriceAt = useRef<Record<string, number>>({});
   const reconnectTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const heartbeatTimer = useRef<ReturnType<typeof setInterval> | null>(null);
   const lastPongTime = useRef<number>(Date.now());
@@ -211,6 +214,18 @@ export function WebSocketProvider({ children }: Props) {
           }
           if (msg.type === "pong") {
             return;
+          }
+
+          // Anlık fiyat: grafik kendi deposundan okur. Paneller için iki saniyede birden sık yazılmaz,
+          // yoksa her fiyatta bütün sayfa yeniden çizilirdi.
+          if (msg.type === "quote" || msg.type === "price_update") {
+            const ts = parseWsTimestamp(msg.timestamp) ?? receiveTime;
+            pushLivePrice(msg.symbol, Number(msg.price), ts);
+            msg.price = getLiveQuote(msg.symbol)?.price ?? msg.price;
+            const shownAt = panelPriceAt.current[msg.symbol] ?? 0;
+            if (msg.type === "quote" && receiveTime - shownAt < PANEL_PRICE_MS) return;
+            panelPriceAt.current[msg.symbol] = receiveTime;
+            msg.type = "price_update";
           }
 
           // Partial update message for instant real-time ticks

@@ -200,6 +200,36 @@ def _resample_candles_causal(base_candles: List[Dict[str, Any]], target_minutes:
     return [buckets[k] for k in sorted(buckets.keys())]
 
 
+def _forming_bars(symbol: str, timeframe: str, candles: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Son mumdan sonra oluşmakta olan mum(lar), 1 dakikalık broker mumlarından. Yalnız gösterim içindir:
+    analizler `candles` üzerinde çalışmaya devam eder. `through`: içerdiği son dakikanın bitişi (ms)."""
+    tf_ms = {"5m": 5, "15m": 15, "30m": 30, "1h": 60, "4h": 240, "1d": 1440}.get(timeframe, 0) * 60_000
+    if not candles or not tf_ms:
+        return []
+    try:
+        from services import data_hub as hub
+        minutes = hub.get_candles(symbol, "1m", limit=2 * 1440)
+    except Exception:
+        return []
+    last = int(candles[-1]["timestamp"])
+    is_open = last + tf_ms > time.time() * 1000
+    start = last if is_open else last + tf_ms
+    bars: Dict[int, Dict[str, Any]] = {}
+    for m in minutes:
+        ts = int(m.get("timestamp") or 0)
+        if ts < start:
+            continue
+        key = last + (ts - last) // tf_ms * tf_ms
+        bar = bars.get(key)
+        if bar is None:
+            bars[key] = {"timestamp": key, "open": m["open"], "high": m["high"], "low": m["low"],
+                         "close": m["close"], "volume": m.get("volume") or 0, "through": ts + 60_000}
+        else:
+            bar.update(high=max(bar["high"], m["high"]), low=min(bar["low"], m["low"]), close=m["close"],
+                       volume=bar["volume"] + (m.get("volume") or 0), through=ts + 60_000)
+    return [bars[k] for k in sorted(bars)][-3:]
+
+
 async def _fetch_live_candles(symbol: str, timeframe: str, limit: int) -> List[Dict[str, Any]]:
     """Fetch real OHLCV candles from DataHub / data_fetcher or Supabase candle_cache (all 19 MT5 symbols)."""
     tf = (timeframe or "1h").strip().lower()
@@ -999,6 +1029,7 @@ async def get_aether_bundle(
         "atr": round(atr, max(4, profile.decimals + 1)),
         "trend": trend,
         "candles": candles,
+        "forming": _forming_bars(profile.symbol, timeframe, candles),
         "smc": smc,
         "patterns": patterns,
         "support_resistance": sr_levels,

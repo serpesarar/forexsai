@@ -260,6 +260,43 @@ async def _handle_tick(payload: Dict[str, Any]) -> None:
         _diag["ticks_rejected"] += 1
 
 
+# ── Anlık gösterim fiyatı ("yeni deneme/canli_fiyat.py") ─────────────────────
+# YALNIZ grafikte göstermek içindir: DataHub'a, sinyallere ve botlara GİRMEZ. Sinyaller
+# eskisi gibi kapanmış broker mumlarını kullanır.
+QUOTE_CHANNEL = "mt5:quote"
+_QUOTE_SYMBOLS = {"NDX.INDX", "XAUUSD", "GDAXI.INDX", "USOIL.FOREX"}
+_QUOTE_MIN_GAP_S = 0.2          # sembol başına saniyede en çok 5 yayın
+_QUOTE_MAX_JUMP = 0.05          # bilinen fiyattan %5'ten uzaksa yanlış sembol/bozuk tik say
+_quote_sent: Dict[str, float] = {}
+
+
+async def _handle_quote(payload: Dict[str, Any]) -> None:
+    from services import data_hub as hub
+    from services.ws_manager import manager
+
+    quotes = payload.get("q")
+    if not isinstance(quotes, dict):
+        return
+    for symbol, raw in quotes.items():
+        if symbol not in _QUOTE_SYMBOLS:
+            continue
+        try:
+            price = float(raw)
+        except (TypeError, ValueError):
+            continue
+        if not 0 < price < float("inf"):
+            continue
+        known = hub.get_price(symbol)
+        if known and abs(price / float(known) - 1) > _QUOTE_MAX_JUMP:
+            continue
+        now = time.time()
+        if now - _quote_sent.get(symbol, 0.0) < _QUOTE_MIN_GAP_S:
+            continue
+        _quote_sent[symbol] = now
+        # Damga sunucunun saati: kutunun saati kaysa da mum doğru dakikaya düşer.
+        await manager.broadcast(symbol, {"type": "quote", "symbol": symbol, "price": price, "timestamp": now})
+
+
 async def _handle_bar(payload: Dict[str, Any]) -> None:
     from services.data_hub import ingest_candle, ingest_candles
 
@@ -365,6 +402,7 @@ async def start_mt5_redis_listener() -> None:
                 pubsub = client.pubsub()
                 _listener_pubsub = pubsub
                 await pubsub.subscribe(settings.mt5_redis_tick_channel)
+                await pubsub.subscribe(QUOTE_CHANNEL)
                 _diag.update(connected=True, last_error=None, stream_reader_active=True,
                              last_heartbeat=time.time())
                 stream_task = asyncio.create_task(_read_bar_streams(client), name="mt5-bar-reader")
@@ -387,6 +425,10 @@ async def start_mt5_redis_listener() -> None:
                     payload = _decode_payload(message.get("data"))
                     if payload and message.get("channel") == settings.mt5_redis_tick_channel:
                         await _handle_tick(payload)
+                        last_tick_seen = time.monotonic()
+                        backoff = 2
+                    elif payload and message.get("channel") == QUOTE_CHANNEL:
+                        await _handle_quote(payload)
                         last_tick_seen = time.monotonic()
                         backoff = 2
             except asyncio.CancelledError:

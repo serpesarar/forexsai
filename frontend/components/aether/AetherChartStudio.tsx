@@ -2,7 +2,8 @@
 
 import { feedback, useOverlayFeedback } from "@/lib/feedback";
 import { mergeCoreChange, useCoreQuotes } from "@/lib/api/market";
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { getLiveQuote, subscribeLivePrice } from "@/lib/livePrices";
 import { useQuery } from "@tanstack/react-query";
 import {
   Bell,
@@ -76,6 +77,18 @@ import type {
 } from "./types";
 
 const LIVE_PRICE_MAX_GAP = 0.05;
+const NO_BARS: never[] = [];
+
+/** Başlıktaki fiyat. Kendi başına tazelenir, koca ekranı her fiyatta yeniden çizdirmez. */
+function LivePrice({ symbol, fallback, decimals }: { symbol: string; fallback: number; decimals: number }) {
+  const live = useSyncExternalStore(
+    useCallback((fn: () => void) => subscribeLivePrice(symbol, fn), [symbol]),
+    () => getLiveQuote(symbol)?.price ?? null,
+    () => null,
+  );
+  const usable = live !== null && fallback > 0 && Math.abs(live / fallback - 1) < LIVE_PRICE_MAX_GAP;
+  return <>{formatPrice(usable ? live : fallback, decimals)}</>;
+}
 const STORAGE_PREFS_KEY = "forexsai_aether_prefs_v1";
 const STORAGE_PROFILES_KEY = "forexsai_aether_profiles_v1";
 
@@ -923,7 +936,7 @@ export function AetherChartStudio({
   };
 
   const handleExportPng = async () => {
-    const cv = primaryCanvasRef.current?.getCanvas();
+    const cv = primaryCanvasRef.current?.snapshot();
     if (!cv) return;
     const last = primaryModel.candles[primaryModel.candles.length - 1];
     const priceTxt = formatPrice(last?.close ?? 0, primaryModel.decimals);
@@ -1078,7 +1091,7 @@ export function AetherChartStudio({
         >
           <span className={styles.symbolName}>{name}</span>
           <ChevronDown size={18} aria-hidden className="shrink-0 text-ink-3" />
-          <span className={styles.symbolPrice}>{primaryNoData ? "—" : formatPrice(livePrice ?? lastBar?.close ?? 0, primaryModel.decimals)}</span>
+          <span className={styles.symbolPrice}>{primaryNoData ? "—" : <LivePrice symbol={symbol} fallback={livePrice ?? lastBar?.close ?? 0} decimals={primaryModel.decimals} />}</span>
           {!primaryNoData && priceChangePct !== null && <Change value={priceChangePct} className={styles.symbolChange} />}
         </button>
       )}
@@ -1281,7 +1294,7 @@ export function AetherChartStudio({
               <AetherCanvas
                 ref={primaryCanvasRef}
                 model={primaryModel}
-                livePrice={livePrice}
+                liveSeed={primaryNoData || primarySwitching ? null : primaryBundle?.forming ?? NO_BARS}
                 chartType={chartType}
                 layers={visibleLayers}
                 lang={lang}
@@ -1318,6 +1331,7 @@ export function AetherChartStudio({
                 {secondaryFetching && !secondaryBundle && <div className={styles.loadingBar} aria-hidden />}
                 <AetherCanvas
                   model={secondaryModel}
+                  liveSeed={secondaryNoData ? null : secondaryBundle?.forming ?? NO_BARS}
                   chartType={chartType}
                   layers={visibleLayers}
                   lang={lang}

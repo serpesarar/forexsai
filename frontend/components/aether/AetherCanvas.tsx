@@ -5,7 +5,9 @@ import { hapticImpact, hapticSelection } from "@/lib/mobile/nativeBridge";
 import { AETHER_I18N, type AetherLang } from "./i18n";
 import { ComputedChartModel, TF_MINUTES, formatPrice, formatTimestamp } from "./chartMath";
 import { formatPercent } from "@/lib/market/names";
+import { getLiveMinutes, getLiveQuote, subscribeLivePrice } from "@/lib/livePrices";
 import { ChartNavigator } from "./ChartNavigator";
+import { buildLiveBars, paintCandle, paintLiveLayer, roundRect, toHeikin, type FormingBar, type LiveBars, type LiveGeometry } from "./liveLayer";
 import styles from "./studio.module.css";
 import type { AetherCandle, ChartType, LayerState, MarkerScreenCoord, NewsMarkerItem } from "./types";
 
@@ -14,6 +16,8 @@ const TOUCH_HINT_MS = 5000;
 
 export interface AetherCanvasHandle {
   getCanvas: () => HTMLCanvasElement | null;
+  /** Canlı mum dahil tek resim (paylaşma için) */
+  snapshot: () => HTMLCanvasElement | null;
   focusCandleIndex: (idx: number) => void;
   fitChannel: () => void;
   resetView: () => void;
@@ -30,8 +34,8 @@ interface AetherCanvasProps {
   hoveredNewsId: string | null;
   selectedNewsId: string | null;
   syncedTimestamp?: number | null;
-  /** Şu anki fiyat. Mumlar yalnız kapananlardır; verilmezse son kapanış etiketlenir. */
-  livePrice?: number | null;
+  /** Oluşmakta olan mumun sunucudaki başlangıcı. Verilirse grafik anlık fiyatla hareket eder. */
+  liveSeed?: FormingBar[] | null;
   compact?: boolean;
   panorama?: boolean;
   channelExtendBars?: number;
@@ -44,22 +48,16 @@ interface AetherCanvasProps {
   onInspectBar?: (bar: AetherCandle | null) => void;
 }
 
+/** Canlı mumun yeni fiyata yetişme süresi: gözle takip edilir ama geri kalmaz */
+const LIVE_EASE_MS = 90;
+/** Üstteki açılış-yüksek-düşük-kapanış yazısı saniyede bir tazelenir */
+const LIVE_HUD_MS = 1000;
+
 /** Canvas CSS değişkeni okuyamaz; sitenin yazı tipi kök öğeden alınır. */
 let fontFamily = "";
 function canvasFont(weight: number, size = 12.5) {
   fontFamily ||= getComputedStyle(document.documentElement).getPropertyValue("--font-body") || "system-ui";
   return `${weight} ${size}px ${fontFamily}, sans-serif`;
-}
-
-function roundRect(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
-  const rad = Math.min(r, w / 2, h / 2);
-  c.beginPath();
-  c.moveTo(x + rad, y);
-  c.arcTo(x + w, y, x + w, y + h, rad);
-  c.arcTo(x + w, y + h, x, y + h, rad);
-  c.arcTo(x, y + h, x, y, rad);
-  c.arcTo(x, y, x + w, y, rad);
-  c.closePath();
 }
 
 function paintLabel(
@@ -144,7 +142,7 @@ export const AetherCanvas = forwardRef<AetherCanvasHandle, AetherCanvasProps>(fu
     hoveredNewsId,
     selectedNewsId,
     syncedTimestamp,
-    livePrice = null,
+    liveSeed = null,
     compact = false,
     panorama = false,
     channelExtendBars = 4,
@@ -161,6 +159,10 @@ export const AetherCanvas = forwardRef<AetherCanvasHandle, AetherCanvasProps>(fu
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const hitboxesRef = useRef<MarkerScreenCoord[]>([]);
+  const liveCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const geometryRef = useRef<LiveGeometry | null>(null);
+  const liveRef = useRef<{ data: LiveBars; shown: AetherCandle; symbol: string; tf: string } | null>(null);
+  const [liveHud, setLiveHud] = useState<AetherCandle | null>(null);
   const channelHandleRef = useRef<{ x: number; y: number; r: number } | null>(null);
   const channelJumpRef = useRef<{ x: number; y: number; w: number; h: number } | null>(null);
   const channelDragRef = useRef<{ active: boolean; lastSpan: number }>({ active: false, lastSpan: -1 });
@@ -346,6 +348,17 @@ export const AetherCanvas = forwardRef<AetherCanvasHandle, AetherCanvasProps>(fu
     ref,
     () => ({
       getCanvas: () => canvasRef.current,
+      snapshot: () => {
+        const base = canvasRef.current;
+        if (!base) return null;
+        const out = document.createElement("canvas");
+        out.width = base.width;
+        out.height = base.height;
+        const ctx = out.getContext("2d");
+        ctx?.drawImage(base, 0, 0);
+        if (liveCanvasRef.current?.width) ctx?.drawImage(liveCanvasRef.current, 0, 0, out.width, out.height);
+        return out;
+      },
       focusCandleIndex,
       fitChannel,
       resetView,
@@ -354,6 +367,7 @@ export const AetherCanvas = forwardRef<AetherCanvasHandle, AetherCanvasProps>(fu
     [focusCandleIndex, fitChannel, resetView, zoomBy]
   );
 
+  const paintLiveRef = useRef<() => void>(() => {});
   const draw = useCallback(() => {
     const wrap = wrapRef.current;
     const canvas = canvasRef.current;
@@ -435,6 +449,14 @@ export const AetherCanvas = forwardRef<AetherCanvasHandle, AetherCanvasProps>(fu
       if (!bar) continue;
       if (Number.isFinite(bar.low)) minP = Math.min(minP, bar.low);
       if (Number.isFinite(bar.high)) maxP = Math.max(maxP, bar.high);
+    }
+    const liveNow = liveRef.current;
+    const live = liveNow && liveNow.symbol === model.symbol && liveNow.tf === model.timeframe ? liveNow.data : null;
+    if (live && effEnd > maxSeriesIdx) {
+      for (const bar of live.bars) {
+        minP = Math.min(minP, bar.low);
+        maxP = Math.max(maxP, bar.high);
+      }
     }
     if (!Number.isFinite(minP) || !Number.isFinite(maxP)) {
       const fallbackClose = activeSeries[maxSeriesIdx]?.close ?? 100;
@@ -1322,58 +1344,11 @@ export const AetherCanvas = forwardRef<AetherCanvasHandle, AetherCanvasProps>(fu
       for (let i = startIdx; i <= endIdx; i++) {
         const c = activeSeries[i];
         const x = xOf(i);
-        const yO = yOf(c.open);
-        const yH = yOf(c.high);
-        const yL = yOf(c.low);
-        const yC = yOf(c.close);
-        const isUp = c.close >= c.open;
-        const col = isUp ? pal.bull : pal.bear;
-        candleCoords[i] = { x, y: (yO + yC) / 2, topY: yH, botY: yL };
+        candleCoords[i] = { x, y: (yOf(c.open) + yOf(c.close)) / 2, topY: yOf(c.high), botY: yOf(c.low) };
+        // Hâlâ açık olan son mumu canlı katman çizer
+        if (live?.replacesLast && i === activeSeries.length - 1) continue;
 
-        if (chartType === "bars") {
-          ctx.strokeStyle = col;
-          ctx.lineWidth = Math.max(1.3, barW * 0.17);
-          ctx.beginPath();
-          ctx.moveTo(x, yH);
-          ctx.lineTo(x, yL);
-          ctx.moveTo(x - barW * 0.45, yO);
-          ctx.lineTo(x, yO);
-          ctx.moveTo(x, yC);
-          ctx.lineTo(x + barW * 0.45, yC);
-          ctx.stroke();
-        } else {
-          ctx.strokeStyle = col;
-          ctx.lineWidth = 1.15;
-          ctx.beginPath();
-          ctx.moveTo(x, yH);
-          ctx.lineTo(x, yL);
-          ctx.stroke();
-          const top = Math.min(yO, yC);
-          const bh = Math.max(1.8, Math.abs(yC - yO));
-          if (chartType === "hollow" && isUp) {
-            ctx.fillStyle = pal.bg;
-            roundRect(ctx, x - barW / 2, top, barW, bh, 1.5);
-            ctx.fill();
-            ctx.strokeStyle = col;
-            ctx.lineWidth = 1.3;
-            ctx.stroke();
-          } else {
-            const lit = !light && barW >= 3;
-            if (lit) {
-              // Işıma: gölge bulanıklığı yüzlerce mumda ağır olduğu için geniş ve soluk bir gövde çizilir
-              ctx.fillStyle = `rgba(${isUp ? "34,221,160" : "255,92,110"}, ${i === endIdx ? 0.26 : 0.13})`;
-              roundRect(ctx, x - barW / 2 - 2.5, top - 2.5, barW + 5, bh + 5, 4);
-              ctx.fill();
-              const body = ctx.createLinearGradient(0, top, 0, top + bh);
-              body.addColorStop(0, isUp ? "#6CF5C8" : "#FF8D99");
-              body.addColorStop(0.35, col);
-              body.addColorStop(1, isUp ? "#0FA877" : "#D93A4E");
-              ctx.fillStyle = body;
-            } else ctx.fillStyle = col;
-            roundRect(ctx, x - barW / 2, top, barW, bh, 1.5);
-            ctx.fill();
-          }
-        }
+        paintCandle(ctx, chartType, c, x, barW, yOf, pal, light, i === endIdx);
       }
     }
 
@@ -1702,23 +1677,25 @@ export const AetherCanvas = forwardRef<AetherCanvasHandle, AetherCanvasProps>(fu
 
     // Last price hairline + live institutional price beacon
     const lastBar = model.candles[model.candles.length - 1];
-    const tagPrice = livePrice ?? lastBar.close;
+    const tagPrice = live ? liveNow!.shown.close : lastBar.close;
     const lastY = Math.max(padTop, Math.min(padTop + plotH, yOf(tagPrice)));
     const closeY = yOf(lastBar.close);
     const lastX = xOf(activeSeries.length - 1);
-    const rising = tagPrice >= (livePrice === null ? lastBar.open : lastBar.close);
+    const rising = tagPrice >= lastBar.open;
     const lastCol = rising ? pal.bull : pal.bear;
     const lastRgb = rising ? "34,221,160" : "255,92,110";
-    ctx.strokeStyle = lastCol;
-    ctx.lineWidth = 0.85;
-    ctx.setLineDash([2, 4]);
-    ctx.beginPath();
-    ctx.moveTo(padLeft, lastY);
-    ctx.lineTo(padLeft + plotW, lastY);
-    ctx.stroke();
-    ctx.setLineDash([]);
+    if (!live) {
+      ctx.strokeStyle = lastCol;
+      ctx.lineWidth = 0.85;
+      ctx.setLineDash([2, 4]);
+      ctx.beginPath();
+      ctx.moveTo(padLeft, lastY);
+      ctx.lineTo(padLeft + plotW, lastY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
 
-    if (model.isLive && lastX >= padLeft && lastX <= padLeft + plotW) {
+    if (!live && model.isLive && lastX >= padLeft && lastX <= padLeft + plotW) {
       ctx.save();
       ctx.beginPath();
       const halo = ctx.createRadialGradient(lastX, closeY, 0, lastX, closeY, 22);
@@ -1803,7 +1780,13 @@ export const AetherCanvas = forwardRef<AetherCanvasHandle, AetherCanvasProps>(fu
     // Live Price Capsule on Y-Axis (centered text so 5-digit prices never clip)
     const pillX = padLeft + plotW + 3;
     const pillW = padRight - 6;
-    {
+    geometryRef.current = {
+      W, H, dpr, padLeft, padTop, plotW, plotH, pillX, pillW, barW, count: activeSeries.length, decimals, font: badgeFont, light,
+      xOf, yOf, pal, mouseY: mouse?.y ?? null,
+      prevClose: activeSeries[activeSeries.length - (live?.replacesLast ? 2 : 1)]?.close ?? lastBar.close,
+    };
+    paintLiveRef.current();
+    if (!live) {
       ctx.fillStyle = lastCol;
       roundRect(ctx, pillX, lastY - 12, pillW, 24, 12);
       ctx.fill();
@@ -1872,7 +1855,6 @@ export const AetherCanvas = forwardRef<AetherCanvasHandle, AetherCanvasProps>(fu
     hoveredNewsId,
     selectedNewsId,
     syncedTimestamp,
-    livePrice,
     compact,
     panorama,
     channelExtendBars,
@@ -1893,6 +1875,97 @@ export const AetherCanvas = forwardRef<AetherCanvasHandle, AetherCanvasProps>(fu
   const lastTouchAtRef = useRef<number>(0);
   const latestDraw = useRef(draw);
   latestDraw.current = draw;
+
+  paintLiveRef.current = () => {
+    const canvas = liveCanvasRef.current;
+    const g = geometryRef.current;
+    if (!canvas || !g) return;
+    const now = liveRef.current;
+    if (!now || now.symbol !== model.symbol || now.tf !== model.timeframe) return paintLiveLayer(canvas, g, chartType, null, 0);
+    const { data, shown } = now;
+    let bars = [...data.bars.slice(0, -1), shown];
+    if (chartType === "heikin") bars = toHeikin(bars, model.haCandles[totalBars - (data.replacesLast ? 2 : 1)]);
+    paintLiveLayer(canvas, g, chartType, { ...data, bars }, shown.close);
+  };
+
+  // Canlı mum: fiyat gelince yalnız üst katman çizilir. Ana grafik ancak fiyat ekranın dışına taşarsa ya da
+  // yeni mum açılırsa yeniden hesaplanır. Fiyat değişmiyorsa hiçbir şey çalışmaz.
+  useEffect(() => {
+    const { symbol, timeframe } = model;
+    const last = model.candles[model.candles.length - 1];
+    const tfMs = TF_MINUTES[timeframe] * 60_000;
+    const instant = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+    const settled = Math.pow(10, -model.decimals) / 2;
+    let raf = 0;
+    let before = 0;
+    let fullDrawAt = 0;
+    let hudTimer: ReturnType<typeof setTimeout> | null = null;
+
+    const frame = (at: number) => {
+      raf = 0;
+      const now = liveRef.current;
+      const g = geometryRef.current;
+      if (!now || !g) return;
+      const target = now.data.bars[now.data.bars.length - 1];
+      const step = instant || !before ? (instant ? 1 : 0.15) : 1 - Math.exp(-(at - before) / LIVE_EASE_MS);
+      before = at;
+      let moving = false;
+      for (const key of ["open", "high", "low", "close"] as const) {
+        const gap = target[key] - now.shown[key];
+        if (Math.abs(gap) <= settled) now.shown[key] = target[key];
+        else {
+          now.shown[key] += gap * step;
+          moving = true;
+        }
+      }
+      const outside = g.yOf(target.high) < g.padTop + 4 || g.yOf(target.low) > g.padTop + g.plotH - 4;
+      const inView = g.xOf(totalBars) < g.padLeft + g.plotW + g.barW;
+      if (outside && inView && at - fullDrawAt > 250) {
+        fullDrawAt = at;
+        latestDraw.current();
+      } else paintLiveRef.current();
+      if (moving) raf = requestAnimationFrame(frame);
+      else before = 0;
+    };
+
+    const onPrice = () => {
+      // İlk fiyat gelene dek sunucunun verdiği son dakika kullanılır; oluşan mum hemen görünür
+      const tail = liveSeed?.[liveSeed.length - 1];
+      const quote = getLiveQuote(symbol) ?? (tail?.through ? { price: tail.close, ts: tail.through } : null);
+      const data = liveSeed && model.isLive && quote
+        ? buildLiveBars(last, tfMs, liveSeed, getLiveMinutes(symbol), quote.price, quote.ts)
+        : null;
+      const prev = liveRef.current;
+      if (!data) {
+        liveRef.current = null;
+        setLiveHud(null);
+        if (prev) latestDraw.current();
+        return;
+      }
+      const tip = data.bars[data.bars.length - 1];
+      const same = prev && prev.symbol === symbol && prev.tf === timeframe;
+      const sameBar = same && prev.shown.timestamp === tip.timestamp;
+      const shown = sameBar ? prev.shown : { ...tip };
+      const layoutChanged = !same || !sameBar || prev.data.replacesLast !== data.replacesLast || prev.data.bars.length !== data.bars.length;
+      liveRef.current = { data, shown, symbol, tf: timeframe };
+      if (layoutChanged) latestDraw.current();
+      hudTimer ??= setTimeout(() => {
+        hudTimer = null;
+        const bars = liveRef.current?.data.bars;
+        setLiveHud(bars ? { ...bars[bars.length - 1] } : null);
+      }, LIVE_HUD_MS);
+      if (!raf) raf = requestAnimationFrame(frame);
+    };
+
+    onPrice();
+    const off = subscribeLivePrice(symbol, onPrice);
+    return () => {
+      off();
+      if (raf) cancelAnimationFrame(raf);
+      if (hudTimer) clearTimeout(hudTimer);
+    };
+  }, [model, liveSeed, totalBars]);
+
   useEffect(() => {
     const wrap = wrapRef.current;
     if (!wrap) return;
@@ -2411,6 +2484,7 @@ export const AetherCanvas = forwardRef<AetherCanvasHandle, AetherCanvasProps>(fu
   const hudSeries = chartType === "heikin" ? model.haCandles : model.candles;
   const bar =
     (mouse && hudCandle && hudSeries.find((c) => c.timestamp === hudCandle.timestamp)) ||
+    (chartType !== "heikin" && liveHud) ||
     hudSeries[totalBars - 1];
 
   // Gesture hint: shown once per device for a few seconds, never parked on top of the chart.
@@ -2497,6 +2571,7 @@ export const AetherCanvas = forwardRef<AetherCanvasHandle, AetherCanvasProps>(fu
       )}
 
       <canvas aria-label={`${model.label} · ${model.timeframe} · ${dict.chartTypes[chartType].short}`} ref={canvasRef} className="block w-full h-full" />
+      <canvas aria-hidden ref={liveCanvasRef} className="pointer-events-none absolute inset-0 h-full w-full" />
     </div>
     <ChartNavigator
       lang={lang}

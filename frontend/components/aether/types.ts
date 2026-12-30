@@ -232,6 +232,8 @@ export interface AetherBundleResponse {
   atr: number;
   trend?: string;
   candles: AetherCandle[];
+  /** Oluşmakta olan mum(lar). through: içerdiği son dakikanın bitişi (ms) */
+  forming?: (AetherCandle & { through?: number })[];
   smc: {
     order_blocks: any[];
     fvgs: any[];
