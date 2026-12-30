@@ -3,14 +3,14 @@
 /**
  * Ana sayfanın hareketli mumları, üç boyutlu. Eski sahnenin parçaları (kendi kendini çizen mumlar,
  * parlayan ortalama, olasılık konisi, tarama çizgisi, yükselen tozlar) aynı; artık derinlikleri var.
- * Sai canlı mumun altında yürür: destek tutarsa mumu boynuzuyla kaldırır, kırılırsa kenara çekilir.
+ * Sai mumların önünde, boş zeminde yürür; mumların yerini ve boyunu değiştirmez. Destek tutarsa mumu boynuzuyla kaldırır, kırılırsa kenara çekilir.
  * Fare bakış açısını, kaydırma kamerayı değiştirir; dokunmak fiyatı düşürür.
  * Ekranda değilken, sekme gizliyken ya da hareket durdurulmuşken çizmez.
  */
 
 import { useEffect, useRef } from "react";
 import { useFeedbackPreferences } from "@/lib/feedback/preferences";
-import { hornTip, paintSai } from "@/components/feedback/saiShape";
+import { hornTip, loadSai, paintSai } from "@/components/feedback/saiShape";
 import { ema, facing, project, range, read, SampleMarket, type Camera, type Candle, type Point, type Reading } from "./market3d";
 import { PUSH_HEAD, SaiActor } from "./saiActor";
 
@@ -23,6 +23,8 @@ const HALF = 0.35;
 const GHOST_GAP = 5.5;
 const INTRO_SECONDS = 1.9;
 const TIP = hornTip(PUSH_HEAD);
+/** Sai'nin durduğu derinlik: mumların önü */
+const SAI_Z = -7;
 const DIP_SECONDS = 2.6;
 const LEVEL_SECONDS = 3.4;
 
@@ -76,16 +78,15 @@ export function MarketScene({ still, labels, onReading }: Props) {
     // Sai'nin bir çizim birimi kaç sahne birimi; telefonda mumlar ince olduğu için oranı büyüktür
     const SAI_UNIT = small ? 0.088 : 0.066;
     const SAI_REACH = (TIP.up * SAI_UNIT) / Math.cos(0.24);
-    /** Mumlar yerden bu kadar yukarıda durur; altlarında Sai'ye yer kalır */
-    const BASE = SAI_REACH * 1.12;
     const sai = new SaiActor();
-    const saiHome = COUNT - VISIBLE / 2 + 0.5;
+    const saiHome = COUNT - VISIBLE / 2 + (small ? -2.8 : 2.5);
     let saiX = saiHome;
     let dip = 0;
     /** Sai'nin sınadığı seviye: tutarsa destek, kırılırsa çıkış yeri */
     let level: { price: number; back: number; broken: boolean; age: number } | null = null;
     let sparks: { x: number; y: number; vx: number; vy: number; age: number }[] = [];
     const saiShown = () => useFeedbackPreferences.getState().mascotEnabled;
+    let camera: Camera | null = null;
     let yaw = 0;
     let lift = 0;
     const pointer = { x: 0, y: 0 };
@@ -111,7 +112,7 @@ export function MarketScene({ still, labels, onReading }: Props) {
       ctx.fill();
     };
 
-    const chartHeight = () => Math.min(H * 0.33, W * 0.62) / (W / VISIBLE);
+    const chartHeight = () => Math.min(H * 0.42, W * 0.8) / (W / VISIBLE);
 
     const draw = () => {
       const chartH = chartHeight();
@@ -120,10 +121,11 @@ export function MarketScene({ still, labels, onReading }: Props) {
         yaw, distance, pitch: 0.24 + lift * 0.62 - pointer.y * 0.05,
         focal: (W / VISIBLE) * distance, cx: W / 2, cy: H * (0.87 - lift * 0.12),
       };
+      camera = cam;
       const P = (x: number, y: number, z: number) => project(cam, x, y, z);
       const slide = market.age;
       const xOf = (i: number) => i - slide - VISIBLE / 2 + 1;
-      const yOf = (p: number) => BASE + ((p - lo) / (hi - lo)) * chartH;
+      const yOf = (p: number) => ((p - lo) / (hi - lo)) * chartH;
 
       ctx.clearRect(0, 0, W, H);
 
@@ -148,7 +150,7 @@ export function MarketScene({ still, labels, onReading }: Props) {
         const alpha = (0.26 - g * 0.055) * ease(time / INTRO_SECONDS);
         row.candles.forEach((c, i) => {
           const x = i - row.age - (COUNT + 8) / 2;
-          const y = (p: number) => BASE + ((p - glo) / (ghi - glo)) * chartH * 0.8;
+          const y = (p: number) => ((p - glo) / (ghi - glo)) * chartH * 0.8;
           const rgb = c.c >= c.o ? GREEN : RED;
           const top = y(Math.max(c.o, c.c));
           const bottom = Math.min(y(Math.min(c.o, c.c)), top - 0.12);
@@ -174,7 +176,7 @@ export function MarketScene({ still, labels, onReading }: Props) {
         const bottom = Math.min(yOf(Math.min(c.o, c.c)) * grow, top - 0.1);
 
         // Yerdeki yansıma
-        const mirror = ctx.createLinearGradient(0, P(x, 0, 0)[1], 0, P(x, -(BASE + chartH) * 0.55, 0)[1]);
+        const mirror = ctx.createLinearGradient(0, P(x, 0, 0)[1], 0, P(x, -chartH * 0.55, 0)[1]);
         mirror.addColorStop(0, `rgba(${rgb}, ${alpha * 0.2})`);
         mirror.addColorStop(1, `rgba(${rgb}, 0)`);
         ctx.fillStyle = mirror;
@@ -297,8 +299,8 @@ export function MarketScene({ still, labels, onReading }: Props) {
 
       const seenSai = saiShown() ? ease((time - 0.7) / 0.9) : 0;
       if (seenSai > 0) {
-        const ground = P(saiX, 0, -HALF);
-        const feet = P(saiX, sai.y, -HALF);
+        const ground = P(saiX, 0, SAI_Z);
+        const feet = P(saiX, sai.y, SAI_Z);
         const unit = (cam.focal / feet[2]) * SAI_UNIT;
         const left = TIP.dx * unit;
         const high = Math.min(1, sai.y / (chartH * 0.6));
@@ -333,7 +335,7 @@ export function MarketScene({ still, labels, onReading }: Props) {
       }
 
       // Tarama düzlemi
-      const s = [P(scanX, BASE + chartH * 1.1, -3), P(scanX, BASE + chartH * 1.1, 3), P(scanX, 0, 3), P(scanX, 0, -3)];
+      const s = [P(scanX, chartH * 1.1, -3), P(scanX, chartH * 1.1, 3), P(scanX, 0, 3), P(scanX, 0, -3)];
       ctx.fillStyle = `rgba(${CYAN}, 0.05)`;
       poly(s[0], s[1], s[2], s[3]);
       ctx.strokeStyle = `rgba(${CYAN}, 0.3)`;
@@ -379,10 +381,20 @@ export function MarketScene({ still, labels, onReading }: Props) {
         market.held = false;
         return;
       }
+      if (!camera) return;
+      const cam = camera;
       const { live } = market;
       const chartH = chartHeight();
-      const bottom = BASE + ((Math.min(live.o, live.c) - lo) / (hi - lo)) * chartH;
-      const changed = sai.update(dt, time < 3 ? 0 : (live.o - live.c) / (hi - lo), bottom - SAI_REACH, bottom - SAI_REACH > chartH * 0.42);
+      const bottom = ((Math.min(live.o, live.c) - lo) / (hi - lo)) * chartH;
+      // Sai önde, mum arkada: boynuz ucu ekranda mumun altına denk gelsin diye yükseklik ve yer kameradan hesaplanır
+      const candleX = COUNT - market.age - VISIBLE / 2 + 1;
+      const goal = project(cam, candleX, bottom, -HALF);
+      const [x0, y0] = project(cam, candleX, SAI_REACH, SAI_Z);
+      const [x1] = project(cam, candleX + 1, SAI_REACH, SAI_Z);
+      const [, y1] = project(cam, candleX, SAI_REACH + 1, SAI_Z);
+      const gap = (y0 - goal[1]) / (y0 - y1);
+      const under = candleX + (goal[0] - x0) / (x1 - x0);
+      const changed = sai.update(dt, time < 3 ? 0 : (live.o - live.c) / (hi - lo), gap, gap > chartH * (small ? 0.34 : 0.46));
       market.held = sai.holding;
       // Örnek fiyat kendi başına yavaş oynar; Sai beklerken arada bir düşürülür ki dokunmayan da oyunu görsün
       dip += dt;
@@ -390,13 +402,12 @@ export function MarketScene({ still, labels, onReading }: Props) {
         market.nudge(-(hi - lo) * 0.11);
         dip = 0;
       }
-      if (sai.phase === "push") market.carry(live.o + (hi - lo) * 0.24, 1 - Math.exp(-dt * (2 + sai.progress * 9)));
-      if (sai.phase === "yield") market.carry(live.o - (hi - lo) * 0.42, 1 - Math.exp(-dt * (1 + sai.progress * 5)));
+      if (sai.phase === "push") market.carry(live.o + (hi - lo) * 0.15, 1 - Math.exp(-dt * (2 + sai.progress * 9)));
+      if (sai.phase === "yield") market.carry(live.o - (hi - lo) * 0.27, 1 - Math.exp(-dt * (1 + sai.progress * 5)));
       if (level && (level.age += dt) > LEVEL_SECONDS) level = null;
       if (changed === "yield" || changed === "push") level = { price: live.c, back: 0, broken: changed === "yield", age: 0 };
       if (changed === "push") {
-        const x = saiX;
-        sparks = Array.from({ length: small ? 9 : 16 }, () => ({ x, y: bottom, vx: (Math.random() - 0.5) * 9, vy: Math.random() * 7, age: 0 }));
+        sparks = Array.from({ length: small ? 9 : 16 }, () => ({ x: candleX, y: bottom, vx: (Math.random() - 0.5) * 9, vy: Math.random() * 7, age: 0 }));
       }
       if (changed === "land") burst = { age: 0, up: true, back: 1 };
       sparks = sparks.filter((k) => (k.age += dt) < 0.7);
@@ -406,7 +417,7 @@ export function MarketScene({ still, labels, onReading }: Props) {
         k.vy -= 16 * dt;
       }
       // Yürürken yerinde durur (zemin akar), itecekken mumun tam altına geçer
-      const target = sai.phase === "walk" ? saiHome : sai.phase === "yield" ? COUNT - VISIBLE / 2 - 2.6 : COUNT - market.age - VISIBLE / 2 + 1;
+      const target = sai.phase === "walk" ? saiHome : sai.phase === "yield" ? saiHome - 3 : under;
       saiX += (target - saiX) * (1 - Math.exp(-dt * (sai.phase === "walk" ? 3 : sai.phase === "yield" ? 6 : 14)));
     };
 
@@ -446,6 +457,7 @@ export function MarketScene({ still, labels, onReading }: Props) {
     resize();
     readingRef.current?.(read(market.candles));
     wake();
+    void loadSai().then(() => stillRef.current && wake());
 
     const sizes = new ResizeObserver(() => { resize(); draw(); });
     sizes.observe(canvas);

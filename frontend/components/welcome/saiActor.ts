@@ -37,6 +37,7 @@ export class SaiActor {
   private speed = 0;
   private rest = 2.5;
   private clock = 0;
+  private shown: SaiPose | null = null;
   private step = 0;
 
   /** İtiş bitene kadar mum kapanmaz, zemin akmaz */
@@ -61,6 +62,7 @@ export class SaiActor {
    */
   update(dt: number, drop: number, gap: number, thin = false): SaiPhase | null {
     this.clock += dt;
+    this.follow(dt);
     this.t += dt;
     const reach = Math.max(0, gap);
     const to = (phase: SaiPhase) => {
@@ -101,13 +103,32 @@ export class SaiActor {
     return to("notice");
   }
 
+  /** Çizilen duruş hedefi yayla izler: evreler arası sıçrama olmaz, kulak ve kuyruk gövdeden geç gelir */
   pose(): SaiPose {
+    return this.shown ?? this.target();
+  }
+
+  private follow(dt: number) {
+    const to = this.target();
+    if (!this.shown) {
+      this.shown = to;
+      return;
+    }
+    const now = this.shown;
+    const near = (key: "head" | "ear" | "tail" | "stride" | "squashX" | "squashY" | "glow", rate: number) => mix(now[key], to[key], 1 - Math.exp(-dt * rate));
+    this.shown = {
+      ...to, head: near("head", 20), ear: near("ear", 11), tail: near("tail", 8), stride: near("stride", 12),
+      squashX: near("squashX", 26), squashY: near("squashY", 26), glow: near("glow", 9),
+    };
+  }
+
+  private target(): SaiPose {
     const p = smooth(this.progress);
     const breath = Math.sin(this.clock * 2.1) * 0.012;
     const pose: SaiPose = {
-      head: Math.sin(this.clock * 1.3) * 1.6, ear: Math.sin(this.clock * 1.7) > 0.93 ? -10 : 0, tail: Math.sin(this.clock * 4) * 9,
+      head: Math.sin(this.clock * 1.3) * 1.6 + (this.phase === "walk" ? Math.sin(this.step * 2 + 0.6) * 1.5 : 0), ear: Math.sin(this.clock * 1.7) > 0.93 ? -10 : 0, tail: Math.sin(this.clock * 4) * 9,
       step: this.step, stride: 0, squashX: 1 - breath, squashY: 1 + breath,
-      eye: this.clock % 3.7 < 0.13 ? 0 : 1, glow: 0.12, smile: false,
+      eye: (this.clock + 1) % 3.7 < 0.13 ? 0 : 1, glow: 0.12, smile: false,
     };
     switch (this.phase) {
       case "walk": return { ...pose, stride: 19 };

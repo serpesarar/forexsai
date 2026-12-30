@@ -2,7 +2,7 @@
 
 /**
  * Sai: ForexSAI'nin maskotu, küçük bir gergedan (犀, Japonca "sai"). Boynuzu bir mum çubuğudur;
- * kulağı gövdeden sonra, daha gevşek yayla hareket eder.
+ * kulağı gövdeden sonra, daha gevşek yayla hareket eder. Üç boyutlu modelin parçaları üst üste biner, yüzü canlı çizilir.
  * Rengi bilerek nötrdür (yeşil/kırmızı değil) ve yalnız arayüz olaylarına, takvime ve modellerin uzlaşmasına tepki verir; fiyatın yönüne asla.
  */
 import { motion, useMotionValue, useSpring, type Transition } from "framer-motion";
@@ -11,7 +11,8 @@ import { feedback } from "@/lib/feedback";
 import { useFeedbackPreferences } from "@/lib/feedback/preferences";
 import { EASE, SPRING, type FeedbackSpec, type MascotMood } from "@/lib/feedback/tokens";
 import { useCalmMotion } from "@/lib/useCalmMotion";
-import { SAI, SAI_COLOR, SAI_LEGS } from "./saiShape";
+import { JOINT, SAI_EYE, SAI_INK, SAI_MOUTH, saiImage, type SaiPart } from "./saiShape";
+import { SAI_SPRITES } from "./saiSprites";
 import { useSaiBubble } from "./SaiBubble";
 
 const REACTION_MS = 1500;
@@ -39,19 +40,21 @@ const HEAD: Record<MascotMood, number | number[]> = {
 const EAR: Record<MascotMood, number | number[]> = {
   idle: 0, curious: -12, happy: [0, 8, -20, 14, 0], worried: 22, sleepy: 26, push: [0, 14, 20, 10, 0],
 };
-const HORN: Record<MascotMood, number> = { idle: 1, curious: 1, happy: 1, worried: 0.7, sleepy: 0.4, push: 1 };
+const GLOW: Record<MascotMood, number> = { idle: 0.35, curious: 0.8, happy: 0.9, worried: 0.15, sleepy: 0, push: 1 };
 const MOUTH: Record<MascotMood, string> = {
-  idle: "M57 54 Q63 58 69 54.5",
-  curious: "M60 55.5 Q63 57 66 55.5",
-  happy: "M55.5 53 Q63 62 70 53.5",
-  worried: "M57 57 Q63 53 69 57",
-  sleepy: "M60 55.5 Q63 56.3 66 55.5",
-  push: "M55.5 53 Q63 62 70 53.5",
+  idle: SAI_MOUTH.rest,
+  curious: "M61 58.8 Q65 60.8 69 58.4",
+  happy: SAI_MOUTH.smile,
+  worried: "M58 60.6 Q64 56.4 70.5 60",
+  sleepy: "M61 59 Q65 60.2 69 58.8",
+  push: SAI_MOUTH.smile,
 };
 /** Bundan küçükken nefes ve kuyruk hareketi seçilmez, boşuna çalışmasın */
 const ALIVE_FROM = 52;
+/** Bundan küçükken gömülü küçük resimler yeter; ayrı dosya inmez */
+const DETAIL_FROM = 72;
 /** Çizim alanı enine; yükseklik oranı buradan gelir */
-const VIEW = { x: 0, y: 3, w: 88, h: 76 };
+const VIEW = { x: 0, y: 5, w: 84, h: 73 };
 
 const isSequence = (mood: MascotMood) => mood === "happy" || mood === "worried" || mood === "push";
 const bodyTransition = (mood: MascotMood): Transition =>
@@ -120,64 +123,82 @@ function useGaze(active: boolean) {
   return { ref, x, y };
 }
 
-const INK = "rgb(var(--fx-canvas))";
+const FILL = "absolute inset-0";
+const pct = (v: number, start: number, size: number) => `${((v - start) / size) * 100}%`;
+/** Eklem noktası, çerçeveye oranla */
+const pivot = ([x, y]: readonly [number, number]) => ({ originX: (x - VIEW.x) / VIEW.w, originY: (y - VIEW.y) / VIEW.h });
+const origin = ([x, y]: readonly [number, number]) => ({ transformOrigin: `${pct(x, VIEW.x, VIEW.w)} ${pct(y, VIEW.y, VIEW.h)}` });
 
-function Face({ mood, blink, gaze }: { mood: MascotMood; blink: boolean; gaze: ReturnType<typeof useGaze> }) {
-  const lids = mood === "sleepy" || blink ? 0.12 : mood === "curious" ? 1.15 : 1;
+function Part({ part, sharp }: { part: SaiPart; sharp: boolean }) {
+  const { box: [x, y, w, h], small } = SAI_SPRITES[part];
   return (
-    <>
-      <motion.g style={{ x: gaze.x, y: gaze.y }}>
-        <motion.g style={{ originX: "50%", originY: "50%" }} initial={false} animate={{ scaleY: lids }} transition={{ duration: 0.08 }}>
-          <ellipse cx={52} cy={40} rx={3.2} ry={4.3} fill={INK} />
-          <circle cx={53.2} cy={38.4} r={1} fill="#fff" />
-        </motion.g>
-      </motion.g>
-      <ellipse cx={73} cy={48} rx={1.3} ry={1.8} fill="rgb(var(--fx-ink-3))" />
-      <path d={MOUTH[mood]} fill="none" stroke={INK} strokeWidth={2.2} strokeLinecap="round" />
-    </>
+    <span
+      className="absolute block bg-[length:100%_100%] bg-no-repeat"
+      style={{
+        left: pct(x, VIEW.x, VIEW.w), top: pct(y, VIEW.y, VIEW.h), width: pct(w, 0, VIEW.w), height: pct(h, 0, VIEW.h),
+        // Büyük resim inene kadar altındaki küçük olan görünür
+        backgroundImage: sharp ? `url(${saiImage(part)}), url(${small})` : `url(${small})`,
+      }}
+    />
   );
 }
 
-function Figure({ mood, still, gaze, alive }: { mood: MascotMood; still: boolean; gaze: ReturnType<typeof useGaze>; alive: boolean }) {
-  const blink = useBlink(!still && mood !== "sleepy");
-  const airborne = (mood === "happy" || mood === "push") && !still;
+function Face({ mood, blink, gaze }: { mood: MascotMood; blink: boolean; gaze: ReturnType<typeof useGaze> }) {
+  const lids = mood === "sleepy" || blink ? 0.1 : mood === "curious" ? 1.12 : 1;
   const id = useId();
-  const skin = `url(#${id}skin)`;
+  const { x, y, rx, ry } = SAI_EYE;
   return (
-    <svg viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}`} className="h-full w-full overflow-visible" aria-hidden>
-      <defs>
-        <linearGradient id={`${id}skin`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0.45" stopColor="#f4f7ff" />
-          <stop offset="1" stopColor="#b4bfd8" />
-        </linearGradient>
-        <linearGradient id={`${id}horn`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#67e8f9" />
-          <stop offset="1" stopColor="#0fb5d3" />
-        </linearGradient>
-      </defs>
-      <motion.ellipse cx={34} cy={76} rx={29} ry={2.4} fill="#000" opacity={0.35} initial={false} animate={{ scaleX: airborne ? [1, 1.08, 0.7, 1.05, 1] : 1 }} transition={bodyTransition(mood)} />
-      <motion.g style={{ originX: "50%", originY: "100%" }} initial={false} animate={still ? BODY.idle : BODY[mood]} transition={bodyTransition(mood)}>
-        <path d={SAI.tail} className={alive ? "sai-tail" : undefined} fill="none" stroke={SAI_COLOR.shade} strokeWidth={3} strokeLinecap="round" />
-        {SAI_LEGS.far.map(([x, y, w, h, r]) => <rect key={x} x={x} y={y} width={w} height={h} rx={r} fill={SAI_COLOR.far} />)}
-        <path d={SAI.body} fill={SAI_COLOR.skin} />
-        {SAI_LEGS.near.map(([x, y, w, h, r]) => <rect key={x} x={x} y={y} width={w} height={h} rx={r} fill={SAI_COLOR.skin} />)}
-        <motion.g style={{ originX: "18%", originY: "73%" }} initial={false} animate={{ rotate: still ? 0 : HEAD[mood] }} transition={bodyTransition(mood)}>
-        <motion.g style={{ originX: "70%", originY: "100%" }} initial={false} animate={{ rotate: still ? 0 : EAR[mood] }} transition={isSequence(mood) && mood !== "worried" ? { duration: 0.74, ease: EASE.standard } : { ...SPRING.playful, damping: 12 }}>
-          <path d={SAI.ear} fill={SAI_COLOR.ear} />
-          <path d={SAI.earInner} fill={SAI_COLOR.earInner} />
-        </motion.g>
-        <path d={SAI.crest} fill={SAI_COLOR.crest} />
-        <path d={SAI.head} fill={skin} />
-        <g transform="rotate(16 71 40)">
-          <motion.g initial={false} animate={{ opacity: HORN[mood] }} transition={{ duration: 0.3 }}>
-            <path d="M71 8V40" stroke="#22d3ee" strokeWidth={2.6} strokeLinecap="round" />
-            <rect x={65.5} y={16} width={11} height={25} rx={3.5} fill={`url(#${id}horn)`} />
-          </motion.g>
-        </g>
-        <Face mood={mood} blink={blink} gaze={gaze} />
+    <svg viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}`} className={`${FILL} h-full w-full overflow-visible`}>
+      <radialGradient id={id} cx="0.5" cy="0.78" r="0.6">
+        <stop offset="0" stopColor="#22a6c4" />
+        <stop offset="1" stopColor={SAI_INK} />
+      </radialGradient>
+      <motion.g style={{ originX: "50%", originY: "50%" }} initial={false} animate={{ scaleY: lids }} transition={{ duration: 0.08 }}>
+        <ellipse cx={x} cy={y} rx={rx} ry={ry} fill={`url(#${id})`} />
+        <motion.g style={{ x: gaze.x, y: gaze.y }}>
+          <ellipse cx={x + 1.1} cy={y - 1.9} rx={1.15} ry={1.4} fill="#fff" />
+          <circle cx={x - 1.2} cy={y + 1.9} r={0.5} fill="#fff" opacity={0.8} />
         </motion.g>
       </motion.g>
+      <path d={MOUTH[mood]} fill="none" stroke={SAI_INK} strokeOpacity={0.82} strokeWidth={1.8} strokeLinecap="round" />
     </svg>
+  );
+}
+
+function Figure({ mood, still, gaze, alive, sharp }: { mood: MascotMood; still: boolean; gaze: ReturnType<typeof useGaze>; alive: boolean; sharp: boolean }) {
+  const blink = useBlink(!still && mood !== "sleepy");
+  const airborne = (mood === "happy" || mood === "push") && !still;
+  const live = (name: string) => `${FILL} block ${alive ? name : ""}`;
+  return (
+    <span className="relative block h-full w-full" aria-hidden>
+      <motion.span
+        className="absolute left-[4%] top-[92%] block h-[8%] w-[62%] rounded-[50%] bg-[radial-gradient(closest-side,rgba(0,0,0,0.6),transparent)]"
+        initial={false} animate={{ scaleX: airborne ? [1, 1.08, 0.7, 1.05, 1] : 1 }} transition={bodyTransition(mood)}
+      />
+      <motion.span className={`${FILL} block`} style={{ originX: 0.4, originY: 1 }} initial={false} animate={still ? BODY.idle : BODY[mood]} transition={bodyTransition(mood)}>
+        <Part part="farBack" sharp={sharp} />
+        <Part part="farFront" sharp={sharp} />
+        <span className={live("sai-tail")} style={origin(JOINT.tail)}><Part part="tail" sharp={sharp} /></span>
+        <span className={live("sai-breath")} style={origin([28, 66])}><Part part="body" sharp={sharp} /></span>
+        <Part part="nearBack" sharp={sharp} />
+        <Part part="nearFront" sharp={sharp} />
+        <motion.span className={`${FILL} block`} style={pivot(JOINT.neck)} initial={false} animate={{ rotate: still ? 0 : HEAD[mood] }} transition={bodyTransition(mood)}>
+          <span className={live("sai-nod")} style={origin(JOINT.neck)}>
+            <Part part="head" sharp={sharp} />
+            <motion.span className={`${FILL} block`} style={pivot(JOINT.ear)} initial={false} animate={{ rotate: still ? 0 : EAR[mood] }} transition={isSequence(mood) && mood !== "worried" ? { duration: 0.74, ease: EASE.standard } : { ...SPRING.playful, damping: 12 }}>
+              <span className={live("sai-ear")} style={origin(JOINT.ear)}><Part part="ear" sharp={sharp} /></span>
+            </motion.span>
+            {/* Boynuzun ışığı: ilgiyle artar, uykuda söner */}
+            <motion.span
+              className="absolute left-[58%] top-0 block aspect-square w-[52%] rounded-full bg-[radial-gradient(closest-side,rgba(103,232,249,0.55),transparent)]"
+              initial={false} animate={{ opacity: GLOW[mood] }} transition={{ duration: 0.4 }}
+            />
+            <Part part="horn" sharp={sharp} />
+            <Face mood={mood} blink={blink} gaze={gaze} />
+          </span>
+        </motion.span>
+      </motion.span>
+    </span>
   );
 }
 
@@ -205,8 +226,8 @@ export function Mascot({ mood: base = "idle", size = 72, label, className = "" }
   if (!enabled) return null;
 
   const figure = (
-    <span ref={gaze.ref} className={`block ${alive ? "sai-alive" : ""}`} style={{ width: size * 1.06, height: (size * 1.06 * VIEW.h) / VIEW.w }} data-mascot-mood={mood}>
-      <Figure mood={mood} still={still} gaze={gaze} alive={alive} />
+    <span ref={gaze.ref} className="block" style={{ width: size * 1.06, height: (size * 1.06 * VIEW.h) / VIEW.w }} data-mascot-mood={mood}>
+      <Figure mood={mood} still={still} gaze={gaze} alive={alive} sharp={size >= DETAIL_FROM} />
     </span>
   );
   if (!label) return <span className={`inline-block ${className}`} aria-hidden>{figure}</span>;

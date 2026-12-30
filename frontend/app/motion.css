@@ -46,8 +46,12 @@
 .fx-range::-webkit-slider-thumb { appearance: none; width: 22px; height: 22px; margin-top: -9px; border-radius: 50%; background: rgb(var(--fx-ink)); }
 .fx-range::-moz-range-thumb { width: 22px; height: 22px; border: 0; border-radius: 50%; background: rgb(var(--fx-ink)); }
 
-/* Sai canlıdır: nefes alır, kuyruğunu sallar */
-.sai-alive { transform-origin: 50% 100%; animation: sai-breathe 3.6s ease-in-out infinite; }
-.sai-tail { transform-box: fill-box; transform-origin: 100% 0; animation: sai-wag 5.2s ease-in-out infinite; }
-@keyframes sai-breathe { 50% { transform: scale(0.99, 1.022); } }
+/* Sai dururken: nefes, ağır bir baş salınımı, arada kulak ve kuyruk. Süreler bilerek birbirine bölünmez, tekrar fark edilmez. */
+.sai-breath { animation: sai-breathe 3.8s ease-in-out infinite; }
+.sai-nod { animation: sai-nod 5.3s ease-in-out infinite; }
+.sai-ear { animation: sai-flick 6.7s ease-in-out infinite; }
+.sai-tail { animation: sai-wag 5.9s ease-in-out infinite; }
+@keyframes sai-breathe { 50% { transform: scale(1.012, 1.024); } }
+@keyframes sai-nod { 0%, 100% { transform: rotate(0.8deg); } 50% { transform: translateY(-0.7%) rotate(-1.6deg); } }
+@keyframes sai-flick { 0%, 70%, 82%, 100% { transform: rotate(0); } 73%, 79% { transform: rotate(-13deg); } 76% { transform: rotate(4deg); } }
 @keyframes sai-wag { 0%, 62%, 100% { transform: rotate(0); } 70%, 86% { transform: rotate(16deg); } 78%, 94% { transform: rotate(-12deg); } }
