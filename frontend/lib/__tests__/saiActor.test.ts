@@ -40,6 +40,28 @@ describe("sahnedeki Sai", () => {
     expect(actor.update(2, 0.1, 2)).toBe("notice");
   });
 
+  it("üç düşüşten birinde destek kırılır: itmez, kenara çekilir", () => {
+    const actor = new SaiActor();
+    const outcomes = [1, 2, 3].map(() => {
+      actor.wake();
+      return run(actor, 12, 0.2, 4).seen;
+    });
+    expect(outcomes.map((seen) => seen.includes("push"))).toEqual([true, true, false]);
+    expect(outcomes[2]).toEqual(["notice", "yield", "walk"]);
+    expect(actor.y).toBe(0);
+  });
+
+  it("kırılan mumun altına bir daha girmez, yeni mumu bekler", () => {
+    const actor = new SaiActor();
+    expect(run(actor, 12, 0.5, 4).seen).toContain("push");
+    actor.wake();
+    expect(actor.update(1 / 60, 0.2, 20, true)).toBe("notice");
+    expect(run(actor, 5, 0.6, 4).seen).toEqual(["yield", "walk"]);
+    expect(run(actor, 8, 0.6, 4).seen).toEqual([]);
+    actor.update(1 / 60, 0, 4);
+    expect(actor.update(1 / 60, 0.6, 4)).toBe("notice");
+  });
+
   it("kafasını kaldırınca boynuz ucu yükselir", () => {
     expect(hornTip(-20).up).toBeGreaterThan(hornTip(0).up);
   });

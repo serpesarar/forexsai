@@ -16,7 +16,7 @@ export function SiteFooter() {
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const columns = [
     { title: footer.product, links: [["/features", nav.features], ["/demo", nav.demo], ["/pricing", nav.pricing]] },
-    { title: footer.company, links: [["/about", nav.about], ["/sai", SAI_STORY[locale === "tr" ? "tr" : "en"].footer], ["/careers", footer.careers]] },
+    { title: footer.company, links: [["/about", nav.about], ["/sai", SAI_STORY[locale === "tr" ? "tr" : "en"].more], ["/careers", footer.careers]] },
     { title: footer.legal, links: [["/privacy", footer.privacy], ["/terms", footer.terms], ["/risk", footer.risk]] },
   ];
 

@@ -74,6 +74,7 @@ export class SampleMarket {
     this.push = 0;
     live.c += (target - live.c) * amount;
     live.h = Math.max(live.h, live.c);
+    live.l = Math.min(live.l, live.c);
   }
 
   /** Mum kapandıysa true döner. */

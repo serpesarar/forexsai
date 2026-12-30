@@ -39,16 +39,20 @@ export default function Opinions({ votes, verdict, loading, onSelect }: {
 }) {
   const { L } = useNeuralLocale();
   const silent = votes.filter((v) => v.missing);
+  // Sai uzlaşmaya tepki verir, yöne değil: çoğu aynı şeyi söylüyorsa dikkat kesilir
+  const strongest = Math.max(...(["BUY", "SELL"] as Dir[]).map((d) => votes.filter((v) => !v.missing && v.dir === d).length));
   return (
     <section aria-labelledby="opinions-title">
       <div className="mb-6 flex items-start gap-4 md:items-center md:gap-6">
-        <Mascot size={88} className="shrink-0" />
+        <Mascot size={88} mood={strongest >= 5 ? "curious" : "idle"} className="shrink-0" />
         <div>
           <h1 id="opinions-title" className="font-display !text-[28px] font-bold leading-tight md:!text-[40px]">
             {opinionSentence(votes, loading, L)}
           </h1>
           <p className="mt-2 flex flex-wrap items-center gap-x-2 text-base text-ink-2 md:text-lg">
-            {verdict ? (
+            {verdict?.dir === "HOLD" ? (
+              L("Ortak bir yön çıkmadı. Beklemek de bir karardır.", "No shared direction. Waiting is a decision too.")
+            ) : verdict ? (
               <>
                 {L("Hepsi birlikte tartıldığında:", "Weighed together:")}
                 <span className={`inline-flex items-center gap-1 font-semibold ${DIR_TONE[verdict.dir]}`}>

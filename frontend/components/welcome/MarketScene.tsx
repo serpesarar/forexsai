@@ -3,7 +3,7 @@
 /**
  * Ana sayfanın hareketli mumları, üç boyutlu. Eski sahnenin parçaları (kendi kendini çizen mumlar,
  * parlayan ortalama, olasılık konisi, tarama çizgisi, yükselen tozlar) aynı; artık derinlikleri var.
- * Sai canlı mumun altında yürür, örnek fiyat düşünce onu boynuzuyla kaldırır.
+ * Sai canlı mumun altında yürür: destek tutarsa mumu boynuzuyla kaldırır, kırılırsa kenara çekilir.
  * Fare bakış açısını, kaydırma kamerayı değiştirir; dokunmak fiyatı düşürür.
  * Ekranda değilken, sekme gizliyken ya da hareket durdurulmuşken çizmez.
  */
@@ -24,17 +24,23 @@ const GHOST_GAP = 5.5;
 const INTRO_SECONDS = 1.9;
 const TIP = hornTip(PUSH_HEAD);
 const DIP_SECONDS = 2.6;
+const LEVEL_SECONDS = 3.4;
 
-interface Props { still: boolean; onReading?: (reading: Reading) => void }
+export interface SceneLabels { held: string; broken: string }
+interface Props { still: boolean; labels?: SceneLabels; onReading?: (reading: Reading) => void }
 
+/** Belirir, bir süre durur, söner */
+const levelAlpha = (age: number) => Math.min(1, age * 4) * Math.min(1, Math.max(0, (LEVEL_SECONDS - age) * 1.5));
 const ease = (t: number) => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
 
-export function MarketScene({ still, onReading }: Props) {
+export function MarketScene({ still, labels, onReading }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const stillRef = useRef(still);
   const wakeRef = useRef<() => void>(() => {});
   const readingRef = useRef(onReading);
   readingRef.current = onReading;
+  const labelsRef = useRef(labels);
+  labelsRef.current = labels;
 
   useEffect(() => {
     stillRef.current = still;
@@ -76,6 +82,8 @@ export function MarketScene({ still, onReading }: Props) {
     const saiHome = COUNT - VISIBLE / 2 + 0.5;
     let saiX = saiHome;
     let dip = 0;
+    /** Sai'nin sınadığı seviye: tutarsa destek, kırılırsa çıkış yeri */
+    let level: { price: number; back: number; broken: boolean; age: number } | null = null;
     let sparks: { x: number; y: number; vx: number; vy: number; age: number }[] = [];
     const saiShown = () => useFeedbackPreferences.getState().mascotEnabled;
     let yaw = 0;
@@ -273,6 +281,20 @@ export function MarketScene({ still, onReading }: Props) {
         ctx.stroke();
       }
 
+      if (level) {
+        ctx.globalAlpha = levelAlpha(level.age);
+        const at = xOf(all.length - 1 - level.back);
+        const a = P(at - (small ? 7 : 9), yOf(level.price), -HALF);
+        const b = P(at + 3, yOf(level.price), -HALF);
+        const rgb = level.broken ? RED : CYAN;
+        ctx.strokeStyle = `rgb(${rgb})`;
+        ctx.lineWidth = 1.8;
+        ctx.setLineDash(level.broken ? [5, 6] : []);
+        line(a, b);
+        ctx.setLineDash([]);
+        ctx.globalAlpha = 1;
+      }
+
       const seenSai = saiShown() ? ease((time - 0.7) / 0.9) : 0;
       if (seenSai > 0) {
         const ground = P(saiX, 0, -HALF);
@@ -290,6 +312,16 @@ export function MarketScene({ still, onReading }: Props) {
         ctx.scale(unit, unit);
         paintSai(ctx, sai.pose());
         ctx.restore();
+        // Seviyenin adı Sai'nin arkasında yazar; mumların yanında düğmelerin altında kalıyordu
+        const text = level && (level.broken ? labelsRef.current?.broken : labelsRef.current?.held);
+        if (level && text) {
+          ctx.globalAlpha = levelAlpha(level.age);
+          ctx.font = `600 ${small ? 14 : 16}px ${getComputedStyle(canvas).fontFamily}`;
+          ctx.fillStyle = `rgb(${level.broken ? "255, 128, 138" : "165, 243, 252"})`;
+          ctx.textAlign = "right";
+          ctx.textBaseline = "middle";
+          ctx.fillText(text, ground[0] - left - unit * 46, ground[1] - unit * 30);
+        }
         ctx.globalAlpha = 1;
       }
       for (const k of sparks) {
@@ -323,6 +355,7 @@ export function MarketScene({ still, onReading }: Props) {
         const closed = market.candles[market.candles.length - 1];
         burst = { age: 0, up: closed.c >= closed.o, back: 2 };
         readingRef.current?.(read(market.candles));
+        if (level) level.back += 1;
       }
       play(dt);
       ghosts.forEach((g) => g.step(dt));
@@ -349,7 +382,7 @@ export function MarketScene({ still, onReading }: Props) {
       const { live } = market;
       const chartH = chartHeight();
       const bottom = BASE + ((Math.min(live.o, live.c) - lo) / (hi - lo)) * chartH;
-      const changed = sai.update(dt, time < 3 ? 0 : (live.o - live.c) / (hi - lo), bottom - SAI_REACH);
+      const changed = sai.update(dt, time < 3 ? 0 : (live.o - live.c) / (hi - lo), bottom - SAI_REACH, bottom - SAI_REACH > chartH * 0.42);
       market.held = sai.holding;
       // Örnek fiyat kendi başına yavaş oynar; Sai beklerken arada bir düşürülür ki dokunmayan da oyunu görsün
       dip += dt;
@@ -358,6 +391,9 @@ export function MarketScene({ still, onReading }: Props) {
         dip = 0;
       }
       if (sai.phase === "push") market.carry(live.o + (hi - lo) * 0.24, 1 - Math.exp(-dt * (2 + sai.progress * 9)));
+      if (sai.phase === "yield") market.carry(live.o - (hi - lo) * 0.42, 1 - Math.exp(-dt * (1 + sai.progress * 5)));
+      if (level && (level.age += dt) > LEVEL_SECONDS) level = null;
+      if (changed === "yield" || changed === "push") level = { price: live.c, back: 0, broken: changed === "yield", age: 0 };
       if (changed === "push") {
         const x = saiX;
         sparks = Array.from({ length: small ? 9 : 16 }, () => ({ x, y: bottom, vx: (Math.random() - 0.5) * 9, vy: Math.random() * 7, age: 0 }));
@@ -370,8 +406,8 @@ export function MarketScene({ still, onReading }: Props) {
         k.vy -= 16 * dt;
       }
       // Yürürken yerinde durur (zemin akar), itecekken mumun tam altına geçer
-      const target = sai.phase === "walk" ? saiHome : COUNT - market.age - VISIBLE / 2 + 1;
-      saiX += (target - saiX) * (1 - Math.exp(-dt * (sai.phase === "walk" ? 3 : 14)));
+      const target = sai.phase === "walk" ? saiHome : sai.phase === "yield" ? COUNT - VISIBLE / 2 - 2.6 : COUNT - market.age - VISIBLE / 2 + 1;
+      saiX += (target - saiX) * (1 - Math.exp(-dt * (sai.phase === "walk" ? 3 : sai.phase === "yield" ? 6 : 14)));
     };
 
     const loop = (now: number) => {

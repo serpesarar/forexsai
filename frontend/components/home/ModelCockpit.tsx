@@ -10,6 +10,7 @@ import { buildVotes } from "@/components/neural/liveView";
 import { DIR_TONE, DirIcon, dirWord, type Dir, type ModelVote } from "@/components/neural/panels";
 import { hexagon, hexSlice } from "@/components/ui/hexagon";
 import { useNeuralLive } from "@/lib/api/neural";
+import { useGrayRhino } from "@/lib/market/grayRhino";
 import { wholePercent } from "@/lib/market/format";
 import { marketName } from "@/lib/market/names";
 
@@ -132,17 +133,21 @@ export function ModelCockpit({ symbol, slug, open, onOpenChange }: { symbol: str
   );
 }
 
-/** Telefonda grafiğin üstündeki tek satır: altı modelin özeti, basınca görüş sayfası açılır. */
+/** Telefonda grafiğin üstündeki tek satır: altı modelin özeti, basınca görüş sayfası açılır. Önemli veri yaklaşıyorsa altına yazar. */
 export function ModelStrip({ symbol, slug }: { symbol: string; slug: string }) {
-  const { L } = useNeuralLocale();
+  const { L, locale } = useNeuralLocale();
   const live = useNeuralLive(symbol, REFRESH_MS, true);
   const votes = buildVotes(live, L);
+  const rhino = useGrayRhino(locale === "tr");
   return (
     <Link href={`/neural/${slug}`} className="flex min-h-[48px] shrink-0 items-center gap-3 [@media(max-height:480px)]:hidden lg:mx-6 lg:mb-3 lg:rounded-2xl lg:border border-b border-line/[0.1] bg-gradient-to-r from-brand/[0.14] to-panel px-4 text-[15px] font-semibold">
       <svg viewBox="0 0 32 32" className="h-8 w-8 shrink-0" aria-hidden>
         {votes.map((v, i) => <path key={v.id} d={hexSlice([16, 16], 15, i)} strokeWidth={1.5} className={`stroke-panel ${v.missing ? "fill-overlay" : FILL[v.dir]}`} />)}
       </svg>
-      <span className="min-w-0 flex-1 truncate">{opinionSentence(votes, live.loading, L)}</span>
+      <span className="min-w-0 flex-1 py-1.5 leading-5">
+        <span className="block truncate">{opinionSentence(votes, live.loading, L)}</span>
+        {rhino && <span className="block truncate text-[14px] font-medium text-warn">{rhino.left}: <span lang="en">{rhino.title}</span></span>}
+      </span>
       <ChevronRight size={18} className="shrink-0 text-brand" aria-hidden />
     </Link>
   );

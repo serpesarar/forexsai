@@ -7,9 +7,6 @@ export const SAI = {
   earInner: "M33 23 Q29.5 16 32 14.5 Q36.5 17 37 23Z",
   crest: "M54 27 Q55 19 60 15 Q64 22 63 33Z",
   head: "M26 40 C26 27 36 20 47 21 C57 22 62 29 66 36 C74 38 79 44 78 52 C77 60 70 64 60 63 C54 66 46 67 39 63 C30 59 26 50 26 40Z",
-  /** Hikâyenin başındaki boynuz ve kırıldıktan sonrası */
-  plainHorn: "M65 41 Q69 22 83 11 Q83 30 77 43Z",
-  brokenHorn: "M65 41 L68.5 30 L72 33.5 L77 27.5 L78 43Z",
 } as const;
 
 /** Uzak bacaklar koyu, yakın bacaklar açık: [x, y, genişlik, yükseklik, yarıçap] */

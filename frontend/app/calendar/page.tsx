@@ -1,9 +1,11 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { Mascot } from "@/components/feedback/Mascot";
 import { useNeuralLocale } from "@/components/neural/i18n";
 import { LoadingRows, PageShell, Panel, Pills, StateMessage } from "@/components/ui/PageShell";
 import { useLiveCalendar, type CalendarEvent } from "@/lib/api/liveCalendar";
+import { RHINO_WEEK_MS, useGrayRhino } from "@/lib/market/grayRhino";
 
 type ImpactFilter = "all" | "High" | "Medium" | "Low";
 
@@ -52,6 +54,7 @@ export default function CalendarPage() {
   const { L, locale } = useNeuralLocale();
   const [filter, setFilter] = useState<ImpactFilter>("all");
   const { data, isLoading } = useLiveCalendar();
+  const rhino = useGrayRhino(locale === "tr", RHINO_WEEK_MS);
   const days = useMemo(
     () => groupByDay((data?.events ?? []).filter((e) => filter === "all" || e.impact === filter), locale),
     [data, filter, locale],
@@ -76,6 +79,15 @@ export default function CalendarPage() {
         />
       }
     >
+      {rhino && (
+        <div className="mb-8 flex items-center gap-5 rounded-3xl bg-panel px-5 py-5 md:px-6">
+          <Mascot mood="curious" size={72} className="shrink-0" />
+          <div className="min-w-0">
+            <h2 className="font-display !text-[22px] !font-bold leading-tight"><span lang="en">{rhino.title}</span> <span className="text-warn">{rhino.left}</span></h2>
+            <p className="mt-1.5 text-[16px] leading-6 text-ink-2">{L("Sıradaki yüksek etkili açıklama. Finansta buna gri gergedan denir: geldiği bellidir, yine de görmezden gelinir.", "The next high-impact release. Finance calls this a gray rhino: you can see it coming, and it still gets ignored.")}</p>
+          </div>
+        </div>
+      )}
       {isLoading ? <LoadingRows />
         : !data?.available ? <StateMessage mood="worried">{L("Takvime şu an ulaşamıyoruz. Birazdan yeniden deneyeceğiz.", "We can't reach the calendar right now. We'll try again shortly.")}</StateMessage>
         : days.length === 0 ? <StateMessage>{L("Bu seçime uyan bir şey yok.", "No events match this filter.")}</StateMessage>

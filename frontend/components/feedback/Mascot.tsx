@@ -3,7 +3,7 @@
 /**
  * Sai: ForexSAI'nin maskotu, küçük bir gergedan (犀, Japonca "sai"). Boynuzu bir mum çubuğudur;
  * kulağı gövdeden sonra, daha gevşek yayla hareket eder.
- * Rengi bilerek nötrdür (yeşil/kırmızı değil) ve yalnız arayüz olaylarına tepki verir, piyasaya değil.
+ * Rengi bilerek nötrdür (yeşil/kırmızı değil) ve yalnız arayüz olaylarına, takvime ve modellerin uzlaşmasına tepki verir; fiyatın yönüne asla.
  */
 import { motion, useMotionValue, useSpring, type Transition } from "framer-motion";
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
@@ -138,9 +138,7 @@ function Face({ mood, blink, gaze }: { mood: MascotMood; blink: boolean; gaze: R
   );
 }
 
-export type SaiHorn = "candle" | "plain" | "broken";
-
-function Figure({ mood, still, gaze, alive, horn }: { mood: MascotMood; still: boolean; gaze: ReturnType<typeof useGaze>; alive: boolean; horn: SaiHorn }) {
+function Figure({ mood, still, gaze, alive }: { mood: MascotMood; still: boolean; gaze: ReturnType<typeof useGaze>; alive: boolean }) {
   const blink = useBlink(!still && mood !== "sleepy");
   const airborne = (mood === "happy" || mood === "push") && !still;
   const id = useId();
@@ -168,15 +166,14 @@ function Figure({ mood, still, gaze, alive, horn }: { mood: MascotMood; still: b
           <path d={SAI.ear} fill={SAI_COLOR.ear} />
           <path d={SAI.earInner} fill={SAI_COLOR.earInner} />
         </motion.g>
-        <path d={SAI.crest} fill={horn === "candle" ? SAI_COLOR.crest : SAI_COLOR.earInner} />
-        {horn !== "candle" && <path d={horn === "plain" ? SAI.plainHorn : SAI.brokenHorn} fill="#e6dcc8" />}
+        <path d={SAI.crest} fill={SAI_COLOR.crest} />
         <path d={SAI.head} fill={skin} />
-        {horn === "candle" && <g transform="rotate(16 71 40)">
+        <g transform="rotate(16 71 40)">
           <motion.g initial={false} animate={{ opacity: HORN[mood] }} transition={{ duration: 0.3 }}>
             <path d="M71 8V40" stroke="#22d3ee" strokeWidth={2.6} strokeLinecap="round" />
             <rect x={65.5} y={16} width={11} height={25} rx={3.5} fill={`url(#${id}horn)`} />
           </motion.g>
-        </g>}
+        </g>
         <Face mood={mood} blink={blink} gaze={gaze} />
         </motion.g>
       </motion.g>
@@ -197,8 +194,8 @@ function TalkingSai({ label, className, onTap, children }: { label: string; clas
 }
 
 /** label verilirse dokunulabilir düğme olur ve konuşur; verilmezse süstür ve ekran okuyucudan gizlenir. */
-export function Mascot({ mood: base = "idle", size = 72, label, className = "", horn = "candle" }: {
-  mood?: MascotMood; size?: number; label?: string; className?: string; horn?: SaiHorn;
+export function Mascot({ mood: base = "idle", size = 72, label, className = "" }: {
+  mood?: MascotMood; size?: number; label?: string; className?: string;
 }) {
   const enabled = useFeedbackPreferences((s) => s.mascotEnabled);
   const still = useCalmMotion();
@@ -209,7 +206,7 @@ export function Mascot({ mood: base = "idle", size = 72, label, className = "", 
 
   const figure = (
     <span ref={gaze.ref} className={`block ${alive ? "sai-alive" : ""}`} style={{ width: size * 1.06, height: (size * 1.06 * VIEW.h) / VIEW.w }} data-mascot-mood={mood}>
-      <Figure mood={mood} still={still} gaze={gaze} alive={alive} horn={horn} />
+      <Figure mood={mood} still={still} gaze={gaze} alive={alive} />
     </span>
   );
   if (!label) return <span className={`inline-block ${className}`} aria-hidden>{figure}</span>;
