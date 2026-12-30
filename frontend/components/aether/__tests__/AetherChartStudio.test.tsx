@@ -532,9 +532,9 @@ describe("AetherChartStudio Space Black Matte & Time Machine v3", () => {
       Math.abs(lastClose - cumVwap[cumVwap.length - 1]) * 0.45
     );
 
-    // 2) formatTimestamp includes YY year on 1d timeframe and HH:mm on intraday timeframes
+    // 2) formatTimestamp includes YY year on 1d timeframe and local HH:mm on intraday timeframes
     expect(formatTimestamp(Date.UTC(2024, 4, 14, 0, 0, 0), "1d")).toBe("14/05/24");
-    expect(formatTimestamp(Date.UTC(2024, 4, 14, 15, 30, 0), "1h")).toBe("14/05 15:30");
+    expect(formatTimestamp(new Date(2024, 4, 14, 15, 30, 0).getTime(), "1h")).toBe("14/05 15:30");
 
     // 3) Fakeout probability tag adapts cleanly to EN ("P(fake)") vs TR ("P(sahte)")
     const mockBundle: any = {

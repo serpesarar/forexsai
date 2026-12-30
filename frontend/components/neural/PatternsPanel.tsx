@@ -18,6 +18,7 @@ import { useDialogFocus } from "@/components/ui/useDialogFocus";
 import { useNeuralLocale, type LFn } from "./i18n";
 import type { LivePatternRaw, LiveCandle, PatternLifecycle } from "@/lib/api/neural";
 import { formatNumber, wholePercent } from "@/lib/market/format";
+import { timeframeLabel } from "@/lib/market/names";
 import { DirIcon, NoData } from "./panels";
 import ShadowAccuracyCard from "@/components/neural/ShadowAccuracyCard";
 
@@ -574,7 +575,7 @@ export default function PatternsPanel({ patterns, scanned, loading, symbol }: { 
                 <DirIcon dir={sel.dirUp ? "BUY" : "SELL"} size={26} />
                 <div className="min-w-0 flex-1">
                   <h2 className="font-display !text-xl font-bold">{sel.name(L)}</h2>
-                  <p className={`text-[15px] ${sel.broken ? "text-down" : "text-ink-2"}`}>{sel.status(L)} · {sel.tf}</p>
+                  <p className={`text-[15px] ${sel.broken ? "text-down" : "text-ink-2"}`}>{sel.status(L)} · {L(timeframeLabel(sel.tf, true), sel.tf)}</p>
                 </div>
                 <button type="button" onClick={() => setSel(null)} aria-label={L("Kapat", "Close")} className="flex h-11 w-11 items-center justify-center rounded-full text-ink-2 hover:bg-raised hover:text-ink">
                   <X size={20} aria-hidden />

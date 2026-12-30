@@ -15,6 +15,7 @@ import { type LFn, useNeuralLocale } from "@/components/neural/i18n";
 import { Details, LoadingRows, Pills, StateMessage } from "@/components/ui/PageShell";
 import { useMembershipTier } from "@/lib/auth/store";
 import { marketName, SIGNAL_PAGES } from "@/lib/market/names";
+import { quietReason, sourceText } from "@/lib/market/newsText";
 import { formatNumber, wholePercent } from "@/lib/market/format";
 
 const MIN_RACES_FOR_RANK = 30;
@@ -55,7 +56,7 @@ const StoryRow = memo(function StoryRow({ story }: { story: NewsStory }) {
       </h2>
       <p className="mt-2 text-[14px] leading-6 text-ink-2">
         {[
-          story.first_source_name,
+          sourceText(story.first_source_name, tr),
           story.n_sources > 1 && L(`${story.n_sources} kaynakta aynı haber`, `same story from ${story.n_sources} sources`),
           confirmation && L(...confirmation),
           story.symbols.length > 0 && L(`İlgili: ${story.symbols.map((s) => marketName(s, tr)).join(", ")}`, `Related: ${story.symbols.map((s) => marketName(s, tr)).join(", ")}`),
@@ -66,7 +67,7 @@ const StoryRow = memo(function StoryRow({ story }: { story: NewsStory }) {
 });
 
 function SourceTable({ rows }: { rows: SourceScore[] }) {
-  const { L } = useNeuralLocale();
+  const { L, locale } = useNeuralLocale();
   const seconds = (v: number) => (v < 90 ? L(`${Math.round(v)} sn`, `${Math.round(v)} s`) : L(`${formatNumber(v / 60, 1)} dk`, `${formatNumber(v / 60, 1)} min`));
   return (
     <div className="overflow-x-auto">
@@ -85,7 +86,7 @@ function SourceTable({ rows }: { rows: SourceScore[] }) {
             const ranked = r.races >= MIN_RACES_FOR_RANK;
             return (
               <tr key={r.id}>
-                <td className="py-2.5 pr-3">{r.name}{r.unofficial && "*"}</td>
+                <td className="py-2.5 pr-3">{sourceText(r.name, locale === "tr")}{r.unofficial && "*"}</td>
                 <td className="px-3 py-2.5 text-right tabular-nums">{ranked && r.first_rate !== null ? wholePercent(r.first_rate * 100) : <span className="text-ink-2">{L("henüz az haber", "too few yet")}</span>}</td>
                 <td className="px-3 py-2.5 text-right tabular-nums">{ranked && r.lag_adj_p50_s !== null ? seconds(r.lag_adj_p50_s) : "—"}</td>
                 <td className={`py-2.5 pl-3 text-right ${stale ? "text-warn" : "text-up"}`}>{stale ? (r.last_error ? L("sorunlu", "problem") : L("bekliyor", "waiting")) : L("çalışıyor", "working")}</td>
@@ -99,7 +100,7 @@ function SourceTable({ rows }: { rows: SourceScore[] }) {
 }
 
 function Sources() {
-  const { L } = useNeuralLocale();
+  const { L, locale } = useNeuralLocale();
   const sources = useNewsSources();
   const status = useNewsStatus();
   const push = status.data?.telegram_push;
@@ -114,7 +115,7 @@ function Sources() {
       {off.length > 0 && (
         <div>
           <p className="font-medium text-ink">{L("Şu an haber gelmeyenler", "Quiet or switched off")}</p>
-          {off.map((s) => <p key={s.id}>{s.name}: {s.reason}</p>)}
+          {off.map((s) => <p key={s.id}>{sourceText(s.name, locale === "tr")}: {quietReason(s.reason, locale === "tr")}</p>)}
         </div>
       )}
     </div>

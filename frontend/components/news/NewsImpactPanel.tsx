@@ -13,6 +13,7 @@ import { type NewsEvent, type NewsImportance, type ReactionWindow, useImpactCand
 import { candleFor, groupByCandle, NOTABLE } from "@/lib/chart/newsCandleMap";
 import { formatNumber } from "@/lib/market/format";
 import { formatPercent, marketName, SIGNAL_PAGES } from "@/lib/market/names";
+import { explanationText, kindText, noteText, sourceText, surpriseText } from "@/lib/market/newsText";
 
 import ImportanceFilter from "./ImportanceFilter";
 import NewsImpactChart from "./NewsImpactChart";
@@ -52,8 +53,8 @@ const EventCard = memo(function EventCard({ event, active, onSelect }: { event: 
   return (
     <li data-event={event.id} className={`rounded-2xl px-4 py-4 ${active ? "bg-raised" : ""}`}>
       <p className="mb-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[14px] text-ink-2">
-        <span title={event.importance_reason} className={`rounded-full px-2.5 py-0.5 font-semibold ${IMPORTANCE[event.importance].badge}`}>{L(...IMPORTANCE[event.importance].label)}</span>
-        <span>{event.kind_label}</span>
+        <span title={tr ? event.importance_reason : IMPORTANCE[event.importance].hint[1]} className={`rounded-full px-2.5 py-0.5 font-semibold ${IMPORTANCE[event.importance].badge}`}>{L(...IMPORTANCE[event.importance].label)}</span>
+        <span>{kindText(event, tr)}</span>
         <time className="ml-auto">{when(event.ts, locale)}</time>
       </p>
       <p className="text-[17px] font-medium leading-6" lang="en">
@@ -61,13 +62,13 @@ const EventCard = memo(function EventCard({ event, active, onSelect }: { event: 
       </p>
       {main && <p className="mt-1.5 text-[15px] leading-6">{moveSentence(main, 15, L, tr)}</p>}
       <p className="mt-1 text-[15px] leading-6 text-ink-2">
-        {r.note && <strong className="font-semibold" style={{ color: r.verdict ? VERDICT_COLOR[r.verdict] : undefined }}>{r.note} </strong>}
-        {r.explanation ?? (STATUS_NOTE[r.status] && L(...STATUS_NOTE[r.status]))} {event.surprise}
+        {r.note && <strong className="font-semibold" style={{ color: r.verdict ? VERDICT_COLOR[r.verdict] : undefined }}>{noteText(r, tr)} </strong>}
+        {explanationText(r, tr) ?? (STATUS_NOTE[r.status] && L(...STATUS_NOTE[r.status]))} {surpriseText(event.surprise, tr)}
         {event.overlap > 0 && L(` Aynı 15 dakikada ${event.overlap} önemli olay daha oldu; payları ayıramayız.`, ` ${event.overlap} more important events happened in the same 15 minutes, so we can't separate them.`)}
       </p>
       <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[15px]">
         {r.status !== "closed" && !active && <button type="button" onClick={() => onSelect(event)} className="min-h-[40px] font-semibold text-brand hover:underline">{L("Grafikte göster", "Show on chart")}</button>}
-        <span className="text-ink-2">{event.source}{event.n_sources > 1 && L(` ve ${event.n_sources - 1} kaynak daha`, ` and ${event.n_sources - 1} more`)}</span>
+        <span className="text-ink-2">{sourceText(event.source, tr)}{event.n_sources > 1 && L(` ve ${event.n_sources - 1} kaynak daha`, ` and ${event.n_sources - 1} more`)}</span>
       </div>
       {(rows.length > 0 || event.also.length > 0) && (
         <details className="mt-1 text-[15px] text-ink-2">
@@ -77,7 +78,7 @@ const EventCard = memo(function EventCard({ event, active, onSelect }: { event: 
               <div key={label}><dt>{label}</dt><dd className="tabular-nums text-ink">{w ? <>{w.move_pct > 0 ? "+" : w.move_pct < 0 ? "−" : ""}{formatPercent(w.move_pct, tr)} · {formatNumber(w.ratio, 1)}×</> : "—"}</dd></div>
             ))}
           </dl>
-          {event.also.length > 0 && <ul className="space-y-1">{event.also.map((a) => <li key={a.id}><span lang="en">{a.headline}</span> ({a.source})</li>)}</ul>}
+          {event.also.length > 0 && <ul className="space-y-1">{event.also.map((a) => <li key={a.id}><span lang="en">{a.headline}</span> ({sourceText(a.source, tr)})</li>)}</ul>}
         </details>
       )}
     </li>

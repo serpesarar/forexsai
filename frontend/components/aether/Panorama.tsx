@@ -314,7 +314,7 @@ export function Panorama({
             </b>
             <span>
               {first && last
-                ? `${formatTimestamp(first.timestamp, model.timeframe)} — ${formatTimestamp(last.timestamp, model.timeframe)} UTC`
+                ? `${formatTimestamp(first.timestamp, model.timeframe)} — ${formatTimestamp(last.timestamp, model.timeframe)}`
                 : "—"}
             </span>
             <span>

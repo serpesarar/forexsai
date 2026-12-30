@@ -5,6 +5,7 @@
 import { adx, atr, averageDailyRange, macdHistogram } from "@/lib/market/indicators";
 import { formatDuration, sessionStates, type SessionState } from "@/lib/market/sessions";
 import { formatNumber, formatQuote, wholePercent } from "@/lib/market/format";
+import { timeframeLabel } from "@/lib/market/names";
 import type { CalendarEvent } from "@/lib/api/liveCalendar";
 import type { LiveDetails, NeuralLive } from "@/lib/api/neural";
 import type { Dir, IndicatorItem, ModelVote, SessionInfo } from "./panels";
@@ -60,7 +61,7 @@ function voteNote(id: string, d: LiveDetails | undefined, L: LFn): string {
     const fail = d.emel.checks.filter((c) => c.status === "fail").length;
     return L(`${n} kontrolden ${pass} olumlu, ${fail} olumsuz.`, `${pass} of ${n} checks passed, ${fail} failed.`);
   }
-  if (id === "pulse3" && d?.pulse3) return d.pulse3.timeframes.map((t) => `${t.tf} ${trendArrow(t.trend) === "▲" ? L("yukarı", "up") : trendArrow(t.trend) === "▼" ? L("aşağı", "down") : L("yatay", "flat")}`).join(", ");
+  if (id === "pulse3" && d?.pulse3) return d.pulse3.timeframes.map((t) => `${L(timeframeLabel(t.tf, true), t.tf)} ${trendArrow(t.trend) === "▲" ? L("yukarı", "up") : trendArrow(t.trend) === "▼" ? L("aşağı", "down") : L("yatay", "flat")}`).join(", ");
   if ((id === "pulse1" || id === "pulse2") && d?.[id]) {
     const p = d[id]!;
     return L(`Puanı 100 üzerinden ${Math.round(p.score)}.`, `It scores ${Math.round(p.score)} out of 100.`);

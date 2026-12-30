@@ -41,3 +41,8 @@ export function formatPercent(value: number, tr: boolean): string {
   const n = Math.abs(value).toLocaleString(tr ? "tr-TR" : "en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   return tr ? `%${n}` : `${n}%`;
 }
+
+const TIMEFRAME_TR: Record<string, string> = { "1m": "1 dk", "5m": "5 dk", "15m": "15 dk", "30m": "30 dk", "1h": "1 sa", "4h": "4 sa", "1d": "1 gün" };
+
+/** Zaman dilimi kodu ("1h") → düğmelerdeki kısa yazı ("1 sa"). */
+export const timeframeLabel = (tf: string, tr: boolean): string => (tr ? TIMEFRAME_TR[tf.toLowerCase()] ?? tf : tf);

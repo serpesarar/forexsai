@@ -38,7 +38,7 @@ function Rise({ children, delay = 0, className = "" }: { children: ReactNode; de
     <motion.div
       initial={{ opacity: 0, y: 44 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-60px" }}
+      viewport={{ once: true, margin: "10000px 0px -60px 0px" }}
       transition={{ duration: 0.8, delay, ease: EASE }}
       className={className}
     >

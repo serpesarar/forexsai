@@ -22,6 +22,55 @@ function headline(durum: string, L: LFn): string {
   return L("Öne çıkan bir taraf yok", "Neither side stands out");
 }
 
+/** Modelin girdi adları; servis yalnız Türkçesini yollar. */
+const FEATURE_EN: Record<string, string> = {
+  ny_mod_sin: "time of day",
+  ny_mod_cos: "time of day",
+  session_phase: "part of the session",
+  min_to_cash_close: "time to the market close",
+  min_since_cash_open: "time since the market open",
+  rv30_ratio: "swings in the last 30 minutes",
+  rv120_ratio: "swings in the last 2 hours",
+  M15_atr_ratio: "15-minute movement vs. usual",
+  H1_atr_ratio: "hourly movement vs. usual",
+  atr_M5_H1: "short vs. long-term movement",
+  atr_M15_H1: "15-minute vs. hourly movement",
+  atr_H1_pct: "hourly movement, % of price",
+  is_holiday: "US holiday",
+  M5_rsi14: "5-minute RSI",
+  M15_rsi14: "15-minute RSI",
+  H1_rsi14: "hourly RSI",
+  H4_rsi14: "4-hour RSI",
+  D1_rsi14: "daily RSI",
+  ret15_atr: "move in the last 15 minutes",
+  ret60_atr: "move in the last 60 minutes",
+  twap_z: "distance from the average price",
+  sr_above_dist: "distance to nearest resistance",
+  sr_below_dist: "distance to nearest support",
+  sr_room_ratio: "room above vs. below",
+  lvl_pdc_dist: "distance to yesterday's close",
+  lvl_pdh_dist: "distance to yesterday's high",
+  lvl_pdl_dist: "distance to yesterday's low",
+  lvl_onh_dist: "distance to the overnight high",
+  lvl_onl_dist: "distance to the overnight low",
+  lvl_orbh_dist: "distance to the opening range high",
+  lvl_orbl_dist: "distance to the opening range low",
+  mac_vix: "VIX level",
+  mac_vix_chg1: "VIX change, 1 day",
+  mac_vix_chg5: "VIX change, 5 days",
+  mac_vix9d_vix: "9-day vs. 30-day VIX",
+  mac_vix_vix3m: "30-day vs. 3-month VIX",
+  cash_gap_atr: "opening gap",
+  min_to_EARN: "time to big company earnings",
+  min_to_CPI: "time to US inflation data",
+  min_to_FOMC: "time to the Fed decision",
+  min_to_NFP: "time to the US jobs report",
+  H1_ema200_slope: "slope of the 200-hour average",
+  H1_ema200_dist: "distance to the 200-hour average",
+  sess_range_adr: "today's range vs. a usual day",
+  dow: "day of the week",
+};
+
 const SideCard = memo(function SideCard({ side, s }: { side: "long" | "short"; s: NomSide }) {
   const { L } = useNeuralLocale();
   const pct = usePct();
@@ -52,7 +101,7 @@ const SideCard = memo(function SideCard({ side, s }: { side: "long" | "short"; s
         <details className="mt-3 text-[15px]">
           <summary className="flex min-h-[44px] cursor-pointer items-center font-semibold text-brand">{L("En çok etkileyen 5 şey", "The 5 biggest influences")}</summary>
           <ul className="space-y-2 text-ink-2">
-            {s.neden.map((r) => <li key={r.ozellik}><span className="text-ink">{r.ad}</span>: {r.katki > 0 ? L("hedefi daha olası yapıyor", "makes the target more likely") : L("hedefi daha az olası yapıyor", "makes the target less likely")}</li>)}
+            {s.neden.map((r) => <li key={r.ozellik}><span className="text-ink">{L(r.ad, FEATURE_EN[r.ozellik] ?? r.ad)}</span>: {r.katki > 0 ? L("hedefi daha olası yapıyor", "makes the target more likely") : L("hedefi daha az olası yapıyor", "makes the target less likely")}</li>)}
           </ul>
         </details>
       </div>
@@ -87,9 +136,27 @@ const Levels = memo(function Levels({ c }: { c: NomContext }) {
 
 const RSI_ZONE: Record<string, [string, string]> = { "nötr": ["dengeli", "balanced"], "aşırı alım": ["çok yükselmiş", "stretched up"], "aşırı satım": ["çok düşmüş", "stretched down"] };
 
+const REGIME: Record<string, [string, string]> = { trend: ["tek yöne gidiyor", "trending"], yatay: ["yatay", "sideways"] };
+const COMPANY: Record<string, string> = { AAPL: "Apple", MSFT: "Microsoft", NVDA: "Nvidia", AMZN: "Amazon", GOOGL: "Alphabet", GOOG: "Alphabet", META: "Meta", TSLA: "Tesla", AVGO: "Broadcom", NFLX: "Netflix" };
+const EVENT: Record<string, [string, string]> = { CPI: ["ABD enflasyonu", "US inflation"], NFP: ["ABD istihdamı", "US jobs report"], FOMC: ["Fed kararı", "Fed decision"] };
+
+/** "EARN_TSLA" gibi kodları okunur ada çevirir. */
+function eventName(code: string, tr: boolean): string {
+  const ticker = /^EARN_(\w+)$/.exec(code)?.[1];
+  if (ticker) return `${COMPANY[ticker] ?? ticker} ${tr ? "bilançosu" : "earnings"}`;
+  return EVENT[code]?.[tr ? 0 : 1] ?? code;
+}
+
+/** İki günden uzaktaki olay saatle değil günle söylenir. */
+function untilText(minutes: number, tr: boolean): string {
+  const hours = Math.round(minutes / 60);
+  if (hours >= 48) return tr ? `${Math.round(hours / 24)} gün sonra` : `in ${Math.round(hours / 24)} days`;
+  return tr ? `${hours} saat sonra` : `in ${hours} ${hours === 1 ? "hour" : "hours"}`;
+}
+
 const Context = memo(function Context({ c }: { c: NomContext }) {
-  const { L } = useNeuralLocale();
-  const hours = c.yaklasan_olay ? Math.round(c.yaklasan_olay.dakika / 60) : 0;
+  const { L, locale } = useNeuralLocale();
+  const tr = locale === "tr";
   return (
     <Panel title={L("Piyasanın hâli", "The market's mood")} note={L("RSI, fiyatın son dönemde ne kadar hızlı yükselip düştüğünü 0–100 arasında gösterir.", "RSI shows how fast the price has been rising or falling, from 0 to 100.")}>
       <div className="px-6 pb-6 pt-3">
@@ -106,10 +173,10 @@ const Context = memo(function Context({ c }: { c: NomContext }) {
           ))}
         </ul>
         <dl className="mt-5 space-y-2 border-t border-line/[0.08] pt-4 text-[15px]">
-          <div className="flex justify-between gap-4"><dt className="text-ink-2">{L("Gidişat", "Pattern")}</dt><dd>{c.rejim}</dd></div>
+          <div className="flex justify-between gap-4"><dt className="text-ink-2">{L("Gidişat", "Pattern")}</dt><dd>{REGIME[c.rejim] ? L(...REGIME[c.rejim]) : c.rejim}</dd></div>
           <div className="flex justify-between gap-4"><dt className="text-ink-2">{L("Hareket, her zamankine göre", "Movement vs. usual")}</dt><dd>{c.atr_rejim_h1 == null ? "—" : `${formatNumber(c.atr_rejim_h1, 1)}×`}</dd></div>
-          <div className="flex justify-between gap-4"><dt className="text-ink-2">{L("Tedirginlik (VIX)", "Nerves (VIX)")}</dt><dd>{c.vix ? `${c.vix.deger} · ${c.vix.rejim}` : "—"}</dd></div>
-          <div className="flex justify-between gap-4"><dt className="text-ink-2">{L("Yaklaşan olay", "Coming up")}</dt><dd>{c.yaklasan_olay ? L(`${c.yaklasan_olay.olay}, ${hours} saat sonra`, `${c.yaklasan_olay.olay}, in ${hours} hours`) : "—"}</dd></div>
+          <div className="flex justify-between gap-4"><dt className="text-ink-2">{L("Tedirginlik (VIX)", "Nerves (VIX)")}</dt><dd>{c.vix ? `${formatNumber(c.vix.deger, 2)}, ${c.vix.rejim.startsWith("yüksek") ? L("yüksek", "high") : L("düşük", "low")}` : "—"}</dd></div>
+          <div className="flex justify-between gap-4"><dt className="text-ink-2">{L("Yaklaşan olay", "Coming up")}</dt><dd>{c.yaklasan_olay ? `${eventName(c.yaklasan_olay.olay, tr)}, ${untilText(c.yaklasan_olay.dakika, tr)}` : "—"}</dd></div>
         </dl>
       </div>
     </Panel>

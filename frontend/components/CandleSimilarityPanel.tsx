@@ -184,7 +184,7 @@ export default function CandleSimilarityPanel({ initialSymbol = "NDX" }: { initi
           <Details title={L("Benzerliği nasıl buluyoruz?", "How do we match?")}>
             <p className="max-w-3xl text-[16px] leading-7 text-ink-2">
               {L("Yalnız şekle bakıyoruz: her mumun gövdesi ve fitili grafikte nerede duruyorsa onu karşılaştırıyoruz. Fiyatın kaç olduğu ya da ne kadar oynadığı önemli değil.", "We only look at shape: where each candle's body and wick sit on the chart. The price level and the size of the move don't matter.")}
-              {data.library && L(` ${day(data.library.start, locale)} gününden bu yana ${formatNumber(data.library.candidates, 0)} pencere tarandı.`, ` ${formatNumber(data.library.candidates, 0)} windows since ${day(data.library.start, locale)} were searched.`)} {data.note}
+              {data.library && L(` ${day(data.library.start, locale)} gününden bu yana ${formatNumber(data.library.candidates, 0)} pencere tarandı.`, ` ${formatNumber(data.library.candidates, 0)} windows since ${day(data.library.start, locale)} were searched.`)} {data.note && L("Bilgi amaçlıdır: geçmiş denemelerde benzer günler yönü rastgele seçilen günlerden daha iyi bilmedi.", "For information only: in past tests, similar days were no better at calling direction than days picked at random.")}
             </p>
           </Details>
         </>

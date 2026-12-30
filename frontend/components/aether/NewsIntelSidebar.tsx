@@ -3,12 +3,13 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Activity, Bookmark, ListOrdered, Search, Sparkles, X, ChevronUp, ArrowUpRight, ChevronRight, Crosshair } from "lucide-react";
 import { AETHER_I18N, type AetherLang } from "./i18n";
+import { sourceName } from "@/lib/market/newsText";
 import { formatPrice, formatTimestamp, resolveSymbolDisplay, type ComputedChartModel } from "./chartMath";
 import type { LayerKey, LayerState, NewsMarkerItem, SymbolRegistryItem } from "./types";
 import ui from "./orbit.module.css";
 import { linkedIndex, newsWindow } from "./orbit";
 import { Mascot } from "@/components/feedback/Mascot";
-import { formatPercent, marketName } from "@/lib/market/names";
+import { formatPercent, marketName, timeframeLabel } from "@/lib/market/names";
 import styles from "./studio.module.css";
 
 interface NewsIntelSidebarProps {
@@ -251,7 +252,7 @@ function CandleWindow({ model, item, tr }: { model: ComputedChartModel; item: Ne
     <div className={ui.window}>
       <div>
         <span>
-          {title} · {model.timeframe}
+          {title} · {timeframeLabel(model.timeframe, tr)}
         </span>
         <b style={{ color: change >= 0 ? "var(--up)" : "var(--down)" }}>
           {change >= 0 ? "+" : "−"}
@@ -262,7 +263,7 @@ function CandleWindow({ model, item, tr }: { model: ComputedChartModel; item: Ne
         viewBox="0 0 274 56"
         preserveAspectRatio="none"
         role="img"
-        aria-label={title + " · " + formatTimestamp(candle.timestamp, model.timeframe) + (model.timeframe === "1d" ? "" : " UTC")}
+        aria-label={title + " · " + formatTimestamp(candle.timestamp, model.timeframe)}
       >
         <path
           d="M0 12H274 M0 28H274 M0 44H274"
@@ -278,7 +279,7 @@ function CandleWindow({ model, item, tr }: { model: ComputedChartModel; item: Ne
             <g key={i} color={color}>
               <title>
                 {formatTimestamp(bar.timestamp, model.timeframe)}
-                {model.timeframe === "1d" ? "" : " UTC"} · {formatPrice(bar.close, model.decimals)}
+                 · {formatPrice(bar.close, model.decimals)}
               </title>
               <path d={`M${x(i)} ${y(bar.high)}V${y(bar.low)}`} stroke="currentColor" strokeWidth="1.3" />
               <rect
@@ -298,7 +299,7 @@ function CandleWindow({ model, item, tr }: { model: ComputedChartModel; item: Ne
         <b>
           {model.timeframe === "1d"
             ? formatTimestamp(candle.timestamp, "1d")
-            : formatTimestamp(candle.timestamp).slice(-5) + " UTC"}
+            : formatTimestamp(candle.timestamp).slice(-5)}
         </b>
         <span>
           {bars.length - 1 - focus ? "+" + (bars.length - 1 - focus) + " " + (tr ? "mum" : "bars") : "—"}
@@ -644,7 +645,7 @@ export function NewsIntelSidebar(props: NewsIntelSidebarProps) {
                           {newsColors && <>{toneLabel(n, tr)} · </>}
                           {statusLabel(n, tr)}
                         </b>
-                        <span>{n.source}</span>
+                        <span>{sourceName(n.source, tr)}</span>
                         <time>{n.timestamp_ms ? formatTimestamp(n.timestamp_ms) : "—"}</time>
                       </span>
                       <strong>{name}</strong>

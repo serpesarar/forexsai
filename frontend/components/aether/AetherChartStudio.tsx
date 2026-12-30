@@ -41,7 +41,7 @@ import { AetherCanvas, type AetherCanvasHandle } from "./AetherCanvas";
 import { Logo } from "@/components/layout/Logo";
 import { Mascot } from "@/components/feedback/Mascot";
 import { Change } from "@/components/ui/Change";
-import { marketName } from "@/lib/market/names";
+import { marketName, timeframeLabel } from "@/lib/market/names";
 import { CHART_TYPES, LayersPanel, Popover, type PresetKey } from "./StudioControls";
 import styles from "./studio.module.css";
 import { linkedIndex } from "./orbit";
@@ -75,6 +75,7 @@ import type {
   SymbolRegistryItem,
 } from "./types";
 
+const LIVE_PRICE_MAX_GAP = 0.05;
 const STORAGE_PREFS_KEY = "forexsai_aether_prefs_v1";
 const STORAGE_PROFILES_KEY = "forexsai_aether_profiles_v1";
 
@@ -153,8 +154,6 @@ export interface AetherChartStudioProps {
   externalTimeframe?: AetherTimeframe;
   onSymbolChange?: (sym: CanonicalSymbol) => void;
 }
-
-const TF_LABELS_TR: Record<AetherTimeframe, string> = { "5m": "5 dk", "15m": "15 dk", "30m": "30 dk", "1h": "1 sa", "4h": "4 sa", "1d": "1 gün" };
 
 const MIN_REAL_CANDLES = 20; // same threshold hydrateChartModel uses before it falls back to placeholder bars
 
@@ -972,6 +971,10 @@ export function AetherChartStudio({
 
   const lastBar = primaryModel.candles[primaryModel.candles.length - 1];
   const priceChangePct = liveQuotes[symbol]?.change_pct ?? null;
+  // Mumlar yalnız kapananlardır; başlık ve fiyat etiketi sitenin geri kalanıyla aynı canlı fiyatı gösterir.
+  // Son kapanıştan çok uzak bir fiyat başka bir kaynağın eski verisidir, kullanılmaz.
+  const quoted = coreQuotes?.[symbol]?.price ?? liveQuotes[symbol]?.price;
+  const livePrice = primaryModel.isLive && quoted && lastBar && Math.abs(quoted / lastBar.close - 1) < LIVE_PRICE_MAX_GAP ? quoted : null;
   const instrument = resolveSymbolDisplay(symbol, registry, primaryBundle?.profile);
   const alertDecimals = alertDraft ? resolveSymbolDisplay(alertDraft.symbol, registry).decimals : primaryModel.decimals;
   const alertStep = Math.pow(10, -alertDecimals).toFixed(alertDecimals);
@@ -1003,7 +1006,7 @@ export function AetherChartStudio({
         hapticSelection().catch(() => {});
       }}
     >
-      {tr ? TF_LABELS_TR[tf] : tf}
+      {timeframeLabel(tf, tr)}
     </button>
   ));
   const layerCount = Object.values(layers).filter(Boolean).length;
@@ -1075,7 +1078,7 @@ export function AetherChartStudio({
         >
           <span className={styles.symbolName}>{name}</span>
           <ChevronDown size={18} aria-hidden className="shrink-0 text-ink-3" />
-          <span className={styles.symbolPrice}>{primaryNoData ? "—" : formatPrice(lastBar?.close ?? 0, primaryModel.decimals)}</span>
+          <span className={styles.symbolPrice}>{primaryNoData ? "—" : formatPrice(livePrice ?? lastBar?.close ?? 0, primaryModel.decimals)}</span>
           {!primaryNoData && priceChangePct !== null && <Change value={priceChangePct} className={styles.symbolChange} />}
         </button>
       )}
@@ -1278,6 +1281,7 @@ export function AetherChartStudio({
               <AetherCanvas
                 ref={primaryCanvasRef}
                 model={primaryModel}
+                livePrice={livePrice}
                 chartType={chartType}
                 layers={visibleLayers}
                 lang={lang}

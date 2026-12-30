@@ -137,7 +137,7 @@ export function CountUp({
   className?: string;
 }) {
   const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-60px" });
+  const inView = useInView(ref, { once: true, margin: "10000px 0px -60px 0px" });
   const reduced = useReducedMotion();
 
   useEffect(() => {
@@ -184,7 +184,7 @@ export function WordReveal({
       className={`inline-block ${className}`}
       initial="hidden"
       whileInView="show"
-      viewport={{ once, margin: "-80px" }}
+      viewport={{ once, margin: "10000px 0px -80px 0px" }}
       variants={{ show: { transition: { staggerChildren: 0.07, delayChildren: delay } } }}
     >
       {words.map((w, i) => (

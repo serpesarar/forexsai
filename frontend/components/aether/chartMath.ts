@@ -118,17 +118,15 @@ export function formatPrice(val: number, decimals = 2): string {
   return formatNumber(val, decimals);
 }
 
+/** Gün içi mumlar ziyaretçinin kendi saatiyle yazılır (sitenin geri kalanı gibi); günlük mumun tarihi UTC günüdür. */
 export function formatTimestamp(ms: number, timeframe?: AetherTimeframe): string {
   const d = new Date(ms);
-  const dd = String(d.getUTCDate()).padStart(2, "0");
-  const mo = String(d.getUTCMonth() + 1).padStart(2, "0");
+  const pad = (n: number) => String(n).padStart(2, "0");
   if (timeframe === "1d") {
     const yy = String(d.getUTCFullYear()).slice(-2);
-    return `${dd}/${mo}/${yy}`;
+    return `${pad(d.getUTCDate())}/${pad(d.getUTCMonth() + 1)}/${yy}`;
   }
-  const hh = String(d.getUTCHours()).padStart(2, "0");
-  const mm = String(d.getUTCMinutes()).padStart(2, "0");
-  return `${dd}/${mo} ${hh}:${mm}`;
+  return `${pad(d.getDate())}/${pad(d.getMonth() + 1)} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
 export function computeHeikinAshi(candles: AetherCandle[], decimals = 2): AetherCandle[] {

@@ -120,6 +120,7 @@ function HomeInner() {
   const view = (className: string) => (
     <Segmented<HomeViewMode>
       className={className}
+      labelClassName="md:max-lg:sr-only"
       label={L("Görünüm", "View")}
       value={viewMode}
       onChange={setViewMode}

@@ -12,6 +12,7 @@ import { X } from "lucide-react";
 import { biasWord } from "./DebateLayer";
 import { fmtPrice, trendArrow } from "./liveView";
 import { wholePercent } from "@/lib/market/format";
+import { timeframeLabel } from "@/lib/market/names";
 import { checkName, plainReason, splitReasons } from "@/lib/market/plainReason";
 import { DIR_TONE, dirWord, NoData, type ModelVote } from "./panels";
 import { useNeuralLocale, type LFn } from "./i18n";
@@ -175,7 +176,7 @@ function Pulse3Detail({ d }: { d: NonNullable<LiveDetails["pulse3"]> }) {
           const arrow = trendArrow(t.trend);
           return (
             <div key={t.tf} className="rounded-2xl bg-raised p-4 text-center">
-              <div className="text-[15px] text-ink-2">{t.tf}</div>
+              <div className="text-[15px] text-ink-2">{L(timeframeLabel(t.tf, true), t.tf)}</div>
               <div className={`text-2xl font-bold ${arrow === "▲" ? "text-up" : arrow === "▼" ? "text-down" : "text-ink-2"}`}>{arrow}</div>
               <div className="mt-1 text-[15px] text-ink-2">{t.score}/{t.max} {L("puan", "pts")}</div>
             </div>

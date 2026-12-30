@@ -97,13 +97,34 @@ const oosText = (c: { precision: number } | undefined, L: (tr: string, en: strin
 
 // ── Gerçek mum grafiği + seviye/hedef katmanları ───────────────────────────
 
+interface ChartLabel { y: number; color: string; text: string }
+const LABEL_GAP = 14;
+
+/** Yazıları üst üste bindirmeden dizer; `tagY` verilirse canlı fiyat etiketinin yerini de boş bırakır. */
+function spreadLabels(labels: ChartLabel[], tagY: number | null, min: number, max: number): ChartLabel[] {
+  const sorted = [...labels].sort((a, b) => a.y - b.y);
+  const stack = (list: ChartLabel[], from: number, to: number) => {
+    const out: ChartLabel[] = [];
+    list.forEach((l) => out.push({ ...l, y: Math.max(l.y, out.length ? out[out.length - 1].y + LABEL_GAP : from) }));
+    let limit = to;
+    for (let i = out.length - 1; i >= 0; i--) { out[i].y = Math.min(out[i].y, limit); limit = out[i].y - LABEL_GAP; }
+    return out;
+  };
+  if (tagY === null) return stack(sorted, min, max);
+  const room = (space: number) => Math.max(0, Math.floor(space / LABEL_GAP) + 1);
+  const top = tagY - LABEL_GAP - 2, bottom = tagY + LABEL_GAP + 2;
+  const wanted = sorted.filter((l) => l.y < tagY).length;
+  const above = Math.max(Math.min(wanted, room(top - min)), sorted.length - room(max - bottom));
+  return [...stack(sorted.slice(0, above), min, top), ...stack(sorted.slice(above), bottom, max)];
+}
+
 function CandleRadarChart({ data }: { data: Assessment }) {
   const { L } = useNeuralLocale();
   const candles = data.candles ?? [];
   const lv = data.levels!;
   const bo = data.status === "assessed" ? data.breakout : undefined;
   const race = bo ? data.race : undefined;
-  const W = 360, H = 252, PADL = 8, PADR = 66, PADT = 12, PADB = 12;
+  const W = 360, H = 252, PADL = 8, PADR = 88, PADT = 12, PADB = 12;
   const plotW = W - PADL - PADR, plotH = H - PADT - PADB;
 
   const dom = useMemo(() => {
@@ -133,22 +154,8 @@ function CandleRadarChart({ data }: { data: Assessment }) {
   const lastY = last ? y(last.c) : y(lv.price);
   const boIdx = bo ? candles.length - 1 - (bo.bar_offset_from_end ?? bo.bars_ago) : -1;
 
-  // Seviye çizgisi çizici
-  /** Canlı fiyat etiketinin (16 px) altında kalacak seviye rakamı yazılmaz. */
-  const underPriceTag = (p: number) => Math.abs(y(p) - lastY) < 11;
-
-  const LevelLine = ({ p, color, dash, label, broken }: {
-    p: number; color: string; dash?: string; label: string; broken?: boolean;
-  }) => (
-    <g>
-      <line x1={PADL} x2={W - PADR + 4} y1={y(p)} y2={y(p)} stroke={color}
-        strokeWidth={broken ? 2.2 : 1.1} strokeDasharray={dash ?? "none"}
-        strokeOpacity={broken ? 1 : 0.75} />
-      <text x={PADL + 3} y={y(p) - 3.5} fontSize="10.5" fill={color} fontWeight={broken ? 700 : 400}>
-        {label}
-      </text>
-      {!underPriceTag(p) && <text x={W - 4} y={y(p) + 2.5} fontSize="10.5" fill={color} textAnchor="end">{fmt(p)}</text>}
-    </g>
+  const LevelLine = ({ p, color }: { p: number; color: string }) => (
+    <line x1={PADL} x2={W - PADR + 4} y1={y(p)} y2={y(p)} stroke={color} strokeWidth="1.1" strokeOpacity="0.75" />
   );
 
   const dirUp = bo?.direction === "up";
@@ -171,6 +178,21 @@ function CandleRadarChart({ data }: { data: Assessment }) {
     channel_upper: ["Kırılan üst sınır", "Broken upper edge"],
     channel_lower: ["Kırılan alt sınır", "Broken lower edge"],
   };
+
+  const names: ChartLabel[] = [], prices: ChartLabel[] = [];
+  const mark = (p: number, color: string, name: string, nameY = y(p) - 4) => {
+    names.push({ y: nameY, color, text: name });
+    prices.push({ y: y(p), color, text: fmt(p) });
+  };
+  if (lv.channel) {
+    if (!isBrokenAt(lv.channel.upper)) mark(lv.channel.upper, "#C084FC", L("Üst sınır", "Upper edge"), channelLine(lv.channel.upper).y1 - 5);
+    if (!isBrokenAt(lv.channel.lower)) mark(lv.channel.lower, "#C084FC", L("Alt sınır", "Lower edge"), channelLine(lv.channel.lower).y1 + 14);
+  }
+  if (lv.resistance && !isBrokenAt(lv.resistance.price)) mark(lv.resistance.price, "#F87171", L("Direnç", "Resistance"));
+  if (lv.support && !isBrokenAt(lv.support.price)) mark(lv.support.price, "#34D399", L("Destek", "Support"));
+  if (bo) mark(bo.level_price, "#FBBF24", L(...(BROKEN_KIND[bo.level_kind] ?? ["Kırılan seviye", "Broken level"])));
+  if (tpPrice !== null) prices.push({ y: y(tpPrice), color: "#34D399", text: `${L("Gerçek", "Real")} ${fmt(tpPrice)}` });
+  if (slPrice !== null) prices.push({ y: y(slPrice), color: "#F87171", text: `${L("Sahte", "False")} ${fmt(slPrice)}` });
 
   return (
     <div className="mx-auto max-w-[520px]">
@@ -200,13 +222,11 @@ function CandleRadarChart({ data }: { data: Assessment }) {
               return <polygon fill="#C084FC" fillOpacity="0.06"
                 points={`${up.x1},${up.y1} ${up.x2},${up.y2} ${low.x2},${low.y2} ${low.x1},${low.y1}`} />;
             })()}
-            {([[lv.channel.upper, L("Üst sınır", "Upper edge")], [lv.channel.lower, L("Alt sınır", "Lower edge")]] as [number, string][]).map(([edge, label]) => {
+            {[lv.channel.upper, lv.channel.lower].map((edge, i) => {
               const ln = channelLine(edge);
               return (
-                <g key={label}>
+                <g key={i}>
                   <line {...ln} stroke="#C084FC" strokeWidth={isBrokenAt(edge) ? 2.2 : 1.1} strokeDasharray="5 4" />
-                  <text x={ln.x2 - 2} y={ln.y2 + (edge === lv.channel!.upper ? -9 : 15)} fontSize="10.5" fill="#C084FC" textAnchor="end">{label}</text>
-                  {!underPriceTag(edge) && <text x={W - 4} y={ln.y2 + 2.5} fontSize="10.5" fill="#C084FC" textAnchor="end">{fmt(edge)}</text>}
                 </g>
               );
             })}
@@ -218,11 +238,6 @@ function CandleRadarChart({ data }: { data: Assessment }) {
           <g>
             <line x1={PADL} x2={W - PADR + 4} y1={y(bo.level_price)} y2={y(bo.level_price)}
               stroke="#FBBF24" strokeWidth="1.8" />
-            <text x={PADL + 3} y={y(bo.level_price) - 3.5} fontSize="10.5" fill="#FBBF24" fontWeight="700">
-              {L(...((BROKEN_KIND[bo.level_kind] ?? ["Kırılan seviye", "Broken level"]) as [string, string]))}
-            </text>
-            <text x={W - 4} y={y(bo.level_price) + 2.5} fontSize="10.5" fill="#FBBF24"
-              textAnchor="end">{fmt(bo.level_price)}</text>
           </g>
         )}
 
@@ -237,24 +252,14 @@ function CandleRadarChart({ data }: { data: Assessment }) {
               height={Math.abs(y(slPrice) - y(race.entry))} fill="url(#brp-sl)" />
             <line x1={PADL} x2={W - PADR + 4} y1={y(tpPrice)} y2={y(tpPrice)}
               stroke="#34D399" strokeWidth="1.2" strokeDasharray="2 3" strokeOpacity="0.9" />
-            <text x={W - 4} y={y(tpPrice) + 2.5} fontSize="10.5" fill="#34D399" textAnchor="end">{L("Gerçek", "Real")} {fmt(tpPrice)}</text>
             <line x1={PADL} x2={W - PADR + 4} y1={y(slPrice)} y2={y(slPrice)}
               stroke="#F87171" strokeWidth="1.2" strokeDasharray="2 3" strokeOpacity="0.9" />
-            <text x={W - 4} y={y(slPrice) + 2.5} fontSize="10.5" fill="#F87171" textAnchor="end">{L("Sahte", "False")} {fmt(slPrice)}</text>
           </g>
         )}
 
         {/* S/R seviyeleri */}
-        {lv.resistance && (
-          <LevelLine p={lv.resistance.price} color="#F87171"
-            label={L("Direnç", "Resistance")}
-            broken={isBrokenAt(lv.resistance.price)} />
-        )}
-        {lv.support && (
-          <LevelLine p={lv.support.price} color="#34D399"
-            label={L("Destek", "Support")}
-            broken={isBrokenAt(lv.support.price)} />
-        )}
+        {lv.resistance && !isBrokenAt(lv.resistance.price) && <LevelLine p={lv.resistance.price} color="#F87171" />}
+        {lv.support && !isBrokenAt(lv.support.price) && <LevelLine p={lv.support.price} color="#34D399" />}
 
         {/* mumlar */}
         {candles.map((k, i) => {
@@ -275,12 +280,20 @@ function CandleRadarChart({ data }: { data: Assessment }) {
           );
         })}
 
+        {/* yazılar mumların üstünde, koyu çerçeveyle: hangi mumun önüne gelirse gelsin okunur */}
+        {spreadLabels(names, null, PADT, H - 6).map((n) => (
+          <text key={n.text} x={PADL + 3} y={n.y} fontSize="12" fontWeight="600" fill={n.color} stroke="#0B1020" strokeWidth="3.5" strokeLinejoin="round" paintOrder="stroke">{n.text}</text>
+        ))}
+        {spreadLabels(prices, lastY, PADT, H - 6).map((n) => (
+          <text key={n.text} x={W - 4} y={n.y + 4} fontSize="12" fill={n.color} textAnchor="end">{n.text}</text>
+        ))}
+
         {/* canlı fiyat çizgisi + etiket */}
         <line x1={PADL} x2={W - PADR + 4} y1={lastY} y2={lastY} stroke="#F4F8FF"
           strokeWidth="1.3" strokeDasharray="4 3" />
         <rect x={W - PADR + 6} y={lastY - 8} width={PADR - 8} height={17} rx="8.5"
           fill="#F4F8FF" />
-        <text x={W - PADR + 6 + (PADR - 8) / 2} y={lastY + 3.5} textAnchor="middle" fontSize="10.5"
+        <text x={W - PADR + 6 + (PADR - 8) / 2} y={lastY + 4.5} textAnchor="middle" fontSize="12"
           fontWeight="700" fill="#04060C">
           {fmt(last ? last.c : lv.price)}
         </text>

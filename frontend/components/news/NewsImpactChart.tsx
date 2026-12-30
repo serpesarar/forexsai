@@ -29,6 +29,7 @@ interface Props {
 }
 
 export default function NewsImpactChart({ candles, groups, selected, viewKey, visibleBars, onSelect }: Props) {
+  const tr = useI18nStore((s) => s.locale) === "tr";
   const box = useRef<HTMLDivElement>(null);
   const chart = useRef<IChartApi | null>(null);
   const series = useRef<ISeriesApi<"Candlestick"> | null>(null);
@@ -74,7 +75,7 @@ export default function NewsImpactChart({ candles, groups, selected, viewKey, vi
     if (!series.current) return;
     const index = new Map(candles.map((c, i) => [c.time, i]));
     const rows = Array.from(groups.entries()).sort((a, b) => a[0] - b[0]).map(([time, events]) => (
-      { time, events, index: index.get(time) ?? 0, text: candleLabel(events), priority: time === selected ? Infinity : labelPriority(events) }));
+      { time, events, index: index.get(time) ?? 0, text: candleLabel(events, tr), priority: time === selected ? Infinity : labelPriority(events) }));
     const keep = visibleLabels(rows, spacing);
     const markers = rows.map(({ time, events, index: i, text }): SeriesMarker<Time> => {
       const verdict = events[0].reaction.verdict;
@@ -84,7 +85,7 @@ export default function NewsImpactChart({ candles, groups, selected, viewKey, vi
       };
     });
     series.current.setMarkers(markers);
-  }, [groups, selected, candles, spacing]);
+  }, [groups, selected, candles, spacing, tr]);
 
   // Listeden seçilen haberin mumu ekranda değilse oraya kaydır
   useEffect(() => {
@@ -96,5 +97,5 @@ export default function NewsImpactChart({ candles, groups, selected, viewKey, vi
     scale.setVisibleLogicalRange({ from: i - half, to: i + half });
   }, [selected, candles]);
 
-  return <div ref={box} className="h-[340px] w-full sm:h-[460px]" role="img" aria-label={useI18nStore.getState().locale === "tr" ? "Haberlerin işaretlendiği fiyat grafiği" : "Price chart with news markers"} />;
+  return <div ref={box} className="h-[340px] w-full sm:h-[460px]" role="img" aria-label={tr ? "Haberlerin işaretlendiği fiyat grafiği" : "Price chart with news markers"} />;
 }

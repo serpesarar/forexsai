@@ -60,7 +60,7 @@ describe("ProbabilityEnginePanel", () => {
     for (const lv of [...prob.baglam.destekler, ...prob.baglam.direncler])
       expect(screen.getAllByText(lv.price.toLocaleString("tr-TR", { maximumFractionDigits: 1 })).length).toBeGreaterThan(0);
     expect(screen.getByText(/Piyasanın hâli/)).toBeInTheDocument();
-    expect(screen.getByText(`${prob.baglam.vix.deger} · ${prob.baglam.vix.rejim}`)).toBeInTheDocument();
+    expect(screen.getByText("19,30, yüksek")).toBeInTheDocument();
     expect(screen.getByText(new RegExp(`Model ${prob.model.surum}`))).toBeInTheDocument();
   });
 

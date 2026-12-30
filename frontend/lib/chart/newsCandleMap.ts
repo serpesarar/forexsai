@@ -1,6 +1,8 @@
 /** Haberi, seçili zaman dilimindeki GERÇEK muma bağlar; mum yoksa (piyasa kapalı, veri boşluğu) en yakına yapıştırmaz. */
 import type { ImpactCandle, NewsEvent, NewsImportance, ReactionVerdict } from "@/lib/api/newsReactions";
 
+import { kindText, noteText } from "@/lib/market/newsText";
+
 import { getTimeframeMs } from "./normalizeCandles";
 
 const SESSION_ROLL_HOURS = 7; // New York 17:00 yeni işlem günüdür
@@ -54,12 +56,12 @@ export function groupByCandle(events: NewsEvent[], candles: ImpactCandle[], time
 }
 
 /** Mumun üstündeki kısa yazı: yalnız yüksek/kritik haberde; olağan dışı tepkide parantezli not eklenir. */
-export function candleLabel(events: NewsEvent[]): string {
+export function candleLabel(events: NewsEvent[], tr = true): string {
   const lead = events[0];
   if (!lead || RANK[lead.importance] < RANK.high) return "";
   const more = events.length > 1 ? ` +${events.length - 1}` : "";
-  const note = lead.reaction.verdict && NOTABLE.has(lead.reaction.verdict) ? ` ${lead.reaction.note}` : "";
-  return `${lead.kind_label}${more}${note}`;
+  const note = lead.reaction.verdict && NOTABLE.has(lead.reaction.verdict) ? ` ${noteText(lead.reaction, tr)}` : "";
+  return `${kindText(lead, tr)}${more}${note}`;
 }
 
 const CHAR_PX = 6.3;

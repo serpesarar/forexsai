@@ -30,6 +30,8 @@ interface AetherCanvasProps {
   hoveredNewsId: string | null;
   selectedNewsId: string | null;
   syncedTimestamp?: number | null;
+  /** Şu anki fiyat. Mumlar yalnız kapananlardır; verilmezse son kapanış etiketlenir. */
+  livePrice?: number | null;
   compact?: boolean;
   panorama?: boolean;
   channelExtendBars?: number;
@@ -142,6 +144,7 @@ export const AetherCanvas = forwardRef<AetherCanvasHandle, AetherCanvasProps>(fu
     hoveredNewsId,
     selectedNewsId,
     syncedTimestamp,
+    livePrice = null,
     compact = false,
     panorama = false,
     channelExtendBars = 4,
@@ -1699,10 +1702,13 @@ export const AetherCanvas = forwardRef<AetherCanvasHandle, AetherCanvasProps>(fu
 
     // Last price hairline + live institutional price beacon
     const lastBar = model.candles[model.candles.length - 1];
-    const lastY = yOf(lastBar.close);
+    const tagPrice = livePrice ?? lastBar.close;
+    const lastY = Math.max(padTop, Math.min(padTop + plotH, yOf(tagPrice)));
+    const closeY = yOf(lastBar.close);
     const lastX = xOf(activeSeries.length - 1);
-    const lastCol = lastBar.close >= lastBar.open ? pal.bull : pal.bear;
-    const lastRgb = lastBar.close >= lastBar.open ? "34,221,160" : "255,92,110";
+    const rising = tagPrice >= (livePrice === null ? lastBar.open : lastBar.close);
+    const lastCol = rising ? pal.bull : pal.bear;
+    const lastRgb = rising ? "34,221,160" : "255,92,110";
     ctx.strokeStyle = lastCol;
     ctx.lineWidth = 0.85;
     ctx.setLineDash([2, 4]);
@@ -1715,14 +1721,14 @@ export const AetherCanvas = forwardRef<AetherCanvasHandle, AetherCanvasProps>(fu
     if (model.isLive && lastX >= padLeft && lastX <= padLeft + plotW) {
       ctx.save();
       ctx.beginPath();
-      const halo = ctx.createRadialGradient(lastX, lastY, 0, lastX, lastY, 22);
+      const halo = ctx.createRadialGradient(lastX, closeY, 0, lastX, closeY, 22);
       halo.addColorStop(0, `rgba(${lastRgb}, ${light ? 0.3 : 0.6})`);
       halo.addColorStop(1, `rgba(${lastRgb}, 0)`);
-      ctx.arc(lastX, lastY, 22, 0, Math.PI * 2);
+      ctx.arc(lastX, closeY, 22, 0, Math.PI * 2);
       ctx.fillStyle = halo;
       ctx.fill();
       ctx.beginPath();
-      ctx.arc(lastX, lastY, 3, 0, Math.PI * 2);
+      ctx.arc(lastX, closeY, 3, 0, Math.PI * 2);
       ctx.fillStyle = lastCol;
       ctx.fill();
       ctx.restore();
@@ -1797,7 +1803,7 @@ export const AetherCanvas = forwardRef<AetherCanvasHandle, AetherCanvasProps>(fu
     // Live Price Capsule on Y-Axis (centered text so 5-digit prices never clip)
     const pillX = padLeft + plotW + 3;
     const pillW = padRight - 6;
-    if (lastY >= padTop && lastY <= padTop + plotH) {
+    {
       ctx.fillStyle = lastCol;
       roundRect(ctx, pillX, lastY - 12, pillW, 24, 12);
       ctx.fill();
@@ -1806,7 +1812,7 @@ export const AetherCanvas = forwardRef<AetherCanvasHandle, AetherCanvasProps>(fu
       ctx.font = badgeFont;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText(formatPrice(lastBar.close, decimals), pillX + pillW / 2, lastY + 0.5);
+      ctx.fillText(formatPrice(tagPrice, decimals), pillX + pillW / 2, lastY + 0.5);
       ctx.restore();
     }
 
@@ -1866,6 +1872,7 @@ export const AetherCanvas = forwardRef<AetherCanvasHandle, AetherCanvasProps>(fu
     hoveredNewsId,
     selectedNewsId,
     syncedTimestamp,
+    livePrice,
     compact,
     panorama,
     channelExtendBars,

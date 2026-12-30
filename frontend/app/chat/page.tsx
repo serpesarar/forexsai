@@ -26,7 +26,7 @@ export default function ChatPage() {
   const nextId = useRef(0);
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: "smooth" });
+    if (messages.length) endRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, busy]);
 
   const push = (role: Message["role"], content: string) =>
