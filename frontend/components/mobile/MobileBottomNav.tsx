@@ -1,16 +1,28 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Bell, CandlestickChart, MessagesSquare, Newspaper, UserRound } from "lucide-react";
 import { useI18nStore } from "@/lib/i18n/store";
 import { hapticSelection } from "@/lib/mobile/nativeBridge";
 import { useMobileStore } from "@/lib/mobile/mobileStore";
+import { signalSlug } from "@/lib/market/names";
 import { MOBILE_I18N } from "./i18n";
 
 const HIDDEN_PREFIXES = ["/login", "/signup", "/forgot-password", "/reset-password", "/verify-email", "/welcome", "/about", "/blog", "/careers", "/demo", "/features", "/pricing", "/privacy", "/risk", "/terms"];
 
+/** Grafikte en son bakılan piyasanın görüş sayfası; yoksa Nasdaq. */
+function lastOpinionPage(): string {
+  try {
+    const saved = JSON.parse(localStorage.getItem("forexsai_home_workspace_v1") ?? "{}");
+    return `/neural/${signalSlug(saved.activeSymbol) ?? "ndx"}`;
+  } catch {
+    return "/neural/ndx";
+  }
+}
+
 export function MobileBottomNav() {
+  const router = useRouter();
   const pathname = usePathname() || "/";
   const locale = useI18nStore((s) => s.locale);
   const t = MOBILE_I18N[locale === "en" ? "en" : "tr"].tabs;
@@ -39,9 +51,18 @@ export function MobileBottomNav() {
             key={href}
             href={href}
             aria-current={active ? "page" : undefined}
-            onClick={() => {
+            onClick={(e) => {
               hapticSelection().catch(() => {});
               if (badge > 0) clearUnreadBadge();
+              const opinions = href.startsWith("/neural");
+              if (pathname === href || (opinions && pathname.startsWith("/neural"))) {
+                // Zaten bu sekmedeysen dokunmak sayfanın başına götürür
+                e.preventDefault();
+                window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+              } else if (opinions && !e.metaKey && !e.ctrlKey) {
+                e.preventDefault();
+                router.push(lastOpinionPage());
+              }
             }}
             className={`flex h-full flex-col items-center justify-center gap-1 text-xs ${active ? "font-semibold text-ink" : "font-medium text-ink-2"}`}
           >

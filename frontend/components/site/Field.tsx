@@ -12,9 +12,11 @@ interface FieldProps extends InputHTMLAttributes<HTMLInputElement> {
   hint?: string;
   note?: string;
   aside?: ReactNode;
+  /** Kutunun içinde, sağda duran düğme */
+  trailing?: ReactNode;
 }
 
-export function Field({ label, hint, note, aside, className = "", ...input }: FieldProps) {
+export function Field({ label, hint, note, aside, trailing, className = "", ...input }: FieldProps) {
   const id = useId();
   return (
     <div>
@@ -24,7 +26,10 @@ export function Field({ label, hint, note, aside, className = "", ...input }: Fi
         </label>
         {aside}
       </div>
-      <input id={id} aria-describedby={hint ? `${id}-hint` : undefined} className={`${INPUT} ${className}`} {...input} />
+      <div className="relative">
+        <input id={id} aria-describedby={hint ? `${id}-hint` : undefined} className={`${INPUT} ${className}`} {...input} />
+        {trailing}
+      </div>
       {hint && <p id={`${id}-hint`} className="mt-1.5 text-[14px] text-ink-2">{hint}</p>}
     </div>
   );
@@ -35,17 +40,16 @@ export function PasswordField(props: FieldProps) {
   const [visible, setVisible] = useState(false);
   const Icon = visible ? EyeOff : Eye;
   return (
-    <div className="relative">
-      <Field {...props} type={visible ? "text" : "password"} className="pr-12" />
+    <Field {...props} type={visible ? "text" : "password"} className="pr-14" trailing={
       <button
         type="button"
         onClick={() => setVisible((v) => !v)}
         aria-label={visible ? auth.hidePassword : auth.showPassword}
-        className="absolute right-1 top-[33px] flex h-11 w-11 items-center justify-center rounded-lg text-ink-2 transition-colors hover:text-ink"
+        className="absolute right-1 top-1/2 flex -translate-y-1/2 h-11 w-11 items-center justify-center rounded-lg text-ink-2 transition-colors hover:text-ink"
       >
-        <Icon size={18} aria-hidden />
+        <Icon size={20} aria-hidden />
       </button>
-    </div>
+    } />
   );
 }
 

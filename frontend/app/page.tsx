@@ -125,8 +125,8 @@ function HomeInner() {
       value={viewMode}
       onChange={setViewMode}
       options={[
-        { value: "chart", label: L("Grafik", "Chart"), icon: <CandlestickChart size={17} aria-hidden /> },
-        { value: "command", label: L("Tüm piyasalar", "All markets"), icon: <List size={17} aria-hidden /> },
+        { value: "chart", label: L("Grafik", "Chart"), icon: <CandlestickChart size={17} className="max-[359px]:hidden" aria-hidden /> },
+        { value: "command", label: L("Tüm piyasalar", "All markets"), icon: <List size={17} className="max-[359px]:hidden" aria-hidden /> },
       ]}
     />
   );

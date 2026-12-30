@@ -36,8 +36,8 @@ export default function UserMenu() {
   if (!isAuthenticated) {
     return (
       <div className="flex items-center gap-2">
-        <Link href="/login" className="flex h-11 items-center rounded-full px-4 text-[15px] font-medium text-ink-2 hover:text-ink">{L("Giriş yap", "Sign in")}</Link>
-        <Link href="/signup" className="hidden h-11 items-center rounded-full bg-brand px-5 text-[15px] font-semibold text-canvas hover:bg-brand/90 sm:flex">{L("Üye ol", "Sign up")}</Link>
+        <Link href="/login" className="flex h-11 items-center whitespace-nowrap rounded-full px-4 text-[15px] font-medium text-ink-2 hover:text-ink">{L("Giriş yap", "Sign in")}</Link>
+        <Link href="/signup" className="hidden h-11 items-center whitespace-nowrap rounded-full bg-brand px-5 text-[15px] font-semibold text-canvas hover:bg-brand/90 sm:flex">{L("Üye ol", "Sign up")}</Link>
       </div>
     );
   }

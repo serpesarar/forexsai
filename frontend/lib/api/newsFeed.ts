@@ -2,6 +2,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 
+import { isNativePlatform } from "@/lib/mobile/nativeBridge";
 import { getApiBase } from "./base";
 import { IMPORTANCE_LEVELS, type NewsImportance } from "./newsReactions";
 
@@ -12,6 +13,7 @@ const MAX_LIVE_ITEMS = 300;
 const SOURCES_REFETCH_MS = 30_000;
 const STATUS_REFETCH_MS = 15_000;
 const SSE_RETRY_MS = 5_000;
+const NATIVE_POLL_MS = 15_000;
 
 export type NewsUrgency = "breaking" | "high" | "medium" | "low";
 
@@ -150,7 +152,11 @@ interface StreamEvent {
 const atLeast = (s: NewsStory, min: NewsImportance) =>
   !s.importance || IMPORTANCE_LEVELS.indexOf(s.importance) <= IMPORTANCE_LEVELS.indexOf(min);
 
-/** İlk listeyi REST'ten alır, sonra SSE ile canlı tutar; bağlantı koparsa yeniden bağlanır. */
+/**
+ * İlk listeyi REST'ten alır, sonra SSE ile canlı tutar; bağlantı koparsa yeniden bağlanır.
+ * Telefon uygulamasında sunucu SSE'ye izin vermez (CORS, EventSource yerel ağ katmanından geçemez);
+ * orada liste, uygulama ekrandayken düzenli olarak yeniden alınır.
+ */
 export function useNewsStream(symbol: string | null, minImportance: NewsImportance) {
   const [items, setItems] = useState<NewsStory[]>([]);
   const [loading, setLoading] = useState(true);
@@ -178,6 +184,33 @@ export function useNewsStream(symbol: string | null, minImportance: NewsImportan
   }, [symbol, minImportance]);
 
   useEffect(() => {
+    if (!isNativePlatform()) return;
+    let cancelled = false;
+    const refresh = () => {
+      if (document.visibilityState !== "visible") return;
+      const query = new URLSearchParams({ limit: String(LATEST_LIMIT), min_importance: minImportance });
+      if (symbol) query.set("symbol", symbol);
+      getJson<{ items: NewsStory[] }>(`/api/newsfeed/latest?${query}`)
+        .then((d) => {
+          if (cancelled) return;
+          setItems(d.items.filter((s) => atLeast(s, minImportance)));
+          setError(null);
+          setLive(true);
+        })
+        .catch(() => !cancelled && setLive(false));
+    };
+    refresh();
+    const timer = setInterval(refresh, NATIVE_POLL_MS);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [symbol, minImportance]);
+
+  useEffect(() => {
+    if (isNativePlatform()) return;
     let source: EventSource | null = null;
     let retry: ReturnType<typeof setTimeout> | undefined;
     let closed = false;

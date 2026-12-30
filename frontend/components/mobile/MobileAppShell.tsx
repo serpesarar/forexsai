@@ -147,6 +147,11 @@ export function MobileAppShell({ children }: { children: React.ReactNode }) {
           const ev = new CustomEvent("forexsai:android-back", { cancelable: true });
           window.dispatchEvent(ev);
           if (ev.defaultPrevented) return;
+          // Açık bir pencere ya da menü varsa geri tuşu sayfayı değil onu kapatır
+          if (document.querySelector('[role="dialog"], [aria-expanded="true"][aria-controls]')) {
+            document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+            return;
+          }
         }
         if (pathname === "/") {
           minimizeNativeApp().catch(() => {});

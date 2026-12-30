@@ -4,7 +4,7 @@
 import { ChevronDown, ChevronLeft } from "lucide-react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { useId, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Mascot } from "@/components/feedback/Mascot";
 import { SPRING, type MascotMood } from "@/lib/feedback/tokens";
 
@@ -87,12 +87,36 @@ export function Stat({ label, value, tone = "text-ink" }: { label: string; value
   );
 }
 
+/** Telefonda tek sıra kalır ve yana kaydırılır; seçili olan hep görünür, devamı olan kenar solar. Geniş ekranda alt satıra iner. */
 export function Pills<T extends string | number>({ label, options, value, onChange }: {
   label?: string; options: readonly { value: T; label: string; hint?: string }[]; value: T; onChange: (v: T) => void;
 }) {
   const id = useId();
+  const row = useRef<HTMLDivElement>(null);
+  const [edges, setEdges] = useState({ left: false, right: false });
+  const measure = useCallback(() => {
+    const el = row.current;
+    if (!el) return;
+    const left = el.scrollLeft > 4;
+    const right = el.scrollLeft + el.clientWidth < el.scrollWidth - 4;
+    setEdges((prev) => (prev.left === left && prev.right === right ? prev : { left, right }));
+  }, []);
+
+  useEffect(() => {
+    const el = row.current;
+    const picked = el?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (el && picked) el.scrollLeft = picked.offsetLeft - (el.clientWidth - picked.offsetWidth) / 2;
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [value, options.length, measure]);
+
   return (
-    <div role="group" aria-label={label} className="flex w-fit max-w-full flex-wrap gap-1 rounded-3xl bg-well p-1">
+    <motion.div
+      ref={row} layoutScroll role="group" aria-label={label} onScroll={measure}
+      style={{ "--fade-l": edges.left ? "36px" : "0px", "--fade-r": edges.right ? "36px" : "0px" } as CSSProperties}
+      className="mobile-scroll-x relative flex w-fit max-w-full gap-1 overflow-x-auto overscroll-x-contain rounded-full bg-well p-1 max-sm:[mask-image:linear-gradient(to_right,transparent,#000_var(--fade-l),#000_calc(100%-var(--fade-r)),transparent)] sm:flex-wrap sm:rounded-3xl"
+    >
       {options.map((o) => (
         <button
           key={o.value}
@@ -100,13 +124,13 @@ export function Pills<T extends string | number>({ label, options, value, onChan
           title={o.hint}
           aria-pressed={value === o.value}
           onClick={() => onChange(o.value)}
-          className={`relative min-h-[40px] rounded-full px-4 text-[15px] transition-colors ${value === o.value ? "font-semibold text-ink" : "font-medium text-ink-2 hover:text-ink"}`}
+          className={`relative min-h-[40px] shrink-0 whitespace-nowrap rounded-full max-sm:min-h-[44px] px-4 text-[15px] transition-colors ${value === o.value ? "font-semibold text-ink" : "font-medium text-ink-2 hover:text-ink"}`}
         >
           {value === o.value && <motion.span layoutId={id} transition={SPRING.snappy} className="absolute inset-0 rounded-full bg-overlay" aria-hidden />}
           <span className="relative">{o.label}</span>
         </button>
       ))}
-    </div>
+    </motion.div>
   );
 }
 

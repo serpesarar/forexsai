@@ -138,7 +138,7 @@ export function ModelStrip({ symbol, slug }: { symbol: string; slug: string }) {
   const live = useNeuralLive(symbol, REFRESH_MS, true);
   const votes = buildVotes(live, L);
   return (
-    <Link href={`/neural/${slug}`} className="flex min-h-[48px] shrink-0 items-center gap-3 lg:mx-6 lg:mb-3 lg:rounded-2xl lg:border border-b border-line/[0.1] bg-gradient-to-r from-brand/[0.14] to-panel px-4 text-[15px] font-semibold">
+    <Link href={`/neural/${slug}`} className="flex min-h-[48px] shrink-0 items-center gap-3 [@media(max-height:480px)]:hidden lg:mx-6 lg:mb-3 lg:rounded-2xl lg:border border-b border-line/[0.1] bg-gradient-to-r from-brand/[0.14] to-panel px-4 text-[15px] font-semibold">
       <svg viewBox="0 0 32 32" className="h-8 w-8 shrink-0" aria-hidden>
         {votes.map((v, i) => <path key={v.id} d={hexSlice([16, 16], 15, i)} strokeWidth={1.5} className={`stroke-panel ${v.missing ? "fill-overlay" : FILL[v.dir]}`} />)}
       </svg>

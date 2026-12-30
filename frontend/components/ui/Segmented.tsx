@@ -26,7 +26,7 @@ export function Segmented<T extends string>({ label, options, value, onChange, c
             title={labelClassName ? o.label : undefined}
             aria-pressed={active}
             onClick={() => onChange(o.value)}
-            className={`relative flex h-11 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-[15px] transition-colors ${
+            className={`relative flex h-11 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-[15px] max-[359px]:px-3 transition-colors ${
               active ? "font-semibold text-ink" : "font-medium text-ink-2 hover:text-ink"
             }`}
           >
