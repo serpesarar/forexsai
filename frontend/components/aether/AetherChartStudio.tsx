@@ -544,7 +544,7 @@ export function AetherChartStudio({
     splitMode !== "single",
   );
 
-  const primarySwitching = Boolean(primaryFetching && !primaryBundle && lastLiveModelRef.current);
+  const primarySwitching = Boolean(primaryFetching && !primaryBundle && lastLiveModelRef.current?.symbol === symbol);
 
   // Until real candles arrive the model holds generated placeholder bars. A trader must never read those
   // as prices, so the chart and the quote stay covered.
@@ -552,11 +552,11 @@ export function AetherChartStudio({
   const secondaryNoData =
     splitMode !== "single" &&
     !hasRealCandles(secondaryBundle) &&
-    !(secondaryFetching && !secondaryBundle && lastLiveSecondaryRef.current);
+    !(secondaryFetching && !secondaryBundle && lastLiveSecondaryRef.current?.symbol === secondarySymbol);
 
   const primaryModel = useMemo(() => {
-    // Keep last live market model on screen while switching symbol/TF so live users NEVER see a fake DEMO flash!
-    if (primaryFetching && !primaryBundle && lastLiveModelRef.current) {
+    // Zaman dilimi değişirken son grafik ekranda kalır. Piyasa değişirken kalmaz: yeni adın altında eski fiyat görünürdü.
+    if (primaryFetching && !primaryBundle && lastLiveModelRef.current?.symbol === symbol) {
       return lastLiveModelRef.current;
     }
     const base = hydrateChartModel(symbol, timeframe, primaryBundle ?? null, registry, {
@@ -603,7 +603,7 @@ export function AetherChartStudio({
 
   const secondaryModel = useMemo(() => {
     if (splitMode === "single") return null;
-    if (secondaryFetching && !secondaryBundle && lastLiveSecondaryRef.current) {
+    if (secondaryFetching && !secondaryBundle && lastLiveSecondaryRef.current?.symbol === secondarySymbol) {
       return lastLiveSecondaryRef.current;
     }
     const hydrated = hydrateChartModel(secondarySymbol, secondaryTf, secondaryBundle ?? null, registry, { lang });
