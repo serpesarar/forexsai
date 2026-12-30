@@ -1,11 +1,5 @@
-"use client";
-
-import SecondBrainCockpit from "@/components/brain/SecondBrainCockpit";
+import BrainPage from "@/components/brain/BrainPage";
 
 export default function SecondBrainPage() {
-  return (
-    <div className="min-h-screen bg-canvas">
-      <SecondBrainCockpit />
-    </div>
-  );
+  return <BrainPage />;
 }
