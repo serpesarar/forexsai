@@ -39,7 +39,7 @@ export function LandingHero({ still, onToggle }: { still: boolean; onToggle: () 
   ];
 
   return (
-    <section className="relative -mt-[72px] h-[100svh] min-h-[640px] cursor-pointer overflow-hidden">
+    <section className="relative -mt-[72px] h-[calc(100svh-env(safe-area-inset-top)-env(safe-area-inset-bottom))] min-h-[640px] cursor-pointer overflow-hidden">
       <MarketScene still={still} onReading={setReading} />
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_38%_at_50%_36%,rgba(4,6,12,0.88),transparent)]" />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-b from-transparent to-canvas" />

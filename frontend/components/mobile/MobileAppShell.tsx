@@ -264,7 +264,7 @@ export function MobileAppShell({ children }: { children: React.ReactNode }) {
           }}
           className="md:hidden fixed inset-x-0 top-[env(safe-area-inset-top)] z-[70] flex justify-center pointer-events-none transition-transform duration-150"
         >
-          <div className="rounded-full border border-white/[0.1] bg-panel/95 backdrop-blur-xl px-3.5 py-1.5 shadow-xl flex items-center gap-2 text-[13px] font-medium text-ink">
+          <div className="rounded-full border border-white/[0.1] bg-panel/95 backdrop-blur-xl px-3.5 py-1.5 shadow-xl flex items-center gap-2 text-[14px] font-medium text-ink">
             <RefreshCw
               className={`w-3.5 h-3.5 text-info ${refreshing ? "animate-spin" : ""}`}
             />

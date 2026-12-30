@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { Fingerprint, Lock, ShieldCheck } from "lucide-react";
+import { Fingerprint, Lock } from "lucide-react";
+import { Mascot } from "@/components/feedback/Mascot";
 import { useI18nStore } from "@/lib/i18n/store";
 import { checkBiometricCapability, verifyBiometricIdentity } from "@/lib/mobile/nativeBridge";
 import { useMobileStore } from "@/lib/mobile/mobileStore";
@@ -54,20 +55,20 @@ export function BiometricLockOverlay() {
 
   return (
     <div className="fixed inset-0 z-[100] bg-canvas/[0.96] backdrop-blur-2xl flex flex-col items-center justify-center p-6 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
-      <div className="w-full max-w-[340px] rounded-[20px] border border-white/[0.08] bg-panel/90 p-7 text-center shadow-[0_24px_64px_rgba(0,0,0,0.65)]">
-        <div className="mx-auto w-14 h-14 rounded-2xl bg-info/[0.12] border border-info/30 flex items-center justify-center mb-5">
-          <ShieldCheck className="w-7 h-7 text-info" />
+      <div className="w-full max-w-[340px] rounded-3xl bg-panel p-8 text-center">
+        <div className="mb-4 flex justify-center">
+          <Mascot size={88} mood={errorMsg ? "worried" : "curious"} />
         </div>
 
-        <h2 className="text-[18px] font-semibold tracking-tight text-ink">
+        <h2 className="text-[22px] font-bold text-ink">
           {t.shieldTitle}
         </h2>
-        <p className="mt-2 text-[13px] leading-[1.55] text-ink-2">
+        <p className="mt-2 text-[15px] leading-relaxed text-ink-2">
           {t.shieldSubtitle}
         </p>
 
         {errorMsg && (
-          <div className="mt-4 rounded-xl border border-down/30 bg-down/10 px-3 py-2 text-[12px] text-down">
+          <div role="alert" className="mt-4 rounded-2xl bg-down/10 px-4 py-3 text-[14px] text-down">
             {errorMsg}
           </div>
         )}
@@ -76,9 +77,9 @@ export function BiometricLockOverlay() {
           type="button"
           onClick={handleUnlock}
           disabled={checking}
-          className="mt-6 w-full h-12 rounded-xl bg-brand hover:bg-brand/90 active:scale-[0.98] text-canvas font-semibold text-[14px] flex items-center justify-center gap-2 transition disabled:opacity-60 cursor-pointer"
+          className="mt-6 w-full h-12 rounded-full bg-brand hover:bg-brand/90 active:scale-[0.98] text-canvas font-semibold text-[16px] flex items-center justify-center gap-2 transition disabled:opacity-60 cursor-pointer"
         >
-          {label === "Face ID" ? <Lock className="w-4 h-4" /> : <Fingerprint className="w-4 h-4" />}
+          {label === "Face ID" ? <Lock className="w-5 h-5" /> : <Fingerprint className="w-5 h-5" />}
           <span>
             {label ? `${label} ${t.unlockWith}` : t.unlockGeneric}
           </span>

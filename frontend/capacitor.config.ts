@@ -4,7 +4,7 @@ const config: CapacitorConfig = {
   appId: "com.forexsai.app",
   appName: "ForexSAI",
   webDir: "out",
-  backgroundColor: "#231925",
+  backgroundColor: "#04060C",
   server: {
     // Serve bundled static assets natively (required for offline resilience & Apple Guideline 4.2)
     androidScheme: "https",
@@ -19,13 +19,13 @@ const config: CapacitorConfig = {
   ios: {
     scheme: "ForexSAI",
     contentInset: "never",
-    backgroundColor: "#231925",
+    backgroundColor: "#04060C",
     preferredContentMode: "mobile",
     allowsLinkPreview: false,
     limitsNavigationsToAppBoundDomains: false,
   },
   android: {
-    backgroundColor: "#231925",
+    backgroundColor: "#04060C",
     allowMixedContent: false,
     captureInput: true,
     webContentsDebuggingEnabled: false,
@@ -37,7 +37,7 @@ const config: CapacitorConfig = {
     SplashScreen: {
       launchShowDuration: 1800,
       launchAutoHide: false,
-      backgroundColor: "#231925",
+      backgroundColor: "#04060C",
       androidSplashResourceName: "splash",
       androidScaleType: "CENTER_CROP",
       showSpinner: false,
@@ -46,7 +46,7 @@ const config: CapacitorConfig = {
     },
     StatusBar: {
       style: "DARK",
-      backgroundColor: "#231925",
+      backgroundColor: "#04060C",
       overlaysWebView: true,
     },
     PushNotifications: {
