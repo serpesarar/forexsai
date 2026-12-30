@@ -17,14 +17,14 @@ export function LivePriceBar({ config }: Props) {
   return (
     <div className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border ${config.theme.accentBorder} bg-slate-950/70 px-4 py-3 backdrop-blur-sm`}>
       <div className="flex items-center gap-3 min-w-0">
-        <div className={`rounded-full ${config.theme.accentBg} ${config.theme.accentText} px-2.5 py-1 text-xs font-bold uppercase tracking-wider`}>
+        <div className={`rounded-full ${config.theme.accentBg} ${config.theme.accentText} px-2.5 py-1 text-xs font-bold `}>
           {config.label}
         </div>
         <div className="min-w-0">
           <div className="font-mono text-xl font-black text-white sm:text-2xl">
             {isLoading || !ticker ? "--" : ticker.price}
           </div>
-          <div className="text-[11px] text-slate-500">{config.symbol}</div>
+          <div className="text-[13px] text-slate-500">{config.symbol}</div>
         </div>
       </div>
       {!isLoading && ticker?.change && ticker.change !== "--%" && (

@@ -46,7 +46,7 @@ function fmtAge(h: number | null): string {
 function Row({ r }: { r: LifecycleSignalRow }) {
   return (
     <tr className="border-b border-slate-800/60 hover:bg-slate-800/30">
-      <td className="px-2 py-1.5 font-mono text-[11px] text-slate-400">{r.model_type ?? "—"}</td>
+      <td className="px-2 py-1.5 font-mono text-[13px] text-slate-400">{r.model_type ?? "—"}</td>
       <td className={`px-2 py-1.5 font-semibold ${r.direction === "BUY" ? "text-emerald-400" : "text-rose-400"}`}>
         {r.direction ?? "—"}
       </td>
@@ -107,7 +107,7 @@ export function LifecycleResultsTable({ symbol, hours = 48 }: Props) {
           {Object.entries(data.reason_counts).map(([reason, count]) => (
             <span
               key={reason}
-              className={`rounded px-1.5 py-0.5 text-[11px] font-medium capitalize ${reasonClass(reason)} bg-slate-800/60`}
+              className={`rounded px-1.5 py-0.5 text-[13px] font-medium capitalize ${reasonClass(reason)} bg-slate-800/60`}
             >
               {reasonLabel(reason)}: {count}
             </span>
@@ -129,10 +129,10 @@ export function LifecycleResultsTable({ symbol, hours = 48 }: Props) {
 function TableBlock({ title, rows }: { title: string; rows: LifecycleSignalRow[] }) {
   return (
     <div className="border-t border-slate-800">
-      <div className="px-4 py-2 text-xs font-semibold uppercase tracking-wide text-slate-500">{title}</div>
+      <div className="px-4 py-2 text-xs font-semibold text-slate-500">{title}</div>
       <div className="max-h-72 overflow-auto">
         <table className="w-full text-xs">
-          <thead className="sticky top-0 bg-slate-900/95 text-[10px] uppercase tracking-wide text-slate-500">
+          <thead className="sticky top-0 bg-slate-900/95 text-[12px] text-slate-500">
             <tr>
               <th className="px-2 py-1.5 text-left">Model</th>
               <th className="px-2 py-1.5 text-left">Yön</th>
@@ -171,7 +171,7 @@ const TONE: Record<string, string> = {
 function Stat({ label, value, tone }: { label: string; value: number | string; tone: string }) {
   return (
     <div className="bg-slate-900/80 px-3 py-2">
-      <div className="text-[10px] uppercase tracking-wide text-slate-500">{label}</div>
+      <div className="text-[12px] text-slate-500">{label}</div>
       <div className={`text-lg font-bold ${TONE[tone] ?? "text-slate-200"}`}>{value}</div>
     </div>
   );

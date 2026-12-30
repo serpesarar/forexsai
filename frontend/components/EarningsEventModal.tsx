@@ -87,7 +87,7 @@ export default function EarningsEventModal({ earnings, isOpen, onClose }: Earnin
               </h2>
               <div className="flex items-center gap-2">
                 <span className="text-sm text-emerald-400 font-mono">{earnings.ticker}</span>
-                <span className="text-[10px] text-textSecondary bg-white/10 px-2 py-0.5 rounded">
+                <span className="text-[12px] text-textSecondary bg-white/10 px-2 py-0.5 rounded">
                   {earnings.sector}
                 </span>
               </div>
@@ -113,7 +113,7 @@ export default function EarningsEventModal({ earnings, isOpen, onClose }: Earnin
               <div className="flex items-center gap-3">
                 <DirectionIcon className={`w-6 h-6 ${direction.color}`} />
                 <div>
-                  <p className="text-xs text-textSecondary uppercase">
+                  <p className="text-xs text-textSecondary">
                     {locale === "en" ? "AI Prediction" : "AI Tahmini"}
                   </p>
                   <p className={`text-lg font-bold ${direction.color}`}>
@@ -122,7 +122,7 @@ export default function EarningsEventModal({ earnings, isOpen, onClose }: Earnin
                 </div>
               </div>
               <div className="text-right">
-                <p className="text-xs text-textSecondary uppercase">
+                <p className="text-xs text-textSecondary">
                   {locale === "en" ? "Confidence" : "Güven"}
                 </p>
                 <p className={`text-2xl font-bold ${confidenceColor}`}>
@@ -137,7 +137,7 @@ export default function EarningsEventModal({ earnings, isOpen, onClose }: Earnin
             <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
               <div className="flex items-center gap-2 mb-2">
                 <DollarSign className="w-4 h-4 text-emerald-400" />
-                <span className="text-xs text-emerald-400 uppercase font-semibold">
+                <span className="text-xs text-emerald-400 font-semibold">
                   EPS {locale === "en" ? "Forecast" : "Tahmini"}
                 </span>
               </div>
@@ -154,7 +154,7 @@ export default function EarningsEventModal({ earnings, isOpen, onClose }: Earnin
             <div className="p-4 rounded-xl bg-blue-500/10 border border-blue-500/20">
               <div className="flex items-center gap-2 mb-2">
                 <PieChart className="w-4 h-4 text-blue-400" />
-                <span className="text-xs text-blue-400 uppercase font-semibold">
+                <span className="text-xs text-blue-400 font-semibold">
                   Revenue {locale === "en" ? "Forecast" : "Tahmini"}
                 </span>
               </div>
@@ -173,7 +173,7 @@ export default function EarningsEventModal({ earnings, isOpen, onClose }: Earnin
           <section className="space-y-3">
             <div className="flex items-center gap-2 text-amber-400">
               <Target className="w-4 h-4" />
-              <h3 className="text-sm font-semibold uppercase">
+              <h3 className="text-sm font-semibold">
                 {locale === "en" ? "Key Metrics to Watch" : "İzlenecek Kilit Metrikler"}
               </h3>
             </div>
@@ -194,7 +194,7 @@ export default function EarningsEventModal({ earnings, isOpen, onClose }: Earnin
           <section className="space-y-2">
             <div className="flex items-center gap-2 text-purple-400">
               <BookOpen className="w-4 h-4" />
-              <h3 className="text-sm font-semibold uppercase">
+              <h3 className="text-sm font-semibold">
                 {locale === "en" ? "AI Analysis" : "AI Analizi"}
               </h3>
             </div>
@@ -207,7 +207,7 @@ export default function EarningsEventModal({ earnings, isOpen, onClose }: Earnin
           <section className="space-y-2">
             <div className="flex items-center gap-2 text-blue-400">
               <Zap className="w-4 h-4" />
-              <h3 className="text-sm font-semibold uppercase">
+              <h3 className="text-sm font-semibold">
                 {locale === "en" ? "Why This Matters" : "Neden Önemli"}
               </h3>
             </div>
@@ -227,7 +227,7 @@ export default function EarningsEventModal({ earnings, isOpen, onClose }: Earnin
           <section className="space-y-2">
             <div className="flex items-center gap-2 text-emerald-400">
               <Users className="w-4 h-4" />
-              <h3 className="text-sm font-semibold uppercase">
+              <h3 className="text-sm font-semibold">
                 {locale === "en" ? "Affected Indices" : "Etkilenen Endeksler"}
               </h3>
             </div>

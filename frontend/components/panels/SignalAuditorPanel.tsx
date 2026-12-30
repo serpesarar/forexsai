@@ -243,7 +243,7 @@ export default function SignalAuditorPanel() {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-info/15 flex items-center justify-center">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6EA0FF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A6C1FF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
                 <polyline points="14 2 14 8 20 8" />
                 <line x1="16" y1="13" x2="8" y2="13" />
@@ -255,7 +255,7 @@ export default function SignalAuditorPanel() {
               <h3 className="text-base font-semibold text-ink">
                 {localText.title}
               </h3>
-              <p className="text-[11px] text-ink-3 mt-0.5">
+              <p className="text-[13px] text-ink-3 mt-0.5">
                 {localText.subtitle}
               </p>
             </div>
@@ -265,7 +265,7 @@ export default function SignalAuditorPanel() {
           <button
             onClick={triggerAudit}
             disabled={auditing || uploading}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold tracking-wider transition-all duration-200 border flex items-center gap-2 ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 border flex items-center gap-2 ${
               auditing 
                 ? "bg-yellow-500/10 border-yellow-500/30 text-yellow-500 cursor-not-allowed" 
                 : "bg-info/10 border-info/30 text-info hover:bg-info/20"
@@ -284,7 +284,7 @@ export default function SignalAuditorPanel() {
               <button
                 key={sym}
                 onClick={() => setActiveSymbol(sym)}
-                className={`flex-1 px-2 py-1.5 rounded-lg text-[11px] font-medium transition-all ${
+                className={`flex-1 px-2 py-1.5 rounded-lg text-[13px] font-medium transition-all ${
                   isActive ? "bg-white/[0.08] text-ink" : "text-ink-3 hover:bg-white/[0.04] hover:text-ink-2"
                 }`}
               >
@@ -311,7 +311,7 @@ export default function SignalAuditorPanel() {
               <span>📊</span>
               <span className="font-semibold">{localText.uploadSuccess}</span>
             </div>
-            <div className="flex gap-4 opacity-90 text-[11px]">
+            <div className="flex gap-4 opacity-90 text-[13px]">
               <span>{localText.matchedTrades}: <strong className="font-mono">{uploadResult.matched}</strong></span>
               <span>{localText.totalTrades}: <strong className="font-mono">{uploadResult.total}</strong></span>
             </div>
@@ -354,11 +354,11 @@ export default function SignalAuditorPanel() {
               </div>
               <div className="space-y-1">
                 <p className="text-xs font-semibold text-ink">{localText.dragTitle}</p>
-                <p className="text-[10px] text-ink-3 max-w-[280px] leading-relaxed">{localText.dragSubtitle}</p>
+                <p className="text-[12px] text-ink-3 max-w-[280px] leading-relaxed">{localText.dragSubtitle}</p>
               </div>
               <button
                 onClick={() => fileInputRef.current?.click()}
-                className="px-3 py-1 bg-white/[0.06] hover:bg-white/[0.1] border border-white/10 rounded-md text-[10px] font-semibold text-ink transition-all"
+                className="px-3 py-1 bg-white/[0.06] hover:bg-white/[0.1] border border-white/10 rounded-md text-[12px] font-semibold text-ink transition-all"
               >
                 {localText.selectFile}
               </button>
@@ -368,18 +368,18 @@ export default function SignalAuditorPanel() {
 
         {/* Volatility & Regime Success Heatmap */}
         <div className="space-y-2">
-          <span className="text-[10px] uppercase tracking-[0.15em] text-ink-3 font-medium block">
+          <span className="text-[12px] text-ink-3 font-medium block">
             {localText.heatmapTitle}
           </span>
           <div className="grid grid-cols-4 gap-2">
             {/* Headers */}
             <div className="h-6" />
-            <div className="text-[10px] text-center font-semibold text-ink-3">{localText.lowVol}</div>
-            <div className="text-[10px] text-center font-semibold text-ink-3">{localText.mediumVol}</div>
-            <div className="text-[10px] text-center font-semibold text-ink-3">{localText.volatile}</div>
+            <div className="text-[12px] text-center font-semibold text-ink-3">{localText.lowVol}</div>
+            <div className="text-[12px] text-center font-semibold text-ink-3">{localText.mediumVol}</div>
+            <div className="text-[12px] text-center font-semibold text-ink-3">{localText.volatile}</div>
 
             {/* Row: Ranging */}
-            <div className="text-[10px] font-bold text-ink-2 flex items-center">{localText.ranging}</div>
+            <div className="text-[12px] font-bold text-ink-2 flex items-center">{localText.ranging}</div>
             {["LOW", "MEDIUM", "HIGH"].map((v) => {
               const wr = getMatrixPerformance(v, "RANGING");
               const isGood = wr >= 65;
@@ -389,20 +389,20 @@ export default function SignalAuditorPanel() {
                   key={v}
                   className="h-10 rounded-lg flex flex-col items-center justify-center transition-all hover:scale-[1.03]"
                   style={{
-                    backgroundColor: isGood ? "rgba(46,212,154,0.12)" : isBad ? "rgba(255, 107, 122,0.12)" : "rgba(110, 160, 255,0.08)",
-                    border: isGood ? "1px solid rgba(46,212,154,0.25)" : isBad ? "1px solid rgba(255, 107, 122,0.25)" : "1px solid rgba(110, 160, 255,0.15)",
+                    backgroundColor: isGood ? "rgba(127,220,166,0.12)" : isBad ? "rgba(255, 145, 132,0.12)" : "rgba(166, 193, 255,0.08)",
+                    border: isGood ? "1px solid rgba(127,220,166,0.25)" : isBad ? "1px solid rgba(255, 145, 132,0.25)" : "1px solid rgba(166, 193, 255,0.15)",
                   }}
                 >
-                  <span className="text-xs font-bold font-mono" style={{ color: isGood ? "#2ED49A" : isBad ? "#FF6B7A" : "#6EA0FF" }}>
+                  <span className="text-xs font-bold font-mono" style={{ color: isGood ? "#7FDCA6" : isBad ? "#FF9184" : "#A6C1FF" }}>
                     {wr}%
                   </span>
-                  <span className="text-[8px] text-ink-3 uppercase tracking-widest font-mono">WR</span>
+                  <span className="text-[12px] text-ink-3 font-mono">WR</span>
                 </div>
               );
             })}
 
             {/* Row: Trending */}
-            <div className="text-[10px] font-bold text-ink-2 flex items-center">{localText.trending}</div>
+            <div className="text-[12px] font-bold text-ink-2 flex items-center">{localText.trending}</div>
             {["LOW", "MEDIUM", "HIGH"].map((v) => {
               const wr = getMatrixPerformance(v, "TRENDING");
               const isGood = wr >= 65;
@@ -412,14 +412,14 @@ export default function SignalAuditorPanel() {
                   key={v}
                   className="h-10 rounded-lg flex flex-col items-center justify-center transition-all hover:scale-[1.03]"
                   style={{
-                    backgroundColor: isGood ? "rgba(46,212,154,0.12)" : isBad ? "rgba(255, 107, 122,0.12)" : "rgba(110, 160, 255,0.08)",
-                    border: isGood ? "1px solid rgba(46,212,154,0.25)" : isBad ? "1px solid rgba(255, 107, 122,0.25)" : "1px solid rgba(110, 160, 255,0.15)",
+                    backgroundColor: isGood ? "rgba(127,220,166,0.12)" : isBad ? "rgba(255, 145, 132,0.12)" : "rgba(166, 193, 255,0.08)",
+                    border: isGood ? "1px solid rgba(127,220,166,0.25)" : isBad ? "1px solid rgba(255, 145, 132,0.25)" : "1px solid rgba(166, 193, 255,0.15)",
                   }}
                 >
-                  <span className="text-xs font-bold font-mono" style={{ color: isGood ? "#2ED49A" : isBad ? "#FF6B7A" : "#6EA0FF" }}>
+                  <span className="text-xs font-bold font-mono" style={{ color: isGood ? "#7FDCA6" : isBad ? "#FF9184" : "#A6C1FF" }}>
                     {wr}%
                   </span>
-                  <span className="text-[8px] text-ink-3 uppercase tracking-widest font-mono">WR</span>
+                  <span className="text-[12px] text-ink-3 font-mono">WR</span>
                 </div>
               );
             })}
@@ -428,7 +428,7 @@ export default function SignalAuditorPanel() {
 
         {/* Combinations Table */}
         <div className="space-y-2">
-          <span className="text-[10px] uppercase tracking-[0.15em] text-ink-3 font-medium block">
+          <span className="text-[12px] text-ink-3 font-medium block">
             {localText.combinations}
           </span>
 
@@ -447,7 +447,7 @@ export default function SignalAuditorPanel() {
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-white/[0.04] text-[10px] text-ink-3 font-bold uppercase tracking-wider">
+                  <tr className="border-b border-white/[0.04] text-[12px] text-ink-3 font-bold">
                     <th className="py-2.5">{localText.combo}</th>
                     <th className="py-2.5">{localText.regime}</th>
                     <th className="py-2.5 text-center">{localText.signals}</th>
@@ -456,7 +456,7 @@ export default function SignalAuditorPanel() {
                     <th className="py-2.5 text-right">{localText.expectancy}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/[0.03] text-[11px] font-medium">
+                <tbody className="divide-y divide-white/[0.03] text-[13px] font-medium">
                   {combinations.map((c, i) => {
                     const wr = Math.round(c.win_rate * 100);
                     const isGood = wr >= 60;
@@ -469,19 +469,19 @@ export default function SignalAuditorPanel() {
                         }`}
                       >
                         <td className="py-3.5 pr-2">
-                          <span className="px-2 py-0.5 rounded bg-white/[0.04] font-mono text-[10px]">
+                          <span className="px-2 py-0.5 rounded bg-white/[0.04] font-mono text-[12px]">
                             {c.combo_key}
                           </span>
                         </td>
                         <td className="py-3.5 text-ink-2">{c.regime.replace(/_/g, " ")}</td>
                         <td className="py-3.5 text-center font-mono">{c.total_signals}</td>
-                        <td className="py-3.5 text-right font-mono font-bold" style={{ color: isGood ? "#2ED49A" : isToxic ? "#FF6B7A" : "#F3F5F8" }}>
+                        <td className="py-3.5 text-right font-mono font-bold" style={{ color: isGood ? "#7FDCA6" : isToxic ? "#FF9184" : "#F3F5F8" }}>
                           {wr}%
                         </td>
-                        <td className="py-3.5 text-right font-mono" style={{ color: c.profit_factor >= 2.0 ? "#2ED49A" : "#B0B8C5" }}>
+                        <td className="py-3.5 text-right font-mono" style={{ color: c.profit_factor >= 2.0 ? "#7FDCA6" : "#D6C6CF" }}>
                           {c.profit_factor.toFixed(2)}
                         </td>
-                        <td className="py-3.5 text-right font-mono" style={{ color: c.expectancy >= 0 ? "#2ED49A" : "#FF6B7A" }}>
+                        <td className="py-3.5 text-right font-mono" style={{ color: c.expectancy >= 0 ? "#7FDCA6" : "#FF9184" }}>
                           {c.expectancy >= 0 ? "+" : ""}{c.expectancy.toFixed(1)}
                         </td>
                       </tr>

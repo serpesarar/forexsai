@@ -226,7 +226,7 @@ function SymbolData({ symbol, symbolLabel, timeframe, isActive }: SymbolDataProp
 
       <div className="space-y-3 animate-in fade-in duration-200">
       {analyzedAt && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-[11px] text-textSecondary">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-[13px] text-textSecondary">
           <div className="flex flex-wrap items-center gap-2">
             <Clock3 className="h-3.5 w-3.5" />
             <span>
@@ -238,7 +238,7 @@ function SymbolData({ symbol, symbolLabel, timeframe, isActive }: SymbolDataProp
           </div>
           <button
             onClick={() => refetch()}
-            className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-2 py-1 text-[11px] font-medium text-textSecondary transition hover:bg-white/10"
+            className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-2 py-1 text-[13px] font-medium text-textSecondary transition hover:bg-white/10"
             disabled={isFetching}
           >
             <RefreshCw className={`h-3.5 w-3.5 ${isFetching ? "animate-spin" : ""}`} />
@@ -297,7 +297,7 @@ function SymbolData({ symbol, symbolLabel, timeframe, isActive }: SymbolDataProp
               {signal.reasons.map((reason, index) => (
                 <span
                   key={`${reason}-${index}`}
-                  className="rounded-full border border-white/10 bg-white/10 px-2 py-1 text-[10px] font-medium text-white/90"
+                  className="rounded-full border border-white/10 bg-white/10 px-2 py-1 text-[12px] font-medium text-white/90"
                 >
                   {reason}
                 </span>
@@ -316,7 +316,7 @@ function SymbolData({ symbol, symbolLabel, timeframe, isActive }: SymbolDataProp
         <div className="flex items-center justify-between gap-3">
           <div>
             <p className="text-sm font-semibold text-white">Backtest Snapshot</p>
-            <p className="text-[11px] text-textSecondary">Historical order block signals over the latest 500 candles</p>
+            <p className="text-[13px] text-textSecondary">Historical order block signals over the latest 500 candles</p>
           </div>
           <button
             onClick={() => backtestMutation.mutate({ symbol, timeframe, config: payload.config })}
@@ -331,19 +331,19 @@ function SymbolData({ symbol, symbolLabel, timeframe, isActive }: SymbolDataProp
         {backtestMutation.data && (
           <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4">
             <div className="rounded-xl border border-white/10 bg-black/20 p-3">
-              <p className="text-[10px] uppercase tracking-wide text-textSecondary">Win Rate</p>
+              <p className="text-[12px] text-textSecondary">Win Rate</p>
               <p className="mt-1 text-xl font-bold text-emerald-400">{backtestMutation.data.win_rate}%</p>
             </div>
             <div className="rounded-xl border border-white/10 bg-black/20 p-3">
-              <p className="text-[10px] uppercase tracking-wide text-textSecondary">Signals</p>
+              <p className="text-[12px] text-textSecondary">Signals</p>
               <p className="mt-1 text-xl font-bold text-white">{backtestMutation.data.total_signals}</p>
             </div>
             <div className="rounded-xl border border-white/10 bg-black/20 p-3">
-              <p className="text-[10px] uppercase tracking-wide text-textSecondary">Wins</p>
+              <p className="text-[12px] text-textSecondary">Wins</p>
               <p className="mt-1 text-xl font-bold text-emerald-400">{backtestMutation.data.wins}</p>
             </div>
             <div className="rounded-xl border border-white/10 bg-black/20 p-3">
-              <p className="text-[10px] uppercase tracking-wide text-textSecondary">Losses</p>
+              <p className="text-[12px] text-textSecondary">Losses</p>
               <p className="mt-1 text-xl font-bold text-red-400">{backtestMutation.data.losses}</p>
             </div>
           </div>
@@ -370,7 +370,7 @@ function SymbolData({ symbol, symbolLabel, timeframe, isActive }: SymbolDataProp
               <p className="text-sm font-mono font-bold text-white">
                 {formatPrice(symbol, Number(nearestSupport.price))}
               </p>
-              <p className="text-[10px] text-textSecondary mt-1">
+              <p className="text-[12px] text-textSecondary mt-1">
                 {nearestSupport.name} • {nearestSupport.distance_display} • {nearestSupport.strength}
                 {nearestSupport.touch_count ? ` • Touches: ${nearestSupport.touch_count}` : ""}
               </p>
@@ -380,7 +380,7 @@ function SymbolData({ symbol, symbolLabel, timeframe, isActive }: SymbolDataProp
               <p className={`text-sm font-mono font-bold ${nearestBullish.mitigated ? "text-zinc-400 line-through" : "text-white"}`}>
                 {formatPrice(symbol, Number(nearestBullish.zone_low))} - {formatPrice(symbol, Number(nearestBullish.zone_high))}
               </p>
-              <p className="text-[10px] text-textSecondary mt-1">
+              <p className="text-[12px] text-textSecondary mt-1">
                 OB fallback • Strength: {nearestBullish.strength} • Score: {nearestBullish.score}/100
                 {nearestBullish.mitigated ? " • Mitigated" : nearestBullish.tested ? " • Tested" : ""}
               </p>
@@ -400,7 +400,7 @@ function SymbolData({ symbol, symbolLabel, timeframe, isActive }: SymbolDataProp
               <p className="text-sm font-mono font-bold text-white">
                 {formatPrice(symbol, Number(nearestResistance.price))}
               </p>
-              <p className="text-[10px] text-textSecondary mt-1">
+              <p className="text-[12px] text-textSecondary mt-1">
                 {nearestResistance.name} • {nearestResistance.distance_display} • {nearestResistance.strength}
                 {nearestResistance.touch_count ? ` • Touches: ${nearestResistance.touch_count}` : ""}
               </p>
@@ -410,7 +410,7 @@ function SymbolData({ symbol, symbolLabel, timeframe, isActive }: SymbolDataProp
               <p className={`text-sm font-mono font-bold ${nearestBearish.mitigated ? "text-zinc-400 line-through" : "text-white"}`}>
                 {formatPrice(symbol, Number(nearestBearish.zone_low))} - {formatPrice(symbol, Number(nearestBearish.zone_high))}
               </p>
-              <p className="text-[10px] text-textSecondary mt-1">
+              <p className="text-[12px] text-textSecondary mt-1">
                 OB fallback • Strength: {nearestBearish.strength} • Score: {nearestBearish.score}/100
                 {nearestBearish.mitigated ? " • Mitigated" : nearestBearish.tested ? " • Tested" : ""}
               </p>
@@ -422,7 +422,7 @@ function SymbolData({ symbol, symbolLabel, timeframe, isActive }: SymbolDataProp
       </div>
 
       {(nearestSupport || nearestResistance) && (
-        <div className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-[10px] text-textSecondary">
+        <div className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-[12px] text-textSecondary">
           Method: {srMethodLabel}
         </div>
       )}
@@ -437,7 +437,7 @@ function SymbolData({ symbol, symbolLabel, timeframe, isActive }: SymbolDataProp
           </div>
           <div>
             <p className="text-sm font-semibold text-white">Professional Details</p>
-            <p className="text-[11px] text-textSecondary">Open the legacy Smart Money analysis as a deeper, scrollable context panel</p>
+            <p className="text-[13px] text-textSecondary">Open the legacy Smart Money analysis as a deeper, scrollable context panel</p>
           </div>
         </div>
         <ChevronRight className="h-4 w-4 text-purple-300" />
@@ -455,7 +455,7 @@ function SymbolData({ symbol, symbolLabel, timeframe, isActive }: SymbolDataProp
                 }`}>
                 CHoCH ({latestCHoCH.type.toUpperCase()})
               </span>
-              <span className="text-[10px] px-1.5 py-0.5 rounded bg-white/10">
+              <span className="text-[12px] px-1.5 py-0.5 rounded bg-white/10">
                 {latestCHoCH.strength}
               </span>
             </div>
@@ -490,7 +490,7 @@ function SymbolData({ symbol, symbolLabel, timeframe, isActive }: SymbolDataProp
         <div className="bg-cyan-500/10 border border-cyan-500/20 rounded-xl p-3">
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-medium text-cyan-400">Fair Value Gaps (FVG)</span>
-            <span className="text-[10px] text-textSecondary">{unfilledFVGs.length} open</span>
+            <span className="text-[12px] text-textSecondary">{unfilledFVGs.length} open</span>
           </div>
           <div className="space-y-2">
             {unfilledFVGs.slice(0, 3).map((fvg: FVG, i: number) => {
@@ -506,7 +506,7 @@ function SymbolData({ symbol, symbolLabel, timeframe, isActive }: SymbolDataProp
                       )}
                       <span className="font-mono">{formatPrice(symbol, fvg.low)} - {formatPrice(symbol, fvg.high)}</span>
                     </div>
-                    <span className="text-[10px] text-textSecondary">
+                    <span className="text-[12px] text-textSecondary">
                       {fillPct.toFixed(0)}% filled
                     </span>
                   </div>
@@ -678,7 +678,7 @@ export default function OrderBlockPanelUnified({ symbol, timeframe: timeframePro
               key={tf}
               onClick={() => setTimeframe(tf)}
               className={`flex-1 py-1.5 rounded-lg text-xs font-medium transition ${timeframe === tf
-                  ? "bg-action text-white"
+                  ? "bg-warn text-canvas"
                   : "bg-white/5 text-textSecondary hover:bg-white/10"
                 }`}
             >

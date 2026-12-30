@@ -162,7 +162,7 @@ export default function EarningsCalendar({ onEarningsClick }: EarningsCalendarPr
             <Building2 className="w-5 h-5 text-blue-400" />
           </div>
           <div>
-            <p className="text-xs text-textSecondary uppercase tracking-wider">
+            <p className="text-xs text-textSecondary">
               {locale === "en" ? "Major Companies" : "Büyük Şirketler"}
             </p>
             <h2 className="text-base font-semibold">
@@ -178,7 +178,7 @@ export default function EarningsCalendar({ onEarningsClick }: EarningsCalendarPr
             <button
               key={f}
               onClick={() => setFilter(f)}
-              className={`px-2 py-1 text-[10px] rounded-md transition ${
+              className={`px-2 py-1 text-[12px] rounded-md transition ${
                 filter === f 
                   ? "bg-blue-500/30 text-blue-300" 
                   : "bg-white/5 text-textSecondary hover:bg-white/10"
@@ -221,11 +221,11 @@ export default function EarningsCalendar({ onEarningsClick }: EarningsCalendarPr
                     <h3 className="text-sm font-semibold text-white group-hover:text-blue-400 transition">
                       {item.company}
                     </h3>
-                    <span className="text-[10px] text-textSecondary">{item.ticker}</span>
+                    <span className="text-[12px] text-textSecondary">{item.ticker}</span>
                   </div>
                 </div>
                 
-                <div className="flex items-center gap-1 text-[10px] text-textSecondary">
+                <div className="flex items-center gap-1 text-[12px] text-textSecondary">
                   <Clock className="w-3 h-3" />
                   {item.is_upcoming && item.minutes_until !== null && item.minutes_until < 1440 ? (
                     <span className="text-blue-400 font-medium">
@@ -240,7 +240,7 @@ export default function EarningsCalendar({ onEarningsClick }: EarningsCalendarPr
               {/* Forecast vs Previous */}
               <div className="grid grid-cols-2 gap-3 mb-3">
                 <div className="bg-white/5 rounded-lg p-2">
-                  <p className="text-[10px] text-textSecondary uppercase flex items-center gap-1">
+                  <p className="text-[12px] text-textSecondary flex items-center gap-1">
                     <DollarSign className="w-3 h-3" />
                     EPS {locale === "en" ? "Forecast" : "Tahmini"}
                   </p>
@@ -248,14 +248,14 @@ export default function EarningsCalendar({ onEarningsClick }: EarningsCalendarPr
                     {item.eps_forecast || "--"}
                   </p>
                   {item.previous_eps && (
-                    <p className="text-[10px] text-textSecondary">
+                    <p className="text-[12px] text-textSecondary">
                       vs {locale === "en" ? "Prev" : "Önceki"}: {item.previous_eps}
                     </p>
                   )}
                 </div>
                 
                 <div className="bg-white/5 rounded-lg p-2">
-                  <p className="text-[10px] text-textSecondary uppercase flex items-center gap-1">
+                  <p className="text-[12px] text-textSecondary flex items-center gap-1">
                     <BarChart3 className="w-3 h-3" />
                     Revenue {locale === "en" ? "Forecast" : "Tahmini"}
                   </p>
@@ -263,7 +263,7 @@ export default function EarningsCalendar({ onEarningsClick }: EarningsCalendarPr
                     {item.revenue_forecast || "--"}
                   </p>
                   {item.previous_revenue && (
-                    <p className="text-[10px] text-textSecondary">
+                    <p className="text-[12px] text-textSecondary">
                       vs {locale === "en" ? "Prev" : "Önceki"}: {item.previous_revenue}
                     </p>
                   )}
@@ -286,7 +286,7 @@ export default function EarningsCalendar({ onEarningsClick }: EarningsCalendarPr
                   </span>
                 </div>
                 
-                <span className={`text-[10px] px-2 py-0.5 rounded-full ${getConfidenceColor(item.confidence)}`}>
+                <span className={`text-[12px] px-2 py-0.5 rounded-full ${getConfidenceColor(item.confidence)}`}>
                   {locale === "en" ? "AI Confidence" : "AI Güveni"}: {item.confidence}%
                 </span>
               </div>
@@ -296,7 +296,7 @@ export default function EarningsCalendar({ onEarningsClick }: EarningsCalendarPr
                 {item.affected_symbols.slice(0, 3).map((symbol) => (
                   <span
                     key={symbol}
-                    className="text-[10px] bg-white/10 text-textSecondary px-2 py-0.5 rounded"
+                    className="text-[12px] bg-white/10 text-textSecondary px-2 py-0.5 rounded"
                   >
                     {symbol}
                   </span>
@@ -305,7 +305,7 @@ export default function EarningsCalendar({ onEarningsClick }: EarningsCalendarPr
 
               {/* View Details Hint */}
               <div className="flex items-center justify-end mt-2 pt-2 border-t border-white/5">
-                <span className="text-[10px] text-blue-400/70 flex items-center gap-1 group-hover:text-blue-400 transition">
+                <span className="text-[12px] text-blue-400/70 flex items-center gap-1 group-hover:text-blue-400 transition">
                   <Info className="w-3 h-3" />
                   {locale === "en" ? "Click for analysis" : "Analiz için tıkla"}
                 </span>

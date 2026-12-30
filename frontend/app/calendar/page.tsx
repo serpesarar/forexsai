@@ -1,14 +1,11 @@
 "use client";
 
-import { Calendar } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useNeuralLocale } from "@/components/neural/i18n";
-import { LoadingRows, PageShell, Panel, Pills, StateMessage, TH } from "@/components/ui/PageShell";
+import { LoadingRows, PageShell, Panel, Pills, StateMessage } from "@/components/ui/PageShell";
 import { useLiveCalendar, type CalendarEvent } from "@/lib/api/liveCalendar";
 
 type ImpactFilter = "all" | "High" | "Medium" | "Low";
-
-const IMPACT_CLASS: Record<string, string> = { High: "text-down", Medium: "text-warn", Low: "text-ink-3", Holiday: "text-ink-3" };
 
 function groupByDay(events: CalendarEvent[], locale: string): [string, CalendarEvent[]][] {
   const fmt = new Intl.DateTimeFormat(locale === "tr" ? "tr-TR" : "en-GB", { weekday: "long", day: "numeric", month: "long" });
@@ -20,39 +17,33 @@ function groupByDay(events: CalendarEvent[], locale: string): [string, CalendarE
   return Array.from(days.entries());
 }
 
-function DayTable({ events, locale }: { events: CalendarEvent[]; locale: string }) {
+function DayList({ events, locale }: { events: CalendarEvent[]; locale: string }) {
   const { L } = useNeuralLocale();
   const time = new Intl.DateTimeFormat(locale === "tr" ? "tr-TR" : "en-GB", { hour: "2-digit", minute: "2-digit" });
-  const impact: Record<string, string> = { High: L("Yüksek", "High"), Medium: L("Orta", "Medium"), Low: L("Düşük", "Low"), Holiday: L("Tatil", "Holiday") };
+  const impact: Record<string, { text: string; badge: string }> = {
+    High: { text: L("Yüksek etki", "High impact"), badge: "bg-warn font-semibold text-canvas" },
+    Medium: { text: L("Orta etki", "Medium impact"), badge: "bg-warn/20 text-warn" },
+    Low: { text: L("Düşük etki", "Low impact"), badge: "bg-raised text-ink-2" },
+    Holiday: { text: L("Tatil", "Holiday"), badge: "bg-raised text-ink-2" },
+  };
   return (
-    <Panel className="overflow-x-auto">
-      <table className="w-full min-w-[560px] text-sm">
-        <thead>
-          <tr className="border-b border-white/[0.08]">
-            <th className={`${TH} text-left`}>{L("Saat", "Time")}</th>
-            <th className={`${TH} text-left`}>{L("Birim", "Currency")}</th>
-            <th className={`${TH} text-left`}>{L("Olay", "Event")}</th>
-            <th className={`${TH} text-left`}>{L("Etki", "Impact")}</th>
-            <th className={`${TH} text-right`}>{L("Beklenti", "Forecast")}</th>
-            <th className={`${TH} text-right`}>{L("Önceki", "Previous")}</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-white/[0.06]">
-          {events.map((e) => {
-            const past = Date.parse(e.timestamp) < Date.now();
-            return (
-              <tr key={e.id} className={past ? "text-ink-3" : "text-ink"}>
-                <td className="p-4 font-mono">{time.format(new Date(e.timestamp))}</td>
-                <td className="p-4 font-semibold">{e.currency}</td>
-                <td className="p-4">{e.title}</td>
-                <td className={`p-4 ${IMPACT_CLASS[e.impact] ?? "text-ink-3"}`}>{impact[e.impact] ?? e.impact}</td>
-                <td className="p-4 text-right font-mono">{e.forecast || "—"}</td>
-                <td className="p-4 text-right font-mono">{e.previous || "—"}</td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
+    <Panel>
+      <ul className="divide-y divide-line/[0.08] px-5 md:px-6">
+        {events.map((e) => {
+          const past = Date.parse(e.timestamp) < Date.now();
+          const numbers = [e.forecast && L(`Beklenti ${e.forecast}`, `Forecast ${e.forecast}`), e.previous && L(`önceki ${e.previous}`, `previous ${e.previous}`)].filter(Boolean).join(", ");
+          return (
+            <li key={e.id} className="flex flex-wrap items-baseline gap-x-4 gap-y-1.5 py-4">
+              <time dateTime={e.timestamp} className={`w-14 shrink-0 text-[17px] tabular-nums ${past ? "text-ink-2" : "font-semibold"}`}>{time.format(new Date(e.timestamp))}</time>
+              <span className="min-w-0 flex-1 basis-52">
+                <span className={`block text-[17px] leading-6 ${past ? "text-ink-2" : ""}`}><span lang="en">{e.title}</span> <span className="text-ink-2">{e.currency}</span></span>
+                {numbers && <span className="block text-[15px] text-ink-2">{numbers}</span>}
+              </span>
+              <span className={`shrink-0 rounded-full px-3 py-1 text-[14px] max-sm:ml-[72px] ${impact[e.impact]?.badge ?? "bg-raised text-ink-2"}`}>{impact[e.impact]?.text ?? e.impact}</span>
+            </li>
+          );
+        })}
+      </ul>
     </Panel>
   );
 }
@@ -68,11 +59,12 @@ export default function CalendarPage() {
 
   return (
     <PageShell
-      icon={Calendar}
-      title={L("Ekonomik Takvim", "Economic Calendar")}
-      subtitle={L("Bu haftanın yayımlanmış takvimi. Saatler cihazınızın saatine göredir.", "This week's published calendar. Times are in your device's time zone.")}
+      narrow
+      title={L("Bu hafta neler açıklanacak?", "What's coming out this week?")}
+      subtitle={L("Saatler senin saatine göre. Yüksek etkililerin çevresinde fiyatlar sert oynayabilir.", "Times are in your time zone. Prices can jump around the high-impact ones.")}
       actions={
         <Pills<ImpactFilter>
+          label={L("Etki", "Impact")}
           value={filter}
           onChange={setFilter}
           options={[
@@ -85,14 +77,14 @@ export default function CalendarPage() {
       }
     >
       {isLoading ? <LoadingRows />
-        : !data?.available ? <StateMessage mood="worried">{L("Takvim kaynağına şu an ulaşılamıyor.", "The calendar source can't be reached right now.")}</StateMessage>
-        : days.length === 0 ? <StateMessage>{L("Bu filtreye uyan olay yok.", "No events match this filter.")}</StateMessage>
+        : !data?.available ? <StateMessage mood="worried">{L("Takvime şu an ulaşamıyoruz. Birazdan yeniden deneyeceğiz.", "We can't reach the calendar right now. We'll try again shortly.")}</StateMessage>
+        : days.length === 0 ? <StateMessage>{L("Bu seçime uyan bir şey yok.", "No events match this filter.")}</StateMessage>
         : (
           <div className="space-y-8">
             {days.map(([day, events]) => (
               <section key={day}>
-                <h2 className="mb-3 text-sm font-semibold text-ink-2">{day}</h2>
-                <DayTable events={events} locale={locale} />
+                <h2 className="mb-3 font-display !text-[22px] !font-bold">{day}</h2>
+                <DayList events={events} locale={locale} />
               </section>
             ))}
           </div>

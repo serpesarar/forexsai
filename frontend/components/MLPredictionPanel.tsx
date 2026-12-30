@@ -169,12 +169,12 @@ export default function MLPredictionPanel({ symbol, symbolLabel }: Props) {
               <Zap className="h-6 w-6 text-accent" />
             </div>
             <div>
-              <p className="text-xs uppercase tracking-[0.3em] text-textSecondary">{t("mlPrediction.title")}</p>
+              <p className="text-xs text-textSecondary">{t("mlPrediction.title")}</p>
               <h3 className="mt-1 text-xl font-bold">{symbolLabel}</h3>
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2 rounded-xl border px-3.5 py-2 text-[12px] font-mono font-bold tracking-wide"
+            <div className="flex items-center gap-2 rounded-xl border px-3.5 py-2 text-[12px] font-mono font-bold"
               style={{
                 background: "color-mix(in srgb, var(--accent-info) 12%, rgba(255,255,255,0.04))",
                 borderColor: "color-mix(in srgb, var(--accent-info) 35%, rgba(255,255,255,0.08))",
@@ -293,7 +293,7 @@ export default function MLPredictionPanel({ symbol, symbolLabel }: Props) {
 
             {/* Reasoning */}
             <div className="space-y-2">
-              <p className="text-xs text-textSecondary uppercase tracking-wider">{t("claudeAnalysis.reasoning")}</p>
+              <p className="text-xs text-textSecondary">{t("claudeAnalysis.reasoning")}</p>
               <ul className="space-y-1.5 text-sm text-textSecondary max-h-32 overflow-auto">
                 {data.reasoning.slice(0, 5).map((reason, i) => (
                   <li key={i} className="flex gap-2">

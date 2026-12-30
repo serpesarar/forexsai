@@ -195,16 +195,16 @@ const STRATEGY_CONFIG: Record<string, { name: string; nameEn: string; icon: Comp
   balanced: { name: "Dengeli", nameEn: "Balanced", icon: Target, color: P.accent },
   full_power: { name: "Full Power", nameEn: "Full Power", icon: Zap, color: P.warn },
   aggressive: { name: "Agresif", nameEn: "Aggressive", icon: Flame, color: P.red },
-  nasdaq_precision: { name: "NASDAQ Precision", nameEn: "NASDAQ Precision", icon: Crosshair, color: "#22D3EE" },
+  nasdaq_precision: { name: "NASDAQ Precision", nameEn: "NASDAQ Precision", icon: Crosshair, color: "#8FD3D6" },
 };
 const AI_PANEL_SCOPE_CONFIG: Record<string, { name: string; nameEn: string; icon: ComponentType<any>; color: string }> = {
   hourly_panel: { name: "Saatlik Panel", nameEn: "Hourly Panel", icon: Bot, color: "#C084FC" },
 };
 const SMC_TIMEFRAME_CONFIG: Record<string, { name: string; nameEn: string; icon: ComponentType<any>; color: string }> = {
-  "5m": { name: "5m", nameEn: "5m", icon: Zap, color: "#A78BFA" },
+  "5m": { name: "5m", nameEn: "5m", icon: Zap, color: "#CBA8F2" },
   "15m": { name: "15m", nameEn: "15m", icon: Target, color: "#93A1FF" },
   "1h": { name: "1h", nameEn: "1h", icon: TrendingUp, color: "#60A5FA" },
-  "4h": { name: "4h", nameEn: "4h", icon: Crosshair, color: "#22D3EE" },
+  "4h": { name: "4h", nameEn: "4h", icon: Crosshair, color: "#8FD3D6" },
 };
 
 const LEADER_META: Record<LeaderKey, { label: string; color: string }> = {
@@ -389,7 +389,7 @@ function AccuracyBar({ value, color }: { value: number | null; color: string }) 
 function StatCard({ label, value, tone = P.text }: { label: string; value: string | number; tone?: string }) {
   return (
     <div className="rounded-xl px-4 py-3" style={{ background: P.surface, border: `1px solid ${P.border}` }}>
-      <div style={{ fontFamily: FONT, fontSize: 10, color: P.muted, letterSpacing: "0.08em", textTransform: "uppercase" }}>{label}</div>
+      <div style={{ fontFamily: FONT, fontSize: 10, color: P.muted, letterSpacing: "0.08em", textTransform: "" }}>{label}</div>
       <div style={{ fontFamily: FONT, fontSize: 20, fontWeight: 700, color: tone, marginTop: 6 }}>{value}</div>
     </div>
   );
@@ -408,7 +408,7 @@ function LeaderCard({
     <div className="rounded-xl p-4" style={{ background: P.surface, border: `1px solid ${P.border}` }}>
       <div className="flex items-center justify-between gap-3">
         <div>
-          <div style={{ fontFamily: FONT, fontSize: 10, color: P.muted, letterSpacing: "0.08em", textTransform: "uppercase" }}>{title}</div>
+          <div style={{ fontFamily: FONT, fontSize: 10, color: P.muted, letterSpacing: "0.08em", textTransform: "" }}>{title}</div>
           <div style={{ fontFamily: FONT, fontSize: 16, fontWeight: 700, color: P.text, marginTop: 6 }}>
             {(labelFormatter || ((scope?: string | null) => getScopeLabel(scope)))(leader.scope)}
           </div>
@@ -945,7 +945,7 @@ export default function StrategyPerformancePanel() {
                                 fontWeight: 500,
                                 color: P.muted,
                                 letterSpacing: "0.08em",
-                                textTransform: "uppercase",
+                                textTransform: "",
                                 borderBottom: `1px solid ${P.border}`,
                               }}
                             >
@@ -988,7 +988,7 @@ export default function StrategyPerformancePanel() {
             })}
 
             <div style={{ paddingTop: 12, borderTop: `1px solid ${P.border}` }}>
-              <p style={{ fontFamily: FONT, fontSize: 10, fontWeight: 500, color: P.muted, letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: 8 }}>
+              <p style={{ fontFamily: FONT, fontSize: 10, fontWeight: 500, color: P.muted, letterSpacing: "0.08em", textTransform: "", marginBottom: 8 }}>
                 Strategy Scope Descriptions
               </p>
               <div className="flex flex-wrap gap-x-6 gap-y-2">
@@ -1010,13 +1010,13 @@ export default function StrategyPerformancePanel() {
 
             {smcLoading && !smcData ? (
               <div className="rounded-xl px-4 py-6 flex items-center justify-center" style={{ background: P.surface, border: `1px solid ${P.border}` }}>
-                <RefreshCw className="w-4 h-4 animate-spin" style={{ color: "#A78BFA" }} />
+                <RefreshCw className="w-4 h-4 animate-spin" style={{ color: "#CBA8F2" }} />
               </div>
             ) : smcData && !smcData.error ? (
               <div className="space-y-6" style={{ paddingTop: 12, borderTop: `1px solid ${P.border}` }}>
                 <div className="flex items-center gap-3">
                   <div className="w-9 h-9 rounded-lg flex items-center justify-center" style={{ background: `#A855F712`, border: `1px solid #A855F720` }}>
-                    <Crosshair className="w-4.5 h-4.5" style={{ color: "#A78BFA", width: 18, height: 18 }} />
+                    <Crosshair className="w-4.5 h-4.5" style={{ color: "#CBA8F2", width: 18, height: 18 }} />
                   </div>
                   <div>
                     <h4 style={{ fontFamily: FONT, fontSize: 15, fontWeight: 600, color: P.text, letterSpacing: "-0.01em" }}>Smart Money Zones Performance</h4>
@@ -1090,7 +1090,7 @@ export default function StrategyPerformancePanel() {
                                     fontWeight: 500,
                                     color: P.muted,
                                     letterSpacing: "0.08em",
-                                    textTransform: "uppercase",
+                                    textTransform: "",
                                     borderBottom: `1px solid ${P.border}`,
                                   }}
                                 >
@@ -1133,7 +1133,7 @@ export default function StrategyPerformancePanel() {
                 })}
 
                 <div>
-                  <p style={{ fontFamily: FONT, fontSize: 10, fontWeight: 500, color: P.muted, letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: 8 }}>
+                  <p style={{ fontFamily: FONT, fontSize: 10, fontWeight: 500, color: P.muted, letterSpacing: "0.08em", textTransform: "", marginBottom: 8 }}>
                     Smart Money Zones Timeframe Descriptions
                   </p>
                   <div className="flex flex-wrap gap-x-6 gap-y-2">
@@ -1241,7 +1241,7 @@ export default function StrategyPerformancePanel() {
                                     fontWeight: 500,
                                     color: P.muted,
                                     letterSpacing: "0.08em",
-                                    textTransform: "uppercase",
+                                    textTransform: "",
                                     borderBottom: `1px solid ${P.border}`,
                                   }}
                                 >
@@ -1286,7 +1286,7 @@ export default function StrategyPerformancePanel() {
                 })}
 
                 <div>
-                  <p style={{ fontFamily: FONT, fontSize: 10, fontWeight: 500, color: P.muted, letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: 8 }}>
+                  <p style={{ fontFamily: FONT, fontSize: 10, fontWeight: 500, color: P.muted, letterSpacing: "0.08em", textTransform: "", marginBottom: 8 }}>
                     AI Panel Scope Description
                   </p>
                   <div className="flex flex-wrap gap-x-6 gap-y-2">
@@ -1317,7 +1317,7 @@ export default function StrategyPerformancePanel() {
             <div className="rounded-xl p-4 space-y-3" style={{ background: P.surface, border: `1px solid ${P.border}` }}>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <div style={{ fontFamily: FONT, fontSize: 10, color: P.muted, letterSpacing: "0.08em", textTransform: "uppercase" }}>Signal Analysis Scopes</div>
+                  <div style={{ fontFamily: FONT, fontSize: 10, color: P.muted, letterSpacing: "0.08em", textTransform: "" }}>Signal Analysis Scopes</div>
                   <div style={{ fontFamily: FONT, fontSize: 12, color: P.textSec, marginTop: 6 }}>
                     Main ML stays above Ultra Safe so you can inspect the raw/original ML flow separately from preset-filtered scopes.
                   </div>
@@ -1430,7 +1430,7 @@ export default function StrategyPerformancePanel() {
                           fontWeight: 500,
                           color: P.muted,
                           letterSpacing: "0.08em",
-                          textTransform: "uppercase",
+                          textTransform: "",
                           borderBottom: `1px solid ${P.border}`,
                         }}
                       >

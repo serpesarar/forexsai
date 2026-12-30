@@ -2,7 +2,7 @@
 /**
  * SIGNAL PERFORMANCE — Premium Institutional Fintech Dashboard
  * Bloomberg Terminal meets modern AI startup aesthetic.
- * Design: #0E1015 dark base, #15181E cards, #6EA0FF AI accent
+ * Design: #231925 dark base, #2D212F cards, #A6C1FF AI accent
  */
 const FONT = "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
 
@@ -35,11 +35,11 @@ import { ModelPerformanceModal } from "./ModelPerformanceModal";
 
 const MODEL_THEME: Record<string, { label: string; color: string; Icon: any }> = {
   ml: { label: "ML_Model", color: "var(--accent-info)", Icon: SignalsIcon },
-  meta: { label: "Meta Engine", color: "#6EA0FF", Icon: LearningIcon },
-  pulse1: { label: "Pulse 1 — Algo", color: "#22D3EE", Icon: PulseIcon },
+  meta: { label: "Meta Engine", color: "#A6C1FF", Icon: LearningIcon },
+  pulse1: { label: "Pulse 1 — Algo", color: "#8FD3D6", Icon: PulseIcon },
   pulse2: { label: "Pulse 2 — ML", color: "var(--accent-purple)", Icon: SignalsIcon },
   pulse3: { label: "Pulse 3 — MTF", color: "var(--accent-positive)", Icon: PulseIcon },
-  pulse: { label: "Pulse Engine", color: "#22D3EE", Icon: PulseIcon },
+  pulse: { label: "Pulse Engine", color: "#8FD3D6", Icon: PulseIcon },
   emel: { label: "EMEL 9-Check", color: "#C084FC", Icon: EmelIcon },
   emel_inverse: { label: "Tersine NASDAQ", color: "#F97316", Icon: EmelIcon },
   hybrid: { label: "Hybrid", color: "var(--accent-warning)", Icon: LearningIcon },
@@ -212,7 +212,7 @@ function ModelCard({ model, stats, onSelectSymbol }: { model: string; stats: Mod
 
         {/* KPI: Total Net */}
         <div className="text-right shrink-0 hidden sm:flex flex-col items-end">
-          <span style={{ fontFamily: FONT, fontSize: 11, fontWeight: 500, color: "var(--text-muted)", letterSpacing: "0.05em", textTransform: "uppercase" as const }}>
+          <span style={{ fontFamily: FONT, fontSize: 11, fontWeight: 500, color: "var(--text-muted)", letterSpacing: "0.05em", textTransform: "" as const }}>
             TOTAL NET
           </span>
           <span style={{ fontFamily: FONT, fontSize: 18, fontWeight: 700, color: netPos ? "var(--accent-positive)" : "var(--accent-negative)", letterSpacing: "-0.5px" }}>
@@ -222,7 +222,7 @@ function ModelCard({ model, stats, onSelectSymbol }: { model: string; stats: Mod
 
         {/* KPI: R/R */}
         <div className="text-right shrink-0 hidden md:flex flex-col items-end">
-          <span style={{ fontFamily: FONT, fontSize: 11, fontWeight: 500, color: "var(--text-muted)", letterSpacing: "0.05em", textTransform: "uppercase" as const }}>
+          <span style={{ fontFamily: FONT, fontSize: 11, fontWeight: 500, color: "var(--text-muted)", letterSpacing: "0.05em", textTransform: "" as const }}>
             R/R
           </span>
           <span style={{ fontFamily: FONT, fontSize: 18, fontWeight: 700, color: stats.risk_reward >= 1.5 ? "var(--accent-positive)" : "var(--accent-warning)", letterSpacing: "-0.3px" }}>
@@ -244,7 +244,7 @@ function ModelCard({ model, stats, onSelectSymbol }: { model: string; stats: Mod
               { label: "AVG PROFIT", val: `+${stats.avg_profit_pips}p`, color: "var(--accent-positive)" },
             ].map(s => (
               <div key={s.label} className="rounded-lg text-center" style={{ background: "var(--bg-surface)", padding: "14px 12px", border: `1px solid var(--border-subtle)` }}>
-                <p style={{ fontFamily: FONT, fontSize: 10, fontWeight: 500, color: "var(--text-muted)", letterSpacing: "0.08em", textTransform: "uppercase" as const, marginBottom: 6 }}>
+                <p style={{ fontFamily: FONT, fontSize: 10, fontWeight: 500, color: "var(--text-muted)", letterSpacing: "0.08em", textTransform: "" as const, marginBottom: 6 }}>
                   {s.label}
                 </p>
                 <p style={{ fontFamily: FONT, fontSize: 20, fontWeight: 700, color: s.color, letterSpacing: "-0.5px" }}>
@@ -256,7 +256,7 @@ function ModelCard({ model, stats, onSelectSymbol }: { model: string; stats: Mod
 
           {timeframeEntries.length > 0 && (
             <div>
-              <p style={{ fontFamily: FONT, fontSize: 11, fontWeight: 500, color: "var(--text-muted)", letterSpacing: "0.08em", textTransform: "uppercase" as const, marginBottom: 12 }}>
+              <p style={{ fontFamily: FONT, fontSize: 11, fontWeight: 500, color: "var(--text-muted)", letterSpacing: "0.08em", textTransform: "" as const, marginBottom: 12 }}>
                 Timeframe Edge
               </p>
               <div className="grid grid-cols-2 lg:grid-cols-6 gap-3">
@@ -279,7 +279,7 @@ function ModelCard({ model, stats, onSelectSymbol }: { model: string; stats: Mod
                       }}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span style={{ fontFamily: FONT, fontSize: 12, fontWeight: 700, color: "var(--text-primary)", textTransform: "uppercase" as const }}>
+                        <span style={{ fontFamily: FONT, fontSize: 12, fontWeight: 700, color: "var(--text-primary)", textTransform: "" as const }}>
                           {tf}
                         </span>
                         <span style={{ fontFamily: FONT, fontSize: 11, fontWeight: 600, color: tfTone }}>
@@ -304,7 +304,7 @@ function ModelCard({ model, stats, onSelectSymbol }: { model: string; stats: Mod
           {/* Overall Target Rates */}
           {Object.keys(stats.target_rates).length > 0 && (
             <div className="space-y-2.5">
-              <p style={{ fontFamily: FONT, fontSize: 11, fontWeight: 500, color: "var(--text-muted)", letterSpacing: "0.08em", textTransform: "uppercase" as const }}>
+              <p style={{ fontFamily: FONT, fontSize: 11, fontWeight: 500, color: "var(--text-muted)", letterSpacing: "0.08em", textTransform: "" as const }}>
                 Overall Target Hit Rates
               </p>
               <div className="rounded-lg" style={{ background: "var(--bg-surface)", padding: 16, border: `1px solid var(--border-subtle)` }}>
@@ -320,7 +320,7 @@ function ModelCard({ model, stats, onSelectSymbol }: { model: string; stats: Mod
           {/* Per-Symbol Asset Cards */}
           {Object.keys(stats.symbols).length > 0 && (
             <div>
-              <p style={{ fontFamily: FONT, fontSize: 11, fontWeight: 500, color: "var(--text-muted)", letterSpacing: "0.08em", textTransform: "uppercase" as const, marginBottom: 12 }}>
+              <p style={{ fontFamily: FONT, fontSize: 11, fontWeight: 500, color: "var(--text-muted)", letterSpacing: "0.08em", textTransform: "" as const, marginBottom: 12 }}>
                 Per Asset Performance
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -343,7 +343,7 @@ function ModelCard({ model, stats, onSelectSymbol }: { model: string; stats: Mod
           {/* Timeframe Matrix View */}
           {Object.keys(stats.symbols).length > 0 && (
             <div>
-              <p style={{ fontFamily: FONT, fontSize: 11, fontWeight: 500, color: "var(--text-muted)", letterSpacing: "0.08em", textTransform: "uppercase" as const, marginBottom: 12 }}>
+              <p style={{ fontFamily: FONT, fontSize: 11, fontWeight: 500, color: "var(--text-muted)", letterSpacing: "0.08em", textTransform: "" as const, marginBottom: 12 }}>
                 Latest Signal Snapshot
               </p>
               <div className="rounded-lg overflow-x-auto scrollbar-hide" style={{ background: "var(--bg-surface)", border: `1px solid var(--border-subtle)` }}>
@@ -359,9 +359,9 @@ function ModelCard({ model, stats, onSelectSymbol }: { model: string; stats: Mod
                   <table className="w-full text-left border-collapse min-w-[500px]">
                     <thead>
                       <tr style={{ background: "rgba(255,255,255,0.02)" }}>
-                        <th className="py-3 px-4 text-[10px] font-semibold uppercase tracking-[0.08em] border-b border-[var(--border-subtle)]" style={{ color: "var(--text-muted)" }}>Symbol</th>
+                        <th className="py-3 px-4 text-[12px] font-semibold border-b border-[var(--border-subtle)]" style={{ color: "var(--text-muted)" }}>Symbol</th>
                         {visibleTimeframes.map(tf => (
-                          <th key={tf} className="py-3 px-4 text-[10px] font-semibold uppercase tracking-[0.08em] border-b border-[var(--border-subtle)] text-center" style={{ color: "var(--text-muted)" }}>{tf}</th>
+                          <th key={tf} className="py-3 px-4 text-[12px] font-semibold border-b border-[var(--border-subtle)] text-center" style={{ color: "var(--text-muted)" }}>{tf}</th>
                         ))}
                       </tr>
                     </thead>
@@ -516,7 +516,7 @@ export default function LearningDashboardV2() {
             <div>
               <div className="flex items-center gap-2 mb-3">
                 <div className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: "var(--accent-positive)" }} />
-                <p style={{ fontFamily: FONT, fontSize: 11, fontWeight: 500, color: "var(--text-muted)", letterSpacing: "0.08em", textTransform: "uppercase" as const }}>
+                <p style={{ fontFamily: FONT, fontSize: 11, fontWeight: 500, color: "var(--text-muted)", letterSpacing: "0.08em", textTransform: "" as const }}>
                   Active Signals ({activeSignals.length})
                 </p>
               </div>
@@ -531,7 +531,7 @@ export default function LearningDashboardV2() {
           {/* ── MODEL PERFORMANCE ── */}
           {Object.keys(models).length > 0 ? (
             <div>
-              <p style={{ fontFamily: FONT, fontSize: 11, fontWeight: 500, color: "var(--text-muted)", letterSpacing: "0.08em", textTransform: "uppercase" as const, marginBottom: 12 }}>
+              <p style={{ fontFamily: FONT, fontSize: 11, fontWeight: 500, color: "var(--text-muted)", letterSpacing: "0.08em", textTransform: "" as const, marginBottom: 12 }}>
                 Model Performance
               </p>
               <div className="space-y-3">
@@ -565,7 +565,7 @@ export default function LearningDashboardV2() {
           {/* ── FAILURE BREAKDOWN ── */}
           {Object.keys(failBreak).length > 0 && (
             <div className="rounded-lg" style={{ background: `var(--accent-negative)05`, padding: 16, border: `1px solid var(--accent-negative)10` }}>
-              <p className="flex items-center gap-1.5" style={{ fontFamily: FONT, fontSize: 11, fontWeight: 500, color: `var(--accent-negative)90`, letterSpacing: "0.06em", textTransform: "uppercase" as const, marginBottom: 10 }}>
+              <p className="flex items-center gap-1.5" style={{ fontFamily: FONT, fontSize: 11, fontWeight: 500, color: `var(--accent-negative)90`, letterSpacing: "0.06em", textTransform: "" as const, marginBottom: 10 }}>
                 <AlertTriangle className="w-3.5 h-3.5" style={{ color: "var(--accent-negative)" }} />
                 Failure Breakdown
               </p>
@@ -933,30 +933,30 @@ function SignalDetailModal({ signalId, onClose }: { signalId: string; onClose: (
         <div className="p-5 space-y-5">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <div className="rounded-lg" style={{ background: "var(--bg-surface)", padding: "12px", border: `1px solid var(--border-subtle)` }}>
-              <p style={{ fontFamily: FONT, fontSize: 10, fontWeight: 500, color: "var(--text-muted)", letterSpacing: "0.06em", textTransform: "uppercase" as const, marginBottom: 4 }}>Entry</p>
+              <p style={{ fontFamily: FONT, fontSize: 10, fontWeight: 500, color: "var(--text-muted)", letterSpacing: "0.06em", textTransform: "" as const, marginBottom: 4 }}>Entry</p>
               <p style={{ fontFamily: FONT, fontSize: 16, fontWeight: 600, color: "var(--text-primary)" }}>{sig.ml_entry_price?.toFixed(2)}</p>
             </div>
             <div className="rounded-lg" style={{ background: "var(--bg-surface)", padding: "12px", border: `1px solid var(--border-subtle)` }}>
-              <p style={{ fontFamily: FONT, fontSize: 10, fontWeight: 500, color: "var(--text-muted)", letterSpacing: "0.06em", textTransform: "uppercase" as const, marginBottom: 4 }}>Exit</p>
+              <p style={{ fontFamily: FONT, fontSize: 10, fontWeight: 500, color: "var(--text-muted)", letterSpacing: "0.06em", textTransform: "" as const, marginBottom: 4 }}>Exit</p>
               <p style={{ fontFamily: FONT, fontSize: 16, fontWeight: 600, color: "var(--text-primary)" }}>
                 {typeof resolvedExitPrice === "number" ? resolvedExitPrice.toFixed(2) : "—"}
               </p>
             </div>
             <div className="rounded-lg" style={{ background: "var(--bg-surface)", padding: "12px", border: `1px solid var(--border-subtle)` }}>
-              <p style={{ fontFamily: FONT, fontSize: 10, fontWeight: 500, color: "var(--text-muted)", letterSpacing: "0.06em", textTransform: "uppercase" as const, marginBottom: 4 }}>Result</p>
+              <p style={{ fontFamily: FONT, fontSize: 10, fontWeight: 500, color: "var(--text-muted)", letterSpacing: "0.06em", textTransform: "" as const, marginBottom: 4 }}>Result</p>
               <p style={{ fontFamily: FONT, fontSize: 16, fontWeight: 600, color: resolvedPnl > 0 ? "var(--accent-positive)" : resolvedPnl < 0 ? "var(--accent-negative)" : "var(--text-muted)" }}>
                 {resolvedPnl > 0 ? "+" : ""}{resolvedPnl.toFixed(1)}p
               </p>
             </div>
             <div className="rounded-lg" style={{ background: "var(--bg-surface)", padding: "12px", border: `1px solid var(--border-subtle)` }}>
-              <p style={{ fontFamily: FONT, fontSize: 10, fontWeight: 500, color: "var(--text-muted)", letterSpacing: "0.06em", textTransform: "uppercase" as const, marginBottom: 4 }}>Status</p>
+              <p style={{ fontFamily: FONT, fontSize: 10, fontWeight: 500, color: "var(--text-muted)", letterSpacing: "0.06em", textTransform: "" as const, marginBottom: 4 }}>Status</p>
               <p style={{ fontFamily: FONT, fontSize: 14, fontWeight: 600, color: displayStatus === "completed" ? "var(--accent-positive)" : displayStatus === "stopped" ? "var(--accent-negative)" : displayStatus === "active" ? "var(--accent-info)" : "var(--accent-warning)", textTransform: "capitalize" as const }}>{displayStatus}</p>
             </div>
           </div>
 
           {failure && (
             <div className="rounded-lg" style={{ background: `var(--accent-negative)06`, padding: 14, border: `1px solid var(--accent-negative)15` }}>
-              <p style={{ fontFamily: FONT, fontSize: 10, fontWeight: 500, color: "var(--accent-negative)", letterSpacing: "0.06em", textTransform: "uppercase" as const, marginBottom: 6 }}>Failure Autopsy</p>
+              <p style={{ fontFamily: FONT, fontSize: 10, fontWeight: 500, color: "var(--accent-negative)", letterSpacing: "0.06em", textTransform: "" as const, marginBottom: 6 }}>Failure Autopsy</p>
               <p style={{ fontFamily: FONT, fontSize: 12, color: "var(--text-secondary)", lineHeight: 1.5 }}>{failure.reason || "Market moved against signal direction."}</p>
             </div>
           )}

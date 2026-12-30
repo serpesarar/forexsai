@@ -102,7 +102,7 @@ export default function AdaptiveTPSLPanel({
             <Brain className={`h-5 w-5 ${isBuy ? "text-success" : "text-danger"}`} />
           </div>
           <div>
-            <p className="text-xs uppercase tracking-wider text-textSecondary">
+            <p className="text-xs text-textSecondary">
               Adaptive TP/SL
             </p>
             <h3 className="text-lg font-bold">{symbolLabel || symbol}</h3>
@@ -223,7 +223,7 @@ export default function AdaptiveTPSLPanel({
       {/* Key Levels (S/R) */}
       {adaptive.key_levels.length > 0 && (
         <div className="bg-white/5 rounded-xl p-4">
-          <p className="text-xs uppercase tracking-wider text-textSecondary mb-3">Key Levels</p>
+          <p className="text-xs text-textSecondary mb-3">Key Levels</p>
           <div className="grid grid-cols-2 gap-2">
             {adaptive.key_levels.map((level, i) => (
               <div
@@ -286,7 +286,7 @@ export default function AdaptiveTPSLPanel({
       {/* Reasoning */}
       {adaptive.reasoning.length > 0 && (
         <div className="bg-white/5 rounded-xl p-4">
-          <p className="text-xs uppercase tracking-wider text-textSecondary mb-3">Analysis</p>
+          <p className="text-xs text-textSecondary mb-3">Analysis</p>
           <ul className="space-y-1.5">
             {adaptive.reasoning.map((reason, i) => (
               <li key={i} className="flex items-start gap-2 text-xs text-textSecondary">
@@ -303,7 +303,7 @@ export default function AdaptiveTPSLPanel({
         <div className="bg-purple-500/10 border border-purple-500/20 rounded-xl p-4">
           <div className="flex items-center gap-2 mb-3">
             <Brain className="w-4 h-4 text-purple-400" />
-            <p className="text-xs uppercase tracking-wider text-purple-400">
+            <p className="text-xs text-purple-400">
               Learned from {adaptive.learned_adjustments.total_analyzed} failures
             </p>
           </div>

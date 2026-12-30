@@ -697,9 +697,9 @@ export const ModelPerformanceModal: React.FC<{
                       onClick={() => setSelectedTimeframe(tf)}
                       className="rounded-full px-3 py-1.5 whitespace-nowrap transition-all"
                       style={{
-                        background: selected ? "rgba(110, 160, 255,0.14)" : "var(--bg-card)",
+                        background: selected ? "rgba(166, 193, 255,0.14)" : "var(--bg-card)",
                         border: selected
-                          ? "1px solid rgba(110, 160, 255,0.35)"
+                          ? "1px solid rgba(166, 193, 255,0.35)"
                           : "1px solid var(--border-subtle)",
                         color: selected ? "var(--accent-info)" : "var(--text-muted)",
                         fontSize: 12,
@@ -936,7 +936,7 @@ function OverviewPanel({
           style={{ background: "var(--bg-card)", border: "1px solid var(--border-subtle)" }}
         >
           <div>
-            <p style={{ fontSize: 11, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--text-muted)", fontWeight: 700 }}>
+            <p style={{ fontSize: 11, letterSpacing: "0.08em", textTransform: "", color: "var(--text-muted)", fontWeight: 700 }}>
               {copy.sampleConfidence}
             </p>
             <p style={{ marginTop: 6, fontSize: 16, fontWeight: 800, color: sampleTone.accent }}>{sampleTone.label}</p>
@@ -977,7 +977,7 @@ function OverviewPanel({
                     <tr
                       key={row.model}
                       style={{
-                        background: selected ? "rgba(110, 160, 255,0.08)" : "transparent",
+                        background: selected ? "rgba(166, 193, 255,0.08)" : "transparent",
                         borderBottom: "1px solid var(--border-subtle)",
                       }}
                     >
@@ -1139,9 +1139,9 @@ function OverviewPanel({
                         onClick={() => onRecentSignalsPageChange(pageNumber)}
                         className="rounded-lg px-3 py-1.5 transition-all"
                         style={{
-                          background: selected ? "rgba(110, 160, 255,0.14)" : "var(--bg-card)",
+                          background: selected ? "rgba(166, 193, 255,0.14)" : "var(--bg-card)",
                           border: selected
-                            ? "1px solid rgba(110, 160, 255,0.35)"
+                            ? "1px solid rgba(166, 193, 255,0.35)"
                             : "1px solid var(--border-subtle)",
                           color: selected ? "var(--accent-info)" : "var(--text-muted)",
                           fontSize: 12,
@@ -1227,7 +1227,7 @@ function TimeframesPanel({ data, copy }: { data: TFData[]; copy: LocaleCopy }) {
                   key={row.tf}
                   style={{
                     borderBottom: "1px solid var(--border-subtle)",
-                    background: row.tf === best.tf ? "rgba(110, 160, 255,0.08)" : "transparent",
+                    background: row.tf === best.tf ? "rgba(166, 193, 255,0.08)" : "transparent",
                   }}
                 >
                   <td
@@ -1476,7 +1476,7 @@ function MetricCard({
           fontSize: 11,
           fontWeight: 600,
           letterSpacing: "0.08em",
-          textTransform: "uppercase",
+          textTransform: "",
           color: "var(--text-muted)",
         }}
       >
@@ -1491,7 +1491,7 @@ function MetricCard({
 function MiniSummary({ label, value, color }: { label: string; value: number; color: string }) {
   return (
     <div style={{ background: "var(--bg-card)", border: "1px solid var(--border-subtle)", borderRadius: 14, padding: 14 }}>
-      <p style={{ fontSize: 11, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.08em" }}>
+      <p style={{ fontSize: 11, color: "var(--text-muted)", textTransform: "", letterSpacing: "0.08em" }}>
         {label}
       </p>
       <p style={{ marginTop: 6, fontSize: 22, fontWeight: 800, color }}>{value}</p>
@@ -1502,8 +1502,8 @@ function MiniSummary({ label, value, color }: { label: string; value: number; co
 function ScopeBadge({ label, tone }: { label: string; tone: "info" | "neutral" | "warning" }) {
   const styles = {
     info: {
-      background: "rgba(110, 160, 255,0.12)",
-      border: "1px solid rgba(110, 160, 255,0.28)",
+      background: "rgba(166, 193, 255,0.12)",
+      border: "1px solid rgba(166, 193, 255,0.28)",
       color: "var(--accent-info)",
     },
     neutral: {
@@ -1527,7 +1527,7 @@ function ScopeBadge({ label, tone }: { label: string; tone: "info" | "neutral" |
         fontSize: 11,
         fontWeight: 700,
         letterSpacing: "0.04em",
-        textTransform: "uppercase",
+        textTransform: "",
       }}
     >
       {label}
@@ -1542,7 +1542,7 @@ function InfoPill({ label, value }: { label: string; value: string }) {
         style={{
           fontSize: 10,
           letterSpacing: "0.08em",
-          textTransform: "uppercase",
+          textTransform: "",
           color: "var(--text-muted)",
           fontWeight: 700,
         }}
@@ -1581,7 +1581,7 @@ function InsightCard({
 }) {
   return (
     <div style={{ background: "var(--bg-card)", border: "1px solid var(--border-subtle)", borderRadius: 16, padding: 14 }}>
-      <p style={{ fontSize: 10, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--text-muted)", fontWeight: 700 }}>
+      <p style={{ fontSize: 10, letterSpacing: "0.08em", textTransform: "", color: "var(--text-muted)", fontWeight: 700 }}>
         {label}
       </p>
       <p style={{ marginTop: 8, fontSize: 20, fontWeight: 800, color: accent, letterSpacing: "-0.03em" }}>{value}</p>
@@ -1699,7 +1699,7 @@ const tableHeadStyle: React.CSSProperties = {
   fontSize: 10,
   fontWeight: 700,
   letterSpacing: "0.08em",
-  textTransform: "uppercase",
+  textTransform: "",
 };
 
 const tableCellStyle: React.CSSProperties = {

@@ -1,6 +1,7 @@
 "use client";
 
-import { Download, LineChart } from "lucide-react";
+import { formatNumber } from "@/lib/market/format";
+import { Download } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useNeuralLocale } from "@/components/neural/i18n";
@@ -11,8 +12,8 @@ const DAY_OPTIONS = [7, 30, 90];
 const MAX_ROWS = 200;
 const DAY_MS = 86_400_000;
 
-const usd = (v: number) => `${v < 0 ? "−" : "+"}$${Math.abs(v).toLocaleString("en-US", { maximumFractionDigits: 0 })}`;
-const price = (v: number | null) => (v === null ? "—" : v.toLocaleString("en-US", { maximumFractionDigits: 2 }));
+const usd = (v: number) => `${v < 0 ? "−" : "+"}$${formatNumber(Math.abs(v), 0)}`;
+const price = (v: number | null) => (v === null ? "—" : formatNumber(v, 2, 0));
 const tone = (v: number) => (v >= 0 ? "text-up" : "text-down");
 const isoDay = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 
@@ -21,7 +22,7 @@ function TradeTable({ rows }: { rows: BotTradeRow[] }) {
   const when = new Intl.DateTimeFormat(locale === "tr" ? "tr-TR" : "en-GB", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
   return (
     <Panel className="overflow-x-auto">
-      <table className="w-full min-w-[760px] text-sm">
+      <table className="w-full min-w-[760px] text-[15px]">
         <thead>
           <tr className="border-b border-white/[0.08]">
             <th className={`${TH} text-left`}>{L("Kapanış", "Closed")}</th>
@@ -37,14 +38,14 @@ function TradeTable({ rows }: { rows: BotTradeRow[] }) {
         <tbody className="divide-y divide-white/[0.06]">
           {rows.slice(0, MAX_ROWS).map((t, i) => (
             <tr key={t.ticket ?? `${t.ts}-${i}`}>
-              <td className="p-4 font-mono text-ink-2">{when.format(new Date(t.ts))}</td>
-              <td className={`p-4 font-semibold ${t.direction === "BUY" ? "text-up" : "text-down"}`}>{t.direction ?? "—"}</td>
-              <td className="p-4 text-right font-mono">{price(t.entry)}</td>
-              <td className="p-4 text-right font-mono">{price(t.exit)}</td>
-              <td className="p-4 text-right font-mono text-ink-2">{t.volume ?? "—"}</td>
-              <td className={`p-4 text-right font-mono font-semibold ${tone(t.net)}`}>{usd(t.net)}</td>
-              <td className="p-4 text-ink-2">{t.exit_reason}</td>
-              <td className="p-4 text-ink-2">{t.strategy?.label ?? "—"}</td>
+              <td className="px-6 py-3.5 tabular-nums text-ink-2">{when.format(new Date(t.ts))}</td>
+              <td className={`px-6 py-3.5 font-semibold ${t.direction === "BUY" ? "text-up" : "text-down"}`}>{t.direction ?? "—"}</td>
+              <td className="px-6 py-3.5 text-right tabular-nums">{price(t.entry)}</td>
+              <td className="px-6 py-3.5 text-right tabular-nums">{price(t.exit)}</td>
+              <td className="px-6 py-3.5 text-right tabular-nums text-ink-2">{t.volume ?? "—"}</td>
+              <td className={`px-6 py-3.5 text-right tabular-nums font-semibold ${tone(t.net)}`}>{usd(t.net)}</td>
+              <td className="px-6 py-3.5 text-ink-2">{t.exit_reason}</td>
+              <td className="px-6 py-3.5 text-ink-2">{t.strategy?.label ?? "—"}</td>
             </tr>
           ))}
         </tbody>
@@ -64,7 +65,7 @@ function SymbolTrades({ symbol, days }: { symbol: string; days: number }) {
     <>
       <TradeTable rows={rows} />
       {rows.length > MAX_ROWS && (
-        <p className="mt-3 text-sm text-ink-3">{L(`Son ${MAX_ROWS} işlem gösteriliyor; tamamı CSV dosyasında.`, `Showing the latest ${MAX_ROWS} trades; the CSV has all of them.`)}</p>
+        <p className="mt-3 text-sm text-ink-2">{L(`Son ${MAX_ROWS} işlem gösteriliyor; tamamı CSV dosyasında.`, `Showing the latest ${MAX_ROWS} trades; the CSV has all of them.`)}</p>
       )}
     </>
   );
@@ -83,7 +84,7 @@ function CsvButton({ days }: { days: number }) {
     }
   };
   return (
-    <button type="button" onClick={() => void download()} className="flex min-h-[44px] items-center gap-2 rounded-lg border border-white/[0.08] bg-panel px-4 text-sm text-ink-2 hover:text-ink">
+    <button type="button" onClick={() => void download()} className="flex min-h-[44px] items-center gap-2 rounded-full bg-raised px-5 text-[15px] text-ink hover:bg-overlay">
       <Download className="h-4 w-4" aria-hidden />
       {failed ? L("İndirilemedi, tekrar dene", "Download failed, retry") : L("CSV indir", "Download CSV")}
     </button>
@@ -106,9 +107,8 @@ export default function TradesPage() {
   const unauthorized = /HTTP 40[13]/.test(String(perf.error ?? ""));
   return (
     <PageShell
-      icon={LineChart}
       title={L("İşlemlerim", "My Trades")}
-      subtitle={L("MetaTrader hesabınızda botun kapattığı işlemler.", "Trades your bot closed on your MetaTrader account.")}
+      subtitle={L("Botun MetaTrader hesabında kapattığı işlemler.", "Trades your bot closed on your MetaTrader account.")}
       actions={
         <div className="flex flex-wrap gap-2">
           <Pills<number> value={days} onChange={setDays} options={DAY_OPTIONS.map((d) => ({ value: d, label: L(`${d} gün`, `${d} days`) }))} />
@@ -117,9 +117,9 @@ export default function TradesPage() {
       }
     >
       {perf.isLoading ? <LoadingRows /> : !perf.data ? (
-        <StateMessage action={unauthorized ? <Link href="/login" className="inline-flex min-h-[44px] items-center rounded-lg bg-action px-5 font-medium text-white">{L("Giriş yap", "Sign in")}</Link> : undefined}>
+        <StateMessage action={unauthorized ? <Link href="/login" className="inline-flex min-h-[48px] items-center rounded-full bg-warn px-6 font-semibold text-canvas">{L("Giriş yap", "Sign in")}</Link> : undefined}>
           {unauthorized
-            ? L("İşlem geçmişi hesabınıza özeldir. Görmek için giriş yapın.", "Trade history is private to your account. Sign in to see it.")
+            ? L("İşlem geçmişi yalnız sana özel. Görmek için giriş yap.", "Trade history is private to your account. Sign in to see it.")
             : L("İşlem geçmişi şu an alınamıyor.", "Trade history can't be loaded right now.")}
         </StateMessage>
       ) : (

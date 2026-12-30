@@ -111,7 +111,7 @@ export default function ClaudeAnalysisPanel({ symbol, symbolLabel }: Props) {
             <Sparkles className="w-5 h-5" style={{ color: P.purple }} />
           </div>
           <div>
-            <p className="text-[10px] uppercase tracking-widest font-mono" style={{ color: P.muted }}>{t("claudeAnalysis.title")}</p>
+            <p className="text-[12px] font-mono" style={{ color: P.muted }}>{t("claudeAnalysis.title")}</p>
             <h3 className="text-base font-bold font-mono text-white/90">{symbolLabel}</h3>
           </div>
         </div>
@@ -140,7 +140,7 @@ export default function ClaudeAnalysisPanel({ symbol, symbolLabel }: Props) {
             <Sparkles className="w-5 h-5" style={{ color: P.purple }} />
           </div>
           <div>
-            <p className="text-[10px] uppercase tracking-widest font-mono" style={{ color: P.muted }}>{t("claudeAnalysis.title")}</p>
+            <p className="text-[12px] font-mono" style={{ color: P.muted }}>{t("claudeAnalysis.title")}</p>
             <h3 className="text-base font-bold font-mono text-white/90">{symbolLabel}</h3>
           </div>
         </div>
@@ -160,7 +160,7 @@ export default function ClaudeAnalysisPanel({ symbol, symbolLabel }: Props) {
       <div className="p-5 space-y-4">
         {/* Show last updated time if we have persisted data */}
         {lastUpdated && data && !isLoading && (
-          <div className="flex items-center gap-2 text-[10px] font-mono px-3 py-2 rounded-lg" style={{ background: "var(--bg-hover)", color: P.muted }}>
+          <div className="flex items-center gap-2 text-[12px] font-mono px-3 py-2 rounded-lg" style={{ background: "var(--bg-hover)", color: P.muted }}>
             <Clock className="w-3 h-3" />
             <span>{t("claudeAnalysis.lastAnalysis")}: {new Date(lastUpdated).toLocaleString(locale === "en" ? "en-US" : "tr-TR")}</span>
           </div>
@@ -188,22 +188,22 @@ export default function ClaudeAnalysisPanel({ symbol, symbolLabel }: Props) {
             {/* ML vs Claude Comparison */}
             <div className="grid grid-cols-3 gap-3">
               <div className="rounded-xl p-4 text-center" style={{ background: "var(--bg-hover)", border: "1px solid var(--border-subtle)" }}>
-                <p className="text-[9px] uppercase tracking-widest font-mono mb-3" style={{ color: P.muted }}>ML MODEL</p>
+                <p className="text-[12px] font-mono mb-3" style={{ color: P.muted }}>ML MODEL</p>
                 <DirectionBadge direction={data.ml_prediction.direction} t={t} />
-                <p className="text-[10px] font-mono mt-3" style={{ color: P.muted }}>{data.ml_prediction.confidence.toFixed(0)}% {t("mlPrediction.confidence")}</p>
+                <p className="text-[12px] font-mono mt-3" style={{ color: P.muted }}>{data.ml_prediction.confidence.toFixed(0)}% {t("mlPrediction.confidence")}</p>
               </div>
               
               <div className="rounded-xl p-4 flex flex-col items-center justify-center" style={{ background: "var(--bg-hover)", border: "1px solid var(--border-subtle)" }}>
                 <AgreementBadge agreement={data.claude_analysis.agreement} t={t} />
-                <p className="text-[10px] font-mono mt-3" style={{ color: P.muted }}>
+                <p className="text-[12px] font-mono mt-3" style={{ color: P.muted }}>
                   {data.claude_analysis.agreement ? t("claudeAnalysis.agreement") : t("claudeAnalysis.disagreement")}
                 </p>
               </div>
               
               <div className="rounded-xl p-4 text-center" style={{ background: "var(--accent-purple-06)", border: "1px solid var(--accent-purple-12)" }}>
-                <p className="text-[9px] uppercase tracking-widest font-mono mb-3" style={{ color: P.purple }}>CLAUDE AI</p>
+                <p className="text-[12px] font-mono mb-3" style={{ color: P.purple }}>CLAUDE AI</p>
                 <DirectionBadge direction={data.claude_analysis.claude_direction} isClaudeDecision t={t} />
-                <p className="text-[10px] font-mono mt-3" style={{ color: P.muted }}>{data.claude_analysis.claude_confidence.toFixed(0)}% {t("mlPrediction.confidence")}</p>
+                <p className="text-[12px] font-mono mt-3" style={{ color: P.muted }}>{data.claude_analysis.claude_confidence.toFixed(0)}% {t("mlPrediction.confidence")}</p>
               </div>
             </div>
 
@@ -239,7 +239,7 @@ export default function ClaudeAnalysisPanel({ symbol, symbolLabel }: Props) {
                 </div>
                 <ul className="space-y-1">
                   {data.claude_analysis.strengths.slice(0, 3).map((s, i) => (
-                    <li key={i} className="text-[10px] font-mono flex gap-1" style={{ color: P.muted }}>
+                    <li key={i} className="text-[12px] font-mono flex gap-1" style={{ color: P.muted }}>
                       <span style={{ color: P.green }}>+</span>
                       <span className="line-clamp-2">{s}</span>
                     </li>
@@ -254,7 +254,7 @@ export default function ClaudeAnalysisPanel({ symbol, symbolLabel }: Props) {
                 </div>
                 <ul className="space-y-1">
                   {data.claude_analysis.weaknesses.slice(0, 3).map((w, i) => (
-                    <li key={i} className="text-[10px] font-mono flex gap-1" style={{ color: P.muted }}>
+                    <li key={i} className="text-[12px] font-mono flex gap-1" style={{ color: P.muted }}>
                       <span style={{ color: P.red }}>-</span>
                       <span className="line-clamp-2">{w}</span>
                     </li>
@@ -271,15 +271,15 @@ export default function ClaudeAnalysisPanel({ symbol, symbolLabel }: Props) {
               </div>
               <div className="grid grid-cols-3 gap-2 text-center">
                 <div className="rounded-lg p-2" style={{ background: "var(--accent-info-05)" }}>
-                  <p className="text-[9px] font-mono" style={{ color: P.muted }}>Entry</p>
+                  <p className="text-[12px] font-mono" style={{ color: P.muted }}>Entry</p>
                   <p className="text-sm font-mono font-bold text-white/80">{data.claude_analysis.recommended_entry.toFixed(2)}</p>
                 </div>
                 <div className="rounded-lg p-2" style={{ background: "var(--accent-positive-05)" }}>
-                  <p className="text-[9px] font-mono" style={{ color: P.green }}>Take Profit</p>
+                  <p className="text-[12px] font-mono" style={{ color: P.green }}>Take Profit</p>
                   <p className="text-sm font-mono font-bold" style={{ color: P.green }}>{data.claude_analysis.recommended_tp.toFixed(2)}</p>
                 </div>
                 <div className="rounded-lg p-2" style={{ background: "var(--accent-negative-05)" }}>
-                  <p className="text-[9px] font-mono" style={{ color: P.red }}>Stop Loss</p>
+                  <p className="text-[12px] font-mono" style={{ color: P.red }}>Stop Loss</p>
                   <p className="text-sm font-mono font-bold" style={{ color: P.red }}>{data.claude_analysis.recommended_sl.toFixed(2)}</p>
                 </div>
               </div>
@@ -297,19 +297,19 @@ export default function ClaudeAnalysisPanel({ symbol, symbolLabel }: Props) {
                     <Brain className="w-4 h-4" style={{ color: P.purple }} />
                     <span className="text-xs font-mono font-bold" style={{ color: P.purple }}>{t("claudeAnalysis.reasoning")}</span>
                   </div>
-                  <span className="text-[10px] font-mono" style={{ color: P.muted }}>{expanded ? t("claudeAnalysis.showLess") : t("claudeAnalysis.showMore")}</span>
+                  <span className="text-[12px] font-mono" style={{ color: P.muted }}>{expanded ? t("claudeAnalysis.showLess") : t("claudeAnalysis.showMore")}</span>
                 </div>
               </button>
               
               {expanded && (
-                <div className="mt-2 p-4 rounded-xl text-[11px] font-mono leading-relaxed max-h-48 overflow-auto" style={{ background: P.surface, color: P.muted }}>
+                <div className="mt-2 p-4 rounded-xl text-[13px] font-mono leading-relaxed max-h-48 overflow-auto" style={{ background: P.surface, color: P.muted }}>
                   {data.claude_analysis.general_assessment}
                 </div>
               )}
             </div>
 
             {/* Footer */}
-            <div className="flex items-center justify-between text-[10px] font-mono pt-3" style={{ borderTop: `1px solid ${P.border}`, color: P.muted }}>
+            <div className="flex items-center justify-between text-[12px] font-mono pt-3" style={{ borderTop: `1px solid ${P.border}`, color: P.muted }}>
               <span className="flex items-center gap-1">
                 <Brain className="w-3 h-3" />
                 {data.claude_analysis.model_used}

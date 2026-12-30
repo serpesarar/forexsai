@@ -14,7 +14,7 @@ export function ConfidenceBar({ confidence = 0, direction = "HOLD", compact }: P
   return (
     <div className="w-full">
       {!compact && (
-        <div className="mb-1 flex items-center justify-between text-[11px] text-slate-400">
+        <div className="mb-1 flex items-center justify-between text-[13px] text-slate-400">
           <span>Confidence</span>
           <span className="font-semibold text-slate-200">{pct}%</span>
         </div>

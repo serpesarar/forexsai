@@ -3,13 +3,11 @@
 import { feedback, useOverlayFeedback } from "@/lib/feedback";
 import { mergeCoreChange, useCoreQuotes } from "@/lib/api/market";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import {
   Bell,
   Camera,
   ChevronDown,
-  Clock3,
   Columns2,
   Eye,
   Globe,
@@ -23,7 +21,6 @@ import {
   Sparkles,
   Sun,
   X,
-  Zap,
 } from "lucide-react";
 
 import { fetcher } from "@/lib/api";
@@ -41,7 +38,11 @@ import {
 } from "@/lib/mobile/nativeBridge";
 import { useMobileStore } from "@/lib/mobile/mobileStore";
 import { AetherCanvas, type AetherCanvasHandle } from "./AetherCanvas";
-import { CHART_TYPES, Popover, StylePicker, TopLayerRibbon, type TopLayerRibbonProps } from "./StudioControls";
+import { Logo } from "@/components/layout/Logo";
+import { Mascot } from "@/components/feedback/Mascot";
+import { Change } from "@/components/ui/Change";
+import { marketName } from "@/lib/market/names";
+import { CHART_TYPES, LayersPanel, Popover, type PresetKey } from "./StudioControls";
 import styles from "./studio.module.css";
 import { linkedIndex } from "./orbit";
 import { TIMEFRAMES, useAetherBundle } from "./useAetherBundle";
@@ -92,19 +93,21 @@ const DEFAULT_LAYERS: LayerState = {
   news_pins: true,
 };
 
-// Phones start with price, key levels, forecast and news only; everything else is one tap away in the sheet.
-const MOBILE_DEFAULT_LAYERS: LayerState = {
+// İlk açılışta yalnız fiyat, destek-direnç, olası aralık ve haberler görünür; gerisi göstergeler panelinde bekler.
+const CALM_LAYERS: LayerState = {
   ...DEFAULT_LAYERS,
   smc_ob: false,
   smc_struct: false,
   harmonic: false,
+  hist_sr: false,
   profile_gex: false,
   confluence: false,
 };
 const MOBILE_MAX_WIDTH = 960;
 const isMobileWidth = () => typeof window !== "undefined" && window.innerWidth <= MOBILE_MAX_WIDTH;
 
-const PRESETS: Record<"smc" | "harmonic" | "macro" | "full", { chartType?: ChartType; layers: LayerState }> = {
+const PRESETS: Record<PresetKey, { chartType?: ChartType; layers: LayerState }> = {
+  calm: { chartType: "candles", layers: CALM_LAYERS },
   smc: {
     chartType: "candles",
     layers: { ...DEFAULT_LAYERS, harmonic: false, fibo: false, channel: false, signals_ema: true },
@@ -151,6 +154,8 @@ export interface AetherChartStudioProps {
   onSymbolChange?: (sym: CanonicalSymbol) => void;
 }
 
+const TF_LABELS_TR: Record<AetherTimeframe, string> = { "5m": "5 dk", "15m": "15 dk", "30m": "30 dk", "1h": "1 sa", "4h": "4 sa", "1d": "1 gün" };
+
 const MIN_REAL_CANDLES = 20; // same threshold hydrateChartModel uses before it falls back to placeholder bars
 
 function hasRealCandles(bundle: { candles?: unknown[] } | null | undefined): boolean {
@@ -162,12 +167,13 @@ function ChartDataVeil({ loading, tr, onRetry }: { loading: boolean; tr: boolean
     <div className={styles.dataVeil} role="status" data-testid="chart-data-veil">
       {loading ? (
         <>
-          <span className={styles.veilSpinner} aria-hidden />
-          <span>{tr ? "Piyasa verisi yükleniyor" : "Loading market data"}</span>
+          <Mascot size={64} />
+          <span>{tr ? "Fiyatlar geliyor" : "Getting prices"}</span>
         </>
       ) : (
         <>
-          <span>{tr ? "Piyasa verisi alınamadı" : "Market data is unavailable"}</span>
+          <Mascot size={64} mood="worried" />
+          <span>{tr ? "Bu piyasanın fiyatlarına ulaşamadık." : "We couldn't reach prices for this market."}</span>
           <button type="button" onClick={onRetry}>
             {tr ? "Tekrar dene" : "Try again"}
           </button>
@@ -197,14 +203,13 @@ export function AetherChartStudio({
   const studioRef = useRef<HTMLDivElement | null>(null);
   const enteredNativeFsRef = useRef(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const [fsLayersOpen, setFsLayersOpen] = useState(false);
 
   const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [symbol, setSymbol] = useState<CanonicalSymbol>(externalSymbol ?? "NDX.INDX");
   const [timeframe, setTimeframe] = useState<AetherTimeframe>(externalTimeframe ?? "1h");
   const [isMobileViewport, setIsMobileViewport] = useState(false);
   const [chartType, setChartType] = useState<ChartType>("candles");
-  const [layers, setLayers] = useState<LayerState>(DEFAULT_LAYERS);
+  const [layers, setLayers] = useState<LayerState>(CALM_LAYERS);
   const [prefsReady, setPrefsReady] = useState(false);
   // Layer choices are stored separately for phones, so a desktop set-up never crowds the small screen.
   const layersPrefKeyRef = useRef<"layers" | "mobileLayers">("layers");
@@ -218,7 +223,7 @@ export function AetherChartStudio({
 
   const [panorama, setPanorama] = useState(false);
   useOverlayFeedback(panorama);
-  const [layersOpen, setLayersOpen] = useState(true);
+  const [layersOpen, setLayersOpen] = useState(false);
   const [newsOpen, setNewsOpen] = useState(false);
   const [inspectedBar, setInspectedBar] = useState<AetherCandle | null>(null);
   const [newsColors, setNewsColors] = useState(false);
@@ -311,7 +316,6 @@ export function AetherChartStudio({
   useEffect(() => {
     if (isMobileWidth()) {
       layersPrefKeyRef.current = "mobileLayers";
-      setLayers(MOBILE_DEFAULT_LAYERS);
     }
     setPrefsReady(true);
     try {
@@ -376,8 +380,8 @@ export function AetherChartStudio({
 
   const enterFullscreen = useCallback(() => {
     setIsFullscreen(true);
-    setFsLayersOpen(false);
     setNewsOpen(false);
+    setLayersOpen(false);
     setChartFullscreen(true);
     if (typeof document !== "undefined") {
       document.body.style.overflow = "hidden";
@@ -412,7 +416,6 @@ export function AetherChartStudio({
 
   const exitFullscreen = useCallback(() => {
     setIsFullscreen(false);
-    setFsLayersOpen(false);
     setChartFullscreen(false);
     enteredNativeFsRef.current = false;
     if (useMobileStore.getState().landscapeCinema) {
@@ -446,7 +449,6 @@ export function AetherChartStudio({
       if (enteredNativeFsRef.current && !document.fullscreenElement) {
         enteredNativeFsRef.current = false;
         setIsFullscreen(false);
-        setFsLayersOpen(false);
         setChartFullscreen(false);
         document.body.style.overflow = "";
       }
@@ -489,6 +491,9 @@ export function AetherChartStudio({
       } else if (newsOpen) {
         ev.preventDefault();
         setNewsOpen(false);
+      } else if (layersOpen) {
+        ev.preventDefault();
+        setLayersOpen(false);
       } else if (isFullscreen) {
         ev.preventDefault();
         exitFullscreen();
@@ -748,18 +753,11 @@ export function AetherChartStudio({
     setChannelSpan(null);
   }, [symbol, timeframe]);
 
-  const focusPrevNewsRef = useRef(false);
-  const isFocusMode = !layersOpen && !newsOpen;
-  const toggleFocusMode = useCallback(() => {
-    if (!layersOpen) {
-      setLayersOpen(true);
-      if (focusPrevNewsRef.current) setNewsOpen(true);
-    } else {
-      focusPrevNewsRef.current = newsOpen;
-      setLayersOpen(false);
-      setNewsOpen(false);
-    }
-  }, [layersOpen, newsOpen]);
+  // Göstergeler ve haberler aynı yeri kullanır; biri açılınca öteki kapanır.
+  const showPanel = useCallback((next: "layers" | "news" | null) => {
+    setLayersOpen(next === "layers");
+    setNewsOpen(next === "news");
+  }, []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -781,6 +779,8 @@ export function AetherChartStudio({
           setSelectedNews(null);
         } else if (newsOpen) {
           setNewsOpen(false);
+        } else if (layersOpen) {
+          setLayersOpen(false);
         } else if (isFullscreen) {
           exitFullscreen();
         }
@@ -792,12 +792,12 @@ export function AetherChartStudio({
       } else if (e.key.toLowerCase() === "r") {
         primaryCanvasRef.current?.resetView();
       } else if (e.key.toLowerCase() === "f") {
-        toggleFocusMode();
+        toggleFullscreen();
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [toggleFocusMode, embedded, isMobileViewport, panorama, selectedNews, newsOpen, isFullscreen, exitFullscreen]);
+  }, [toggleFullscreen, embedded, panorama, selectedNews, newsOpen, layersOpen, isFullscreen, exitFullscreen]);
 
   const handleFocusNews = useCallback(
     (item: NewsMarkerItem) => {
@@ -823,90 +823,6 @@ export function AetherChartStudio({
     },
     [primaryModel.candles],
   );
-
-  const handleTrigger5mTest = async () => {
-    const cfg = resolveSymbolDisplay(symbol, registry, primaryBundle?.profile);
-    const simMove = +(cfg.threshold_pct * 2.1).toFixed(2);
-    try {
-      if (!primaryModel.isLive) throw new Error("Local preview");
-      const res = await fetcher<{ ok: boolean; marker?: Record<string, any> }>("/api/aether/verify-event", {
-        method: "POST",
-        body: JSON.stringify({
-          symbol,
-          headline_en: `DEMO: Verification test on ${cfg.label}`,
-          headline_tr: `DEMO: ${cfg.label} doğrulama testi`,
-          source: "Demo",
-          score: 91,
-          direction: "up",
-          verify_delay_s: 3,
-          simulated_move_pct: simMove,
-        }),
-      });
-      if (res?.marker?.id) {
-        const m = res.marker;
-        const lastIdx = Math.max(0, primaryModel.candles.length - 1);
-        const immediateItem: NewsMarkerItem = {
-          id: String(m.id),
-          headline_tr: String(m.headline_tr || m.headline_en || `DEMO: ${cfg.label} doğrulama testi`),
-          headline_en: String(m.headline_en || m.headline_tr || `DEMO: Verification test on ${cfg.label}`),
-          source: String(m.source || "Demo"),
-          latency_s: Number(m.latency_s ?? 0.4),
-          timestamp_ms: Number(m.timestamp_ms ?? Date.now()),
-          symbols: Array.isArray(m.symbols) && m.symbols.length ? m.symbols : [symbol],
-          affects_current: true,
-          candle_index: lastIdx,
-          status: (m.status as NewsMarkerItem["status"]) || "pending",
-          direction: (m.direction as NewsMarkerItem["direction"]) || "up",
-          news_tone: (m.news_tone as NewsMarkerItem["news_tone"]) || "positive",
-          move_pct: Number(m.move_pct || 0),
-          threshold_pct: Number(m.threshold_pct || cfg.threshold_pct),
-          score: Number(m.score || 91),
-          reasoning_tr: String(m.reasoning_tr || ""),
-          reasoning_en: String(m.reasoning_en || ""),
-        };
-        setLiveInjectedNews((prev) => (prev.some((x) => x.id === immediateItem.id) ? prev : [immediateItem, ...prev].slice(0, 20)));
-        handleFocusNews(immediateItem);
-      }
-      showToast(dict.simStarted);
-    } catch {
-      const id = `sim_local_${Date.now()}`;
-      const lastIdx = Math.max(0, primaryModel.candles.length - 1);
-      const pendingItem: NewsMarkerItem = {
-        id,
-        headline_tr: `SON DAKİKA: ${cfg.label} için 5dk doğrulama testi başlatıldı`,
-        headline_en: `BREAKING: 5m verification test started for ${cfg.label}`,
-        source: "Demo",
-        latency_s: 0.4,
-        timestamp_ms: Date.now(),
-        symbols: [symbol],
-        affects_current: true,
-        candle_index: lastIdx,
-        status: "pending",
-        direction: "up",
-        news_tone: "positive",
-        move_pct: 0.05,
-        threshold_pct: cfg.threshold_pct,
-        score: 86,
-        reasoning_tr: `5dk etki doğrulama penceresi açık (${cfg.label} eşiği %${cfg.threshold_pct.toFixed(2)}).`,
-        reasoning_en: `5m verification window active (${cfg.label} threshold ${cfg.threshold_pct.toFixed(2)}%).`,
-      };
-      setLiveInjectedNews((prev) => [pendingItem, ...prev]);
-      handleFocusNews(pendingItem);
-      showToast(dict.simStarted);
-      setTimeout(() => {
-        const confirmedItem: NewsMarkerItem = {
-          ...pendingItem,
-          status: "confirmed",
-          move_pct: simMove,
-          score: 94,
-          reasoning_tr: `5dk doğrulama BAŞARILI: +${simMove}% hareket eşiği aştı ve muma kilitlendi.`,
-          reasoning_en: `5m verification PASSED: +${simMove}% move exceeded threshold and locked to candle.`,
-        };
-        setLiveInjectedNews((prev) => prev.map((x) => (x.id === id ? confirmedItem : x)));
-        setSelectedNews((prev) => (prev && prev.id === id ? confirmedItem : prev));
-      }, 2200);
-    }
-  };
 
   const requestId = useRef(0);
   useEffect(() => {
@@ -1077,10 +993,6 @@ export function AetherChartStudio({
       : splitMode === "mtf"
         ? dict.splitMtf.split(" (")[0] + " · " + secondaryTf
         : dict.splitCross.split(" (")[0] + " · " + secondaryModel?.label;
-  const iconBtn = isLight
-    ? "bg-[#F2F2F7] hover:bg-[#E6E6EC] border border-black/[0.06] text-[#1D1D1F]"
-    : "bg-raised hover:bg-[#27272D] border border-white/[0.065] text-[#D1D1D6] hover:text-ink";
-
   const timeframeButtons = TIMEFRAMES.map((tf) => (
     <button
       key={tf}
@@ -1091,65 +1003,102 @@ export function AetherChartStudio({
         hapticSelection().catch(() => {});
       }}
     >
-      {tf}
+      {tr ? TF_LABELS_TR[tf] : tf}
     </button>
   ));
-  const stylePicker = (
-    <StylePicker
+  const layerCount = Object.values(layers).filter(Boolean).length;
+  const name = marketName(symbol, tr, instrument.full_name);
+
+  const layersPanel = layersOpen && (
+    <LayersPanel
       lang={lang}
-      value={chartType}
-      change={(type) => {
+      layers={layers}
+      model={primaryModel}
+      activePreset={activePreset}
+      solo={solo}
+      setSolo={setSolo}
+      channelSpan={channelSpan}
+      setChannelSpan={setChannelSpan}
+      channelExtend={channelExtend}
+      setChannelExtend={setChannelExtend}
+      onFitChannel={() => primaryCanvasRef.current?.fitChannel()}
+      chartType={chartType}
+      setChartType={(type) => {
         setChartType(type);
         setActivePreset(null);
       }}
+      applyPreset={(id) => {
+        const preset = PRESETS[id];
+        if (preset.chartType) setChartType(preset.chartType);
+        setActivePreset(id);
+        setLayers(preset.layers);
+        setSolo(null);
+        hapticSelection().catch(() => {});
+      }}
+      clear={() => {
+        setActivePreset(null);
+        setLayers(emptyLayers);
+        setSolo(null);
+      }}
+      toggle={(key) => changeLayer(key, !layers[key])}
+      name={profileNameInput}
+      setName={setProfileNameInput}
+      profiles={savedProfiles}
+      save={handleSaveProfile}
+      remove={handleDeleteProfile}
+      restore={(p) => {
+        setChartType(p.chartType);
+        setLayers({ ...DEFAULT_LAYERS, ...p.layers });
+        setActivePreset(null);
+        setSolo(null);
+        showToast(dict.profileLoaded);
+      }}
+      onClose={() => setLayersOpen(false)}
     />
   );
-  const ribbonProps: Omit<TopLayerRibbonProps, "compact"> = {
-    lang,
-    layers,
-    model: primaryModel,
-    activePreset,
-    solo,
-    setSolo,
-    channelSpan,
-    setChannelSpan,
-    channelExtend,
-    setChannelExtend,
-    onFitChannel: () => primaryCanvasRef.current?.fitChannel(),
-    applyPreset: (id) => {
-    const preset = PRESETS[id];
-    if (preset.chartType) setChartType(preset.chartType);
-    setActivePreset(id);
-    setLayers(preset.layers);
-    setSolo(null);
-    hapticSelection().catch(() => {});
-  },
-    clear: () => {
-    setActivePreset(null);
-    setLayers(emptyLayers);
-    setSolo(null);
-  },
-    toggle: (key) => changeLayer(key, !layers[key]),
-    name: profileNameInput,
-    setName: setProfileNameInput,
-    profiles: savedProfiles,
-    save: handleSaveProfile,
-    remove: handleDeleteProfile,
-    restore: (p) => {
-    setChartType(p.chartType);
-    setLayers({ ...DEFAULT_LAYERS, ...p.layers });
-    setActivePreset(null);
-    setSolo(null);
-    showToast(dict.profileLoaded);
-  },
-  };
+
+  const symbolButton = (
+    <SymbolPickerPopover
+      registry={registry}
+      activeSymbol={symbol}
+      onSelect={changeSymbol}
+      quotes={liveQuotes}
+      lang={lang}
+      enableShortcut={!panorama}
+      renderTrigger={(openPicker) => (
+        <button
+          type="button"
+          className={styles.symbol}
+          aria-label={`${name} · ${dict.allMarketsBtn} (${registry.length})`}
+          title={`${dict.allMarketsBtn} (⌘K)`}
+          onClick={openPicker}
+        >
+          <span className={styles.symbolName}>{name}</span>
+          <ChevronDown size={18} aria-hidden className="shrink-0 text-ink-3" />
+          <span className={styles.symbolPrice}>{primaryNoData ? "—" : formatPrice(lastBar?.close ?? 0, primaryModel.decimals)}</span>
+          {!primaryNoData && priceChangePct !== null && <Change value={priceChangePct} className={styles.symbolChange} />}
+        </button>
+      )}
+    />
+  );
+  const layersButton = (
+    <button
+      type="button"
+      data-testid="layers-toggle"
+      className={styles.tool}
+      aria-expanded={layersOpen}
+      aria-label={`${dict.toggleLayers} (${layerCount})`}
+      onClick={() => showPanel(layersOpen ? null : "layers")}
+    >
+      <Layers3 size={18} aria-hidden />
+      <span className={styles.label}>{dict.toggleLayers}</span>
+      <span className={styles.badge}>{layerCount}</span>
+    </button>
+  );
 
   return (
     <div
       ref={studioRef}
-      style={{
-        fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', Inter, sans-serif",
-      }}
       data-theme={theme}
       data-embedded={embedded ? "true" : "false"}
       data-fullscreen={isFullscreen ? "true" : "false"}
@@ -1158,10 +1107,8 @@ export function AetherChartStudio({
       className={`${styles.studio} relative flex flex-col ${
         embedded
           ? "!h-full w-full"
-          : "h-[100dvh] w-full pt-[env(safe-area-inset-top)] pb-[calc(55px+env(safe-area-inset-bottom))] md:pb-[env(safe-area-inset-bottom)]"
-      } ${landscapeCinema || isFullscreen ? "!pb-[env(safe-area-inset-bottom)]" : ""} overflow-hidden transition-colors ${
-        isLight ? "bg-[#F7F7F9] text-[#14161C]" : "bg-canvas text-ink"
-      }`}
+          : "h-[100dvh] w-full pt-[env(safe-area-inset-top)] pb-[calc(68px+env(safe-area-inset-bottom))] md:pb-[env(safe-area-inset-bottom)]"
+      } ${landscapeCinema || isFullscreen ? "!pb-[env(safe-area-inset-bottom)]" : ""} overflow-hidden bg-panel text-ink`}
     >
       {panorama && (
         <Panorama
@@ -1201,374 +1148,105 @@ export function AetherChartStudio({
         </svg>
       )}
 
-      {/* Space Black Matte Floating Toast */}
       {toastMsg && (
         <div
           role="status"
-          className={`fixed ${
-            landscapeCinema || embedded
-              ? "bottom-5"
-              : "bottom-[calc(76px+env(safe-area-inset-bottom))] md:bottom-7"
-          } right-4 md:right-7 z-50 px-3.5 py-2 rounded-[10px] text-[12px] font-medium backdrop-blur-xl border shadow-2xl ${
-            isLight
-              ? "bg-white/95 border-black/[0.08] text-[#1D1D1F]"
-              : "bg-raised/95 border-white/[0.11] text-ink"
+          className={`fixed left-1/2 z-50 max-w-[calc(100vw-32px)] -translate-x-1/2 rounded-full bg-ink px-5 py-3 text-[15px] font-medium text-canvas shadow-elev-3 ${
+            landscapeCinema ? "bottom-5" : "bottom-[calc(84px+env(safe-area-inset-bottom))] md:bottom-8"
           }`}
         >
           {toastMsg}
         </div>
       )}
 
-      {/* ROW 1: 2026 LIQUID GLASS COMMAND BAR OR IMMERSIVE FULLSCREEN TOP BAR */}
       {isFullscreen ? (
-        <div className={styles.fsHud} data-testid="aether-fullscreen-hud">
-          <SymbolPickerPopover
-            registry={registry}
-            activeSymbol={symbol}
-            onSelect={changeSymbol}
-            quotes={liveQuotes}
-            lang={lang}
-            isLight={isLight}
-            compactTrigger
-            enableShortcut={!panorama}
-            renderTrigger={(openPicker) => (
-              <button
-                type="button"
-                className={styles.fsPill}
-                aria-label={`${primaryModel.label} · ${dict.allMarketsBtn} (${registry.length})`}
-                onClick={openPicker}
-              >
-                {inspectedBar && !isMobileViewport ? (
-                  <span className={styles.islandOhlc}>
-                    <time>{formatTimestamp(inspectedBar.timestamp, timeframe)}</time>
-                    <b>
-                      <span>{tr ? "A" : "O"}</span>
-                      {formatPrice(inspectedBar.open, primaryModel.decimals)}
-                    </b>
-                    <b>
-                      <span>{tr ? "Y" : "H"}</span>
-                      {formatPrice(inspectedBar.high, primaryModel.decimals)}
-                    </b>
-                    <b>
-                      <span>{tr ? "D" : "L"}</span>
-                      {formatPrice(inspectedBar.low, primaryModel.decimals)}
-                    </b>
-                    <b>
-                      <span>{tr ? "K" : "C"}</span>
-                      {formatPrice(inspectedBar.close, primaryModel.decimals)}
-                    </b>
-                  </span>
-                ) : (
-                  <>
-                    <span
-                      className={styles.islandDot}
-                      style={{ color: primaryModel.isLive ? "var(--up)" : "var(--gold)", background: "currentColor" }}
-                      aria-hidden
-                    />
-                    <span className={styles.islandSym}>{primaryModel.label}</span>
-                    <span className={styles.islandPrice}>
-                      {primaryNoData ? "—" : formatPrice(lastBar?.close ?? 0, primaryModel.decimals)}
-                    </span>
-                    <span
-                      className={styles.islandDelta}
-                      style={{ color: (priceChangePct ?? 0) >= 0 ? "var(--up)" : "var(--down)" }}
-                    >
-                      {primaryNoData || priceChangePct === null ? "" : `${priceChangePct >= 0 ? "+" : ""}${priceChangePct.toFixed(2)}%`}
-                    </span>
-                    <span
-                      style={{
-                        fontSize: 10,
-                        fontWeight: 700,
-                        color: "var(--muted)",
-                        paddingLeft: 5,
-                        borderLeft: "1px solid var(--line-strong)",
-                      }}
-                    >
-                      {timeframe.toUpperCase()}
-                    </span>
-                    <ChevronDown size={11} className={styles.islandChev} />
-                  </>
-                )}
-              </button>
-            )}
-          />
-
-          <div className={styles.fsActions}>
-            <div className={`${styles.timeframes} ${styles.desktopOnly}`} style={{ marginRight: 2 }}>
-              {timeframeButtons}
-            </div>
-            <button
-              type="button"
-              data-testid="fs-layers-toggle"
-              className={`${styles.fsBtn} ${styles.desktopOnly}`}
-              aria-pressed={fsLayersOpen}
-              aria-label={dict.toggleLayers}
-              title={dict.toggleLayers}
-              onClick={() => setFsLayersOpen((v) => !v)}
-            >
-              <Layers3 size={13} />
-            </button>
-            <button
-              type="button"
-              data-testid="exit-fullscreen-btn"
-              className={`${styles.fsBtn} ${styles.fsExitBtn}`}
-              aria-label={dict.exitFullscreenBtn}
-              title={dict.exitFullscreenBtn}
-              onClick={exitFullscreen}
-            >
-              <Minimize2 size={13} />
-              <span>{tr ? "Çık" : "Exit"}</span>
-            </button>
-          </div>
-        </div>
-      ) : (
-      <header className={styles.header}>
-        {!embedded && (
-          <Link href="/" className={styles.brand} title={dict.backDashboard}>
-            <svg width="20" height="20" viewBox="0 0 32 32" aria-hidden>
-              <path fill="#a1a1aa" d="M1 27 14.5 3h5L6 27Z" />
-              <path fill="#f5f5f7" d="M12 27 22 9l3 5-7.3 13Z" />
-              <path fill="#636366" d="m23 27 4.5-8 4.5 8Z" />
-            </svg>
-            <span>
-              Aether <em>Studio</em>
-            </span>
-          </Link>
-        )}
-
-        {/* Borderless Apple Stocks Typographic Instrument & Live Price / OHLC Readout */}
-        <div className={styles.islandWrap}>
-          <SymbolPickerPopover
-            registry={registry}
-            activeSymbol={symbol}
-            onSelect={changeSymbol}
-            quotes={liveQuotes}
-            lang={lang}
-            isLight={isLight}
-            compactTrigger
-            enableShortcut={!panorama}
-            renderTrigger={(openPicker) => (
-              <button
-                type="button"
-                className={styles.islandPill}
-                data-inspecting={Boolean(inspectedBar)}
-                aria-label={`${primaryModel.label} · ${dict.allMarketsBtn} (${registry.length})`}
-                title={`${instrument.full_name} — ${dict.allMarketsBtn} (${registry.length}) ⌘K`}
-                onClick={openPicker}
-              >
-                {inspectedBar && !isMobileViewport ? (
-                  <span className={styles.islandOhlc}>
-                    <time>{formatTimestamp(inspectedBar.timestamp, timeframe)}</time>
-                    <b>
-                      <span>{tr ? "A" : "O"}</span>
-                      {formatPrice(inspectedBar.open, primaryModel.decimals)}
-                    </b>
-                    <b>
-                      <span>{tr ? "Y" : "H"}</span>
-                      {formatPrice(inspectedBar.high, primaryModel.decimals)}
-                    </b>
-                    <b>
-                      <span>{tr ? "D" : "L"}</span>
-                      {formatPrice(inspectedBar.low, primaryModel.decimals)}
-                    </b>
-                    <b>
-                      <span>{tr ? "K" : "C"}</span>
-                      {formatPrice(inspectedBar.close, primaryModel.decimals)}
-                    </b>
-                  </span>
-                ) : (
-                  <>
-                    <span
-                      className={styles.islandDot}
-                      style={{ color: primaryModel.isLive ? "var(--up)" : "var(--gold)", background: "currentColor" }}
-                      aria-hidden
-                    />
-                    <span className={styles.islandSym}>{primaryModel.label}</span>
-                    <span className={styles.islandPrice}>
-                      {primaryNoData ? "—" : formatPrice(lastBar?.close ?? 0, primaryModel.decimals)}
-                    </span>
-                    <span
-                      className={styles.islandDelta}
-                      style={{ color: (priceChangePct ?? 0) >= 0 ? "var(--up)" : "var(--down)" }}
-                    >
-                      {primaryNoData || priceChangePct === null ? "" : `${priceChangePct >= 0 ? "+" : ""}${priceChangePct.toFixed(2)}%`}
-                    </span>
-                    <ChevronDown size={11} className={styles.islandChev} />
-                  </>
-                )}
-              </button>
-            )}
-          />
-        </div>
-
-        {/* Inline Timeframes & Chart Style (Desktop >= 961px) */}
-        <div className={`${styles.timeCluster} ${styles.desktopTime}`}>
-          <div className={styles.timeframes}>
+        <header className={styles.header} data-testid="aether-fullscreen-hud">
+          {symbolButton}
+          <div className={`${styles.timeframes} ${styles.desktopOnly}`} role="group" aria-label={tr ? "Zaman dilimi" : "Timeframe"}>
             {timeframeButtons}
           </div>
-          {stylePicker}
-        </div>
-
-        <div className={styles.spacer} />
-
-        {/* Right Minimalist Uniform Apple Monochrome Controls */}
-        <button
-          className={`${styles.tool} ${styles.desktopOnly}`}
-          aria-label="Panorama"
-          aria-keyshortcuts="P"
-          aria-haspopup="dialog"
-          title="Panorama (P)"
-          onClick={() => setPanorama(true)}
-        >
-          <PanoramaIcon />
-          <span className={styles.wide}>Panorama</span>
-        </button>
-
-        <button
-          className={`${styles.tool} ${styles.desktopOnly}`}
-          aria-label={splitLabel}
-          title={splitLabel}
-          aria-pressed={splitMode !== "single"}
-          onClick={() => setSplitMode((m) => (m === "single" ? "mtf" : m === "mtf" ? "cross" : "single"))}
-        >
-          <Columns2 size={14} />
-          <span className={styles.wide}>{splitLabel}</span>
-        </button>
-
-        <button
-          className={styles.tool}
-          aria-pressed={newsOpen}
-          title={dict.newsBtn}
-          onClick={() => setNewsOpen((v) => !v)}
-        >
-          <Newspaper size={14} />
-          <span className={styles.wide}>{dict.newsBtn}</span>
-          {primaryModel.matchedNews.length > 0 && (
-            <span className={styles.newsBadge}>{primaryModel.matchedNews.length}</span>
-          )}
-        </button>
-
-        <button
-          className={`${styles.tool} ${styles.desktopOnly}`}
-          title={isLight ? dict.themeMatteDark : dict.themeMatteLight}
-          onClick={() => setTheme(isLight ? "dark" : "light")}
-        >
-          {isLight ? <Moon size={14} /> : <Sun size={14} />}
-        </button>
-
-        {!embedded && (
-          <button
-            className={`${styles.tool} ${styles.desktopOnly}`}
-            onClick={() => setStoreLocale(tr ? "en" : "tr")}
-          >
-            {lang.toUpperCase()}
+          <div className={styles.spacer} />
+          {!isMobileViewport && layersButton}
+          <button type="button" data-testid="exit-fullscreen-btn" className={styles.tool} aria-label={dict.exitFullscreenBtn} onClick={exitFullscreen}>
+            <Minimize2 size={18} aria-hidden />
+            <span className={styles.label}>{dict.exitFullscreenBtn}</span>
           </button>
-        )}
-
-        <button
-          className={styles.alert}
-          aria-pressed={alertMode}
-          title={dict.alertMode}
-          onClick={() => setAlertMode(!alertMode)}
-        >
-          <Bell size={13} />
-          <span>{dict.alertMode}</span>
-        </button>
-
-        {/* Dedicated 1-Tap Fullscreen Trigger (Web + Mobile App!) */}
-        <button
-          type="button"
-          data-testid="enter-fullscreen-btn"
-          className={styles.fsTrigger}
-          aria-label={dict.fullscreenBtn}
-          aria-pressed={isFullscreen}
-          title={dict.fullscreenBtn}
-          onClick={toggleFullscreen}
-        >
-          <Maximize2 size={13} />
-          <span className={styles.wide}>{dict.fullscreenBtn}</span>
-        </button>
-
-        <Popover title={tr ? "Diğer araçlar" : "More tools"}>
-          <button aria-pressed={isFullscreen} onClick={toggleFullscreen}>
-            {isFullscreen ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
-            {isFullscreen ? dict.exitFullscreenBtn : dict.fullscreenBtn}
+        </header>
+      ) : (
+        <header className={styles.header}>
+          {!embedded && <div className={styles.desktopOnly}><Logo /></div>}
+          {symbolButton}
+          <div className={`${styles.timeframes} ${styles.desktopOnly}`} role="group" aria-label={tr ? "Zaman dilimi" : "Timeframe"}>
+            {timeframeButtons}
+          </div>
+          <div className={styles.spacer} />
+          {!isMobileViewport && layersButton}
+          <button type="button" className={styles.tool} aria-expanded={newsOpen} title={dict.newsBtn} aria-label={dict.newsBtn} onClick={() => showPanel(newsOpen ? null : "news")}>
+            <Newspaper size={18} aria-hidden />
+            <span className={styles.wide}>{dict.newsBtn}</span>
+            {primaryModel.matchedNews.length > 0 && <span className={styles.badge}>{primaryModel.matchedNews.length}</span>}
           </button>
-          {isMobileViewport && (
-            <button onClick={() => setPanorama(true)}>
+          <button type="button" className={styles.alert} aria-pressed={alertMode} title={dict.alertMode} aria-label={dict.alertMode} onClick={() => setAlertMode(!alertMode)}>
+            <Bell size={18} aria-hidden />
+            <span className={styles.label}>{dict.alertMode}</span>
+          </button>
+          <button type="button" data-testid="enter-fullscreen-btn" className={styles.tool} aria-label={dict.fullscreenBtn} title={`${dict.fullscreenBtn} (F)`} onClick={toggleFullscreen}>
+            <Maximize2 size={18} aria-hidden />
+          </button>
+          <Popover title={tr ? "Diğer araçlar" : "More tools"}>
+            <button type="button" aria-keyshortcuts="P" onClick={() => setPanorama(true)}>
               <PanoramaIcon />
               Panorama
             </button>
-          )}
-          <button
-            aria-pressed={splitMode !== "single"}
-            onClick={() => setSplitMode((m) => (m === "single" ? "mtf" : m === "mtf" ? "cross" : "single"))}
-          >
-            <Columns2 size={14} />
-            {splitLabel}
-          </button>
-          <button onClick={handleExportPng}>
-            {isMobileViewport ? <Share2 size={14} /> : <Camera size={14} />}
-            {dict.shareChart}
-          </button>
-          <button onClick={() => setTheme(isLight ? "dark" : "light")}>
-            {isLight ? <Moon size={14} /> : <Sun size={14} />}
-            {isLight ? dict.themeMatteDark : dict.themeMatteLight}
-          </button>
-          {!embedded && (
-            <button onClick={() => setStoreLocale(tr ? "en" : "tr")}>
-              <Globe size={14} />
-              {tr ? "English (EN)" : "Türkçe (TR)"}
+            <button type="button" aria-pressed={splitMode !== "single"} onClick={() => setSplitMode((m) => (m === "single" ? "mtf" : m === "mtf" ? "cross" : "single"))}>
+              <Columns2 size={18} aria-hidden />
+              {splitLabel}
             </button>
-          )}
-          <button aria-pressed={isFocusMode} onClick={toggleFocusMode}>
-            {isFocusMode ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
-            {isFocusMode ? dict.exitFocusMode : dict.focusMode}
-          </button>
-          <button aria-pressed={keepAwakeEnabled} onClick={handleToggleWakeLock}>
-            <Eye size={14} />
-            {keepAwakeEnabled ? dict.wakeLockOn : dict.wakeLockOff}
-          </button>
-          {isMobileViewport && (
-            <button aria-pressed={landscapeCinema} onClick={handleToggleLandscape}>
-              <Smartphone size={14} />
-              {landscapeCinema ? dict.exitLandscape : dict.landscapeMode}
+            <button type="button" onClick={handleExportPng}>
+              {isMobileViewport ? <Share2 size={18} aria-hidden /> : <Camera size={18} aria-hidden />}
+              {dict.shareChart}
             </button>
-          )}
-          <button onClick={handleTrigger5mTest}>
-            <Zap size={14} />
-            {dict.simBreaking}
-          </button>
-        </Popover>
-      </header>
+            <button type="button" onClick={() => setTheme(isLight ? "dark" : "light")}>
+              {isLight ? <Moon size={18} aria-hidden /> : <Sun size={18} aria-hidden />}
+              {isLight ? dict.themeMatteDark : dict.themeMatteLight}
+            </button>
+            {!embedded && (
+              <button type="button" lang={tr ? "en" : "tr"} onClick={() => setStoreLocale(tr ? "en" : "tr")}>
+                <Globe size={18} aria-hidden />
+                {tr ? "English" : "Türkçe"}
+              </button>
+            )}
+            <button type="button" aria-pressed={keepAwakeEnabled} onClick={handleToggleWakeLock}>
+              <Eye size={18} aria-hidden />
+              {keepAwakeEnabled ? dict.wakeLockOn : dict.wakeLockOff}
+            </button>
+            {isMobileViewport && (
+              <button type="button" aria-pressed={landscapeCinema} onClick={handleToggleLandscape}>
+                <Smartphone size={18} aria-hidden />
+                {landscapeCinema ? dict.exitLandscape : dict.landscapeMode}
+              </button>
+            )}
+          </Popover>
+        </header>
       )}
 
-      {/* ROW 2: phones get an always-visible timeframe bar; wider screens get the layer ribbon */}
-      {isMobileViewport ? (
+      {isMobileViewport && (
         <div className={styles.mobileBar} data-testid="mobile-timeframe-bar">
           <div className={styles.timeframes} role="group" aria-label={tr ? "Zaman dilimi" : "Timeframe"}>
             {timeframeButtons}
           </div>
-          {stylePicker}
-          <TopLayerRibbon compact {...ribbonProps} />
+          {layersButton}
         </div>
-      ) : (
-        (isFullscreen ? fsLayersOpen : layersOpen) && <TopLayerRibbon {...ribbonProps} />
       )}
 
       <div className={styles.workspace}>
-        {isMobileViewport && newsOpen && (
-          <button
-            aria-label={dict.closeSheet}
-            className={styles.shade}
-            onClick={() => setNewsOpen(false)}
-          />
+        {isMobileViewport && (newsOpen || layersOpen) && (
+          <button type="button" aria-label={dict.closeSheet} className={styles.shade} onClick={() => showPanel(null)} />
         )}
         <section className={styles.stage}>
           {solo && (
             <button className={styles.soloNotice} onClick={() => setSolo(null)}>
-              <Eye size={14} />
-              {dict.layers[solo].name} · {tr ? "Geri dön" : "Restore"} <X size={13} />
+              {tr ? `Yalnız ${dict.layers[solo].name.toLocaleLowerCase("tr")}` : `Only ${dict.layers[solo].name.toLowerCase()}`} · {dict.soloOff} <X size={16} aria-hidden />
             </button>
           )}
           {isMobileViewport && inspectedBar && (
@@ -1592,9 +1270,7 @@ export function AetherChartStudio({
             className={`flex-1 min-h-0 grid ${
               splitMode === "single"
                 ? "grid-cols-1"
-                : `grid-cols-1 grid-rows-2 lg:grid-rows-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x ${
-                    isLight ? "divide-black/[0.08]" : "divide-white/[0.08]"
-                  }`
+                : `grid-cols-1 grid-rows-2 lg:grid-rows-1 lg:grid-cols-2 divide-y divide-line/10 lg:divide-x lg:divide-y-0`
             }`}
           >
             <div className="relative min-h-0 min-w-0">
@@ -1666,242 +1342,118 @@ export function AetherChartStudio({
             )}
           </div>
 
-          {/* macOS Matte Candle-News Autopsy Popover */}
           {selectedNews && !newsOpen && (
-            <div
-              className={`${styles.details} max-h-[80%] overflow-auto absolute bottom-12 left-4 z-30 w-[360px] max-w-[92%] rounded-[14px] p-4 backdrop-blur-2xl border shadow-2xl ${
-                isLight
-                  ? "bg-white/95 border-black/[0.1] text-[#111113]"
-                  : "bg-panel/[0.96] border-white/[0.12] text-ink"
-              }`}
-            >
-              <div className="flex items-start justify-between gap-2 mb-2.5">
-                <div className="flex items-center gap-2">
-                  <span
-                    className={`px-2 py-0.5 rounded-[5px] text-[10px] font-semibold uppercase ${
-                      selectedNews.status === "permanent"
-                        ? "bg-[#D69A3A]/15 text-[#D69A3A]"
-                        : selectedNews.status === "confirmed"
-                          ? "bg-[#2CA872]/15 text-[#2CA872]"
-                          : "bg-[#648FFF]/15 text-[#648FFF]"
-                    }`}
-                  >
-                    {selectedNews.status === "permanent"
-                      ? dict.statusPermanent
-                      : selectedNews.status === "confirmed"
-                        ? dict.statusConfirmed
-                        : selectedNews.status === "info"
-                          ? dict.statusInfo
-                          : dict.statusPending}
-                  </span>
-                  <span className="text-[11px] font-mono text-[color:var(--muted-2)]">
-                    {selectedNews.timestamp_ms ? formatTimestamp(selectedNews.timestamp_ms) : "LIVE"}
-                  </span>
-                </div>
+            <div className="absolute bottom-14 left-4 z-30 max-h-[80%] w-[380px] max-w-[calc(100%-32px)] overflow-auto rounded-3xl bg-overlay p-5 shadow-elev-3">
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <span className="text-sm text-ink-2">
+                  <b className="font-semibold text-warn">
+                    {{ permanent: dict.statusPermanent, confirmed: dict.statusConfirmed, info: dict.statusInfo, pending: dict.statusPending }[selectedNews.status]}
+                  </b>
+                  {selectedNews.timestamp_ms ? ` · ${formatTimestamp(selectedNews.timestamp_ms)}` : ""}
+                </span>
                 <button
+                  type="button"
+                  className={styles.tool}
+                  aria-label={dict.closeSheet}
                   onClick={() => {
                     setSelectedNews(null);
                     setAiAutopsyText(null);
                   }}
-                  className="text-[color:var(--muted-2)] hover:text-current text-xs px-1 cursor-pointer"
                 >
-                  ✕
+                  <X size={18} aria-hidden />
                 </button>
               </div>
-
-              <div className="text-[13px] font-semibold leading-snug tracking-[-0.01em] mb-3">
-                {lang === "tr" ? selectedNews.headline_tr : selectedNews.headline_en}
-              </div>
-
-              <div className="grid grid-cols-3 gap-2 mb-3 text-center">
-                <div
-                  className={`rounded-[9px] p-2 border ${
-                    isLight ? "bg-[#F2F2F5] border-black/[0.05]" : "bg-panel border-white/[0.05]"
-                  }`}
-                >
-                  <div className="text-[10px] text-[color:var(--muted-2)]">{dict.candleMove}</div>
-                  <div
-                    className={`text-[12.5px] font-semibold font-mono tabular-nums ${
-                      selectedNews.move_pct >= 0
-                        ? "text-[color:var(--up)]"
-                        : "text-[color:var(--down)]"
-                    }`}
-                  >
-                    {selectedNews.move_pct >= 0 ? "+" : ""}
-                    {selectedNews.move_pct.toFixed(2)}%
-                  </div>
+              <p className="text-lg font-semibold leading-snug">{tr ? selectedNews.headline_tr : selectedNews.headline_en}</p>
+              <dl className="my-4 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+                <div>
+                  <dt className="text-ink-2">{dict.candleMove}</dt>
+                  <dd className="text-base"><Change value={selectedNews.move_pct} /></dd>
                 </div>
-                <div
-                  className={`rounded-[9px] p-2 border ${
-                    isLight ? "bg-[#F2F2F5] border-black/[0.05]" : "bg-panel border-white/[0.05]"
-                  }`}
-                >
-                  <div className="text-[10px] text-[color:var(--muted-2)]">{dict.threshold5m}</div>
-                  <div className="text-[12.5px] font-semibold font-mono tabular-nums">
-                    {selectedNews.threshold_pct.toFixed(2)}%
-                  </div>
+                <div>
+                  <dt className="text-ink-2">{dict.aiScore}</dt>
+                  <dd className="text-base font-semibold">{selectedNews.score}/100</dd>
                 </div>
-                <div
-                  className={`rounded-[9px] p-2 border ${
-                    isLight ? "bg-[#F2F2F5] border-black/[0.05]" : "bg-panel border-white/[0.05]"
-                  }`}
-                >
-                  <div className="text-[10px] text-[color:var(--muted-2)]">{dict.aiScore}</div>
-                  <div className="text-[12.5px] font-semibold font-mono tabular-nums text-[#648FFF]">
-                    {selectedNews.score}/100
-                  </div>
-                </div>
-              </div>
-
-              <p
-                className={`text-[11.5px] leading-relaxed mb-3 ${
-                  isLight ? "text-[#6E6E73]" : "text-ink-2"
-                }`}
-              >
-                {aiAutopsyText || (lang === "tr" ? selectedNews.reasoning_tr : selectedNews.reasoning_en)}
-              </p>
-
+              </dl>
+              <p className="mb-4 text-[15px] leading-relaxed text-ink-2">{aiAutopsyText || (tr ? selectedNews.reasoning_tr : selectedNews.reasoning_en)}</p>
               <button
+                type="button"
                 onClick={handleAskDeepSeek}
-                disabled={
-                  aiAutopsyLoading ||
-                  selectedNews.candle_index === null ||
-                  !primaryModel.isLive ||
-                  selectedNews.source === "Demo"
-                }
-                className={`w-full py-2 rounded-[9px] text-[12px] font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer disabled:opacity-50 border ${
-                  isLight
-                    ? "bg-[#1D1D1F] border-black/[0.1] text-white hover:opacity-90"
-                    : "bg-[#26262B] border-white/[0.10] text-ink hover:bg-[#2D2D33]"
-                }`}
+                disabled={aiAutopsyLoading || selectedNews.candle_index === null || !primaryModel.isLive || selectedNews.source === "Demo"}
+                className="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-raised text-[15px] font-semibold hover:bg-panel"
               >
-                <Sparkles className="w-3.5 h-3.5 text-[#8AB4D8]" />
+                <Sparkles size={17} aria-hidden />
                 {aiAutopsyLoading ? dict.analyzingAi : dict.askDeepSeek}
               </button>
             </div>
           )}
 
-          {/* macOS Matte Price Alert Sheet */}
           {alertDraft && (
-            <div className="absolute inset-0 z-40 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 overflow-auto [&>div]:my-auto">
-              <div
-                className={`w-full max-w-[350px] rounded-[14px] border p-5 shadow-2xl space-y-3.5 backdrop-blur-2xl ${
-                  isLight
-                    ? "bg-white border-black/[0.1] text-[#111113]"
-                    : "bg-panel/[0.96] border-white/[0.12] text-ink"
-                }`}
+            <div className="absolute inset-0 z-40 flex items-center justify-center overflow-auto bg-well/80 p-4" onPointerDown={(e) => e.target === e.currentTarget && setAlertDraft(null)}>
+              <form
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="alert-title"
+                className="my-auto w-full max-w-[400px] space-y-4 rounded-3xl bg-overlay p-6 shadow-elev-3"
+                onKeyDown={(e) => {
+                  if (e.key === "Escape") setAlertDraft(null);
+                }}
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  void handleCreateAlert();
+                }}
               >
-                <div className="flex items-center justify-between">
-                  <h3 className="text-[14px] font-semibold tracking-tight flex items-center gap-2">
-                    <Bell className="w-4 h-4 text-[#D69A3A]" />
-                    {dict.alertModalTitle} · {alertDraft.symbol}
-                  </h3>
-                  <button
-                    onClick={() => setAlertDraft(null)}
-                    className="text-[color:var(--muted-2)] hover:text-current text-xs cursor-pointer"
-                  >
-                    ✕
-                  </button>
-                </div>
-
-                <div className="grid grid-cols-2 gap-2.5">
-                  <div>
-                    <label className="text-[11px] text-[color:var(--muted-2)] block mb-1">{dict.alertPriceLbl}</label>
-                    <input
-                      type="number"
-                      step={alertStep}
-                      value={alertDraft.price}
-                      onChange={(e) => setAlertDraft({ ...alertDraft, price: Number(e.target.value) })}
-                      className={`w-full px-3 py-2 rounded-[8px] border text-[13px] font-mono ${
-                        isLight
-                          ? "bg-white border-black/[0.09] text-[#1D1D1F]"
-                          : "bg-[#111113] border-white/[0.08] text-ink"
-                      }`}
-                    />
+                <h2 id="alert-title" className="font-display !text-2xl font-bold">
+                  {marketName(alertDraft.symbol, tr)} · {dict.alertModalTitle}
+                </h2>
+                <fieldset>
+                  <legend className="mb-2 text-[15px] text-ink-2">{dict.alertConditionLbl}</legend>
+                  <div className="grid grid-cols-2 gap-2">
+                    {(["above", "below"] as const).map((kind) => (
+                      <button
+                        key={kind}
+                        type="button"
+                        aria-pressed={alertDraft.kind === kind}
+                        onClick={() => setAlertDraft({ ...alertDraft, kind })}
+                        className={`min-h-[48px] rounded-2xl px-3 text-[15px] ${alertDraft.kind === kind ? "bg-ink font-semibold text-canvas" : "bg-raised"}`}
+                      >
+                        {kind === "above" ? dict.alertConditionAbove : dict.alertConditionBelow}
+                      </button>
+                    ))}
                   </div>
-                  <div>
-                    <label className="text-[11px] text-[color:var(--muted-2)] block mb-1">{dict.alertConditionLbl}</label>
-                    <select
-                      value={alertDraft.kind}
-                      onChange={(e) =>
-                        setAlertDraft({ ...alertDraft, kind: e.target.value as "above" | "below" })
-                      }
-                      className={`w-full px-2.5 py-2 rounded-[8px] border text-[12px] ${
-                        isLight
-                          ? "bg-white border-black/[0.09] text-[#1D1D1F]"
-                          : "bg-[#111113] border-white/[0.08] text-ink"
-                      }`}
-                    >
-                      <option value="above">{dict.alertConditionAbove}</option>
-                      <option value="below">{dict.alertConditionBelow}</option>
-                    </select>
-                  </div>
-                </div>
-
+                </fieldset>
+                <label className="block text-[15px] text-ink-2">
+                  {dict.alertPriceLbl}
+                  <input
+                    autoFocus
+                    type="number"
+                    inputMode="decimal"
+                    step={alertStep}
+                    value={alertDraft.price}
+                    onChange={(e) => setAlertDraft({ ...alertDraft, price: Number(e.target.value) })}
+                    className="mt-1 h-12 w-full rounded-2xl bg-well px-4 text-xl font-semibold tabular-nums text-ink"
+                  />
+                </label>
                 <input
                   value={alertDraft.label}
+                  aria-label={dict.alertNotePlaceholder}
                   onChange={(e) => setAlertDraft({ ...alertDraft, label: e.target.value })}
                   placeholder={dict.alertNotePlaceholder}
-                  className={`w-full px-3 py-2 rounded-[8px] border text-[12px] placeholder:text-[color:var(--muted-2)] ${
-                    isLight
-                      ? "bg-white border-black/[0.09] text-[#1D1D1F]"
-                      : "bg-[#111113] border-white/[0.08] text-ink"
-                  }`}
+                  className="h-12 w-full rounded-2xl bg-well px-4 text-[15px] text-ink placeholder:text-ink-3"
                 />
-
-                <div className="flex items-center justify-end gap-2 pt-1">
-                  <button
-                    onClick={() => setAlertDraft(null)}
-                    className={`px-3.5 py-2 rounded-[8px] text-[12px] font-medium cursor-pointer ${iconBtn}`}
-                  >
+                {alertDraft.preview && <p className="text-[15px] text-ink-2">{tr ? "Şu an örnek veri gösteriliyor. Canlı fiyat gelince alarm kurabilirsin." : "Sample data is showing. You can set an alert once live prices arrive."}</p>}
+                <div className="flex gap-2">
+                  <button type="button" onClick={() => setAlertDraft(null)} className="h-12 flex-1 rounded-full bg-raised text-[15px] font-medium">
                     {dict.alertCancel}
                   </button>
-                  <button
-                    disabled={!canSaveAlert}
-                    onClick={handleCreateAlert}
-                    className={`px-4 py-2 rounded-[8px] text-[12px] font-semibold cursor-pointer border ${
-                      isLight
-                        ? "bg-[#111113] border-transparent text-white hover:opacity-90"
-                        : "bg-[#F5F5F7] border-transparent text-black hover:opacity-90"
-                    }`}
-                  >
-                    {alertDraft.preview
-                      ? tr
-                        ? "Demo · Kayıt kapalı"
-                        : "Demo · Saving disabled"
-                      : dict.alertSubmit}
+                  <button type="submit" disabled={!canSaveAlert} className="h-12 flex-1 rounded-full bg-warn text-[15px] font-semibold text-canvas hover:bg-warn/90">
+                    {dict.alertSubmit}
                   </button>
                 </div>
-              </div>
+              </form>
             </div>
           )}
-
-          <div className={styles.footer}>
-            <span title={tr ? "Son mum başlangıcı" : "Last candle open time"}>
-              <Clock3 size={13} />
-              <time suppressHydrationWarning>{lastBar ? formatTimestamp(lastBar.timestamp, timeframe) : "—"} UTC</time>
-            </span>
-            <span>
-              ATR <b>{formatPrice(primaryModel.atr, primaryModel.decimals)}</b>
-            </span>
-            {splitMode !== "single" ? (
-              <span>{dict.syncedCrosshair}</span>
-            ) : (
-              <>
-                <span>
-                  {dict.confluenceLbl} <b>{primaryModel.confluenceZones.length}</b>
-                </span>
-                <span>
-                  {dict.matchedCandlesLbl} <b>{primaryModel.matchedNews.length}</b>
-                </span>
-              </>
-            )}
-            <button title={dict.focusMode} onClick={toggleFocusMode}>
-              <kbd>F</kbd>
-              {dict.focusMode}
-            </button>
-          </div>
         </section>
+        {layersPanel}
         {newsOpen && (
           <NewsIntelSidebar
             symbol={symbol}

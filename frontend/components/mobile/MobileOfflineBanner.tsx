@@ -50,7 +50,7 @@ export function MobileOfflineBanner({ onRetry }: MobileOfflineBannerProps) {
               <div className="text-[12.5px] font-semibold text-ink leading-tight">
                 {t.offline.title}
               </div>
-              <div className="text-[11px] text-ink-2 truncate">
+              <div className="text-[13px] text-ink-2 truncate">
                 {t.offline.subtitle}
               </div>
             </div>
@@ -61,7 +61,7 @@ export function MobileOfflineBanner({ onRetry }: MobileOfflineBannerProps) {
               hapticImpact("light").catch(() => {});
               onRetry();
             }}
-            className="shrink-0 h-8 px-3 rounded-lg bg-white/[0.07] hover:bg-white/[0.12] text-[11.5px] font-medium text-ink flex items-center gap-1.5 cursor-pointer"
+            className="shrink-0 h-8 px-3 rounded-lg bg-white/[0.07] hover:bg-white/[0.12] text-[13px] font-medium text-ink flex items-center gap-1.5 cursor-pointer"
           >
             <RefreshCw className="w-3.5 h-3.5" />
             <span>{t.offline.retry}</span>
@@ -115,7 +115,7 @@ export function MobileOfflineBanner({ onRetry }: MobileOfflineBannerProps) {
                   dismissInAppBanner();
                   router.push(`/aether-studio?${qs.toString()}`);
                 }}
-                className="px-3 py-1.5 rounded-lg bg-info/[0.18] border border-info/35 text-[11.5px] font-semibold text-info cursor-pointer"
+                className="px-3 py-1.5 rounded-lg bg-info/[0.18] border border-info/35 text-[13px] font-semibold text-info cursor-pointer"
               >
                 {t.pushBanner.openChart} ({activeBanner.symbol})
               </button>

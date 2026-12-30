@@ -1,3 +1,4 @@
+import { formatNumber } from "@/lib/market/format";
 import type {
   AetherBundleResponse,
   AetherCandle,
@@ -114,10 +115,7 @@ export interface ComputedChartModel {
 
 export function formatPrice(val: number, decimals = 2): string {
   if (!Number.isFinite(val)) return "—";
-  return val.toLocaleString("en-US", {
-    minimumFractionDigits: decimals,
-    maximumFractionDigits: decimals,
-  });
+  return formatNumber(val, decimals);
 }
 
 export function formatTimestamp(ms: number, timeframe?: AetherTimeframe): string {

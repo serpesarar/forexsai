@@ -225,7 +225,7 @@ const NewsCard = memo(function NewsCard({
       
       {/* Source */}
       <div className="flex items-center gap-2 mb-2">
-        <span className="text-xs font-medium text-slate-400 uppercase tracking-wider">
+        <span className="text-xs font-medium text-slate-400">
           {news.source}
         </span>
         {sentimentIcons[news.sentiment]}
@@ -276,7 +276,7 @@ const NewsCard = memo(function NewsCard({
             AI Confidence
           </span>
           {news.aiConfidence < 60 && (
-            <span className="text-yellow-500 text-[10px]">Analysis Uncertain</span>
+            <span className="text-yellow-500 text-[12px]">Analysis Uncertain</span>
           )}
         </div>
         <ConfidenceBar confidence={news.aiConfidence} />

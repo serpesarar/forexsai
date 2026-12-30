@@ -1,205 +1,58 @@
 "use client";
 
-import { useState } from "react";
+import { ChevronDown, Search } from "lucide-react";
 import Link from "next/link";
-import AuthGuard from "@/components/AuthGuard";
-import {
-  ArrowLeft,
-  HelpCircle,
-  MessageCircle,
-  Mail,
-  FileText,
-  ChevronDown,
-  ExternalLink,
-  Search,
-} from "lucide-react";
+import { useState } from "react";
+import { Mascot } from "@/components/feedback/Mascot";
+import { useNeuralLocale } from "@/components/neural/i18n";
+import { FIELD, PageShell, Panel, PRIMARY, SECONDARY } from "@/components/ui/PageShell";
+import { SUPPORT_EMAIL } from "@/lib/auth/accountApi";
 
-const FAQ_ITEMS = [
-  {
-    question: "ForexsAI nasıl çalışır?",
-    answer: "ForexsAI, yapay zeka ve makine öğrenmesi algoritmalarını kullanarak NASDAQ ve XAUUSD piyasalarını analiz eder. Teknik göstergeler, piyasa verileri ve haber akışlarını değerlendirerek trading sinyalleri üretir."
-  },
-  {
-    question: "Sinyaller ne kadar güvenilir?",
-    answer: "Sinyallerimiz geçmiş verilere dayalı backtestlerden geçirilmiştir. Ancak hiçbir trading sinyali %100 garanti veremez. Risk yönetimi stratejileri kullanmanızı öneririz."
-  },
-  {
-    question: "Pro üyelik ne avantajlar sağlıyor?",
-    answer: "Pro üyelik ile Claude AI destekli detaylı analizler, sınırsız sinyal erişimi, öncelikli destek ve gelişmiş grafik araçlarına erişim sağlarsınız."
-  },
-  {
-    question: "Çizimlerimi nasıl kaydedebilirim?",
-    answer: "Grafikler sayfasında çizim yapabilmek ve kaydetmek için TradingView hesabınıza giriş yapmanız gerekir. Giriş yaptıktan sonra çizimleriniz otomatik olarak kaydedilir."
-  },
-  {
-    question: "ML Strateji filtreleri ne işe yarar?",
-    answer: "ML Strateji filtreleri, makine öğrenmesi modelimizin hangi faktörlere ağırlık vereceğini belirlemenizi sağlar. Ultra Güvenli modda yüksek güvenli sinyaller, Agresif modda daha fazla sinyal alırsınız."
-  },
-  {
-    question: "Referans kodu nasıl kullanılır?",
-    answer: "Referans kodunuzu arkadaşlarınızla paylaşın. Arkadaşınız bu kod ile kayıt olduğunda, her ikiniz de 1 ay ücretsiz Pro üyelik kazanırsınız."
-  },
+type Bi = [tr: string, en: string];
+const FAQ: { q: Bi; a: Bi }[] = [
+  { q: ["Burada ne görüyorum?", "What am I looking at?"], a: ["Altı ayrı model aynı piyasaya bakıyor ve her biri kendi görüşünü söylüyor. Kaçı yükseliş, kaçı düşüş bekliyor, kaçı kararsız; hepsini tek cümlede özetliyoruz.", "Six separate models look at the same market and each gives its own view. We sum up in one sentence how many expect a rise, how many a fall, and how many aren't sure."] },
+  { q: ["Bu görüşlere güvenip işlem yapabilir miyim?", "Can I trade on these opinions?"], a: ["Görüşler yanılabilir ve yatırım tavsiyesi değildir. Her modelin geçmişte ne kadar tuttuğunu yanında yazıyoruz. Karar ve risk sana ait; kaybetmeyi göze alamayacağın parayla işlem yapma.", "They can be wrong and they aren't investment advice. We show how often each model has been right. The decision and the risk are yours; don't trade money you can't afford to lose."] },
+  { q: ["Modeller neden bazen birbirini tutmuyor?", "Why do the models disagree?"], a: ["Her biri başka bir şeye bakıyor: kimi fiyatın gidişine, kimi habere, kimi geçmişteki benzer günlere. Anlaşamadıkları zaman piyasa da kararsız olabilir; bunu saklamıyoruz.", "Each looks at something different: price trend, news, or similar days in the past. When they disagree the market may be undecided too, and we don't hide that."] },
+  { q: ["Fitil kim?", "Who is Fitil?"], a: ["Sana eşlik eden küçük mum. Keyfi piyasaya göre değil, sayfanın durumuna göre değişir: veri yoksa uyur, bir şey ters giderse endişelenir. İstersen ayarlardan kapatabilirsin.", "The little candle that keeps you company. Its mood follows the page, not the market: it sleeps when there's no data and worries when something goes wrong. You can turn it off in settings."] },
+  { q: ["Fiyat bir yere gelince haber alabilir miyim?", "Can I be told when the price reaches a level?"], a: ["Evet. Alarmlar sayfasında bir fiyat ya da saat seç, Telegram'dan haber verelim. Şimdilik yalnız yönetici hesaplarında açık.", "Yes. Pick a price or a time on the Alerts page and we'll message you on Telegram. For now this is only open to administrator accounts."] },
+  { q: ["Arkadaşımı çağırırsam ne oluyor?", "What happens when I invite a friend?"], a: ["Hesabındaki kodu paylaş. Beş kişi bu kodla kaydolunca yedi gün Pro kazanırsın.", "Share the code in your account. When five people sign up with it, you get seven days of Pro."] },
+  { q: ["Animasyonlar gözümü yoruyor", "The animations bother me"], a: ["Hesap → Ses, titreşim ve hareket bölümünden hareketi azaltabilirsin. Cihazında zaten azaltılmış hareket açıksa ona uyarız.", "Reduce motion under Account → Sound, haptics and motion. If your device already asks for reduced motion, we follow it."] },
 ];
 
 export default function HelpPage() {
+  const { L, locale } = useNeuralLocale();
+  const [query, setQuery] = useState("");
+  const q = query.trim().toLocaleLowerCase(locale);
+  const shown = FAQ.filter((f) => `${L(...f.q)} ${L(...f.a)}`.toLocaleLowerCase(locale).includes(q));
   return (
-    <AuthGuard>
-      <HelpPageContent />
-    </AuthGuard>
-  );
-}
-
-function HelpPageContent() {
-  const [searchQuery, setSearchQuery] = useState("");
-  const [openIndex, setOpenIndex] = useState<number | null>(null);
-
-  const filteredFAQ = FAQ_ITEMS.filter(
-    item =>
-      item.question.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      item.answer.toLowerCase().includes(searchQuery.toLowerCase())
-  );
-
-  return (
-    <div className="min-h-screen bg-background text-white">
-      <div className="max-w-3xl mx-auto p-4 md:p-8 space-y-6">
-        {/* Header */}
-        <div className="flex items-center gap-4">
-          <Link href="/" className="p-2 rounded-xl hover:bg-white/10 transition">
-            <ArrowLeft className="w-5 h-5" />
-          </Link>
-          <div>
-            <h1 className="text-2xl font-bold">Yardım & Destek</h1>
-            <p className="text-sm text-textSecondary">Sorularınıza yanıt bulun</p>
-          </div>
+    <PageShell narrow title={L("Nerede takıldın?", "Where are you stuck?")}>
+      <label className="relative mb-5 block">
+        <span className="sr-only">{L("Sorularda ara", "Search the questions")}</span>
+        <Search size={20} className="absolute left-5 top-1/2 -translate-y-1/2 text-ink-2" aria-hidden />
+        <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={L("Sorularda ara", "Search the questions")} className={`${FIELD} !rounded-full !pl-[52px] placeholder:!text-ink-2`} />
+      </label>
+      <Panel className="p-2">
+        {shown.length === 0 && <p role="status" className="p-8 text-center text-[16px] text-ink-2">{L("Bunu bulamadık. Bize yazarsan yanıtlayalım.", "We couldn't find that. Write to us and we'll answer.")}</p>}
+        {shown.map((f) => (
+          <details key={f.q[1]} className="group rounded-2xl open:bg-raised">
+            <summary className="flex min-h-[60px] cursor-pointer list-none items-center justify-between gap-4 rounded-2xl px-4 text-[17px] font-medium hover:bg-raised [&::-webkit-details-marker]:hidden">
+              {L(...f.q)} <ChevronDown size={20} className="shrink-0 text-ink-2 transition-transform group-open:rotate-180" aria-hidden />
+            </summary>
+            <p className="px-4 pb-5 text-[16px] leading-7 text-ink-2">{L(...f.a)}</p>
+          </details>
+        ))}
+      </Panel>
+      <Panel className="mt-5 flex flex-col items-center gap-5 p-8 text-center sm:flex-row sm:text-left">
+        <Mascot size={88} mood="happy" />
+        <div className="flex-1"><h2 className="font-display !text-[22px] !font-bold">{L("Yanıtı bulamadın mı?", "Didn't find it?")}</h2><p className="mt-1 text-[16px] text-ink-2">{L("Yaz, bir insan okusun.", "Write to us; a person reads it.")} {SUPPORT_EMAIL}</p></div>
+        <div className="flex flex-wrap justify-center gap-3">
+          <a href={`mailto:${SUPPORT_EMAIL}`} className={PRIMARY}>{L("E-posta yaz", "Send an email")}</a>
+          <a href="https://t.me/forexsai" target="_blank" rel="noopener noreferrer" className={SECONDARY}>Telegram</a>
         </div>
-
-        {/* Search */}
-        <div className="relative">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-textSecondary" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Soru ara..."
-            className="w-full bg-white/5 border border-white/10 rounded-xl pl-12 pr-4 py-3 focus:border-accent focus:outline-none transition"
-          />
-        </div>
-
-        {/* Quick Links */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <a
-            href="mailto:support@forexsai.com"
-            className="glass-premium rounded-xl p-4 flex items-center gap-3 hover:bg-white/5 transition group"
-          >
-            <div className="p-2 rounded-lg bg-blue-500/20 group-hover:bg-blue-500/30 transition">
-              <Mail className="w-5 h-5 text-blue-400" />
-            </div>
-            <div>
-              <p className="font-medium">E-posta Destek</p>
-              <p className="text-xs text-textSecondary">support@forexsai.com</p>
-            </div>
-          </a>
-
-          <a
-            href="https://t.me/forexsai"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="glass-premium rounded-xl p-4 flex items-center gap-3 hover:bg-white/5 transition group"
-          >
-            <div className="p-2 rounded-lg bg-purple-500/20 group-hover:bg-purple-500/30 transition">
-              <MessageCircle className="w-5 h-5 text-purple-400" />
-            </div>
-            <div>
-              <p className="font-medium">Telegram</p>
-              <p className="text-xs text-textSecondary">Topluluk grubu</p>
-            </div>
-          </a>
-
-          <a
-            href="https://forexsai.com/docs"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="glass-premium rounded-xl p-4 flex items-center gap-3 hover:bg-white/5 transition group"
-          >
-            <div className="p-2 rounded-lg bg-green-500/20 group-hover:bg-green-500/30 transition">
-              <FileText className="w-5 h-5 text-green-400" />
-            </div>
-            <div>
-              <p className="font-medium">Dokümantasyon</p>
-              <p className="text-xs text-textSecondary">Detaylı rehber</p>
-            </div>
-          </a>
-        </div>
-
-        {/* FAQ */}
-        <div className="glass-premium rounded-2xl overflow-hidden">
-          <div className="p-4 border-b border-white/10">
-            <h3 className="font-semibold flex items-center gap-2">
-              <HelpCircle className="w-5 h-5 text-accent" />
-              Sık Sorulan Sorular
-            </h3>
-          </div>
-
-          <div className="divide-y divide-white/10">
-            {filteredFAQ.length === 0 ? (
-              <div className="p-8 text-center text-textSecondary">
-                <HelpCircle className="w-8 h-8 mx-auto mb-2 opacity-50" />
-                <p>Aramanızla eşleşen soru bulunamadı</p>
-              </div>
-            ) : (
-              filteredFAQ.map((item, index) => (
-                <div key={index}>
-                  <button
-                    onClick={() => setOpenIndex(openIndex === index ? null : index)}
-                    className="w-full p-4 flex items-center justify-between text-left hover:bg-white/5 transition"
-                  >
-                    <span className="font-medium pr-4">{item.question}</span>
-                    <ChevronDown
-                      className={`w-5 h-5 text-textSecondary flex-shrink-0 transition-transform ${
-                        openIndex === index ? "rotate-180" : ""
-                      }`}
-                    />
-                  </button>
-                  {openIndex === index && (
-                    <div className="px-4 pb-4 text-sm text-textSecondary">
-                      {item.answer}
-                    </div>
-                  )}
-                </div>
-              ))
-            )}
-          </div>
-        </div>
-
-        {/* Contact Info */}
-        <div className="glass-premium rounded-2xl p-6 text-center">
-          <p className="text-textSecondary mb-4">
-            Sorunuz hala çözülmedi mi? Bize ulaşın.
-          </p>
-          <a
-            href="mailto:support@forexsai.com"
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-action text-white font-semibold hover:bg-accent/90 transition"
-          >
-            <Mail className="w-5 h-5" />
-            Destek Talebi Oluştur
-          </a>
-        </div>
-
-        {/* Footer Links */}
-        <div className="flex flex-wrap items-center justify-center gap-4 text-sm text-textSecondary">
-          <a href="https://forexsai.com/terms" target="_blank" rel="noopener noreferrer" className="hover:text-white transition flex items-center gap-1">
-            Kullanım Koşulları <ExternalLink className="w-3 h-3" />
-          </a>
-          <span>•</span>
-          <a href="https://forexsai.com/privacy" target="_blank" rel="noopener noreferrer" className="hover:text-white transition flex items-center gap-1">
-            Gizlilik Politikası <ExternalLink className="w-3 h-3" />
-          </a>
-          <span>•</span>
-          <a href="https://forexsai.com/disclaimer" target="_blank" rel="noopener noreferrer" className="hover:text-white transition flex items-center gap-1">
-            Risk Uyarısı <ExternalLink className="w-3 h-3" />
-          </a>
-        </div>
-      </div>
-    </div>
+      </Panel>
+      <p className="mt-8 flex flex-wrap gap-x-6 text-[15px] text-ink-2">
+        {([["/terms", L("Kullanım koşulları", "Terms of use")], ["/privacy", L("Gizlilik", "Privacy")], ["/risk", L("Risk bildirimi", "Risk disclosure")]] as const).map(([href, label]) => <Link key={href} href={href} className="inline-flex min-h-[44px] items-center hover:text-ink">{label}</Link>)}
+      </p>
+    </PageShell>
   );
 }

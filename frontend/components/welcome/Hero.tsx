@@ -39,7 +39,7 @@ export function Hero() {
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
             <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
           </span>
-          <span className="text-sm font-medium text-emerald-400/90 tracking-wide uppercase text-[10px]">System Online</span>
+          <span className="text-sm font-medium text-emerald-400/90 text-[12px]">System Online</span>
           <div className="h-3 w-[1px] bg-white/10 mx-1" />
           <span className="text-xs text-ink-2 flex items-center gap-1">
              <Activity className="w-3 h-3 text-emerald-400" /> Live Analysis
@@ -141,7 +141,7 @@ export function Hero() {
                 {stat.value}
               </div>
               <div className="text-sm font-medium text-indigo-300/80 mt-1">{stat.label}</div>
-              <div className="text-xs text-ink-3 mt-1 uppercase tracking-wider">{stat.sub}</div>
+              <div className="text-xs text-ink-3 mt-1">{stat.sub}</div>
             </div>
           ))}
         </motion.div>

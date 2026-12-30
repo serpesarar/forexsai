@@ -186,7 +186,7 @@ export default function PSISpeedometer() {
     { from: 20,  to: 40,  color: "#eab308" },
     { from: 40,  to: 60,  color: "#f59e0b" },
     { from: 60,  to: 80,  color: "#ea580c" },
-    { from: 80,  to: 100, color: "#FF6B7A" },
+    { from: 80,  to: 100, color: "#FF9184" },
   ], []);
 
   const isOffline = status === "offline";
@@ -324,7 +324,7 @@ export default function PSISpeedometer() {
             </g>
 
             {/* Hub — center cap */}
-            <circle cx={CX} cy={CY} r="9" fill="#0E1015" stroke={isOffline ? "#30353F" : color} strokeWidth="2" />
+            <circle cx={CX} cy={CY} r="9" fill="#231925" stroke={isOffline ? "#30353F" : color} strokeWidth="2" />
             <circle cx={CX} cy={CY} r="3.5" fill={isOffline ? "#30353F" : color} />
           </svg>
 
@@ -333,7 +333,7 @@ export default function PSISpeedometer() {
             <div
               className="text-[22px] font-extrabold tabular-nums leading-none"
               style={{
-                color: isOffline ? "#B0B8C5" : color,
+                color: isOffline ? "#D6C6CF" : color,
                 textShadow: isOffline ? "none" : `0 0 12px ${color}55`,
               }}
             >
@@ -346,18 +346,18 @@ export default function PSISpeedometer() {
         <div className="min-w-0 flex-1 sm:flex-none">
           <div className="flex items-center gap-1.5 mb-0.5">
             <Activity className={`w-3 h-3 ${isOffline ? "text-gray-500" : "text-purple-400"}`} />
-            <span className={`text-[9px] font-bold uppercase tracking-[0.18em] ${isOffline ? "text-gray-500" : "text-purple-300"}`}>
+            <span className={`text-[12px] font-bold ${isOffline ? "text-gray-500" : "text-purple-300"}`}>
               Pandemic Sensitivity
             </span>
             <Sparkles className={`w-3 h-3 ${isOffline ? "text-gray-600" : "text-purple-400/70"}`} />
           </div>
           <div
-            className="text-base sm:text-lg font-extrabold tracking-wide leading-tight"
-            style={{ color: isOffline ? "#B0B8C5" : color }}
+            className="text-base sm:text-lg font-extrabold leading-tight"
+            style={{ color: isOffline ? "#D6C6CF" : color }}
           >
             {isLoading ? "LOADING…" : isWarming ? "WARMING UP" : isOffline ? "OFFLINE" : LEVEL_LABELS[level]}
           </div>
-          <div className="text-[10px] text-gray-400 leading-tight max-w-[220px]">
+          <div className="text-[12px] text-gray-400 leading-tight max-w-[220px]">
             {isLoading ? "Fetching basket data…" :
              isWarming ? "Baskets initialising — first 60s" :
              isOffline ? "Service unreachable, retrying…" :

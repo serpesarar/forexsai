@@ -1,9 +1,9 @@
 "use client";
 
 /** Ses, titreşim, hareket ve maskot tercihleri. Bu cihazda saklanır, oturum gerektirmez. */
-import type { ReactNode } from "react";
 import { useNeuralLocale } from "@/components/neural/i18n";
 import { Panel } from "@/components/ui/PageShell";
+import { SettingRow as Row, Switch } from "@/components/ui/Switch";
 import { feedback } from "@/lib/feedback";
 import { unlockAudio } from "@/lib/feedback/audio";
 import { useFeedbackPreferences } from "@/lib/feedback/preferences";
@@ -21,43 +21,16 @@ const SAMPLES: { event: FeedbackEvent; label: [string, string] }[] = [
   { event: "error", label: ["Hata", "Error"] },
 ];
 
-function Row({ title, hint, children }: { title: string; hint: string; children: ReactNode }) {
-  return (
-    <div className="flex items-center justify-between gap-4 px-5 py-4">
-      <div className="min-w-0">
-        <p className="text-sm font-medium text-ink">{title}</p>
-        <p className="mt-0.5 text-[13px] text-ink-3">{hint}</p>
-      </div>
-      {children}
-    </div>
-  );
-}
-
-function Switch({ checked, label, onChange }: { checked: boolean; label: string; onChange: (v: boolean) => void }) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={checked}
-      aria-label={label}
-      onClick={() => onChange(!checked)}
-      className={`h-7 w-12 shrink-0 rounded-full p-0.5 transition-colors ${checked ? "bg-action" : "bg-white/[0.16]"}`}
-    >
-      <span className={`block h-6 w-6 rounded-full bg-white shadow ${checked ? "translate-x-5" : "translate-x-0"}`} />
-    </button>
-  );
-}
-
 function Samples() {
   const { L } = useNeuralLocale();
   return (
     <Panel className="flex flex-col items-center gap-5 p-6 sm:flex-row">
       <Mascot size={96} label={L("Fitil'e dokun", "Tap Fitil")} />
       <div className="flex-1">
-        <p className="mb-3 text-center text-sm text-ink-2 sm:text-left">{L("Her olayın nasıl duyulup hissedildiğini deneyin.", "Try how each event sounds and feels.")}</p>
+        <p className="mb-3 text-center text-[16px] text-ink-2 sm:text-left">{L("Her olayın nasıl duyulup hissedildiğini dene.", "Try how each event sounds and feels.")}</p>
         <div className="flex flex-wrap justify-center gap-2 sm:justify-start">
           {SAMPLES.map((s) => (
-            <button key={s.event} type="button" data-feedback={s.event} className="min-h-[44px] rounded-lg border border-white/[0.08] bg-raised px-4 text-sm text-ink">
+            <button key={s.event} type="button" data-feedback={s.event} className="min-h-[44px] rounded-full bg-raised px-5 text-[15px] text-ink">
               {L(...s.label)}
             </button>
           ))}
@@ -102,7 +75,7 @@ export function FeedbackSettings() {
         <Row title={L("Titreşim", "Haptics")} hint={L("Destekleyen telefonlarda çalışır.", "Works on phones that support it.")}>
           <Switch checked={hapticsEnabled} label={L("Titreşim", "Haptics")} onChange={setHaptics} />
         </Row>
-        <Row title={L("Hareketi azalt", "Reduce motion")} hint={L("Kapalıyken cihazınızın hareket ayarı geçerlidir.", "When off, your device's motion setting applies.")}>
+        <Row title={L("Hareketi azalt", "Reduce motion")} hint={L("Kapalıyken cihazının hareket ayarı geçerlidir.", "When off, your device's motion setting applies.")}>
           <Switch checked={motion === "reduced"} label={L("Hareketi azalt", "Reduce motion")} onChange={(on) => update({ motion: on ? "reduced" : "system" })} />
         </Row>
         <Row title={L("Maskot", "Mascot")} hint={L("Fitil, boş ekranlarda ve asistanda görünür.", "Fitil appears on empty screens and in the assistant.")}>

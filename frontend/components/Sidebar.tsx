@@ -216,7 +216,7 @@ export default function Sidebar() {
                                 <h1 className="text-[17px] font-black tracking-tight text-white leading-none">
                                     FOREXS<span className="text-cyan-400">AI</span>
                                 </h1>
-                                <p className="text-[9px] font-bold tracking-[0.3em] uppercase leading-none mt-1 text-cyan-500/60">
+                                <p className="text-[12px] font-bold leading-none mt-1 text-cyan-500/60">
                                     Intelligence
                                 </p>
                             </div>
@@ -381,7 +381,7 @@ export default function Sidebar() {
                     {!collapsed && (
                         <div className="min-w-0 flex-1 sidebar-fade-in">
                             <p className="text-[13px] font-semibold text-white/90 truncate">{user?.full_name || user?.email || "Account"}</p>
-                            <p className="text-[11px] truncate text-cyan-500/70 font-medium uppercase tracking-wider">{user?.membership_tier || "free"}</p>
+                            <p className="text-[13px] truncate text-cyan-500/70 font-medium">{user?.membership_tier || "free"}</p>
                         </div>
                     )}
                 </Link>

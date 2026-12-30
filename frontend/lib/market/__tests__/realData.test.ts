@@ -44,7 +44,7 @@ describe("gerçek veri kuralları", () => {
 });
 
 describe("mergeCoreChange", () => {
-  const quote = { code: "NDX.INDX", price: 100, changePct: -0.77, change: -1, dayHigh: 1, dayLow: 1, lastBarTs: 1 };
+  const quote = { code: "NDX.INDX", price: 100, changePct: -0.77, change: -1, dayHigh: 1, dayLow: 1, lastBarTs: 1, spark: [] };
   it("ana sembolün bayat değişimini MT5 hesabıyla değiştirir, diğerlerine dokunmaz", () => {
     const out = mergeCoreChange({ "NDX.INDX": { change_pct: -1.73, up: false }, US500: { change_pct: 0.4, up: true } }, { "NDX.INDX": quote });
     expect(out["NDX.INDX"].change_pct).toBe(-0.77);

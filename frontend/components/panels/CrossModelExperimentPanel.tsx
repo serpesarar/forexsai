@@ -48,7 +48,7 @@ export default function CrossModelExperimentPanel() {
       <div className="flex items-start justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <span className="rounded-full bg-purple-500/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-purple-300">
+            <span className="rounded-full bg-purple-500/20 px-2 py-0.5 text-[12px] font-bold text-purple-300">
               EXPERIMENT
             </span>
             <h3 className="text-base font-bold text-white">NASDAQ ML × XAUUSD</h3>
@@ -58,20 +58,20 @@ export default function CrossModelExperimentPanel() {
           </p>
         </div>
         <div className="text-right">
-          <div className="text-[10px] uppercase text-textSecondary">Son tetik</div>
+          <div className="text-[12px] text-textSecondary">Son tetik</div>
           <div className="text-xs font-mono text-white/80">
             {st?.last_tick_at ? new Date(st.last_tick_at).toLocaleTimeString() : "—"}
           </div>
-          <div className="text-[10px] text-textSecondary mt-0.5">{st?.last_tick_status || ""}</div>
+          <div className="text-[12px] text-textSecondary mt-0.5">{st?.last_tick_status || ""}</div>
         </div>
       </div>
 
       {/* Live preview */}
       <div className="rounded-lg border border-white/5 bg-black/30 p-4">
         <div className="flex items-center justify-between mb-2">
-          <span className="text-xs uppercase tracking-wider text-textSecondary">Canlı tahmin</span>
+          <span className="text-xs text-textSecondary">Canlı tahmin</span>
           {preview.isFetching && (
-            <span className="text-[10px] text-purple-300">yenileniyor…</span>
+            <span className="text-[12px] text-purple-300">yenileniyor…</span>
           )}
         </div>
         {preview.isLoading ? (
@@ -146,7 +146,7 @@ export default function CrossModelExperimentPanel() {
       {/* Recent signals */}
       {st?.recent_signals && st.recent_signals.length > 0 && (
         <div className="rounded-lg border border-white/5 bg-black/20 p-3">
-          <div className="text-[10px] uppercase tracking-wider text-textSecondary mb-2">
+          <div className="text-[12px] text-textSecondary mb-2">
             Son sinyaller
           </div>
           <div className="space-y-1">
@@ -182,7 +182,7 @@ export default function CrossModelExperimentPanel() {
                 >
                   {s.status}
                 </span>
-                <span className="text-[10px] text-textSecondary truncate max-w-[140px]">
+                <span className="text-[12px] text-textSecondary truncate max-w-[140px]">
                   {s.resolution || ""}
                 </span>
               </div>
@@ -197,7 +197,7 @@ export default function CrossModelExperimentPanel() {
 function Stat({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div>
-      <div className="text-[10px] uppercase tracking-wider text-textSecondary">
+      <div className="text-[12px] text-textSecondary">
         {label}
       </div>
       <div className="text-lg text-white">{value}</div>

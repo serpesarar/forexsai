@@ -40,7 +40,7 @@ export default function CircularChart({ title, winners, losers, isLoading = fals
                   cx="60"
                   cy="60"
                   r={RADIUS}
-                  stroke="#f87171"
+                  stroke="#FF9184"
                   strokeWidth="12"
                   fill="none"
                 />
@@ -59,7 +59,7 @@ export default function CircularChart({ title, winners, losers, isLoading = fals
               </svg>
               <div className="absolute text-center">
                 <p className="text-3xl font-semibold text-textPrimary">{winRate}%</p>
-                <p className="text-xs uppercase tracking-[0.3em] text-textSecondary">Winrate</p>
+                <p className="text-xs text-textSecondary">Winrate</p>
               </div>
             </div>
             <div className="space-y-4">
@@ -67,14 +67,14 @@ export default function CircularChart({ title, winners, losers, isLoading = fals
                 <span className="h-3 w-3 rounded-sm bg-success" />
                 <div>
                   <p className="text-lg font-semibold text-textPrimary">{winners}</p>
-                  <p className="text-xs uppercase tracking-[0.2em] text-textSecondary">Winners</p>
+                  <p className="text-xs text-textSecondary">Winners</p>
                 </div>
               </div>
               <div className="flex items-center gap-3">
                 <span className="h-3 w-3 rounded-sm bg-danger" />
                 <div>
                   <p className="text-lg font-semibold text-textPrimary">{losers}</p>
-                  <p className="text-xs uppercase tracking-[0.2em] text-textSecondary">Losers</p>
+                  <p className="text-xs text-textSecondary">Losers</p>
                 </div>
               </div>
             </div>

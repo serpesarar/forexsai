@@ -191,7 +191,7 @@ export default function DetailPanel({ isOpen, onClose, title, symbol, type, data
       <div className="detail-panel-content relative z-10 w-full max-w-3xl max-h-[92dvh] md:max-h-[90vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl border border-white/10 bg-background p-4 sm:p-6">
         <div className="flex items-center justify-between sticky top-0 bg-background pb-4 border-b border-white/10">
           <div>
-            <p className="text-xs uppercase tracking-[0.3em] text-textSecondary">{symbol}</p>
+            <p className="text-xs text-textSecondary">{symbol}</p>
             <h3 className="mt-2 text-lg font-semibold">{title}</h3>
           </div>
           <button
@@ -238,7 +238,7 @@ export default function DetailPanel({ isOpen, onClose, title, symbol, type, data
                       : "border-white/10 bg-white/5"
                   }`}
                 >
-                  <p className="text-[10px] uppercase tracking-[0.2em] text-textSecondary">{level.label}</p>
+                  <p className="text-[12px] text-textSecondary">{level.label}</p>
                   <p className="mt-1 text-lg font-mono">{level.value}</p>
                 </div>
               ))}
@@ -259,7 +259,7 @@ export default function DetailPanel({ isOpen, onClose, title, symbol, type, data
                         <p className="text-xs text-accent font-medium">{exp.condition}</p>
                         <p className="text-sm text-textPrimary mt-1">{exp.reaction}</p>
                         <div className="flex items-center gap-2 mt-2">
-                          <span className="text-[10px] uppercase tracking-wider text-textSecondary">{t("guide.probability")}</span>
+                          <span className="text-[12px] text-textSecondary">{t("guide.probability")}</span>
                           <span className="text-xs font-mono text-success">{exp.probability}</span>
                         </div>
                       </div>
@@ -289,7 +289,7 @@ export default function DetailPanel({ isOpen, onClose, title, symbol, type, data
 
         {/* Original Data Display */}
         <div className="mt-6 pt-6 border-t border-white/10">
-          <p className="text-xs uppercase tracking-[0.2em] text-textSecondary mb-4">{t("guide.technicalData")}</p>
+          <p className="text-xs text-textSecondary mb-4">{t("guide.technicalData")}</p>
         
         {type === "support_resistance" && (
           <div className="mt-6 space-y-6">
@@ -302,11 +302,11 @@ export default function DetailPanel({ isOpen, onClose, title, symbol, type, data
             />
             <div className="grid grid-cols-2 gap-4 text-xs">
               <div className="rounded-xl border border-white/10 bg-white/5 p-4">
-                <p className="text-textSecondary uppercase tracking-[0.2em]">Distance (pts)</p>
+                <p className="text-textSecondary">Distance (pts)</p>
                 <p className="mt-2 text-lg font-mono text-success">+{data.distance}</p>
               </div>
               <div className="rounded-xl border border-white/10 bg-white/5 p-4">
-                <p className="text-textSecondary uppercase tracking-[0.2em]">Distance (%)</p>
+                <p className="text-textSecondary">Distance (%)</p>
                 <p className={`mt-2 text-lg font-mono ${data.distancePct > 0 ? "text-success" : "text-danger"}`}>
                   {data.distancePct.toFixed(2)}%
                 </p>
@@ -353,7 +353,7 @@ export default function DetailPanel({ isOpen, onClose, title, symbol, type, data
                 { label: "Distance %", value: `${data.distancePct.toFixed(2)}%` },
               ].map((item) => (
                 <div key={item.label} className="rounded-xl border border-white/10 bg-white/5 p-4">
-                  <p className="text-textSecondary uppercase tracking-[0.2em]">{item.label}</p>
+                  <p className="text-textSecondary">{item.label}</p>
                   <p className="mt-2 text-lg font-mono">{item.value}</p>
                 </div>
               ))}
@@ -394,7 +394,7 @@ export default function DetailPanel({ isOpen, onClose, title, symbol, type, data
                 { label: "R² Correlation", value: data.rSquared.toFixed(2) },
               ].map((item) => (
                 <div key={item.label} className="rounded-xl border border-white/10 bg-white/5 p-4">
-                  <p className="text-textSecondary uppercase tracking-[0.2em]">{item.label}</p>
+                  <p className="text-textSecondary">{item.label}</p>
                   <p className="mt-2 text-lg font-mono">{item.value}</p>
                 </div>
               ))}

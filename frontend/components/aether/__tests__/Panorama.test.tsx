@@ -34,6 +34,7 @@ function mount(live = false) {
   );
 }
 function open() {
+  if (!screen.queryByRole("button", { name: "Panorama" })) fireEvent.click(screen.getByRole("button", { name: "More tools" }));
   fireEvent.click(screen.getByRole("button", { name: "Panorama" }));
   return within(screen.getByRole("dialog", { name: "Panorama" }));
 }
@@ -69,7 +70,7 @@ describe("Panorama", () => {
         formatTimestamp(bars[0].timestamp, tf) + " – " + formatTimestamp(bars[bars.length - 1].timestamp, tf);
       expect(CHART_TYPES).toHaveLength(7);
       for (const style of CHART_TYPES) {
-        fireEvent.click(wide.getByRole("button", { name: "CHART STYLE" }));
+        fireEvent.click(wide.getByRole("button", { name: "Chart type" }));
         const name = AETHER_I18N.en.chartTypes[style].short;
         fireEvent.click(wide.getByRole("button", { name }));
         expect(wide.getByLabelText("NDX · " + tf + " · " + name)).toBeInTheDocument();
@@ -98,12 +99,14 @@ describe("Panorama", () => {
   });
   it("can open both MTF and cross-symbol panes without changing the paired charts", () => {
     mount();
-    fireEvent.click(screen.getByRole("button", { name: "Single" }));
+    fireEvent.click(screen.getByRole("button", { name: "More tools" }));
+    fireEvent.click(screen.getByRole("button", { name: "Single chart" }));
     const wide = open();
     fireEvent.click(wide.getByRole("button", { name: "Switch chart" }));
     expect(wide.getByLabelText("NDX · 5m · Candles")).toBeTruthy();
     fireEvent.click(wide.getByRole("button", { name: "Exit panorama" }));
-    fireEvent.click(screen.getByRole("button", { name: /Split MTF/ }));
+    if (!screen.queryByRole("button", { name: /^Two timeframes/ })) fireEvent.click(screen.getByRole("button", { name: "More tools" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Two timeframes/ }));
     const cross = open();
     fireEvent.click(cross.getByRole("button", { name: "Switch chart" }));
     expect(cross.getByLabelText("XAUUSD · 1h · Candles")).toBeTruthy();
@@ -122,7 +125,7 @@ describe("Panorama", () => {
     vi.mocked(fetcher).mockResolvedValue(bundle("4h", true));
     fireEvent.click(retry);
     await waitFor(() => expect(wide.getByLabelText("NDX · 4h · Candles")).toBeTruthy());
-    expect(wide.queryByText("DEMO")).toBeNull();
+    expect(wide.queryByText("Sample data")).toBeNull();
   });
 
   it("keeps the active timeframe when an earlier request completes late", async () => {
@@ -176,7 +179,7 @@ describe("Panorama", () => {
     expect(Number(slider.getAttribute("aria-valuenow"))).toBeGreaterThan(zoom);
     fireEvent.doubleClick(wrap);
     expect(slider.querySelector("div")).toHaveStyle({ width: "100%" });
-    const menu = wide.getByRole("button", { name: "CHART STYLE" });
+    const menu = wide.getByRole("button", { name: "Chart type" });
     fireEvent.click(menu);
     fireEvent.keyDown(menu, { key: "Escape" });
     expect(menu).toHaveAttribute("aria-expanded", "false");

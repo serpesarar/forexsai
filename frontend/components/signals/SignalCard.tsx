@@ -26,11 +26,11 @@ export function SignalCard({ modelKey, title, subtitle, weight, children }: Prop
           <span className={`h-2 w-2 flex-shrink-0 rounded-full ${c.dot}`} />
           <div className="min-w-0">
             <div className={`truncate text-sm font-bold ${c.text}`}>{title}</div>
-            {subtitle && <div className="truncate text-[11px] text-slate-500">{subtitle}</div>}
+            {subtitle && <div className="truncate text-[13px] text-slate-500">{subtitle}</div>}
           </div>
         </div>
         {typeof weight === "number" && (
-          <span className="flex-shrink-0 rounded-full border border-slate-700/60 bg-slate-900/60 px-2 py-0.5 text-[10px] font-mono text-slate-400">
+          <span className="flex-shrink-0 rounded-full border border-slate-700/60 bg-slate-900/60 px-2 py-0.5 text-[12px] font-mono text-slate-400">
             w {weight.toFixed(2)}
           </span>
         )}

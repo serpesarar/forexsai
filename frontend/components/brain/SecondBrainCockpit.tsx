@@ -206,7 +206,7 @@ export default function SecondBrainCockpit() {
                 {t("SecondBrain.pageTitle")}
               </h1>
               <span
-                className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11px] font-semibold tracking-wide"
+                className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[13px] font-semibold"
                 style={{
                   backgroundColor: sb?.eligible_for_live ? "rgba(22,199,132,0.14)" : "rgba(245,166,35,0.14)",
                   color: sb?.eligible_for_live ? "#16C784" : "#F5A623",
@@ -216,7 +216,7 @@ export default function SecondBrainCockpit() {
                 <Lock className="h-3 w-3" />
                 {sb?.eligible_for_live ? t("SecondBrain.badgeLive") : t("SecondBrain.badgeShadow")}
               </span>
-              <span className="inline-flex items-center gap-1.5 rounded-md border border-[#4F8CFF]/35 bg-[#4F8CFF]/12 px-2.5 py-1 text-[11px] font-semibold tracking-wide text-[#4F8CFF]">
+              <span className="inline-flex items-center gap-1.5 rounded-md border border-[#4F8CFF]/35 bg-[#4F8CFF]/12 px-2.5 py-1 text-[13px] font-semibold text-[#4F8CFF]">
                 <Cpu className="h-3 w-3" />
                 {t("SecondBrain.badgeAntigravity")}
               </span>
@@ -267,7 +267,7 @@ export default function SecondBrainCockpit() {
         {kpis && (
           <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
             <div className="rounded-xl border border-white/[0.06] bg-[#141C2B] p-5">
-              <div className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#9AA4B2]">
+              <div className="text-[13px] font-medium text-[#9AA4B2]">
                 {t("SecondBrain.kpiNodes")}
               </div>
               <div className="mt-2 text-3xl font-bold tracking-tight text-[#E6EDF3]">{kpis.total_nodes}</div>
@@ -275,7 +275,7 @@ export default function SecondBrainCockpit() {
             </div>
 
             <div className="rounded-xl border border-white/[0.06] bg-[#141C2B] p-5">
-              <div className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#9AA4B2]">
+              <div className="text-[13px] font-medium text-[#9AA4B2]">
                 {t("SecondBrain.kpiLiveShadow")}
               </div>
               <div className="mt-2 flex items-baseline gap-1.5 text-3xl font-bold tracking-tight">
@@ -287,7 +287,7 @@ export default function SecondBrainCockpit() {
             </div>
 
             <div className="rounded-xl border border-white/[0.06] bg-[#141C2B] p-5">
-              <div className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#9AA4B2]">
+              <div className="text-[13px] font-medium text-[#9AA4B2]">
                 {t("SecondBrain.kpiEpisodes")}
               </div>
               <div className="mt-2 text-3xl font-bold tracking-tight text-[#E6EDF3]">
@@ -297,7 +297,7 @@ export default function SecondBrainCockpit() {
             </div>
 
             <div className="rounded-xl border border-white/[0.06] bg-[#141C2B] p-5">
-              <div className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#9AA4B2]">
+              <div className="text-[13px] font-medium text-[#9AA4B2]">
                 {t("SecondBrain.kpiNewsProfiles")}
               </div>
               <div className="mt-2 text-3xl font-bold tracking-tight text-[#38BDF8]">{kpis.news_profiles}</div>
@@ -305,7 +305,7 @@ export default function SecondBrainCockpit() {
             </div>
 
             <div className="rounded-xl border border-white/[0.06] bg-[#141C2B] p-5">
-              <div className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#9AA4B2]">
+              <div className="text-[13px] font-medium text-[#9AA4B2]">
                 {t("SecondBrain.kpiRdPassed")}
               </div>
               <div className="mt-2 flex items-baseline gap-1.5 text-3xl font-bold tracking-tight">
@@ -317,7 +317,7 @@ export default function SecondBrainCockpit() {
             </div>
 
             <div className="rounded-xl border border-white/[0.06] bg-[#141C2B] p-5">
-              <div className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#9AA4B2]">
+              <div className="text-[13px] font-medium text-[#9AA4B2]">
                 {t("SecondBrain.kpiGraduation")}
               </div>
               <div className="mt-2 text-3xl font-bold tracking-tight text-[#F5A623]">
@@ -339,7 +339,7 @@ export default function SecondBrainCockpit() {
             <div className="flex items-center gap-3">
               <Clock className="h-4 w-4 text-[#4F8CFF]" />
               <span className="font-semibold text-[#E6EDF3]">{t("SecondBrain.trainingTitle")}:</span>
-              <span className="rounded bg-white/[0.06] px-2 py-0.5 font-mono uppercase text-[#16C784]">
+              <span className="rounded bg-white/[0.06] px-2 py-0.5 tabular-nums text-[#16C784]">
                 {training.status}
               </span>
               <span className="text-[#9AA4B2]">{training.current_stage}</span>
@@ -397,7 +397,7 @@ export default function SecondBrainCockpit() {
           <div className="space-y-6">
             {/* 4 Symbol Meta-CIO Cards */}
             <div>
-              <h2 className="mb-3 text-xs font-medium uppercase tracking-[0.08em] text-[#9AA4B2]">
+              <h2 className="mb-3 text-xs font-medium text-[#9AA4B2]">
                 {t("SecondBrain.cioSectionTitle")}
               </h2>
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
@@ -412,7 +412,7 @@ export default function SecondBrainCockpit() {
                         <div className="flex items-center justify-between gap-2">
                           <span className="text-base font-semibold text-[#E6EDF3]">{d.symbol}</span>
                           <span
-                            className="rounded-md px-2 py-0.5 text-[11px] font-semibold"
+                            className="rounded-md px-2 py-0.5 text-[13px] font-semibold"
                             style={{ backgroundColor: st.bg, color: st.text, border: `1px solid ${st.border}` }}
                           >
                             {d.action}
@@ -423,7 +423,7 @@ export default function SecondBrainCockpit() {
                         <div>
                           <div className="flex justify-between text-xs text-[#9AA4B2]">
                             <span>{t("SecondBrain.cioLotMultiplier")}</span>
-                            <span className="font-mono font-semibold text-[#E6EDF3]">{d.lot_multiplier.toFixed(2)}×</span>
+                            <span className="tabular-nums font-semibold text-[#E6EDF3]">{d.lot_multiplier.toFixed(2)}×</span>
                           </div>
                           <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-white/[0.08]">
                             <div
@@ -438,11 +438,11 @@ export default function SecondBrainCockpit() {
 
                         <div className="grid grid-cols-2 gap-2 text-xs">
                           <div className="rounded-lg bg-[#0B0F17] px-2.5 py-1.5">
-                            <div className="text-[10px] uppercase text-[#6B7280]">{t("SecondBrain.cioRegime")}</div>
+                            <div className="text-[12px] text-[#6B7280]">{t("SecondBrain.cioRegime")}</div>
                             <div className="truncate font-medium text-[#E6EDF3]">{d.regime}</div>
                           </div>
                           <div className="rounded-lg bg-[#0B0F17] px-2.5 py-1.5">
-                            <div className="text-[10px] uppercase text-[#6B7280]">{t("SecondBrain.cioNewsPhase")}</div>
+                            <div className="text-[12px] text-[#6B7280]">{t("SecondBrain.cioNewsPhase")}</div>
                             <div className="truncate font-medium text-[#38BDF8]">{d.news_phase}</div>
                           </div>
                         </div>
@@ -451,16 +451,16 @@ export default function SecondBrainCockpit() {
 
                         {d.active_strategies.length > 0 && (
                           <div className="space-y-1 pt-1">
-                            <div className="text-[10px] uppercase tracking-[0.08em] text-[#6B7280]">
+                            <div className="text-[12px] text-[#6B7280]">
                               {t("SecondBrain.cioTopStrategies")}
                             </div>
                             {d.active_strategies.slice(0, 3).map((s) => (
                               <div
                                 key={s.id}
-                                className="flex items-center justify-between rounded bg-[#0B0F17] px-2 py-1 text-[11px]"
+                                className="flex items-center justify-between rounded bg-[#0B0F17] px-2 py-1 text-[13px]"
                               >
                                 <span className="truncate text-[#E6EDF3]">{s.label}</span>
-                                <span className="ml-2 shrink-0 font-mono text-[#16C784]">
+                                <span className="ml-2 shrink-0 tabular-nums text-[#16C784]">
                                   {s.evidence_class} {s.avg_r !== undefined && s.avg_r !== null ? formatSignedR(s.avg_r) : ""}
                                 </span>
                               </div>
@@ -469,7 +469,7 @@ export default function SecondBrainCockpit() {
                         )}
                       </div>
 
-                      <div className="mt-4 flex items-center justify-between border-t border-white/[0.06] pt-2.5 font-mono text-[10px] text-[#6B7280]">
+                      <div className="mt-4 flex items-center justify-between border-t border-white/[0.06] pt-2.5 tabular-nums text-[12px] text-[#6B7280]">
                         <span>{d.mode}</span>
                         <span>SHA:{(d.decision_hash || "").slice(0, 10)}</span>
                       </div>
@@ -498,13 +498,13 @@ export default function SecondBrainCockpit() {
                     </div>
                     <div className="rounded-lg bg-[#0B0F17] p-2.5">
                       <div className="text-[#6B7280]">{t("SecondBrain.scoreboardShadowR")}</div>
-                      <div className="mt-0.5 font-mono text-sm font-semibold text-[#16C784]">
+                      <div className="mt-0.5 tabular-nums text-sm font-semibold text-[#16C784]">
                         {formatSignedR(sb.shadow_avg_r)}
                       </div>
                     </div>
                     <div className="rounded-lg bg-[#0B0F17] p-2.5">
                       <div className="text-[#6B7280]">{t("SecondBrain.scoreboardBotR")}</div>
-                      <div className="mt-0.5 font-mono text-sm font-semibold text-[#9AA4B2]">
+                      <div className="mt-0.5 tabular-nums text-sm font-semibold text-[#9AA4B2]">
                         {formatSignedR(sb.bot_baseline_avg_r)}
                       </div>
                     </div>
@@ -560,7 +560,7 @@ export default function SecondBrainCockpit() {
                         }}
                       >
                         <div className="flex items-center justify-between">
-                          <span className="font-mono font-semibold text-[#F5A623]">
+                          <span className="tabular-nums font-semibold text-[#F5A623]">
                             {a.symbol || "GLOBAL"} · {a.code}
                           </span>
                         </div>
@@ -581,7 +581,7 @@ export default function SecondBrainCockpit() {
                   <select
                     value={activityFilter}
                     onChange={(e) => setActivityFilter(e.target.value)}
-                    className="rounded-md border border-white/[0.08] bg-[#0B0F17] px-2 py-1 text-[11px] text-[#E6EDF3]"
+                    className="rounded-md border border-white/[0.08] bg-[#0B0F17] px-2 py-1 text-[13px] text-[#E6EDF3]"
                   >
                     {["ALL", "INGEST", "TRAIN", "REFLECT", "HYPOTHESIS", "CIO_DECISION", "RECALL"].map((k) => (
                       <option key={k} value={k}>
@@ -590,13 +590,13 @@ export default function SecondBrainCockpit() {
                     ))}
                   </select>
                 </div>
-                <div className="max-h-[380px] space-y-2 overflow-y-auto rounded-lg border border-white/[0.05] bg-[#0B0F17] p-3 font-mono text-[11px]">
+                <div className="max-h-[380px] space-y-2 overflow-y-auto rounded-lg border border-white/[0.05] bg-[#0B0F17] p-3 tabular-nums text-[13px]">
                   {activity.length === 0 ? (
                     <div className="text-[#6B7280]">{t("SecondBrain.emptyState")}</div>
                   ) : (
                     activity.map((ev) => (
                       <div key={ev.id} className="border-b border-white/[0.04] pb-2 last:border-b-0">
-                        <div className="flex items-center justify-between text-[10px] text-[#6B7280]">
+                        <div className="flex items-center justify-between text-[12px] text-[#6B7280]">
                           <span className="font-semibold text-[#4F8CFF]">[{ev.kind}]</span>
                           <span>{ev.event_ts.slice(0, 19).replace("T", " ")} UTC</span>
                         </div>
@@ -617,7 +617,7 @@ export default function SecondBrainCockpit() {
                   </h3>
                   <p className="text-xs text-[#9AA4B2]">{t("SecondBrain.agInboxSubtitle")}</p>
                 </div>
-                <span className="rounded border border-[#4F8CFF]/30 bg-[#4F8CFF]/10 px-2.5 py-1 font-mono text-[11px] text-[#4F8CFF]">
+                <span className="rounded border border-[#4F8CFF]/30 bg-[#4F8CFF]/10 px-2.5 py-1 tabular-nums text-[13px] text-[#4F8CFF]">
                   ANTIGRAVITY_ONLY
                 </span>
               </div>
@@ -627,7 +627,7 @@ export default function SecondBrainCockpit() {
                 <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2 xl:grid-cols-3">
                   {agInbox.slice(0, 9).map((ev) => (
                     <div key={ev.id} className="rounded-lg border border-white/[0.06] bg-[#0B0F17] p-3 text-xs">
-                      <div className="flex items-center justify-between font-mono text-[10px]">
+                      <div className="flex items-center justify-between tabular-nums text-[12px]">
                         <span className="font-semibold text-[#F5A623]">
                           {ev.event_kind} · {ev.symbol || "GLOBAL"}
                         </span>
@@ -672,7 +672,7 @@ export default function SecondBrainCockpit() {
                       <div className="flex items-center justify-between">
                         <span className="text-sm font-semibold text-[#E6EDF3]">{lp.symbol}</span>
                         <span
-                          className="rounded px-2 py-0.5 font-mono text-[10px] font-semibold"
+                          className="rounded px-2 py-0.5 tabular-nums text-[12px] font-semibold"
                           style={{
                             backgroundColor: isShock ? "rgba(245,166,35,0.16)" : "rgba(22,199,132,0.14)",
                             color: isShock ? "#F5A623" : "#16C784",
@@ -683,7 +683,7 @@ export default function SecondBrainCockpit() {
                       </div>
                       <p className="mt-2 text-xs leading-relaxed text-[#9AA4B2]">{lp.advice}</p>
                       {(lp.expected_t50_min || lp.expected_t80_min) && (
-                        <div className="mt-2 font-mono text-[11px] text-[#38BDF8]">
+                        <div className="mt-2 tabular-nums text-[13px] text-[#38BDF8]">
                           T50: {lp.expected_t50_min}m · T80: {lp.expected_t80_min}m
                         </div>
                       )}
@@ -704,7 +704,7 @@ export default function SecondBrainCockpit() {
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className="border-b border-white/[0.08] text-[11px] uppercase tracking-[0.06em] text-[#6B7280]">
+                      <tr className="border-b border-white/[0.08] text-[13px] text-[#6B7280]">
                         <th className="py-2 pr-3">{t("SecondBrain.newsColSymbol")}</th>
                         <th className="py-2 pr-3">{t("SecondBrain.colHeadline")}</th>
                         <th className="py-2 pr-3 text-right">{t("SecondBrain.colPriceT0")}</th>
@@ -718,21 +718,21 @@ export default function SecondBrainCockpit() {
                     <tbody className="divide-y divide-white/[0.04]">
                       {liveTracked.slice(0, 20).map((lt) => (
                         <tr key={lt.id} className="hover:bg-white/[0.02]">
-                          <td className="py-2 pr-3 font-mono text-[#4F8CFF]">{lt.symbol}</td>
+                          <td className="py-2 pr-3 tabular-nums text-[#4F8CFF]">{lt.symbol}</td>
                           <td className="max-w-md truncate py-2 pr-3 text-[#E6EDF3]">{lt.headline}</td>
-                          <td className="py-2 pr-3 text-right font-mono text-[#9AA4B2]">
+                          <td className="py-2 pr-3 text-right tabular-nums text-[#9AA4B2]">
                             {lt.price_t0 != null ? lt.price_t0.toFixed(2) : "—"}
                           </td>
                           {[lt.ret_5m_bp, lt.ret_15m_bp, lt.ret_60m_bp, lt.ret_240m_bp].map((v, i) => (
                             <td
                               key={i}
-                              className="py-2 pr-3 text-right font-mono"
+                              className="py-2 pr-3 text-right tabular-nums"
                               style={{ color: v == null ? "#6B7280" : v >= 0 ? "#16C784" : "#EA3943" }}
                             >
                               {v == null ? "—" : `${v >= 0 ? "+" : ""}${v.toFixed(1)}`}
                             </td>
                           ))}
-                          <td className="py-2 text-right font-mono text-[11px] text-[#38BDF8]">{lt.status}</td>
+                          <td className="py-2 text-right tabular-nums text-[13px] text-[#38BDF8]">{lt.status}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -750,7 +750,7 @@ export default function SecondBrainCockpit() {
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className="border-b border-white/[0.08] text-[11px] uppercase tracking-[0.06em] text-[#6B7280]">
+                      <tr className="border-b border-white/[0.08] text-[13px] text-[#6B7280]">
                         <th className="py-2.5 pr-3">{t("SecondBrain.newsColSymbol")}</th>
                         <th className="py-2.5 pr-3">{t("SecondBrain.newsColEvent")}</th>
                         <th className="py-2.5 pr-3">{t("SecondBrain.newsColVix")}</th>
@@ -771,30 +771,30 @@ export default function SecondBrainCockpit() {
                         return (
                           <tr key={rx.id} className="hover:bg-white/[0.02]">
                             <td className="py-2.5 pr-3 font-medium text-[#E6EDF3]">{rx.symbol}</td>
-                            <td className="py-2.5 pr-3 font-mono text-[#38BDF8]">{rx.event_type}</td>
+                            <td className="py-2.5 pr-3 tabular-nums text-[#38BDF8]">{rx.event_type}</td>
                             <td className="py-2.5 pr-3 text-[#9AA4B2]">{rx.vix_bucket}</td>
-                            <td className="py-2.5 pr-3 text-right font-mono text-[#E6EDF3]">{rx.sample_n}</td>
-                            <td className="py-2.5 pr-3 text-right font-mono text-[#E6EDF3]">{rx.t50_median_min ?? "—"}</td>
-                            <td className="py-2.5 pr-3 text-right font-mono text-[#E6EDF3]">{rx.t80_median_min ?? "—"}</td>
-                            <td className="py-2.5 pr-3 text-right font-mono text-[#9AA4B2]">{rx.vol_halflife_min ?? "—"}m</td>
-                            <td className="py-2.5 pr-3 text-right font-mono text-[#E6EDF3]">
+                            <td className="py-2.5 pr-3 text-right tabular-nums text-[#E6EDF3]">{rx.sample_n}</td>
+                            <td className="py-2.5 pr-3 text-right tabular-nums text-[#E6EDF3]">{rx.t50_median_min ?? "—"}</td>
+                            <td className="py-2.5 pr-3 text-right tabular-nums text-[#E6EDF3]">{rx.t80_median_min ?? "—"}</td>
+                            <td className="py-2.5 pr-3 text-right tabular-nums text-[#9AA4B2]">{rx.vol_halflife_min ?? "—"}m</td>
+                            <td className="py-2.5 pr-3 text-right tabular-nums text-[#E6EDF3]">
                               {formatPct(rx.continuation_60m_rate)}
                             </td>
-                            <td className="py-2.5 pr-3 text-right font-mono text-[#6B7280]">
+                            <td className="py-2.5 pr-3 text-right tabular-nums text-[#6B7280]">
                               {formatPct(rx.placebo_cont_60m_rate)}
                             </td>
                             <td
-                              className="py-2.5 pr-3 text-right font-mono font-semibold"
+                              className="py-2.5 pr-3 text-right tabular-nums font-semibold"
                               style={{ color: driftPos ? "#16C784" : "#EA3943" }}
                             >
                               {rx.drift_60m_bp !== null && rx.drift_60m_bp !== undefined
                                 ? `${driftPos ? "+" : ""}${rx.drift_60m_bp.toFixed(1)}`
                                 : "—"}
                             </td>
-                            <td className="py-2.5 pr-3 font-mono text-[11px] text-[#9AA4B2]">{rx.signature}</td>
+                            <td className="py-2.5 pr-3 tabular-nums text-[13px] text-[#9AA4B2]">{rx.signature}</td>
                             <td className="py-2.5 text-right">
                               <span
-                                className="rounded px-1.5 py-0.5 font-mono text-[11px] font-semibold"
+                                className="rounded px-1.5 py-0.5 tabular-nums text-[13px] font-semibold"
                                 style={{
                                   backgroundColor: `${evidenceBadgeColor(rx.evidence_class)}20`,
                                   color: evidenceBadgeColor(rx.evidence_class),
@@ -825,7 +825,7 @@ export default function SecondBrainCockpit() {
 
               {/* Passed Shadow Candidates */}
               <div className="mt-5">
-                <h4 className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em] text-[#16C784]">
+                <h4 className="mb-3 flex items-center gap-2 text-xs font-semibold text-[#16C784]">
                   <TrendingUp className="h-4 w-4" />
                   {t("SecondBrain.rdCandidates")} ({hypotheses.candidates.length})
                 </h4>
@@ -834,23 +834,23 @@ export default function SecondBrainCockpit() {
                     <div key={h.id} className="rounded-lg border border-[#16C784]/25 bg-[#0B0F17] p-4">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
-                          <span className="font-mono text-xs text-[#4F8CFF]">{h.id}</span>
+                          <span className="tabular-nums text-xs text-[#4F8CFF]">{h.id}</span>
                           <span className="mx-2 text-[#6B7280]">·</span>
                           <span className="text-sm font-semibold text-[#E6EDF3]">{h.title}</span>
                         </div>
-                        <span className="rounded bg-[#16C784]/15 px-2.5 py-0.5 font-mono text-xs font-semibold text-[#16C784]">
+                        <span className="rounded bg-[#16C784]/15 px-2.5 py-0.5 tabular-nums text-xs font-semibold text-[#16C784]">
                           {h.gates_passed}/{h.gates_total} · {h.evidence_class}
                         </span>
                       </div>
-                      <div className="mt-1.5 font-mono text-[11px] text-[#9AA4B2]">{h.rule_spec}</div>
+                      <div className="mt-1.5 tabular-nums text-[13px] text-[#9AA4B2]">{h.rule_spec}</div>
                       <div className="mt-3 grid grid-cols-2 gap-2 text-xs sm:grid-cols-4 lg:grid-cols-7">
-                        <div><span className="text-[#6B7280]">n:</span> <strong className="font-mono">{h.sample_n}</strong></div>
-                        <div><span className="text-[#6B7280]">{t("SecondBrain.rdColIsR")}:</span> <strong className="font-mono">{formatSignedR(h.is_avg_r)}</strong></div>
-                        <div><span className="text-[#6B7280]">{t("SecondBrain.rdColOosR")}:</span> <strong className="font-mono text-[#16C784]">{formatSignedR(h.oos_avg_r)}</strong></div>
-                        <div><span className="text-[#6B7280]">{t("SecondBrain.rdColWr")}:</span> <strong className="font-mono">{formatPct(h.oos_wr)}</strong></div>
-                        <div><span className="text-[#6B7280]">{t("SecondBrain.rdColHalves")}:</span> <strong className="font-mono">{formatSignedR(h.h1_r)} / {formatSignedR(h.h2_r)}</strong></div>
-                        <div><span className="text-[#6B7280]">{t("SecondBrain.rdColStress")}:</span> <strong className="font-mono">{formatSignedR(h.spread_stress_r)}</strong></div>
-                        <div><span className="text-[#6B7280]">{t("SecondBrain.rdColBoot")}:</span> <strong className="font-mono">{formatPct(h.bootstrap_p_ev)}</strong></div>
+                        <div><span className="text-[#6B7280]">n:</span> <strong className="tabular-nums">{h.sample_n}</strong></div>
+                        <div><span className="text-[#6B7280]">{t("SecondBrain.rdColIsR")}:</span> <strong className="tabular-nums">{formatSignedR(h.is_avg_r)}</strong></div>
+                        <div><span className="text-[#6B7280]">{t("SecondBrain.rdColOosR")}:</span> <strong className="tabular-nums text-[#16C784]">{formatSignedR(h.oos_avg_r)}</strong></div>
+                        <div><span className="text-[#6B7280]">{t("SecondBrain.rdColWr")}:</span> <strong className="tabular-nums">{formatPct(h.oos_wr)}</strong></div>
+                        <div><span className="text-[#6B7280]">{t("SecondBrain.rdColHalves")}:</span> <strong className="tabular-nums">{formatSignedR(h.h1_r)} / {formatSignedR(h.h2_r)}</strong></div>
+                        <div><span className="text-[#6B7280]">{t("SecondBrain.rdColStress")}:</span> <strong className="tabular-nums">{formatSignedR(h.spread_stress_r)}</strong></div>
+                        <div><span className="text-[#6B7280]">{t("SecondBrain.rdColBoot")}:</span> <strong className="tabular-nums">{formatPct(h.bootstrap_p_ev)}</strong></div>
                       </div>
                       <p className="mt-2 text-xs text-[#9AA4B2]">{h.verdict_reason}</p>
                     </div>
@@ -860,7 +860,7 @@ export default function SecondBrainCockpit() {
 
               {/* Class-X Graveyard */}
               <div className="mt-6">
-                <h4 className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em] text-[#EA3943]">
+                <h4 className="mb-3 flex items-center gap-2 text-xs font-semibold text-[#EA3943]">
                   <TrendingDown className="h-4 w-4" />
                   {t("SecondBrain.rdGraveyard")} ({hypotheses.graveyard.length})
                 </h4>
@@ -869,16 +869,16 @@ export default function SecondBrainCockpit() {
                     <div key={h.id} className="rounded-lg border border-[#EA3943]/25 bg-[#0B0F17] p-4">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
-                          <span className="font-mono text-xs text-[#EA3943]">{h.id}</span>
+                          <span className="tabular-nums text-xs text-[#EA3943]">{h.id}</span>
                           <span className="mx-2 text-[#6B7280]">·</span>
                           <span className="text-sm font-semibold text-[#E6EDF3]">{h.title}</span>
                         </div>
-                        <span className="rounded bg-[#EA3943]/15 px-2.5 py-0.5 font-mono text-xs font-semibold text-[#EA3943]">
+                        <span className="rounded bg-[#EA3943]/15 px-2.5 py-0.5 tabular-nums text-xs font-semibold text-[#EA3943]">
                           {h.gates_passed}/{h.gates_total} · X
                         </span>
                       </div>
-                      <div className="mt-1.5 font-mono text-[11px] text-[#9AA4B2]">{h.rule_spec}</div>
-                      <div className="mt-2.5 flex flex-wrap gap-4 font-mono text-xs text-[#9AA4B2]">
+                      <div className="mt-1.5 tabular-nums text-[13px] text-[#9AA4B2]">{h.rule_spec}</div>
+                      <div className="mt-2.5 flex flex-wrap gap-4 tabular-nums text-xs text-[#9AA4B2]">
                         <span>n={h.sample_n}</span>
                         <span>OOS={formatSignedR(h.oos_avg_r)}</span>
                         <span>H1/H2={formatSignedR(h.h1_r)}/{formatSignedR(h.h2_r)}</span>
@@ -930,14 +930,14 @@ export default function SecondBrainCockpit() {
                       <div key={hit.id} className="rounded-lg border border-white/[0.06] bg-[#0B0F17] p-3.5 text-xs">
                         <div className="flex items-center justify-between gap-2">
                           <span className="font-semibold text-[#E6EDF3]">{hit.title}</span>
-                          <div className="flex items-center gap-2 font-mono text-[11px]">
+                          <div className="flex items-center gap-2 tabular-nums text-[13px]">
                             <span style={{ color: evidenceBadgeColor(hit.evidence_class) }}>{hit.evidence_class}</span>
                             <span className="text-[#6B7280]">
                               {t("SecondBrain.scoreLabel")}: {hit.score}
                             </span>
                           </div>
                         </div>
-                        <div className="mt-0.5 font-mono text-[10px] text-[#4F8CFF]">{hit.path}</div>
+                        <div className="mt-0.5 tabular-nums text-[12px] text-[#4F8CFF]">{hit.path}</div>
                         <p className="mt-1.5 whitespace-pre-wrap text-[#9AA4B2]">{hit.snippet}</p>
                       </div>
                     ))
@@ -949,7 +949,7 @@ export default function SecondBrainCockpit() {
             {/* Wiki Browser */}
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-4">
               <div className="rounded-xl border border-white/[0.06] bg-[#141C2B] p-4">
-                <h4 className="mb-3 text-xs font-semibold uppercase tracking-[0.08em] text-[#9AA4B2]">
+                <h4 className="mb-3 text-xs font-semibold text-[#9AA4B2]">
                   {t("SecondBrain.wikiPagesTitle")} ({wikiPages.length})
                 </h4>
                 <div className="space-y-1">
@@ -964,7 +964,7 @@ export default function SecondBrainCockpit() {
                           : "text-[#9AA4B2] hover:bg-[#0B0F17]/60 hover:text-[#E6EDF3]"
                       }`}
                     >
-                      <span className="truncate font-mono">{p.path}</span>
+                      <span className="truncate tabular-nums">{p.path}</span>
                     </button>
                   ))}
                 </div>
@@ -972,7 +972,7 @@ export default function SecondBrainCockpit() {
 
               <div className="rounded-xl border border-white/[0.06] bg-[#141C2B] p-5 lg:col-span-3">
                 {selectedWiki ? (
-                  <pre className="max-h-[580px] overflow-auto whitespace-pre-wrap rounded-lg border border-white/[0.05] bg-[#0B0F17] p-4 font-mono text-xs leading-relaxed text-[#E6EDF3]">
+                  <pre className="max-h-[580px] overflow-auto whitespace-pre-wrap rounded-lg border border-white/[0.05] bg-[#0B0F17] p-4 tabular-nums text-xs leading-relaxed text-[#E6EDF3]">
                     {selectedWiki.content}
                   </pre>
                 ) : (

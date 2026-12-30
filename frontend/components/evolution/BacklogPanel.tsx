@@ -14,7 +14,7 @@ import { toast } from "./toast";
 import { Badge, EmptyState, GlassCard, Section, Skeleton, catLabel, cx, stagger, timeAgo } from "./ui";
 
 const PRIORITY_TONE = { high: "red", medium: "amber", low: "slate" } as const;
-const PRIORITY_LABEL = { high: "yüksek", medium: "orta", low: "düşük" } as const;
+const PRIORITY_LABEL = { high: "Yüksek", medium: "Orta", low: "Düşük" } as const;
 
 function ItemRow({ item, index }: { item: BacklogItem; index: number }) {
   const update = useUpdateBacklog();
@@ -41,7 +41,7 @@ function ItemRow({ item, index }: { item: BacklogItem; index: number }) {
       layout
       className={cx(
         "group rounded-2xl border px-4 py-3 transition-colors",
-        done ? "border-white/[0.04] opacity-45" : "border-white/[0.07] bg-white/[0.02] hover:border-white/[0.12]"
+        done ? "border-line/10 opacity-45" : "border-line/10 bg-raised hover:border-line/10"
       )}
     >
       <div className="flex items-start gap-3">
@@ -49,43 +49,43 @@ function ItemRow({ item, index }: { item: BacklogItem; index: number }) {
           onClick={() =>
             update.mutate(
               { id: item.id, status: done ? "pending" : "done" },
-              { onSuccess: (u) => toast.success(u.status === "done" ? "Tamamlandı olarak işaretlendi ✓" : "Yeniden açıldı") }
+              { onSuccess: (u) => toast.success(u.status === "done" ? "Tamamlandı olarak işaretlendi" : "Yeniden açıldı") }
             )
           }
-          className="mt-0.5 shrink-0 transition hover:scale-110"
-          title={done ? "Yeniden aç" : "Tamamlandı"}
+          className="-ml-2 -mt-1.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full hover:bg-overlay"
+          aria-label={`${done ? "Yeniden aç" : "Tamamlandı"}: ${item.title}`}
         >
-          {done ? <CheckCircle2 size={17} className="text-emerald-400" /> : <Circle size={17} className="text-slate-600 group-hover:text-emerald-400/60" />}
+          {done ? <CheckCircle2 size={24} className="text-up" /> : <Circle size={24} className="text-ink-2 group-hover:text-up" />}
         </button>
-        <div className="min-w-0 flex-1 cursor-pointer" onClick={() => setOpen(!open)}>
-          <p className={cx("text-[13px] font-medium leading-snug text-slate-200", done && "line-through")}>{item.title}</p>
+        <button type="button" aria-expanded={item.detail ? open : undefined} className="min-w-0 flex-1 text-left" onClick={() => setOpen(!open)}>
+          <p className={cx("text-[15px] font-medium leading-snug text-ink", done && "line-through")}>{item.title}</p>
           <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
             <Badge tone={PRIORITY_TONE[item.priority] ?? "slate"}>{PRIORITY_LABEL[item.priority] ?? item.priority}</Badge>
             <Badge tone="slate">{catLabel(item.category)}</Badge>
             {item.status === "in_progress" && <Badge tone="blue">devam ediyor</Badge>}
-            <span className="text-[10px] text-slate-600">{timeAgo(item.updated_at)}</span>
+            <span className="text-[14px] text-ink-2">{timeAgo(item.updated_at)}</span>
           </div>
           <AnimatePresence>
             {open && item.detail && (
-              <motion.p initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="mt-2 overflow-hidden text-[11px] leading-relaxed text-slate-400">
+              <motion.p initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="mt-2 overflow-hidden text-[15px] leading-relaxed text-ink-2">
                 {item.detail}
               </motion.p>
             )}
           </AnimatePresence>
-        </div>
+        </button>
         {!done && (
-          <div className="flex shrink-0 gap-0.5 opacity-0 transition group-hover:opacity-100">
+          <div className="flex shrink-0 gap-0.5 transition ">
             {item.status !== "in_progress" && (
-              <button onClick={() => update.mutate({ id: item.id, status: "in_progress" })} className="rounded-lg p-1.5 text-slate-500 transition hover:bg-sky-400/15 hover:text-sky-300" title="Başladım">
-                <Play size={13} />
+              <button onClick={() => update.mutate({ id: item.id, status: "in_progress" })} className="flex h-11 w-11 items-center justify-center rounded-full text-ink-2 transition hover:bg-info/15 hover:text-info" aria-label={`Başladım: ${item.title}`}>
+                <Play size={20} />
               </button>
             )}
             <button
               onClick={handleDrop}
-              className={cx("rounded-lg p-1.5 transition", confirmDrop ? "bg-rose-400/25 text-rose-300 ring-1 ring-rose-400/60" : "text-slate-600 hover:bg-rose-400/15 hover:text-rose-300")}
-              title={confirmDrop ? "Emin misin? Tekrar tıkla" : "Vazgeç"}
+              className={cx("flex h-11 w-11 items-center justify-center rounded-full transition", confirmDrop ? "bg-down/25 text-down ring-1 ring-down/60" : "text-ink-2 hover:bg-down/15 hover:text-down")}
+              aria-label={confirmDrop ? "Emin misin? Bırakmak için yeniden dokun" : `Vazgeç: ${item.title}`}
             >
-              <Trash2 size={13} />
+              <Trash2 size={20} />
             </button>
           </div>
         )}
@@ -121,7 +121,7 @@ export default function BacklogPanel() {
       {
         onSuccess: () => {
           setTitle("");
-          toast.success("Backlog'a eklendi");
+          toast.success("Listeye eklendi");
         },
         onError: (e) => toast.error(`Eklenemedi: ${(e as Error).message}`),
       }
@@ -131,10 +131,8 @@ export default function BacklogPanel() {
   return (
     <Section
       id="bekleyen"
-      title="Bekleyen & Unutulan İşler"
-      subtitle={`${allActive.length} açık iş — her oturum otomatik güncellenir`}
-      accent="#818CF8"
-      icon={<ListTodo size={22} />}
+      title="Aklında kalmasın"
+      subtitle={`${allActive.length} iş seni bekliyor. Aklına geleni yaz, burada dursun.`}
     >
       <GlassCard>
         <div className="mb-3 flex flex-wrap gap-2">
@@ -142,24 +140,25 @@ export default function BacklogPanel() {
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && submit()}
-            placeholder="Yeni iş / fikir ekle… (Enter)"
-            className="min-w-0 flex-1 rounded-2xl border border-white/[0.07] bg-white/[0.03] px-4 py-2.5 text-xs text-slate-200 placeholder:text-slate-500 transition focus:border-violet-400/50 focus:outline-none"
+            aria-label="Yeni iş"
+            placeholder="Aklındaki işi ya da fikri yaz"
+            className="min-w-0 flex-1 basis-full rounded-2xl bg-raised sm:basis-0 min-h-[48px] px-4 text-[16px] text-ink placeholder:text-ink-2 transition focus:border-info/50 focus:outline-none"
           />
           {/* öncelik seçimi */}
-          <div className="flex shrink-0 items-center gap-1 rounded-2xl border border-white/[0.07] bg-white/[0.02] p-1">
+          <div className="flex shrink-0 items-center gap-1 rounded-2xl bg-raised p-1">
             {(Object.keys(PRIORITY_LABEL) as PriorityKey[]).map((p) => (
               <button
                 key={p}
                 onClick={() => setPriority(p)}
                 className={cx(
-                  "rounded-xl px-2.5 py-1.5 text-[11px] font-medium transition",
+                  "min-h-[44px] rounded-full px-4 text-[15px] font-medium transition",
                   priority === p
                     ? p === "high"
-                      ? "bg-rose-400/20 text-rose-200"
+                      ? "bg-down/20 text-down"
                       : p === "medium"
-                        ? "bg-amber-400/20 text-amber-200"
-                        : "bg-white/10 text-slate-200"
-                    : "text-slate-500 hover:text-slate-300"
+                        ? "bg-warn/20 text-warn"
+                        : "bg-white/10 text-ink"
+                    : "text-ink-2 hover:text-ink-2"
                 )}
                 title={`Öncelik: ${PRIORITY_LABEL[p]}`}
               >
@@ -171,7 +170,7 @@ export default function BacklogPanel() {
             whileTap={{ scale: 0.95 }}
             onClick={submit}
             disabled={add.isPending || title.trim().length < 3}
-            className="flex shrink-0 items-center gap-1 rounded-2xl bg-gradient-to-r from-indigo-500 to-violet-500 px-4 py-2.5 text-xs font-semibold text-white shadow-lg shadow-indigo-500/25 transition disabled:opacity-40"
+            className="flex shrink-0 items-center gap-1 min-h-[44px] rounded-full bg-warn px-4 text-[15px] font-semibold text-canvas transition disabled:opacity-40"
           >
             <Plus size={14} /> Ekle
           </motion.button>
@@ -185,19 +184,19 @@ export default function BacklogPanel() {
                 key={f}
                 onClick={() => setFilter(f)}
                 className={cx(
-                  "rounded-full px-3 py-1 text-[11px] font-medium transition",
+                  "min-h-[44px] rounded-full px-4 text-[15px] font-medium transition",
                   filter === f
-                    ? "bg-violet-500/25 text-violet-200 ring-1 ring-violet-400/50"
-                    : "bg-white/[0.04] text-slate-500 hover:text-slate-300"
+                    ? "bg-info/25 text-info ring-1 ring-info/50"
+                    : "bg-raised text-ink-2 hover:text-ink-2"
                 )}
               >
-                {f === "all" ? "tümü" : PRIORITY_LABEL[f]} · {countOf(f)}
+                {f === "all" ? "Hepsi" : PRIORITY_LABEL[f]} · {countOf(f)}
               </button>
             ))}
           </div>
         )}
 
-        {add.isError && <p className="mb-2 text-[11px] text-rose-300">Eklenemedi: {(add.error as Error).message}</p>}
+        {add.isError && <p className="mb-2 text-[15px] text-down">Eklenemedi: {(add.error as Error).message}</p>}
         {isLoading && (
           <div className="space-y-2">
             <Skeleton className="h-16 w-full" />
@@ -206,7 +205,7 @@ export default function BacklogPanel() {
           </div>
         )}
         {!isLoading && active.length === 0 && (
-          <EmptyState text={filter === "all" ? "Açık iş yok — her şey yapıldı 🎉" : `Bu öncelikte açık iş yok.`} />
+          <EmptyState text={filter === "all" ? "Bekleyen iş yok, hepsi tamam." : `Bu öncelikte açık iş yok.`} />
         )}
 
         <div className="space-y-2">
@@ -217,7 +216,7 @@ export default function BacklogPanel() {
 
         {finished.length > 0 && (
           <div className="mt-3">
-            <button onClick={() => setShowDone(!showDone)} className="text-[11px] text-slate-500 transition hover:text-slate-300">
+            <button onClick={() => setShowDone(!showDone)} className="text-[15px] text-ink-2 transition hover:text-ink-2">
               {showDone ? "▾" : "▸"} Tamamlanan/bırakılan ({finished.length})
             </button>
             {showDone && (

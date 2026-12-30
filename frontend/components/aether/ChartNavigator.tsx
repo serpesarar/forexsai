@@ -137,13 +137,13 @@ export function ChartNavigator({
         </div>
       </div>
       <button onClick={() => zoom(1.25)} title={tr ? "Uzaklaştır" : "Zoom out"}>
-        <Minus size={14} />
+        <Minus size={18} />
       </button>
       <button onClick={reset} title={AETHER_I18N[lang].reset} aria-label={AETHER_I18N[lang].reset}>
-        <RotateCcw size={14} />
+        <RotateCcw size={18} />
       </button>
       <button onClick={() => zoom(0.8)} title={tr ? "Yakınlaştır" : "Zoom in"}>
-        <Plus size={14} />
+        <Plus size={18} />
       </button>
     </div>
   );

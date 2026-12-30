@@ -5,15 +5,15 @@ import { hueFill, hueRamp, hueText, mapFamilies } from "./lib/design/palette";
 const role = (name: string) => `rgb(var(--fx-${name}) / <alpha-value>)`;
 
 // Neutral surfaces and lines: the dark steps are the elevation tokens themselves.
-const GRAPHITE = {
-  50: "#F4F6FA",
-  100: "#E9ECF2",
-  200: "#D9DEE7",
-  300: "#C0C7D3",
-  400: "#9CA4B3",
-  500: "#7F8797",
-  600: "#4C5362",
-  700: "#343A46",
+const FIG = {
+  50: "#FFF6EF",
+  100: "#F6EBEA",
+  200: "#EADCE2",
+  300: "#D6C6CF",
+  400: "#B3A1AD",
+  500: "#9A8794",
+  600: "#66526A",
+  700: "#503E54",
   800: role("raised"),
   900: role("panel"),
   950: role("canvas"),
@@ -23,7 +23,7 @@ const LABELS = {
   50: role("ink"),
   100: role("ink"),
   200: role("ink"),
-  300: "#CCD2DC",
+  300: "#E4D6DC",
   400: role("ink-2"),
   500: role("ink-3"),
   600: role("ink-3"),
@@ -64,8 +64,8 @@ const config: Config = {
         info: role("info"),
         warn: role("warn"),
         action: role("action"),
-        // One graphite ramp and one tone per meaning, so pages stop drifting between shades.
-        ...neutrals(GRAPHITE),
+        // One fig ramp and one tone per meaning, so pages stop drifting between shades.
+        ...neutrals(FIG),
         ...mapFamilies(hueRamp),
         background: "rgb(var(--fx-canvas) / <alpha-value>)",
         card: "var(--bg-card)",
@@ -76,7 +76,7 @@ const config: Config = {
         textSecondary: "var(--text-secondary)",
       },
       textColor: {
-        white: "#F7F9FC",
+        white: "#FFF6EF",
         ...neutrals(LABELS),
         ...mapFamilies(hueText),
       },
@@ -109,8 +109,10 @@ const config: Config = {
         xs: "2px",
       },
       fontFamily: {
-        sans: ["var(--font-inter)", "Inter", "system-ui", "sans-serif"],
-        mono: ["var(--font-jetbrains-mono)", "JetBrains Mono", "ui-monospace", "SFMono-Regular"],
+        sans: ["var(--font-body)", "Figtree", "system-ui", "sans-serif"],
+        display: ["var(--font-display)", "Gabarito", "var(--font-body)", "system-ui", "sans-serif"],
+        // Rakamlar hizalı kalsın diye eşit genişlikte; terminal yazı tipi yok.
+        mono: [["var(--font-body)", "Figtree", "system-ui", "sans-serif"].join(","), { fontFeatureSettings: '"tnum"' }],
       },
       animation: {
         "gradient-x": "gradient-x 15s ease infinite",

@@ -20,7 +20,7 @@ export default function MetricCard({ label, value, meta, trend = "neutral", icon
     <DashboardCard>
       <div className="flex items-start justify-between">
         <div>
-          <p className="text-xs uppercase tracking-[0.2em] text-textSecondary">{label}</p>
+          <p className="text-xs text-textSecondary">{label}</p>
           <h3 className={`mt-2 text-2xl font-semibold ${trendStyles[trend]}`}>{value}</h3>
           <p className="mt-2 text-xs text-textSecondary">{meta}</p>
         </div>

@@ -64,7 +64,7 @@ export default function DailyBiasCard({ symbol }: Props) {
         onClick={() => hasDetail && setExpanded((v) => !v)}
         className="flex w-full items-center gap-3 px-3 py-2 text-left"
       >
-        <span className="text-[10px] font-medium uppercase tracking-wide text-slate-500">
+        <span className="text-[12px] font-medium text-slate-500">
           Günlük Bias
         </span>
 
@@ -84,7 +84,7 @@ export default function DailyBiasCard({ symbol }: Props) {
         )}
 
         {invalidated && (
-          <span className="inline-flex items-center gap-1 rounded-md border border-red-500/40 bg-red-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-red-300">
+          <span className="inline-flex items-center gap-1 rounded-md border border-red-500/40 bg-red-500/10 px-1.5 py-0.5 text-[12px] font-semibold text-red-300">
             <ShieldAlert className="h-3 w-3" /> GEÇERSİZ
           </span>
         )}

@@ -45,7 +45,7 @@ function mount() {
   fireEvent.click(screen.getByTitle("News"));
   return within(screen.getByTestId("aether-news-sidebar"));
 }
-describe("News Orbit", () => {
+describe("News panel", () => {
   beforeEach(() => {
     localStorage.clear();
     useI18nStore.setState({ locale: "en" });
@@ -58,27 +58,21 @@ describe("News Orbit", () => {
     );
     vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
   });
-  it("shows at most eight orbital targets without removing timeline entries and focuses the linked candle", () => {
+  it("lists every story and opens one next to its candle", () => {
     const panel = mount();
-    const ring = within(panel.getByRole("group", { name: "Latest eight stories" }));
-    expect(ring.getAllByRole("button")).toHaveLength(8);
     expect(panel.getAllByRole("article")).toHaveLength(10);
     const previous = screen.getByRole("slider").getAttribute("aria-valuenow");
-    const node = ring.getByRole("button", { name: "Market event 7" });
-    fireEvent.mouseEnter(node);
-    expect(panel.getAllByText("Market event 7")).toHaveLength(2);
-    expect(screen.getByRole("slider").getAttribute("aria-valuenow")).toBe(previous);
-    fireEvent.click(node);
-    expect(panel.getAllByText("Market event 7")).toHaveLength(1);
-    expect(screen.getByRole("slider").getAttribute("aria-valuenow")).not.toBe(previous);
+    fireEvent.click(panel.getByText("Market event 7"));
     expect(panel.getByText("Report 7")).toBeTruthy();
     expect(panel.getByRole("img", { name: /Linked candle/ })).toBeTruthy();
+    fireEvent.click(panel.getByRole("button", { name: "Show on chart" }));
+    expect(screen.getByRole("slider").getAttribute("aria-valuenow")).not.toBe(previous);
     fireEvent.keyDown(window, { key: "Escape" });
     expect(panel.queryByText("Report 7")).toBeNull();
   });
   it("combines full text search, bookmarks, score ranking and macro filters", () => {
     const panel = mount();
-    fireEvent.click(panel.getByTitle("Sort by impact score"));
+    fireEvent.click(panel.getByTitle("Highest impact first"));
     expect(panel.getAllByRole("article")[0]).toHaveTextContent("Market event 9");
     fireEvent.click(panel.getByTitle("Search headlines, sources or symbols"));
     fireEvent.change(panel.getByRole("textbox"), { target: { value: "WIRE2" } });
@@ -87,13 +81,13 @@ describe("News Orbit", () => {
     expect(JSON.parse(localStorage.getItem("forexsai_orbit_saved_v1")!)).toEqual(["story2"]);
     fireEvent.click(panel.getByTitle("Search headlines, sources or symbols"));
     fireEvent.click(panel.getByTitle("Starred news"));
-    fireEvent.click(panel.getByRole("button", { name: "Macro" }));
+    fireEvent.click(panel.getByRole("button", { name: "Lasting effect" }));
     expect(panel.getAllByRole("article")).toHaveLength(1);
     expect(panel.getByText("Market event 2")).toBeTruthy();
   });
   it("uses the news tone independently of movement, follows filters and remembers the option", () => {
     const panel = mount();
-    const toggle = panel.getByRole("switch", { name: "Color by news tone" });
+    const toggle = panel.getByRole("switch", { name: "Color good and bad news" });
     expect(toggle).toHaveAttribute("aria-checked", "false");
     fireEvent.click(toggle);
     const aside = screen.getByTestId("aether-news-sidebar");
@@ -104,16 +98,15 @@ describe("News Orbit", () => {
         .slice(0, 4)
         .map((el) => el.dataset.tone),
     ).toEqual(["positive", "positive", "negative", "neutral"]);
-    expect(panel.getByRole("group").querySelectorAll("button")[2]).toHaveAttribute("data-tone", "negative");
-    fireEvent.click(panel.getByRole("button", { name: "Macro" }));
+    fireEvent.click(panel.getByRole("button", { name: "Lasting effect" }));
     expect(aside).toHaveAttribute("data-balance", "negative");
-    expect(panel.getByRole("article")).toHaveTextContent("Negative");
+    expect(panel.getByRole("article")).toHaveTextContent("Bad");
     expect(panel.getByRole("article")).toHaveTextContent("+0.21%");
-    fireEvent.keyDown(window, { key: "f" });
-    fireEvent.keyDown(window, { key: "f" });
-    expect(screen.getByRole("switch", { name: "Color by news tone" })).toHaveAttribute("aria-checked", "true");
+    fireEvent.click(screen.getByTitle("News"));
+    fireEvent.click(screen.getByTitle("News"));
+    expect(screen.getByRole("switch", { name: "Color good and bad news" })).toHaveAttribute("aria-checked", "true");
     expect(JSON.parse(localStorage.getItem("forexsai_aether_prefs_v1")!).newsColors).toBe(true);
-    fireEvent.click(screen.getByRole("switch", { name: "Color by news tone" }));
+    fireEvent.click(screen.getByRole("switch", { name: "Color good and bad news" }));
     expect(screen.getByTestId("aether-news-sidebar")).not.toHaveAttribute("data-balance");
   });
   it("never fills missing future bars, other instruments or invalid candle indices", () => {

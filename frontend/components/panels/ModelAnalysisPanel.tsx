@@ -76,13 +76,13 @@ interface ModelSummary {
 // ── Model Configuration ─────────────────────────────────────────────────────
 
 const MODELS = [
-  { id: "ml", label: "ML Model", icon: Brain, color: "#6EA0FF", description: "Machine Learning predictions" },
+  { id: "ml", label: "ML Model", icon: Brain, color: "#A6C1FF", description: "Machine Learning predictions" },
   { id: "emel", label: "EMEL 9-Check", icon: Layers, color: "#93A1FF", description: "9-Checkpoint validation" },
   { id: "emel_inverse", label: "EMEL Inverse", icon: Layers, color: "#D946EF", description: "Reverse signal strategy" },
-  { id: "pulse1", label: "Pulse 1", icon: Zap, color: "#22D3EE", description: "Algorithmic scalping" },
+  { id: "pulse1", label: "Pulse 1", icon: Zap, color: "#8FD3D6", description: "Algorithmic scalping" },
   { id: "pulse2", label: "Pulse 2", icon: Activity, color: "#10B981", description: "ML-enhanced scalping" },
   { id: "pulse3", label: "Pulse 3", icon: Crosshair, color: "#F59E0B", description: "Multi-timeframe analysis" },
-  { id: "smc", label: "Smart Money Zones", icon: Crosshair, color: "#A78BFA", description: "Order block and liquidity-based signals" },
+  { id: "smc", label: "Smart Money Zones", icon: Crosshair, color: "#CBA8F2", description: "Order block and liquidity-based signals" },
 ];
 
 const TIMEFRAMES = [
@@ -236,7 +236,7 @@ function ModelCard({
 function StatCard({ label, value, subtext, color = "white" }: { label: string; value: string; subtext?: string; color?: string }) {
   return (
     <div className="p-4 rounded-xl" style={{ background: "var(--bg-card)", border: "1px solid var(--border-subtle)" }}>
-      <p className="text-xs text-gray-400 uppercase tracking-wider">{label}</p>
+      <p className="text-xs text-gray-400">{label}</p>
       <p className="text-2xl font-bold mt-1" style={{ color }}>{value}</p>
       {subtext && <p className="text-xs text-gray-500 mt-1">{subtext}</p>}
     </div>
@@ -401,11 +401,11 @@ function TimeframeMatrix({
       <table className="w-full text-left border-collapse">
         <thead>
           <tr style={{ background: "rgba(14,16,21,0.6)" }}>
-            <th className="py-4 px-5 text-[11px] font-semibold text-ink-2 uppercase tracking-[0.08em] border-b border-white/5">{t.symbol}</th>
+            <th className="py-4 px-5 text-[13px] font-semibold text-ink-2 border-b border-white/5">{t.symbol}</th>
             {tfs.map(tf => (
-              <th key={tf} className="py-4 px-5 text-[11px] font-semibold text-ink-2 uppercase tracking-[0.08em] border-b border-white/5 text-center">{tf}</th>
+              <th key={tf} className="py-4 px-5 text-[13px] font-semibold text-ink-2 border-b border-white/5 text-center">{tf}</th>
             ))}
-            <th className="py-4 px-5 text-[11px] font-semibold text-ink-2 uppercase tracking-[0.08em] border-b border-white/5 text-right">{t.consensus}</th>
+            <th className="py-4 px-5 text-[13px] font-semibold text-ink-2 border-b border-white/5 text-right">{t.consensus}</th>
           </tr>
         </thead>
         <tbody>
@@ -486,7 +486,7 @@ function TimeframeMatrix({
                   );
                 })}
                 <td className="py-4 px-5 text-right">
-                  <div className={`font-bold text-[13px] tracking-wide ${consColor} bg-canvas inline-block px-3 py-1.5 rounded-lg border border-white/5`}>
+                  <div className={`font-bold text-[13px] ${consColor} bg-canvas inline-block px-3 py-1.5 rounded-lg border border-white/5`}>
                     {consensus} <span className="text-ink-3 text-xs font-medium ml-1">({consScore.toFixed(0)})</span>
                   </div>
                 </td>
@@ -572,7 +572,7 @@ export default function ModelAnalysisPanel() {
 
           <div className="flex items-center gap-3">
             <div
-              className="flex items-center gap-2 rounded-xl border px-3.5 py-2 text-[12px] font-mono font-bold tracking-wide"
+              className="flex items-center gap-2 rounded-xl border px-3.5 py-2 text-[12px] font-mono font-bold"
               style={{
                 background: "color-mix(in srgb, var(--accent-info) 12%, rgba(255,255,255,0.04))",
                 borderColor: "color-mix(in srgb, var(--accent-info) 35%, rgba(255,255,255,0.08))",
@@ -616,7 +616,7 @@ export default function ModelAnalysisPanel() {
       <div className="p-6 space-y-6">
         {/* ── Model Selection ── */}
         <div>
-          <h3 className="text-sm font-medium text-gray-400 mb-3 uppercase tracking-wider">{t.selectModel}</h3>
+          <h3 className="text-sm font-medium text-gray-400 mb-3">{t.selectModel}</h3>
           <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-7 gap-3">
             {MODELS.map(model => (
               <ModelCard
@@ -634,7 +634,7 @@ export default function ModelAnalysisPanel() {
         <div>
           <div className="flex items-center justify-between mb-3">
             <div>
-              <h3 className="text-sm font-medium text-gray-400 uppercase tracking-wider flex items-center gap-2">
+              <h3 className="text-sm font-medium text-gray-400 flex items-center gap-2">
                 <Layers className="w-4 h-4 text-blue-400" />
                 Timeframe Matrix (Current)
               </h3>
@@ -697,7 +697,7 @@ export default function ModelAnalysisPanel() {
             {/* Target Hit Rates */}
             {Object.keys(analysis.target_rates || {}).length > 0 && (
               <div>
-                <h3 className="text-sm font-medium text-gray-400 mb-3 uppercase tracking-wider">{t.targetHitRates}</h3>
+                <h3 className="text-sm font-medium text-gray-400 mb-3">{t.targetHitRates}</h3>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                   {Object.entries(analysis.target_rates).map(([tp, rate]) => (
                     <div key={tp} className="p-3 rounded-lg" style={{ background: "var(--bg-card)" }}>
@@ -725,7 +725,7 @@ export default function ModelAnalysisPanel() {
             {/* Per Symbol Performance */}
             {Object.keys(analysis.by_symbol || {}).length > 0 && (
               <div>
-                <h3 className="text-sm font-medium text-gray-400 mb-3 uppercase tracking-wider">Per Symbol Performance</h3>
+                <h3 className="text-sm font-medium text-gray-400 mb-3">Per Symbol Performance</h3>
                 <div className="space-y-2">
                   {SYMBOLS.map(sym => {
                     const data = analysis.by_symbol[sym.id];

@@ -51,7 +51,7 @@ const sizeStyles = {
   sm: {
     container: "px-2 py-0.5 text-xs gap-1",
     icon: "text-xs",
-    score: "text-[10px]",
+    score: "text-[12px]",
   },
   md: {
     container: "px-2.5 py-1 text-sm gap-1.5",
@@ -133,7 +133,7 @@ export const ImpactBadge = memo(function ImpactBadge({
       </span>
       
       {/* Symbol */}
-      <span className="font-semibold tracking-wide">
+      <span className="font-semibold">
         {impact.symbol}
       </span>
       
@@ -163,7 +163,7 @@ export const ImpactBadge = memo(function ImpactBadge({
       
       {/* Ghost indicator */}
       {isGhost && (
-        <span className="ml-0.5 text-[10px] opacity-50" title="Indirect impact">
+        <span className="ml-0.5 text-[12px] opacity-50" title="Indirect impact">
           ○
         </span>
       )}

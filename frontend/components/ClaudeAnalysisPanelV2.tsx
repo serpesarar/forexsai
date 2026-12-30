@@ -175,7 +175,7 @@ function IdeaCard({
       <div className="flex h-full flex-col">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 flex-1">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.22em]" style={{ color: P.muted }}>{title}</p>
+            <p className="text-[13px] font-semibold" style={{ color: P.muted }}>{title}</p>
             <div className="mt-4 flex items-start gap-3">
               <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl" style={{ background: "rgba(255,255,255,0.05)", border: `1px solid ${tone.border}` }}>
                 <Icon className="h-5 w-5" style={{ color: tone.color }} />
@@ -191,18 +191,18 @@ function IdeaCard({
             </div>
           </div>
           <div className="shrink-0 rounded-2xl px-3 py-2 text-right" style={{ background: "rgba(255,255,255,0.04)", border: `1px solid ${tone.border}` }}>
-            <p className="text-[10px] uppercase tracking-[0.18em]" style={{ color: P.muted }}>{t("claudeAnalysis.recommendation")}</p>
+            <p className="text-[12px]" style={{ color: P.muted }}>{t("claudeAnalysis.recommendation")}</p>
             <p className="mt-1 text-lg font-black leading-none" style={{ color: tone.color }}>{bias.confidence.toFixed(0)}%</p>
           </div>
         </div>
 
         <div className="mt-5 grid gap-2 sm:grid-cols-2">
           <div className="rounded-2xl px-3 py-3" style={{ background: "rgba(255,255,255,0.04)", border: `1px solid ${tone.border}` }}>
-            <p className="text-[10px] uppercase tracking-[0.18em]" style={{ color: P.muted }}>{t("claudeAnalysis.recommendation")}</p>
+            <p className="text-[12px]" style={{ color: P.muted }}>{t("claudeAnalysis.recommendation")}</p>
             <p className="mt-2 text-sm font-bold" style={{ ...clampStyle(2), color: tone.color }}>{directionLabel}</p>
           </div>
           <div className="rounded-2xl px-3 py-3" style={{ background: "rgba(255,255,255,0.04)", border: `1px solid ${tone.border}` }}>
-            <p className="text-[10px] uppercase tracking-[0.18em]" style={{ color: P.muted }}>{t("claudeAnalysis.entryPlan")}</p>
+            <p className="text-[12px]" style={{ color: P.muted }}>{t("claudeAnalysis.entryPlan")}</p>
             <p className="mt-2 text-sm font-bold" style={{ ...clampStyle(2), color: P.text }}>{bias.time_horizon}</p>
           </div>
         </div>
@@ -228,7 +228,7 @@ function LevelCard({
 }) {
   return (
     <div className="min-w-0 rounded-3xl px-4 py-4" style={{ minHeight: 112, background: P.bg, border: `1px solid ${P.border}` }}>
-      <p className="text-[11px] font-semibold uppercase tracking-[0.22em]" style={{ color: P.muted }}>{label}</p>
+      <p className="text-[13px] font-semibold" style={{ color: P.muted }}>{label}</p>
       <p className="mt-3 text-[1.65rem] font-black leading-tight tracking-tight md:text-[1.9rem]" style={{ ...clampStyle(2), color: P.text }}>{value}</p>
     </div>
   );
@@ -293,16 +293,16 @@ function PhysicalOilSummary({ data, t }: { data: any; t: (key: string) => string
   const chokepoints = (data.chokepoints || []).filter((cp: any) => cp && cp.label);
 
   return (
-    <div className="rounded-3xl p-5 md:p-6" style={{ background: "var(--accent-info-06, rgba(110, 160, 255,0.06))", border: "1px solid var(--accent-info-12, rgba(110, 160, 255,0.12))" }}>
+    <div className="rounded-3xl p-5 md:p-6" style={{ background: "var(--accent-info-06, rgba(166, 193, 255,0.06))", border: "1px solid var(--accent-info-12, rgba(166, 193, 255,0.12))" }}>
       <div className="mb-5 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <Anchor className="h-4 w-4" style={{ color: P.accent }} />
-          <p className="text-[10px] uppercase tracking-[0.22em]" style={{ color: P.muted }}>{t("claudeAnalysis.physical.title")}</p>
+          <p className="text-[12px]" style={{ color: P.muted }}>{t("claudeAnalysis.physical.title")}</p>
         </div>
         <div className="flex items-center gap-2 rounded-full px-3 py-1" style={{ background: overallColor === P.green ? "var(--accent-positive-08)" : overallColor === P.red ? "var(--accent-negative-08)" : "var(--accent-warning-08)", border: `1px solid ${overallColor === P.green ? "var(--accent-positive-15)" : overallColor === P.red ? "var(--accent-negative-15)" : "var(--accent-warning-15)"}` }}>
           <span className="text-lg font-black leading-none" style={{ color: overallColor }}>{overallArrow}</span>
-          <span className="text-[11px] font-bold" style={{ color: overallColor }}>{overallLabel}</span>
-          <span className="ml-1 text-[11px] font-semibold" style={{ color: P.muted }}>{typeof data.physical_score === "number" ? `${data.physical_score.toFixed(0)}%` : ""}</span>
+          <span className="text-[13px] font-bold" style={{ color: overallColor }}>{overallLabel}</span>
+          <span className="ml-1 text-[13px] font-semibold" style={{ color: P.muted }}>{typeof data.physical_score === "number" ? `${data.physical_score.toFixed(0)}%` : ""}</span>
         </div>
       </div>
 
@@ -312,13 +312,13 @@ function PhysicalOilSummary({ data, t }: { data: any; t: (key: string) => string
         {metrics.map((m) => (
           <div key={m.key} className="flex items-center justify-between gap-3 rounded-2xl px-4 py-3" style={{ background: "rgba(255,255,255,0.03)", border: `1px solid ${P.border}` }}>
             <div className="min-w-0 flex-1">
-              <p className="text-[11px] font-semibold" style={{ color: P.text }}>{m.label}</p>
-              <p className="mt-0.5 text-[10px]" style={{ color: P.muted }}>{m.desc}</p>
+              <p className="text-[13px] font-semibold" style={{ color: P.text }}>{m.label}</p>
+              <p className="mt-0.5 text-[12px]" style={{ color: P.muted }}>{m.desc}</p>
             </div>
             <div className="flex shrink-0 items-center gap-1.5">
-              <span className="text-[10px] font-medium" style={{ color: P.muted }}>{typeof m.raw === "number" ? m.raw.toFixed(0) : "—"}</span>
+              <span className="text-[12px] font-medium" style={{ color: P.muted }}>{typeof m.raw === "number" ? m.raw.toFixed(0) : "—"}</span>
               <span className="text-base font-black" style={{ color: m.color }}>{m.arrow}</span>
-              <span className="text-[11px] font-bold" style={{ color: m.color }}>{m.label === "—" ? "" : m.label}</span>
+              <span className="text-[13px] font-bold" style={{ color: m.color }}>{m.label === "—" ? "" : m.label}</span>
             </div>
           </div>
         ))}
@@ -326,7 +326,7 @@ function PhysicalOilSummary({ data, t }: { data: any; t: (key: string) => string
 
       {chokepoints.length > 0 && (
         <div className="mt-3">
-          <p className="mb-2 text-[10px] uppercase tracking-[0.18em]" style={{ color: P.muted }}>{t("claudeAnalysis.physical.chokepoints")}</p>
+          <p className="mb-2 text-[12px]" style={{ color: P.muted }}>{t("claudeAnalysis.physical.chokepoints")}</p>
           <div className="grid gap-2" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))" }}>
             {chokepoints.map((cp: any) => {
               const cpColor = cp.bias === "bullish" ? P.green : cp.bias === "bearish" ? P.red : P.warn;
@@ -334,8 +334,8 @@ function PhysicalOilSummary({ data, t }: { data: any; t: (key: string) => string
               return (
                 <div key={cp.label} className="flex items-center justify-between gap-2 rounded-2xl px-3 py-2" style={{ background: "rgba(255,255,255,0.03)", border: `1px solid ${P.border}` }}>
                   <div className="min-w-0">
-                    <p className="text-[11px] font-semibold" style={{ color: P.text }}>{cp.label}</p>
-                    <p className="text-[10px]" style={{ color: P.muted }}>{cp.vessel_count ? `${cp.vessel_count} ${t("claudeAnalysis.physical.vessels")}` : cp.signal}</p>
+                    <p className="text-[13px] font-semibold" style={{ color: P.text }}>{cp.label}</p>
+                    <p className="text-[12px]" style={{ color: P.muted }}>{cp.vessel_count ? `${cp.vessel_count} ${t("claudeAnalysis.physical.vessels")}` : cp.signal}</p>
                   </div>
                   <span className="text-base font-black" style={{ color: cpColor }}>{cpArrow}</span>
                 </div>
@@ -453,7 +453,7 @@ export default function ClaudeAnalysisPanelV2({ symbol, symbolLabel }: Props) {
             <Sparkles className="h-5 w-5" style={{ color: P.purple }} />
           </div>
           <div>
-            <p className="text-[10px] uppercase tracking-[0.24em]" style={{ color: P.muted }}>{t("claudeAnalysis.title")}</p>
+            <p className="text-[12px]" style={{ color: P.muted }}>{t("claudeAnalysis.title")}</p>
             <h3 className="text-base font-bold" style={{ color: P.text }}>{symbolLabel}</h3>
           </div>
         </div>
@@ -482,20 +482,20 @@ export default function ClaudeAnalysisPanelV2({ symbol, symbolLabel }: Props) {
             <Sparkles className="h-5 w-5" style={{ color: P.purple }} />
           </div>
           <div>
-            <p className="text-[10px] uppercase tracking-[0.24em]" style={{ color: P.muted }}>{t("claudeAnalysis.title")}</p>
+            <p className="text-[12px]" style={{ color: P.muted }}>{t("claudeAnalysis.title")}</p>
             <h3 className="text-lg font-black tracking-tight" style={{ color: P.text }}>{symbolLabel}</h3>
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <div className="rounded-full px-3 py-1 text-[11px] font-semibold" style={{ background: analysisMeta?.market_open ? "var(--accent-positive-08)" : "var(--accent-warning-08)", border: `1px solid ${analysisMeta?.market_open ? "var(--accent-positive-15)" : "var(--accent-warning-15)"}`, color: analysisMeta?.market_open ? P.green : P.warn }}>
+          <div className="rounded-full px-3 py-1 text-[13px] font-semibold" style={{ background: analysisMeta?.market_open ? "var(--accent-positive-08)" : "var(--accent-warning-08)", border: `1px solid ${analysisMeta?.market_open ? "var(--accent-positive-15)" : "var(--accent-warning-15)"}`, color: analysisMeta?.market_open ? P.green : P.warn }}>
             {analysisMeta?.market_open ? t("claudeAnalysis.sessionOpen") : t("claudeAnalysis.sessionClosed")}
           </div>
           {hasPhysicalOil && (
-            <div className="rounded-full px-3 py-1 text-[11px] font-semibold" style={{ background: "var(--accent-info-08)", border: "1px solid var(--accent-info-15)", color: P.accent }}>
+            <div className="rounded-full px-3 py-1 text-[13px] font-semibold" style={{ background: "var(--accent-info-08)", border: "1px solid var(--accent-info-15)", color: P.accent }}>
               ⚓ {t("claudeAnalysis.physical.contextActive")}
             </div>
           )}
-          <div className="rounded-full px-3 py-1 text-[11px] font-semibold" style={cacheBadgeStyle}>
+          <div className="rounded-full px-3 py-1 text-[13px] font-semibold" style={cacheBadgeStyle}>
             {cacheBadgeLabel}
           </div>
           <button
@@ -512,7 +512,7 @@ export default function ClaudeAnalysisPanelV2({ symbol, symbolLabel }: Props) {
 
       <div className="space-y-4 p-5">
         {lastAnalysisAt && data && (
-          <div className="flex flex-wrap items-center gap-2 text-[11px]" style={{ color: P.muted }}>
+          <div className="flex flex-wrap items-center gap-2 text-[13px]" style={{ color: P.muted }}>
             <Clock3 className="h-3.5 w-3.5" />
             <span>
               {t("claudeAnalysis.lastAnalysis")}: {new Date(lastAnalysisAt).toLocaleString(locale === "tr" ? "tr-TR" : "en-US")}
@@ -524,7 +524,7 @@ export default function ClaudeAnalysisPanelV2({ symbol, symbolLabel }: Props) {
         )}
 
         {showServedAt && data && (
-          <div className="flex flex-wrap items-center gap-2 text-[11px]" style={{ color: P.muted }}>
+          <div className="flex flex-wrap items-center gap-2 text-[13px]" style={{ color: P.muted }}>
             <Clock3 className="h-3.5 w-3.5" />
             <span>
               {t("claudeAnalysis.cacheServed")}: {new Date(servedAt!).toLocaleString(locale === "tr" ? "tr-TR" : "en-US")}
@@ -569,7 +569,7 @@ export default function ClaudeAnalysisPanelV2({ symbol, symbolLabel }: Props) {
             <div className="rounded-3xl p-5 md:p-6" style={{ background: "var(--accent-purple-06)", border: "1px solid var(--accent-purple-12)" }}>
               <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">
-                  <p className="text-[10px] uppercase tracking-[0.22em]" style={{ color: P.muted }}>{t("claudeAnalysis.headline")}</p>
+                  <p className="text-[12px]" style={{ color: P.muted }}>{t("claudeAnalysis.headline")}</p>
                   <h4 className="mt-2 text-xl font-black tracking-tight md:text-[1.7rem]" style={{ ...clampStyle(3), color: P.text }}>{panel.headline}</h4>
                 </div>
                 <div className="rounded-xl px-3 py-2 text-sm font-semibold" style={{ background: riskStyle.bg, border: `1px solid ${riskStyle.border}`, color: riskStyle.color }}>
@@ -587,7 +587,7 @@ export default function ClaudeAnalysisPanelV2({ symbol, symbolLabel }: Props) {
             <div className="rounded-3xl p-5 md:p-6" style={{ background: P.hover, border: `1px solid ${P.border}` }}>
               <div className="mb-5 flex items-center gap-2">
                   <Target className="h-4 w-4" style={{ color: P.accent }} />
-                  <p className="text-[10px] uppercase tracking-[0.22em]" style={{ color: P.muted }}>{t("claudeAnalysis.entryPlan")}</p>
+                  <p className="text-[12px]" style={{ color: P.muted }}>{t("claudeAnalysis.entryPlan")}</p>
               </div>
               <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))" }}>
                 <LevelCard label={t("claudeAnalysis.preferredEntry")} value={formatPrice(panel.entry_plan.preferred_entry)} />
@@ -598,15 +598,15 @@ export default function ClaudeAnalysisPanelV2({ symbol, symbolLabel }: Props) {
 
               <div className="mt-4 grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))" }}>
                 <div className="min-w-0 rounded-3xl px-4 py-4" style={{ background: P.bg, border: `1px solid ${P.border}` }}>
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.22em]" style={{ color: P.muted }}>{t("claudeAnalysis.invalidation")}</p>
+                  <p className="text-[13px] font-semibold" style={{ color: P.muted }}>{t("claudeAnalysis.invalidation")}</p>
                   <p className="mt-3 text-base font-semibold leading-7" style={{ ...clampStyle(4), color: P.text }}>{invalidationText}</p>
                 </div>
                 <div className="min-w-0 rounded-3xl px-4 py-4" style={{ background: P.bg, border: `1px solid ${P.border}` }}>
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.22em]" style={{ color: P.muted }}>{t("claudeAnalysis.keyLevels")}</p>
+                  <p className="text-[13px] font-semibold" style={{ color: P.muted }}>{t("claudeAnalysis.keyLevels")}</p>
                   <div className="mt-3 grid gap-2" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))" }}>
                     {visibleKeyLevels.map((level, index) => (
                       <div key={`${level.label}-${index}`} className="min-w-0 rounded-2xl px-3 py-3 text-sm font-semibold" style={{ background: P.hover, border: `1px solid ${P.border}`, color: P.text }}>
-                        <p className="text-[10px] uppercase tracking-[0.18em]" style={{ ...clampStyle(1), color: P.muted }}>{level.label}</p>
+                        <p className="text-[12px]" style={{ ...clampStyle(1), color: P.muted }}>{level.label}</p>
                         <p className="mt-2 text-base font-black tracking-tight" style={{ ...clampStyle(2), color: P.text }}>{formatPrice(level.price)}</p>
                       </div>
                     ))}
@@ -623,7 +623,7 @@ export default function ClaudeAnalysisPanelV2({ symbol, symbolLabel }: Props) {
             <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))" }}>
               <div className="min-w-0 rounded-3xl p-5" style={{ background: P.hover, border: `1px solid ${P.border}` }}>
                 <div className="mb-3 flex items-center justify-between gap-3">
-                  <p className="text-[10px] uppercase tracking-[0.22em]" style={{ color: P.muted }}>{t("claudeAnalysis.eventRisk")}</p>
+                  <p className="text-[12px]" style={{ color: P.muted }}>{t("claudeAnalysis.eventRisk")}</p>
                   <div className="rounded-full px-3 py-1 text-xs font-bold" style={{ background: riskStyle.bg, border: `1px solid ${riskStyle.border}`, color: riskStyle.color }}>
                     {risk.level}
                   </div>
@@ -632,7 +632,7 @@ export default function ClaudeAnalysisPanelV2({ symbol, symbolLabel }: Props) {
               </div>
 
               <div className="min-w-0 rounded-3xl p-5" style={{ background: P.hover, border: `1px solid ${P.border}` }}>
-                <p className="text-[10px] uppercase tracking-[0.22em]" style={{ color: P.muted }}>{t("claudeAnalysis.reasoningSummary")}</p>
+                <p className="text-[12px]" style={{ color: P.muted }}>{t("claudeAnalysis.reasoningSummary")}</p>
                 <p className="mt-3 text-base font-semibold leading-7" style={{ ...clampStyle(3), color: P.text }}>
                   {marketContext?.session_name ? `${marketContext.session_name} · ${marketContext.phase || ""}` : analysisMeta?.market_session || symbolLabel}
                 </p>

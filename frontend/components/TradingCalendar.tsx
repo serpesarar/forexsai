@@ -20,7 +20,7 @@ export default function TradingCalendar({ monthLabel, days, isLoading = false }:
     <DashboardCard className="p-0">
       <div className="flex items-center justify-between border-b border-white/5 px-5 py-4">
         <div>
-          <p className="text-xs uppercase tracking-[0.2em] text-textSecondary">Calendar</p>
+          <p className="text-xs text-textSecondary">Calendar</p>
           <h3 className="mt-1 text-lg font-semibold text-textPrimary">{monthLabel}</h3>
         </div>
         <div className="flex items-center gap-2">
@@ -44,7 +44,7 @@ export default function TradingCalendar({ monthLabel, days, isLoading = false }:
         <div className="p-5">
           <div className="grid grid-cols-7 gap-2 text-xs text-textSecondary">
             {weekDays.map((day) => (
-              <div key={day} className="text-center uppercase tracking-[0.2em]">
+              <div key={day} className="text-center">
                 {day}
               </div>
             ))}
@@ -65,7 +65,7 @@ export default function TradingCalendar({ monthLabel, days, isLoading = false }:
                     <span className="text-textPrimary">{day.date}</span>
                     {typeof day.pnl === "number" ? (
                       <span
-                        className={`text-[11px] font-semibold ${
+                        className={`text-[13px] font-semibold ${
                           isPositive ? "text-success" : isNegative ? "text-danger" : "text-textSecondary"
                         }`}
                       >

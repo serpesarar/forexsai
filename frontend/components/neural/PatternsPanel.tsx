@@ -8,15 +8,17 @@
  * D completion zone (PRZ) which pulses with target rings + price tag.
  */
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { useOverlayFeedback } from "@/lib/feedback";
 import { DURATION, SPRING } from "@/lib/feedback/tokens";
-import { Shapes, X } from "lucide-react";
+import { X } from "lucide-react";
+import { useDialogFocus } from "@/components/ui/useDialogFocus";
 import { useNeuralLocale, type LFn } from "./i18n";
 import type { LivePatternRaw, LiveCandle, PatternLifecycle } from "@/lib/api/neural";
-import { NoData } from "./panels";
+import { formatNumber, wholePercent } from "@/lib/market/format";
+import { DirIcon, NoData } from "./panels";
 import ShadowAccuracyCard from "@/components/neural/ShadowAccuracyCard";
 
 // ── Types ──────────────────────────────────────────────────────
@@ -73,7 +75,7 @@ const fmtT = (epochS: number) => {
 // ── Live pattern mapper (backend /api/patterns → DetectedPattern) ──────────
 
 const fmtP = (p: number) =>
-  p >= 1000 ? p.toLocaleString("en-US", { maximumFractionDigits: 0 }) : p.toFixed(2);
+  p >= 1000 ? formatNumber(p, 0) : formatNumber(p, 2);
 
 const MAX_LIVE = 5;
 const MAX_FINISHED = 2;
@@ -93,19 +95,19 @@ function pickPatterns(raws: LivePatternRaw[]): LivePatternRaw[] {
 }
 
 const STATUS_TEXT: Record<PatternLifecycle, [string, string]> = {
-  active: ["TEYİTLİ · GEÇERLİ", "CONFIRMED · ACTIVE"],
-  awaiting_breakout: ["KIRILIM BEKLENİYOR", "AWAITING BREAKOUT"],
-  awaiting_d: ["D AYAĞI BEKLENİYOR", "AWAITING D LEG"],
-  in_zone: ["FİYAT D BÖLGESİNDE", "PRICE IN D ZONE"],
-  target_hit: ["HEDEFE ULAŞTI ✓", "TARGET REACHED ✓"],
-  stopped: ["BOZULDU ✗", "BROKEN ✗"],
-  expired: ["SÜRESİ DOLDU", "EXPIRED"],
+  active: ["Tamamlandı, geçerli", "Complete and valid"],
+  awaiting_breakout: ["Kırılım bekliyor", "Waiting for a break"],
+  awaiting_d: ["Son ayağı bekliyor", "Waiting for the last leg"],
+  in_zone: ["Fiyat dönüş bölgesinde", "Price is in the turning zone"],
+  target_hit: ["Hedefe ulaştı", "Reached its target"],
+  stopped: ["Bozuldu", "Broken"],
+  expired: ["Süresi doldu", "Expired"],
 };
 
 /** Karttaki ana fiyatın ne olduğu. */
 const PRICE_LABEL = (state: PatternLifecycle): [string, string] =>
-  state === "awaiting_d" || state === "in_zone" ? ["D BÖLGESİ", "D ZONE"]
-    : state === "awaiting_breakout" ? ["KIRILIM SEVİYESİ", "BREAK LEVEL"] : ["HEDEF", "TARGET"];
+  state === "awaiting_d" || state === "in_zone" ? ["Olası dönüş", "May turn at"]
+    : state === "awaiting_breakout" ? ["Kırılım fiyatı", "Break price"] : ["Hedef", "Target"];
 
 function noteFor(p: LivePatternRaw, state: PatternLifecycle, prz: { low: number; high: number }, barsAway: number): (L: LFn) => string {
   const target = p.targetPrice !== undefined ? fmtP(p.targetPrice) : "—";
@@ -287,7 +289,7 @@ function PatternChart({ pat }: { pat: DetectedPattern }) {
   return (
     <svg
       viewBox={`0 0 ${W} ${H}`}
-      className="w-full h-auto cursor-crosshair"
+      className="h-auto w-full min-w-[640px] cursor-crosshair"
       role="img"
       aria-label={pat.name(L)}
       onMouseMove={onMove}
@@ -297,7 +299,7 @@ function PatternChart({ pat }: { pat: DetectedPattern }) {
       {pat.candles.map((c, i) => {
         const x = toX(i);
         const up = c.c >= c.o;
-        const col = up ? "#34d399" : "#f87171";
+        const col = up ? "#7FDCA6" : "#FF9184";
         const cw = (W - PAD - PAD_R) / total;
         return (
           <motion.g key={i} initial={{ opacity: 0 }} animate={{ opacity: 0.65 }} transition={{ delay: Math.min(i * 0.015, 0.5) }}>
@@ -314,8 +316,8 @@ function PatternChart({ pat }: { pat: DetectedPattern }) {
         width={68}
         height={Math.max(3, toY(pat.przLow) - toY(pat.przHigh))}
         rx="4"
-        fill={pat.dirUp ? "rgba(52,211,153,0.12)" : "rgba(248,113,113,0.12)"}
-        stroke={pat.dirUp ? "#34d399" : "#f87171"}
+        fill={pat.dirUp ? "rgba(127,220,166,0.12)" : "rgba(255,145,132,0.12)"}
+        stroke={pat.dirUp ? "#7FDCA6" : "#FF9184"}
         strokeOpacity="0.45"
         strokeDasharray="4 3"
         initial={{ opacity: 0, scale: 0.8 }}
@@ -327,10 +329,9 @@ function PatternChart({ pat }: { pat: DetectedPattern }) {
       <motion.path
         d={pivotPath}
         fill="none"
-        stroke="#22d3ee"
+        stroke="#A6C1FF"
         strokeWidth="1.8"
         strokeLinejoin="round"
-        style={{ filter: "drop-shadow(0 0 5px rgba(34,211,238,0.7))" }}
         initial={{ pathLength: 0 }}
         animate={{ pathLength: 1 }}
         transition={{ duration: 1, ease: "easeInOut", delay: 0.3 }}
@@ -340,7 +341,7 @@ function PatternChart({ pat }: { pat: DetectedPattern }) {
       {isProjection && <motion.path
         d={projPath}
         fill="none"
-        stroke={pat.dirUp ? "#34d399" : "#f87171"}
+        stroke={pat.dirUp ? "#7FDCA6" : "#FF9184"}
         strokeWidth="1.6"
         strokeDasharray="6 5"
         initial={{ pathLength: 0, opacity: 0 }}
@@ -348,67 +349,23 @@ function PatternChart({ pat }: { pat: DetectedPattern }) {
         transition={{ delay: 1.1, duration: 0.8 }}
       />}
 
-      {/* comet gliding toward D (only for forming patterns) */}
-      {isProjection && (
-        <>
-          <motion.circle
-            r="4"
-            fill="#fff"
-            style={{ filter: `drop-shadow(0 0 8px ${pat.dirUp ? "#34d399" : "#f87171"})` }}
-            initial={{ cx: toX(lastPivot.i), cy: toY(lastPivot.p), opacity: 0 }}
-            animate={{
-              cx: [toX(lastPivot.i), toX(pat.projected.i)],
-              cy: [toY(lastPivot.p), toY(pat.projected.p)],
-              opacity: [0, 1, 1, 0.2],
-            }}
-            transition={{ repeat: Infinity, duration: 2.2, delay: 1.6, repeatDelay: 0.8, ease: "easeInOut" }}
-          />
-          {/* comet tail */}
-          <motion.circle
-            r="8"
-            fill={pat.dirUp ? "rgba(52,211,153,0.25)" : "rgba(248,113,113,0.25)"}
-            initial={{ cx: toX(lastPivot.i), cy: toY(lastPivot.p), opacity: 0 }}
-            animate={{
-              cx: [toX(lastPivot.i), toX(pat.projected.i)],
-              cy: [toY(lastPivot.p), toY(pat.projected.p)],
-              opacity: [0, 0.8, 0.8, 0],
-            }}
-            transition={{ repeat: Infinity, duration: 2.2, delay: 1.55, repeatDelay: 0.8, ease: "easeInOut" }}
-          />
-        </>
-      )}
-
       {/* D target: pulsing rings + label */}
       {isProjection && <g>
-          <>
-            <motion.circle
-              cx={toX(pat.projected.i)} cy={toY(pat.projected.p)} r="7" fill="none"
-              stroke={pat.dirUp ? "#34d399" : "#f87171"} strokeWidth="1.4"
-              animate={{ r: [7, 18], opacity: [0.9, 0] }}
-              transition={{ repeat: Infinity, duration: 1.8, delay: 1.4 }}
-            />
-            <motion.circle
-              cx={toX(pat.projected.i)} cy={toY(pat.projected.p)} r="7" fill="none"
-              stroke={pat.dirUp ? "#34d399" : "#f87171"} strokeWidth="1"
-              animate={{ r: [7, 26], opacity: [0.5, 0] }}
-              transition={{ repeat: Infinity, duration: 1.8, delay: 2.1 }}
-            />
-          </>
-        <circle cx={toX(pat.projected.i)} cy={toY(pat.projected.p)} r="4.5" fill={pat.dirUp ? "#34d399" : "#f87171"} style={{ filter: `drop-shadow(0 0 8px ${pat.dirUp ? "#34d399" : "#f87171"})` }} />
-        <text x={toX(pat.projected.i) + 12} y={toY(pat.projected.p) - 10} fill={pat.dirUp ? "#6ee7b7" : "#fca5a5"} fontSize="10" fontFamily="monospace" fontWeight="700" letterSpacing="0.08em">
+        <circle cx={toX(pat.projected.i)} cy={toY(pat.projected.p)} r="4.5" fill={pat.dirUp ? "#7FDCA6" : "#FF9184"} />
+        <text x={toX(pat.projected.i) + 12} y={toY(pat.projected.p) - 10} fill={pat.dirUp ? "#7FDCA6" : "#FF9184"} fontSize="13" fontWeight="700">
           D? {fmtP(pat.projected.p)}
         </text>
-        <text x={toX(pat.projected.i) + 12} y={toY(pat.projected.p) + 4} fill="#8B93A3" fontSize="8" fontFamily="monospace">
-          {L("dönüş bölgesi (PRZ)", "reversal zone")}
+        <text x={toX(pat.projected.i) + 12} y={toY(pat.projected.p) + 6} fill="#D6C6CF" fontSize="13">
+          {L("olası dönüş", "may turn here")}
         </text>
       </g>}
 
       {/* boyun / kenar: formasyonu tamamlayan (tamamlamış) kırılım seviyesi */}
       {breakY !== null && (
         <g>
-          <line x1={PAD} x2={W - PAD_R + 62} y1={breakY} y2={breakY} stroke="#fbbf24" strokeOpacity="0.8" strokeWidth="1.2" strokeDasharray="6 4" />
-          <text x={W - PAD_R - 4} y={breakY - 5} textAnchor="end" fill="#fcd34d" fontSize="9" fontFamily="monospace">
-            {L("KIRILIM SEVİYESİ", "BREAK LEVEL")} {fmtP(pat.breakoutLevel!)}
+          <line x1={PAD} x2={W - PAD_R + 62} y1={breakY} y2={breakY} stroke="#FBC55F" strokeOpacity="0.8" strokeWidth="1.2" strokeDasharray="6 4" />
+          <text x={W - PAD_R - 4} y={breakY - 5} textAnchor="end" fill="#FBC55F" fontSize="13">
+            {L("Kırılım seviyesi", "Break level")} {fmtP(pat.breakoutLevel!)}
           </text>
         </g>
       )}
@@ -418,16 +375,14 @@ function PatternChart({ pat }: { pat: DetectedPattern }) {
         <g>
           <motion.line
             x1={PAD} x2={W - PAD_R + 62} y1={tpY} y2={tpY}
-            stroke="#34d399" strokeWidth="1.4" strokeDasharray="7 5"
+            stroke="#7FDCA6" strokeWidth="1.4" strokeDasharray="7 5"
             initial={{ opacity: 0 }}
-            animate={{ opacity: [0.55, 0.9, 0.55] }}
-            transition={{ repeat: Infinity, duration: 2.2, ease: "easeInOut" }}
-            style={{ filter: "drop-shadow(0 0 5px rgba(52,211,153,0.8))" }}
+            animate={{ opacity: 0.9 }}
           />
           <motion.g initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.0 }}>
-            <rect x={PAD + 2} y={tpY - 22} width={132} height={16} rx="3" fill="rgba(6,78,59,0.55)" stroke="#34d399" strokeOpacity="0.6" strokeWidth="0.6" />
-            <text x={PAD + 8} y={tpY - 10.5} fill="#a7f3d0" fontSize="9" fontFamily="monospace" fontWeight="700" letterSpacing="0.08em">
-              ◎ {L("HEDEF", "TARGET")} {fmtP(pat.targetLevel!)}
+            <rect x={PAD + 2} y={tpY - 26} width={132} height={22} rx="11" fill="#231925" stroke="#7FDCA6" strokeOpacity="0.6" strokeWidth="0.6" />
+            <text x={PAD + 8} y={tpY - 10.5} fill="#7FDCA6" fontSize="13" fontWeight="700">
+              {L("Hedef", "Target")} {fmtP(pat.targetLevel!)}
             </text>
           </motion.g>
         </g>
@@ -436,8 +391,8 @@ function PatternChart({ pat }: { pat: DetectedPattern }) {
       {/* pivot dots + tags */}
       {pat.pivots.map((pv, i) => (
         <motion.g key={pv.tag} initial={{ opacity: 0, scale: 0 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.35 + i * 0.18, type: "spring", stiffness: 300, damping: 16 }}>
-          <circle cx={toX(pv.i)} cy={toY(pv.p)} r="4" fill="#0a0f1c" stroke="#22d3ee" strokeWidth="1.6" />
-          <text x={toX(pv.i)} y={toY(pv.p) - 9} textAnchor="middle" fill="#67e8f9" fontSize="11" fontFamily="monospace" fontWeight="700">
+          <circle cx={toX(pv.i)} cy={toY(pv.p)} r="4" fill="#231925" stroke="#A6C1FF" strokeWidth="1.6" />
+          <text x={toX(pv.i)} y={toY(pv.p) - 9} textAnchor="middle" fill="#FFF6EF" fontSize="13" fontWeight="700">
             {pv.tag}
           </text>
         </motion.g>
@@ -446,42 +401,24 @@ function PatternChart({ pat }: { pat: DetectedPattern }) {
       {/* current price line (subtle) */}
       {nowY !== null && (
         <g>
-          <line x1={PAD} x2={W - PAD_R + 62} y1={nowY} y2={nowY} stroke="#67e8f9" strokeOpacity="0.35" strokeWidth="1" strokeDasharray="2 4" />
-          <text x={W - 4} y={nowY - 4} textAnchor="end" fill="#67e8f9" fillOpacity="0.75" fontSize="8" fontFamily="monospace">
-            {L("ŞİMDİ", "NOW")} {fmtP(pat.lastPrice!)}
+          <line x1={PAD} x2={W - PAD_R + 62} y1={nowY} y2={nowY} stroke="#FFF6EF" strokeOpacity="0.35" strokeWidth="1" strokeDasharray="2 4" />
+          <text x={W - 4} y={nowY - 4} textAnchor="end" fill="#FFF6EF" fillOpacity="0.75" fontSize="13">
+            {L("Şimdi", "Now")} {fmtP(pat.lastPrice!)}
           </text>
         </g>
       )}
 
-      {/* PATTERN BROKE — kırmızı lazer bozulma çizgisi */}
+      {/* PATTERN BROKE — bozulma çizgisi */}
       {invY !== null && (
         <g>
-          {/* laser glow underlay */}
-          <motion.line
-            x1={PAD} x2={W - PAD_R + 62} y1={invY} y2={invY}
-            stroke="#ef4444" strokeWidth="6" strokeLinecap="round"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: pat.broken ? [0.22, 0.4, 0.22] : [0.1, 0.26, 0.1] }}
-            transition={{ repeat: Infinity, duration: 1.6, ease: "easeInOut" }}
-            style={{ filter: "blur(3px)" }}
-          />
-          {/* laser core */}
-          <motion.line
-            x1={PAD} x2={W - PAD_R + 62} y1={invY} y2={invY}
-            stroke={pat.broken ? "#ff2d2d" : "#ef4444"} strokeWidth="1.6"
-            strokeDasharray={pat.broken ? undefined : "12 7"}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: pat.broken ? 1 : [0.6, 1, 0.6], strokeDashoffset: pat.broken ? 0 : [0, -38] }}
-            transition={{ repeat: Infinity, duration: 1.6, ease: "linear" }}
-            style={{ filter: "drop-shadow(0 0 6px rgba(239,68,68,0.95)) drop-shadow(0 0 14px rgba(239,68,68,0.45))" }}
-          />
+          <line x1={PAD} x2={W - PAD_R + 62} y1={invY} y2={invY} stroke="#FF9184" strokeWidth="1.4" strokeDasharray={pat.broken ? undefined : "8 5"} />
           {/* label */}
           <motion.g initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.9 }}>
-            <rect x={PAD + 2} y={invY - 22} width={pat.broken ? 168 : 208} height={16} rx="3" fill="rgba(127,29,29,0.55)" stroke="#ef4444" strokeOpacity="0.6" strokeWidth="0.6" />
-            <text x={PAD + 8} y={invY - 10.5} fill="#fecaca" fontSize="9" fontFamily="monospace" fontWeight="700" letterSpacing="0.08em">
+            <rect x={PAD + 2} y={invY - 26} width={pat.broken ? 150 : 210} height={22} rx="11" fill="#231925" stroke="#FF9184" strokeOpacity="0.6" strokeWidth="0.6" />
+            <text x={PAD + 8} y={invY - 10.5} fill="#FF9184" fontSize="13" fontWeight="700">
               {pat.broken
-                ? `✗ ${L("BOZULDU", "BROKEN")} · ${fmtP(pat.invalidation!)}`
-                : `⚠ ${fmtP(pat.invalidation!)} ${pat.dirUp ? L("ALTI", "BELOW") : L("ÜSTÜ", "ABOVE")} = ${L("BOZULUR", "BROKEN")}`}
+                ? `${L("Bozuldu", "Broken")} · ${fmtP(pat.invalidation!)}`
+                : `${fmtP(pat.invalidation!)} ${pat.dirUp ? L("altında bozulur", "and below breaks it") : L("üstünde bozulur", "and above breaks it")}`}
             </text>
           </motion.g>
         </g>
@@ -494,7 +431,7 @@ function PatternChart({ pat }: { pat: DetectedPattern }) {
         const mx = (toX(a.i) + toX(b.i)) / 2;
         const my = (toY(a.p) + toY(b.p)) / 2;
         return (
-          <motion.text key={r.label} x={mx} y={my - 8} textAnchor="middle" fill="#B0B8C5" fontSize="8.5" fontFamily="monospace"
+          <motion.text key={r.label} x={mx} y={my - 8} textAnchor="middle" fill="#D6C6CF" fontSize="13"
             initial={{ opacity: 0 }} animate={{ opacity: 0.9 }} transition={{ delay: 1.3 + i * 0.15 }}>
             {r.label}
           </motion.text>
@@ -506,16 +443,16 @@ function PatternChart({ pat }: { pat: DetectedPattern }) {
         <g pointerEvents="none">
           {/* dikey çizgi (mum hizasına yapışır) */}
           <line x1={hoverInfo.snapX} x2={hoverInfo.snapX} y1={PAD} y2={H - PAD}
-            stroke="#67e8f9" strokeOpacity="0.35" strokeWidth="0.8" strokeDasharray="3 3" />
+            stroke="#FFF6EF" strokeOpacity="0.35" strokeWidth="0.8" strokeDasharray="3 3" />
           {/* yatay çizgi (imleç fiyatı) */}
           <line x1={PAD} x2={W - PAD_R + 62} y1={hoverInfo.y} y2={hoverInfo.y}
-            stroke="#67e8f9" strokeOpacity="0.3" strokeWidth="0.8" strokeDasharray="3 3" />
+            stroke="#FFF6EF" strokeOpacity="0.3" strokeWidth="0.8" strokeDasharray="3 3" />
           {/* sağda fiyat rozeti */}
           <g>
             <rect x={W - PAD_R + 40} y={hoverInfo.y - 9} width={PAD_R - 44} height={18} rx="3"
-              fill="#0e7490" fillOpacity="0.92" stroke="#67e8f9" strokeOpacity="0.5" strokeWidth="0.6" />
-            <text x={W - PAD_R + 46} y={hoverInfo.y + 3.5} fill="#e0f2fe" fontSize="9.5"
-              fontFamily="monospace" fontWeight="700">
+              fill="#483748" fillOpacity="0.92" stroke="#FFF6EF" strokeOpacity="0.5" strokeWidth="0.6" />
+            <text x={W - PAD_R + 46} y={hoverInfo.y + 3.5} fill="#FFF6EF" fontSize="13"
+              fontWeight="700">
               {fmtP(hoverInfo.price)}
             </text>
           </g>
@@ -524,9 +461,9 @@ function PatternChart({ pat }: { pat: DetectedPattern }) {
             <g>
               <rect x={Math.min(Math.max(hoverInfo.snapX - 38, PAD), W - PAD_R - 40)} y={H - PAD - 16}
                 width={76} height={15} rx="3"
-                fill="#0e7490" fillOpacity="0.92" stroke="#67e8f9" strokeOpacity="0.5" strokeWidth="0.6" />
+                fill="#483748" fillOpacity="0.92" stroke="#FFF6EF" strokeOpacity="0.5" strokeWidth="0.6" />
               <text x={Math.min(Math.max(hoverInfo.snapX - 38, PAD), W - PAD_R - 40) + 38} y={H - PAD - 5}
-                textAnchor="middle" fill="#e0f2fe" fontSize="9" fontFamily="monospace" fontWeight="700">
+                textAnchor="middle" fill="#FFF6EF" fontSize="13" fontWeight="700">
                 {fmtT(hoverInfo.t)}{hoverInfo.candle ? "" : " ?"}
               </text>
             </g>
@@ -535,13 +472,13 @@ function PatternChart({ pat }: { pat: DetectedPattern }) {
           {hoverInfo.candle && (() => {
             const c = hoverInfo.candle;
             const up = c.c >= c.o;
-            const boxX = Math.min(Math.max(hoverInfo.snapX - 92, PAD), W - PAD_R - 190);
+            const boxX = Math.min(Math.max(hoverInfo.snapX - 92, PAD), W - PAD_R - 306);
             return (
               <g>
-                <rect x={boxX} y={PAD + 2} width={184} height={17} rx="4"
-                  fill="#0a0f1c" fillOpacity="0.94" stroke={up ? "#34d399" : "#f87171"} strokeOpacity="0.45" strokeWidth="0.7" />
-                <text x={boxX + 7} y={PAD + 14} fontSize="8.5" fontFamily="monospace" fill={up ? "#6ee7b7" : "#fca5a5"} letterSpacing="0.03em">
-                  {`A:${fmtP(c.o)} Y:${fmtP(c.h)} D:${fmtP(c.l)} K:${fmtP(c.c)}`}
+                <rect x={boxX} y={PAD + 2} width={300} height={22} rx="11"
+                  fill="#231925" fillOpacity="0.94" stroke={up ? "#7FDCA6" : "#FF9184"} strokeOpacity="0.45" strokeWidth="0.7" />
+                <text x={boxX + 7} y={PAD + 17} fontSize="13" fill={up ? "#7FDCA6" : "#FF9184"}>
+                  {`${L("Açılış", "Open")} ${fmtP(c.o)}  ${L("Kapanış", "Close")} ${fmtP(c.c)}`}
                 </text>
               </g>
             );
@@ -553,7 +490,7 @@ function PatternChart({ pat }: { pat: DetectedPattern }) {
               y={toY(hoverInfo.candle.h) - 2}
               width={((W - PAD - PAD_R) / total) * 0.8}
               height={Math.max(4, toY(hoverInfo.candle.l) - toY(hoverInfo.candle.h) + 4)}
-              rx="2" fill="none" stroke="#67e8f9" strokeOpacity="0.55" strokeWidth="0.8"
+              rx="2" fill="none" stroke="#FFF6EF" strokeOpacity="0.55" strokeWidth="0.8"
             />
           )}
         </g>
@@ -567,6 +504,8 @@ function PatternChart({ pat }: { pat: DetectedPattern }) {
 export default function PatternsPanel({ patterns, scanned, loading, symbol }: { patterns: DetectedPattern[]; scanned: boolean; loading?: boolean; symbol?: string }) {
   const { L } = useNeuralLocale();
   const [sel, setSel] = useState<DetectedPattern | null>(null);
+  const dialogPanel = useRef<HTMLDivElement>(null);
+  useDialogFocus(sel !== null, dialogPanel);
   useOverlayFeedback(sel !== null);
 
   // ESC ile kapat — ModelDetailModal ile aynı davranış
@@ -584,64 +523,24 @@ export default function PatternsPanel({ patterns, scanned, loading, symbol }: { 
       <div className="space-y-2.5">
         {patterns.length === 0 && (
           <NoData loading={loading}>
-            {scanned ? L("4 saatlik grafikte şu an tespit edilen formasyon yok.", "No pattern is detected on the 4-hour chart right now.") : undefined}
+            {scanned ? L("4 saatlik grafikte şu an tespit edilen şekil yok.", "No shape is showing on the 4-hour chart right now.") : undefined}
           </NoData>
         )}
-        {patterns.map((p, i) => (
-          <motion.button
-            key={p.id}
-            type="button"
-            onClick={() => setSel(p)}
-            initial={{ opacity: 0, y: 14 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            whileHover={{ scale: 1.015, y: -1 }}
-            transition={{ delay: i * 0.09, duration: 0.45 }}
-            className="group flex w-full items-center gap-3.5 rounded-xl border border-white/[0.06] bg-white/[0.02] px-4 py-3 text-left transition-all hover:border-cyan-400/30 hover:bg-white/[0.04]"
-          >
-            <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border ${
-              p.dirUp ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-400" : "border-red-500/30 bg-red-500/10 text-red-400"
-            }`}>
-              <Shapes size={16} />
-            </span>
+        {patterns.map((p) => (
+          <button key={p.id} type="button" onClick={() => setSel(p)} className="flex w-full items-center gap-3 rounded-2xl bg-raised p-4 text-left transition-colors hover:bg-overlay">
+            <DirIcon dir={p.dirUp ? "BUY" : "SELL"} size={24} />
             <span className="min-w-0 flex-1">
-              <span className="flex items-center gap-2">
-                <span className="text-[13px] font-medium text-gray-200">{p.name(L)}</span>
-                <span className="rounded border border-white/10 px-1.5 py-0.5 font-mono text-[8px] tracking-[0.2em] text-gray-500">{p.tf}</span>
-              </span>
-              <span className="mt-1.5 flex items-center gap-2">
-                <span className="h-1 w-24 overflow-hidden rounded-full bg-white/[0.06]">
-                  <motion.span
-                    className={`block h-full rounded-full ${p.dirUp ? "bg-emerald-400/80" : "bg-red-400/80"}`}
-                    initial={{ width: 0 }}
-                    whileInView={{ width: `${p.fit}%` }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.9, delay: 0.3 + i * 0.1 }}
-                  />
-                </span>
-                <span className="font-mono text-[9px] text-gray-600">{L("uyum", "fit")} %{p.fit}</span>
-                <span className={`font-mono text-[8px] tracking-[0.2em] ${p.broken ? "text-red-400" : FINISHED.has(p.state) ? "text-gray-500" : p.state === "active" ? "text-cyan-300" : "text-amber-300/80"}`}>
-                  {p.status(L)}
-                </span>
-              </span>
+              <span className="block font-semibold">{p.name(L)}</span>
+              <span className={`block text-sm ${p.broken ? "text-down" : p.state === "active" ? "text-up" : "text-ink-2"}`}>{p.status(L)}</span>
             </span>
-            <span className="text-right shrink-0">
-              <span className="block font-mono text-xs text-gray-300">{p.targetPrice}</span>
-              <span className="font-mono text-[8px] tracking-[0.2em] text-gray-600">
-                {p.priceLabel(L)}
-              </span>
+            <span className="shrink-0 text-right">
+              <span className="block text-sm text-ink-2">{p.priceLabel(L)}</span>
+              <span className="block font-semibold tabular-nums">{p.targetPrice}</span>
             </span>
-            <span className="font-mono text-[10px] text-cyan-400/0 group-hover:text-cyan-400/90 transition-colors shrink-0" aria-hidden>↗</span>
-          </motion.button>
+          </button>
         ))}
       </div>
-      <p className="mt-3 text-[13px] font-light text-gray-400">
-        <span className="mr-1.5 text-cyan-500/70">◆</span>
-        {L("Formasyona tıkla: tespit noktaları, kırılım seviyesi ve beklenen D bölgesi grafikte açılır.", "Click a pattern to see its pivots, break level and expected D zone on the chart.")}
-      </p>
-
-      {/* %60+ formasyonların sızıntısız sanal-işlem doğrulama karnesi */}
-      <div className="mt-4 border-t border-white/[0.05] pt-3">
+      <div className="mt-5 border-t border-line/10 pt-5">
         <ShadowAccuracyCard symbol={symbol} sources={["pattern"]} />
       </div>
 
@@ -655,7 +554,7 @@ export default function PatternsPanel({ patterns, scanned, loading, symbol }: { 
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[90] flex items-center justify-center bg-black/75 backdrop-blur-sm p-4"
+            className="fixed inset-0 z-[90] flex items-center justify-center bg-[#1B131D]/75 p-4"
             onClick={() => setSel(null)}
             role="dialog"
             aria-modal="true"
@@ -666,90 +565,50 @@ export default function PatternsPanel({ patterns, scanned, loading, symbol }: { 
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.98, y: 10, transition: { duration: DURATION.quick } }}
               transition={SPRING.snappy}
+              ref={dialogPanel}
+              tabIndex={-1}
               onClick={(e) => e.stopPropagation()}
-              className="w-[min(96vw,1100px)] max-h-[92vh] overflow-y-auto rounded-2xl border border-white/10 bg-canvas"
-              style={{ boxShadow: `0 0 60px -18px ${sel.dirUp ? "rgba(52,211,153,0.35)" : "rgba(248,113,113,0.35)"}, 0 50px 120px -30px rgba(0,0,0,1)` }}
+              className="max-h-[92vh] outline-none w-[min(96vw,1000px)] overflow-y-auto rounded-3xl bg-panel shadow-elev-3"
             >
-              <div className="sticky top-0 z-10 flex items-center gap-3 border-b border-white/[0.07] bg-canvas/95 backdrop-blur px-5 py-4">
-                <span className={`h-2.5 w-2.5 rounded-full ${sel.dirUp ? "bg-emerald-400" : "bg-red-400"}`} style={{ boxShadow: `0 0 10px ${sel.dirUp ? "#34d399" : "#f87171"}` }} />
-                <h2 className="flex-1 text-sm font-bold tracking-wide text-white">
-                  {sel.name(L)} <span className="ml-1.5 font-mono text-[10px] text-gray-500">{sel.tf}</span>
-                </h2>
-                <span className={`rounded-md border px-2.5 py-1 font-mono text-[10px] font-bold ${
-                  sel.broken
-                    ? "border-red-500/60 bg-red-500/15 text-red-300"
-                    : sel.dirUp ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300" : "border-red-500/40 bg-red-500/10 text-red-300"
-                }`}>
-                  {sel.status(L)}
-                </span>
-                <button onClick={() => setSel(null)} aria-label={L("Kapat", "Close")} className="flex items-center justify-center rounded-lg border border-white/10 text-gray-400 hover:text-white hover:bg-white/[0.06] transition-colors">
-                  <X size={16} />
+              <div className="sticky top-0 z-10 flex items-center gap-3 bg-panel px-5 py-4">
+                <DirIcon dir={sel.dirUp ? "BUY" : "SELL"} size={26} />
+                <div className="min-w-0 flex-1">
+                  <h2 className="font-display !text-xl font-bold">{sel.name(L)}</h2>
+                  <p className={`text-[15px] ${sel.broken ? "text-down" : "text-ink-2"}`}>{sel.status(L)} · {sel.tf}</p>
+                </div>
+                <button type="button" onClick={() => setSel(null)} aria-label={L("Kapat", "Close")} className="flex h-11 w-11 items-center justify-center rounded-full text-ink-2 hover:bg-raised hover:text-ink">
+                  <X size={20} aria-hidden />
                 </button>
               </div>
-              <div className="p-5">
-                <div className="rounded-xl border border-white/[0.06] bg-black/40 p-3">
+              <div className="px-5 pb-6">
+                <div className="overflow-x-auto rounded-2xl bg-canvas p-3" tabIndex={0} role="region" aria-label={L("Şeklin grafiği", "Chart of the shape")}>
                   <PatternChart pat={sel} />
                 </div>
-
-                {/* key levels */}
-                <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
-                  <div className="rounded-lg border border-white/[0.06] bg-white/[0.02] px-3 py-2">
-                    <div className="font-mono text-[8px] tracking-[0.2em] text-gray-600">
-                      {sel.priceLabel(L)}
+                <dl className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-4">
+                  {([
+                    [sel.priceLabel(L), sel.targetPrice],
+                    [L("Bozulma fiyatı", "Breaks at"), sel.invalidation !== undefined ? fmtP(sel.invalidation) : "—"],
+                    [L("Şu anki fiyat", "Price now"), sel.lastPrice !== undefined ? fmtP(sel.lastPrice) : "—"],
+                    [L("Şekle benzerlik", "Match to the shape"), wholePercent(sel.fit)],
+                  ] as const).map(([label, value]) => (
+                    <div key={label}>
+                      <dt className="text-sm text-ink-2">{label}</dt>
+                      <dd className="text-lg font-semibold tabular-nums">{value}</dd>
                     </div>
-                    <div className={`mt-0.5 font-mono text-sm ${sel.dirUp ? "text-emerald-300" : "text-red-300"}`}>{sel.targetPrice}</div>
-                    {sel.isProjection && (
-                      <div className="font-mono text-[7.5px] text-gray-600">
-                        {L("dönüş beklenen bölge — kâr hedefi değil", "expected reversal zone — not a profit target")}
-                      </div>
-                    )}
-                  </div>
-                  <div className={`rounded-lg border px-3 py-2 ${sel.broken ? "border-red-500/50 bg-red-500/10" : "border-red-500/25 bg-red-500/[0.04]"}`}>
-                    <div className="font-mono text-[8px] tracking-[0.2em] text-red-400/80">{L("BOZULMA SINIRI", "BREAK LEVEL")}</div>
-                    <div className="mt-0.5 font-mono text-sm text-red-300">
-                      {sel.invalidation !== undefined ? fmtP(sel.invalidation) : "—"}
-                    </div>
-                  </div>
-                  <div className="rounded-lg border border-white/[0.06] bg-white/[0.02] px-3 py-2">
-                    <div className="font-mono text-[8px] tracking-[0.2em] text-gray-600">{L("GEOMETRİ UYUMU", "GEOMETRY FIT")}</div>
-                    <div className="mt-0.5 font-mono text-sm text-cyan-300">%{sel.fit}</div>
-                    <div className="font-mono text-[7.5px] text-gray-600">{L("başarı olasılığı değildir", "not a success probability")}</div>
-                  </div>
-                  <div className="rounded-lg border border-white/[0.06] bg-white/[0.02] px-3 py-2">
-                    <div className="font-mono text-[8px] tracking-[0.2em] text-gray-600">{L("ŞİMDİKİ FİYAT", "CURRENT PRICE")}</div>
-                    <div className="mt-0.5 font-mono text-sm text-gray-200">
-                      {sel.lastPrice !== undefined ? fmtP(sel.lastPrice) : "—"}
-                    </div>
-                  </div>
-                </div>
+                  ))}
+                </dl>
+                <p className="mt-2 text-sm text-ink-2">{L("Benzerlik oranı başarı olasılığı değildir.", "The match is not a probability of success.")}</p>
 
-                {/* broken warning */}
-                {sel.broken && (
-                  <div className="mt-3 flex items-center gap-2.5 rounded-lg border border-red-500/40 bg-red-500/10 px-3.5 py-2.5">
-                    <span className="font-mono text-sm text-red-400">✗</span>
-                    <p className="text-[12.5px] font-light text-red-200/90">
-                      {L(
-                        "Bu formasyon BOZULDU — fiyat bozulma sınırını geçti, senaryo artık geçersiz.",
-                        "This pattern is BROKEN — price crossed the invalidation level, the scenario is no longer valid."
-                      )}
-                    </p>
-                  </div>
-                )}
-
-                <p className="mt-4 text-[13px] font-light leading-relaxed text-gray-400">
-                  <span className="mr-1.5 text-cyan-500/70">◆</span>
+                <p className="mt-4 text-[15px] leading-relaxed">
                   {sel.targetNote(L)}
                   {sel.invalidation !== undefined && !sel.broken && !FINISHED.has(sel.state) && (
-                    <span className="text-red-300/80">
+                    <span className="text-ink-2">
                       {" "}{L(
                         `4 saatlik mum ${fmtP(sel.invalidation)} seviyesinin ${sel.dirUp ? "altında" : "üstünde"} kapanırsa formasyon bozulur (kırmızı çizgi); fitil yetmez.`,
                         `A 4-hour close ${sel.dirUp ? "below" : "above"} ${fmtP(sel.invalidation)} breaks the pattern (red line); a wick is not enough.`
                       )}
                     </span>
                   )}
-                </p>
-                <p className="mt-4 text-center font-mono text-[9px] tracking-[0.25em] text-gray-700">
-                  {L("MOTOR ÇIKTISI · 4 SAATLİK MT5 MUMLARI", "ENGINE OUTPUT · 4-HOUR MT5 CANDLES")}
                 </p>
               </div>
             </motion.div>

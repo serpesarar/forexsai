@@ -1,20 +1,18 @@
 "use client";
 
+import { useNeuralLocale } from "@/components/neural/i18n";
+import { Pills } from "@/components/ui/PageShell";
 import { IMPORTANCE_LEVELS, type NewsImportance } from "@/lib/api/newsReactions";
-
 import { IMPORTANCE } from "./newsImpactStyle";
 
-const TEXT: Record<NewsImportance, string> = { critical: "Yalnız kritik", high: "Yüksek ve üstü", medium: "Orta ve üstü", low: "Hepsi" };
+const TEXT: Record<NewsImportance, [string, string]> = {
+  critical: ["Yalnız çok önemliler", "Only the biggest"], high: ["Önemliler", "Important"], medium: ["Orta ve üstü", "Medium and up"], low: ["Hepsi", "Everything"],
+};
 
 export default function ImportanceFilter({ value, onChange }: { value: NewsImportance; onChange: (v: NewsImportance) => void }) {
+  const { L } = useNeuralLocale();
   return (
-    <div role="group" aria-label="Önem seviyesi" className="flex flex-wrap gap-1">
-      {IMPORTANCE_LEVELS.map((level) => (
-        <button key={level} type="button" aria-pressed={value === level} title={IMPORTANCE[level].hint} onClick={() => onChange(level)}
-          className={`rounded px-2 py-1 text-xs ${value === level ? "bg-blue-600 text-white" : "bg-slate-800 text-slate-300 hover:bg-slate-700"}`}>
-          {TEXT[level]}
-        </button>
-      ))}
-    </div>
+    <Pills<NewsImportance> label={L("Ne kadar önemli?", "How important?")} value={value} onChange={onChange}
+      options={IMPORTANCE_LEVELS.map((level) => ({ value: level, label: L(...TEXT[level]), hint: L(...IMPORTANCE[level].hint) }))} />
   );
 }

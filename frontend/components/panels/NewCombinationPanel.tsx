@@ -129,14 +129,14 @@ export default function NewCombinationPanel({ symbol }: { symbol: string }) {
       <div className="relative flex items-center justify-between border-b border-yellow-500/20 bg-yellow-500/5 px-4 py-2.5">
         <div className="flex items-center gap-2">
           <Zap className="h-4 w-4 text-yellow-400" />
-          <span className="text-sm font-extrabold uppercase tracking-wide text-yellow-300">
+          <span className="text-sm font-extrabold text-yellow-300">
             New Combination
           </span>
-          <span className="hidden text-[11px] text-slate-500 sm:inline">
+          <span className="hidden text-[13px] text-slate-500 sm:inline">
             · en başarılı kombinasyonlar · onaylı sinyal
           </span>
         </div>
-        {error && <span className="text-[11px] text-red-400">offline</span>}
+        {error && <span className="text-[13px] text-red-400">offline</span>}
       </div>
 
       {/* Fired banner — flashing */}
@@ -167,7 +167,7 @@ export default function NewCombinationPanel({ symbol }: { symbol: string }) {
                 <div className={`text-lg font-black ${dirColor(fireDir)}`}>
                   {isBuy ? "YUKARI YÖNLÜ ONAY" : "AŞAĞI YÖNLÜ ONAY"} · {fireDir}
                 </div>
-                <div className="text-[11px] text-slate-300">
+                <div className="text-[13px] text-slate-300">
                   {data?.fired_combo}{" "}
                   {data?.fired_win_rate != null && (
                     <span className="font-bold text-yellow-300">· {data.fired_win_rate}% WR</span>
@@ -207,7 +207,7 @@ export default function NewCombinationPanel({ symbol }: { symbol: string }) {
                   <span key={m.model} className="flex items-center">
                     {i > 0 && <span className="px-1 text-slate-600">+</span>}
                     <span
-                      className={`flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-semibold ${style.bg} ${style.text} ${
+                      className={`flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[13px] font-semibold ${style.bg} ${style.text} ${
                         !m.available ? "opacity-40" : ""
                       }`}
                       title={m.available ? `${m.direction} (${m.confidence}%)` : "veri yok"}
@@ -220,7 +220,7 @@ export default function NewCombinationPanel({ symbol }: { symbol: string }) {
               })}
             </div>
             <div className="flex items-center gap-3">
-              <span className="rounded-full bg-yellow-500/10 px-2 py-0.5 text-[11px] font-bold text-yellow-300">
+              <span className="rounded-full bg-yellow-500/10 px-2 py-0.5 text-[13px] font-bold text-yellow-300">
                 {combo.win_rate}% WR
                 {combo.trades ? <span className="ml-1 font-normal text-slate-500">N={combo.trades}</span> : null}
               </span>

@@ -4,6 +4,7 @@
  */
 import { adx, atr, averageDailyRange, macdHistogram } from "@/lib/market/indicators";
 import { formatDuration, sessionStates, type SessionState } from "@/lib/market/sessions";
+import { formatNumber, formatQuote, wholePercent } from "@/lib/market/format";
 import type { CalendarEvent } from "@/lib/api/liveCalendar";
 import type { LiveDetails, NeuralLive } from "@/lib/api/neural";
 import type { Dir, IndicatorItem, ModelVote, SessionInfo } from "./panels";
@@ -17,8 +18,7 @@ const VIX_REGIME_THRESHOLD = 18.4;
 const Z_NOTABLE = 1;
 const LOG_LINES = 7;
 
-export const fmtPrice = (p: number) =>
-  p >= 1000 ? p.toLocaleString("en-US", { maximumFractionDigits: 1 }) : p.toFixed(2);
+export const fmtPrice = formatQuote;
 
 const hhmm = (d: Date) => `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
 
@@ -29,53 +29,53 @@ export function whenLabel(ts: number, now: Date): string {
   return `${String(d.getDate()).padStart(2, "0")}.${String(d.getMonth() + 1).padStart(2, "0")} ${hhmm(d)}`;
 }
 
-export function regimeView(raw: string | undefined, L: LFn): { label: string; comment: string; tone: Tone } | null {
+export function regimeView(raw: string | undefined, L: LFn): { comment: string; tone: Tone } | null {
   if (!raw) return null;
   const r = raw.toUpperCase();
-  const label = r.replace(/_/g, " ");
   if (r.includes("TREND_UP") || r.includes("UPTREND"))
-    return { label, tone: "pos", comment: L("Piyasa yükseliş trendinde. Sistem geri çekilmeleri alım yönünde değerlendirir.", "The market is in an uptrend. The system reads pullbacks as buy-side setups.") };
+    return { tone: "pos", comment: L("Piyasa bir süredir yükseliyor. Sistem kısa düşüşleri alış yönünde okur.", "The market has been rising. The system reads short dips on the buy side.") };
   if (r.includes("TREND_DOWN") || r.includes("DOWNTREND"))
-    return { label, tone: "neg", comment: L("Piyasa düşüş trendinde. Sistem tepkileri satış yönünde değerlendirir.", "The market is in a downtrend. The system reads bounces as sell-side setups.") };
+    return { tone: "neg", comment: L("Piyasa bir süredir düşüyor. Sistem kısa yükselişleri satış yönünde okur.", "The market has been falling. The system reads short bounces on the sell side.") };
   if (r.includes("RANG"))
-    return { label, tone: "neutral", comment: L("Piyasa yatay bantta. Kenarlardan dönüş kurguları öne çıkıyor.", "The market is ranging. Setups off the edges come first.") };
-  return { label, tone: "neutral", comment: L("Piyasa geçiş aşamasında. Yön henüz net değil.", "The market is in transition. Direction isn't settled yet.") };
+    return { tone: "neutral", comment: L("Piyasa belli bir aralıkta gidip geliyor. Sistem aralığın kenarlarına bakar.", "The market is moving back and forth in a range. The system watches the edges.") };
+  return { tone: "neutral", comment: L("Piyasa yön değiştiriyor olabilir; henüz net değil.", "The market may be changing direction; it isn't clear yet.") };
 }
 
-const MODELS: { id: string; label: string; color: string }[] = [
-  { id: "ml", label: "ML · LightGBM", color: "#6EA0FF" },
-  { id: "emel", label: "EMEL", color: "#A78BFA" },
-  { id: "pulse1", label: "PULSE 1", color: "#fb923c" },
-  { id: "pulse2", label: "PULSE 2", color: "#f97316" },
-  { id: "pulse3", label: "PULSE 3", color: "#ea580c" },
-  { id: "smc", label: "SMC / ICT", color: "#14b8a6" },
+const MODELS: { id: string; name: [string, string]; engine: string }[] = [
+  { id: "ml", name: ["Geçmişten öğrenen", "Pattern learner"], engine: "LightGBM" },
+  { id: "emel", name: ["Kontrol listesi", "Checklist"], engine: "EMEL" },
+  { id: "pulse1", name: ["Kısa vade", "Short term"], engine: "PULSE 1" },
+  { id: "pulse2", name: ["Kısa vade ve öğrenen model", "Short term plus learner"], engine: "PULSE 2" },
+  { id: "pulse3", name: ["Üç zaman dilimi", "Three timeframes"], engine: "PULSE 3" },
+  { id: "smc", name: ["Büyük oyuncuların izi", "Large-player footprints"], engine: "SMC / ICT" },
 ];
 
 export const trendArrow = (t: string) => (/up|bull/i.test(t) ? "▲" : /down|bear/i.test(t) ? "▼" : "▬");
 
 function voteNote(id: string, d: LiveDetails | undefined, L: LFn): string {
-  if (id === "ml" && d?.ml) return L(`Yükseliş olasılığı %${Math.round(d.ml.probUp)}, düşüş %${Math.round(d.ml.probDown)}.`, `Up probability ${Math.round(d.ml.probUp)}%, down ${Math.round(d.ml.probDown)}%.`);
+  if (id === "ml" && d?.ml) return L(`Yükselme olasılığı %${Math.round(d.ml.probUp)}, düşme %${Math.round(d.ml.probDown)}.`, `Up probability ${Math.round(d.ml.probUp)}%, down ${Math.round(d.ml.probDown)}%.`);
   if (id === "emel" && d?.emel) {
     const n = d.emel.checks.length;
     const pass = d.emel.checks.filter((c) => c.status === "pass").length;
     const fail = d.emel.checks.filter((c) => c.status === "fail").length;
     return L(`${n} kontrolden ${pass} olumlu, ${fail} olumsuz.`, `${pass} of ${n} checks passed, ${fail} failed.`);
   }
-  if (id === "pulse3" && d?.pulse3) return d.pulse3.timeframes.map((t) => `${t.tf} ${trendArrow(t.trend)}`).join(" · ");
+  if (id === "pulse3" && d?.pulse3) return d.pulse3.timeframes.map((t) => `${t.tf} ${trendArrow(t.trend) === "▲" ? L("yukarı", "up") : trendArrow(t.trend) === "▼" ? L("aşağı", "down") : L("yatay", "flat")}`).join(", ");
   if ((id === "pulse1" || id === "pulse2") && d?.[id]) {
     const p = d[id]!;
-    return p.notes[0] ?? L(`Skor ${Math.round(p.score)}/100.`, `Score ${Math.round(p.score)}/100.`);
+    return L(`Puanı 100 üzerinden ${Math.round(p.score)}.`, `It scores ${Math.round(p.score)} out of 100.`);
   }
   if (id === "smc" && d?.smc) {
     const { orderBlocks: ob, fvgs } = d.smc;
-    return L(`5 dk yapı: ${ob.length} emir bloğu, ${fvgs.length} açık FVG.`, `5m structure: ${ob.length} order blocks, ${fvgs.length} open FVGs.`);
+    return L(`5 dakikalık grafikte ${ob.length} alıcı-satıcı bölgesi, ${fvgs.length} boşluk.`, `${ob.length} buyer-seller zones and ${fvgs.length} gaps on the 5-minute chart.`);
   }
   return "";
 }
 
 /** Yanıt vermeyen model `missing` işaretlenir; yön uydurulmaz. */
 export function buildVotes(live: NeuralLive, L: LFn): ModelVote[] {
-  return MODELS.map((m) => {
+  return MODELS.map(({ id, name, engine }) => {
+    const m = { id, label: L(...name), engine };
     const v = live.votes?.[m.id];
     if (!v) {
       const note = live.loading ? L("Bağlanıyor…", "Connecting…") : L("Model şu an yanıt vermiyor.", "The model isn't responding right now.");
@@ -86,24 +86,24 @@ export function buildVotes(live: NeuralLive, L: LFn): ModelVote[] {
 }
 
 function rsiItem(v: number, L: LFn): IndicatorItem {
-  const comment = v >= 70 ? L("Aşırı alım bölgesi.", "Overbought zone.")
-    : v <= 30 ? L("Aşırı satım bölgesi.", "Oversold zone.")
-    : v >= 55 ? L("Momentum alıcılardan yana.", "Momentum favors buyers.")
-    : v >= 45 ? L("Momentum nötr.", "Momentum is neutral.")
-    : L("Momentum satıcılardan yana.", "Momentum favors sellers.");
-  return { name: "RSI (14) · 1H", value: String(Math.round(v)), pct: v, status: v >= 70 || v <= 30 ? "warn" : v >= 55 ? "ok" : v < 45 ? "bad" : "neutral", comment };
+  const comment = v >= 70 ? L("Hızlı yükselmiş, yorulmuş olabilir.", "It has climbed fast and may be stretched.")
+    : v <= 30 ? L("Hızlı düşmüş, yorulmuş olabilir.", "It has fallen fast and may be stretched.")
+    : v >= 55 ? L("Alıcılar biraz daha güçlü.", "Buyers are a little stronger.")
+    : v >= 45 ? L("Alıcı ve satıcı dengede.", "Buyers and sellers are balanced.")
+    : L("Satıcılar biraz daha güçlü.", "Sellers are a little stronger.");
+  return { name: L("RSI 14, saatlik", "RSI 14, hourly"), value: String(Math.round(v)), pct: v, status: v >= 70 || v <= 30 ? "warn" : v >= 55 ? "ok" : v < 45 ? "bad" : "neutral", comment };
 }
 
 function emaItem(ta: NonNullable<NeuralLive["ta"]>, L: LFn): IndicatorItem {
   const { emaBullStack: bull, emaBearStack: bear } = ta;
   return {
-    name: L("EMA DİZİLİMİ · 1H", "EMA STACK · 1H"),
-    value: ta.emaText || L("KARIŞIK", "MIXED"),
+    name: L("EMA 20, 50 ve 200, saatlik", "EMA 20, 50 and 200, hourly"),
+    value: ta.emaText || L("Karışık", "Mixed"),
     pct: bull ? 100 : bear ? 10 : 50,
     status: bull ? "ok" : bear ? "bad" : "warn",
-    comment: bull ? L("Fiyat üç ortalamanın da üzerinde.", "Price is above all three averages.")
+    comment: bull ? L("Fiyat üç ortalamanın da üstünde.", "Price is above all three averages.")
       : bear ? L("Fiyat üç ortalamanın da altında.", "Price is below all three averages.")
-      : L("Ortalamalar iç içe, net dizilim yok.", "The averages are intertwined, no clean stack."),
+      : L("Ortalamalar iç içe, net bir sıra yok.", "The averages are tangled, with no clear order."),
   };
 }
 
@@ -118,44 +118,43 @@ export function buildIndicators(live: NeuralLive, L: LFn): IndicatorItem[] {
     const growing = Math.abs(macd.value) > Math.abs(macd.previous);
     const up = macd.value >= 0;
     items.push({
-      name: "MACD · 1H", value: `${up ? "+" : "−"}${fmtPrice(Math.abs(macd.value))}`,
+      name: L("MACD, saatlik", "MACD, hourly"), value: `${up ? "+" : "−"}${fmtPrice(Math.abs(macd.value))}`,
       pct: Math.min(100, Math.max(0, 50 + (macd.value / atrValue) * 50)), status: up ? "ok" : "bad",
-      comment: `${up ? L("Histogram pozitif", "Histogram is positive") : L("Histogram negatif", "Histogram is negative")}, ${growing ? L("genişliyor.", "expanding.") : L("daralıyor.", "contracting.")}`,
+      comment: `${up ? L("Yukarı itiş", "The upward push") : L("Aşağı itiş", "The downward push")} ${growing ? L("güçleniyor.", "is getting stronger.") : L("zayıflıyor.", "is fading.")}`,
     });
   }
   const adxValue = adx(bars);
   if (adxValue !== null) items.push({
-    name: "ADX (14) · 1H", value: adxValue.toFixed(0), pct: Math.min(100, adxValue * 2), status: adxValue >= 25 ? "ok" : "neutral",
-    comment: adxValue >= 25 ? L("Trend belirgin (25 üzeri).", "The trend is clear (above 25).") : L("Belirgin trend yok (25 altı).", "No clear trend (below 25)."),
+    name: L("ADX 14, saatlik", "ADX 14, hourly"), value: adxValue.toFixed(0), pct: Math.min(100, adxValue * 2), status: adxValue >= 25 ? "ok" : "neutral",
+    comment: adxValue >= 25 ? L("Belirgin bir yönü var.", "It has a clear direction.") : L("Belirgin bir yönü yok.", "It has no clear direction."),
   });
   const last = bars[bars.length - 1]?.c;
   if (atrValue && last) {
     const pct = (atrValue / last) * 100;
-    items.push({ name: "ATR (14) · 1H", value: `%${pct.toFixed(2)}`, pct: Math.min(100, pct * 100), status: "neutral", comment: L(`Saatlik ortalama hareket ${fmtPrice(atrValue)} puan.`, `The average hourly move is ${fmtPrice(atrValue)} points.`) });
+    items.push({ name: L("ATR 14, saatlik", "ATR 14, hourly"), value: L(`%${formatNumber(pct)}`, `${formatNumber(pct)}%`), pct: Math.min(100, pct * 100), status: "neutral", comment: L(`Bir saatte ortalama ${fmtPrice(atrValue)} puan oynuyor.`, `It moves ${fmtPrice(atrValue)} points in an average hour.`) });
   }
   if (live.ta?.emaText !== undefined) items.push(emaItem(live.ta, L));
   const adr = averageDailyRange(bars);
   if (adr) items.push({
-    name: L("GÜNLÜK RANJ (ADR)", "DAILY RANGE (ADR)"), value: L(`%${adr.usedPct.toFixed(0)} kullanıldı`, `${adr.usedPct.toFixed(0)}% used`),
+    name: L("Günlük hareket (ADR)", "Daily range (ADR)"), value: wholePercent(adr.usedPct),
     pct: Math.min(100, adr.usedPct), status: adr.usedPct >= 80 ? "warn" : "neutral",
-    comment: L(`Bugün ${fmtPrice(adr.today)} puan, 14 günlük ortalama ${fmtPrice(adr.adr)}.`, `${fmtPrice(adr.today)} points today, the 14-day average is ${fmtPrice(adr.adr)}.`),
+    comment: L(`Bugün ${fmtPrice(adr.today)} puan oynadı, olağanı ${fmtPrice(adr.adr)}.`, `It moved ${fmtPrice(adr.today)} points today; ${fmtPrice(adr.adr)} is usual.`),
   });
   return items;
 }
 
 export function vixComment(value: number, L: LFn): { text: string; tone: Tone } {
   return value >= VIX_REGIME_THRESHOLD
-    ? { tone: "neutral", text: L(`VIX ${VIX_REGIME_THRESHOLD} eşiğinin üzerinde. Sistemin VIX kapısı bu bölgede endekste alım yönünü destekler.`, `VIX is above the ${VIX_REGIME_THRESHOLD} threshold. In this zone the system's VIX gate favors index longs.`) }
-    : { tone: "neutral", text: L(`VIX ${VIX_REGIME_THRESHOLD} eşiğinin altında. Sistemin VIX kapısı bu bölgede endekste alım yönünü desteklemez.`, `VIX is below the ${VIX_REGIME_THRESHOLD} threshold. In this zone the system's VIX gate doesn't favor index longs.`) };
+    ? { tone: "neutral", text: L(`VIX, sistemin ${formatNumber(VIX_REGIME_THRESHOLD, 1)} eşiğinin üstünde. Sistem bu bölgede endekste alış yönünü destekler.`, `VIX is above the system's ${VIX_REGIME_THRESHOLD} threshold, where it supports the buy side on indices.`) }
+    : { tone: "neutral", text: L(`VIX, sistemin ${formatNumber(VIX_REGIME_THRESHOLD, 1)} eşiğinin altında. Sistem bu bölgede endekste alış yönünü desteklemez.`, `VIX is below the system's ${VIX_REGIME_THRESHOLD} threshold, where it doesn't support the buy side on indices.`) };
 }
 
 export function macroComment(tiles: NonNullable<NeuralLive["macroTiles"]>, L: LFn): string {
   const z = tiles.find((t) => t.key === "dxy")?.z;
   if (z == null) return L("Değerler Yahoo Finance'ten gelir.", "Values come from Yahoo Finance.");
-  const s = `${z >= 0 ? "+" : "−"}${Math.abs(z).toFixed(1)}σ`;
-  if (z >= Z_NOTABLE) return L(`Dolar kendi ortalamasına göre güçlü (${s}).`, `The dollar is strong versus its own average (${s}).`);
-  if (z <= -Z_NOTABLE) return L(`Dolar kendi ortalamasına göre zayıf (${s}).`, `The dollar is weak versus its own average (${s}).`);
-  return L(`Dolar kendi ortalamasına yakın (${s}).`, `The dollar is near its own average (${s}).`);
+  if (z >= Z_NOTABLE) return L(`Dolar olağan seviyesine göre güçlü.`, `The dollar is stronger than usual.`);
+  if (z <= -Z_NOTABLE) return L(`Dolar olağan seviyesine göre zayıf.`, `The dollar is weaker than usual.`);
+  return L(`Dolar olağan seviyesinde.`, `The dollar is around its usual level.`);
 }
 
 function sessionSummary(states: SessionState[], now: Date, tr: boolean, L: LFn): string {
@@ -187,11 +186,12 @@ const STATUS_TEXT: Record<string, [string, string]> = {
 /** Günlük: kayda geçmiş sinyaller, çekirdek kararları ve son MT5 mumu. */
 export function buildLog(live: NeuralLive, now: Date, L: LFn): { t: string; msg: string }[] {
   const rows: { ts: number; msg: string }[] = [];
-  if (live.feed) rows.push({ ts: live.feed.lastBarTs, msg: live.feed.fromMt5 ? L("MT5'ten son mum alındı", "Latest candle received from MT5") : L(`Son mum alındı (kaynak: ${live.feed.source})`, `Latest candle received (source: ${live.feed.source})`) });
+  const side = (d: string) => (d === "BUY" ? L("yukarı", "up") : d === "SELL" ? L("aşağı", "down") : L("kararsız", "undecided"));
+  if (live.feed) rows.push({ ts: live.feed.lastBarTs, msg: live.feed.fromMt5 ? L("Yeni fiyat geldi", "New price received") : L(`Yeni fiyat geldi (${live.feed.source})`, `New price received (${live.feed.source})`) });
   for (const e of live.signalEvents ?? []) {
     const st = STATUS_TEXT[e.status];
-    rows.push({ ts: e.ts, msg: `${e.model.toUpperCase()} ${e.dir} %${e.conf} · ${L("giriş", "entry")} ${fmtPrice(e.entry)}${st ? ` · ${L(st[0], st[1])}` : ""}` });
+    rows.push({ ts: e.ts, msg: `${e.model.toUpperCase()}: ${side(e.dir)} ${wholePercent(e.conf)}, ${L("giriş", "entry")} ${fmtPrice(e.entry)}${st ? `, ${L(st[0], st[1])}` : ""}` });
   }
-  for (const d of live.decisions ?? []) rows.push({ ts: d.ts, msg: `${L("Çekirdek kararı", "Core decision")}: ${d.dir} %${d.conf}${d.combo ? ` (${d.combo})` : ""}` });
+  for (const d of live.decisions ?? []) rows.push({ ts: d.ts, msg: `${L("Ortak görüş", "Combined view")}: ${side(d.dir)} ${wholePercent(d.conf)}` });
   return rows.sort((a, b) => b.ts - a.ts).slice(0, LOG_LINES).map((r) => ({ t: whenLabel(r.ts, now), msg: r.msg }));
 }

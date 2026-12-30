@@ -1,47 +1,41 @@
 "use client";
 
-/**
- * Evrim Paneli — tasarım sistemi (aurora glass).
- * Sakin, modern, animasyonlu. Yoğun tablo hissi yerine nefes alan cam kartlar,
- * yumuşak gradyanlar ve spring geçişleri.
- *
- * Renk kodu (CLAUDE.md ile tutarlı): ml=mavi, emel=mor, pulse=turuncu,
- * smc=teal, ai_panel=amber, meta=pembe.
- */
+/** Evrim sayfasının ortak parçaları; renkler site paletinden (theme.tokens.css) gelir. */
 
 import { motion, type MotionProps } from "framer-motion";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Mascot } from "@/components/feedback/Mascot";
 
 export function cx(...parts: (string | false | null | undefined)[]): string {
   return parts.filter(Boolean).join(" ");
 }
 
-export function modelColor(name: string): string {
-  const n = name.toLowerCase();
-  if (n.startsWith("ml")) return "#60A5FA";
-  if (n.includes("emel")) return "#C4B5FD";
-  if (n.includes("pulse")) return "#FDBA74";
-  if (n.includes("smc")) return "#5EEAD4";
-  if (n.includes("ai_panel")) return "#FCD34D";
-  if (n.includes("meta")) return "#F9A8D4";
-  return "#B0B8C5";
+/** Modeller adıyla ayrılır; çubuk rengi tek tutulur ki renk yalnız iyi/kötü anlamı taşısın. */
+export function modelColor(_name: string): string {
+  return "#A6C1FF";
 }
 
 export const CATEGORY_LABELS: Record<string, string> = {
-  signal_engine: "Sinyal Motorları",
-  agent: "AI Ajanları",
-  learning: "Öğrenme & Analiz",
-  gate: "Güvenlik Kapıları",
-  data: "Veri Katmanı",
-  bot: "Canlı Bot (MT5)",
+  signal_engine: "Karar veren modeller",
+  agent: "Yapay zekâ ajanları",
+  learning: "Öğrenme ve analiz",
+  gate: "Güvenlik kontrolleri",
+  data: "Veri kaynakları",
+  bot: "Canlı bot",
   infra: "Altyapı",
-  error_analysis: "Hata Analizi",
+  error_analysis: "Hatalar",
   performance: "Performans",
-  backtest: "Backtest",
-  pattern_mining: "Örüntü Madenciliği",
-  calibration: "Kalibrasyon / Eğitim",
-  data_repair: "Veri Onarımı",
+  backtest: "Geçmişte deneme",
+  pattern_mining: "Tekrar eden örüntüler",
+  calibration: "Ayar ve eğitim",
+  data_repair: "Veri onarımı",
   other: "Diğer",
+  research: "Araştırma",
+  validation: "Doğrulama",
+  report: "Raporlar",
+  analysis: "Analiz",
+  service: "Servisler",
+  infrastructure: "Altyapı",
 };
 
 export function catLabel(cat: string): string {
@@ -66,111 +60,35 @@ export const stagger = (i: number): MotionProps => ({
 
 // ── Bölüm ─────────────────────────────────────────────────────────────────
 
-export function Section({
-  id,
-  title,
-  icon,
-  subtitle,
-  accent = "#8B7CF6",
-  children,
-}: {
-  id: string;
-  title: string;
-  icon: ReactNode;
-  subtitle?: string;
-  accent?: string;
-  children: ReactNode;
-}) {
+export function Section({ id, title, subtitle, children }: { id: string; title: string; subtitle?: string; children: ReactNode }) {
   return (
     <section id={id} className="scroll-mt-28">
-      <motion.div {...fadeUp} className="mb-5 flex items-center gap-4">
-        <span
-          className="flex h-12 w-12 items-center justify-center rounded-2xl text-white shadow-lg"
-          style={{
-            background: `linear-gradient(135deg, ${accent}, ${accent}99)`,
-            boxShadow: `0 8px 24px -6px ${accent}80`,
-          }}
-        >
-          {icon}
-        </span>
-        <div>
-          <h2 className="text-xl font-bold tracking-tight text-white">{title}</h2>
-          {subtitle && <p className="mt-0.5 text-sm text-slate-400">{subtitle}</p>}
-        </div>
-      </motion.div>
+      <h2 className="font-display !text-[26px] !font-bold">{title}</h2>
+      {subtitle && <p className="mb-5 mt-1 max-w-2xl text-[16px] leading-7 text-ink-2">{subtitle}</p>}
       {children}
     </section>
   );
 }
 
-// ── Cam kart ────────────────────────────────────────────────────────────
-
-export function GlassCard({
-  children,
-  className = "",
-  hover = false,
-  glow,
-}: {
-  children: ReactNode;
-  className?: string;
-  hover?: boolean;
-  glow?: string;
-}) {
-  // Spotlight: fare kartın üzerinde gezerken yumuşak bir ışık takip eder
-  // (yalnız CSS değişkeni günceller — reflow/re-render yok, ucuz).
-  const onMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const r = e.currentTarget.getBoundingClientRect();
-    e.currentTarget.style.setProperty("--spot-x", `${e.clientX - r.left}px`);
-    e.currentTarget.style.setProperty("--spot-y", `${e.clientY - r.top}px`);
-  };
-  return (
-    <div
-      onMouseMove={onMove}
-      className={cx(
-        "group/card relative overflow-hidden rounded-3xl border border-white/[0.07] bg-white/[0.025] p-5",
-        "shadow-[0_1px_0_0_rgba(255,255,255,0.04)_inset]",
-        hover && "transition-all duration-300 hover:border-white/15 hover:bg-white/[0.045] hover:-translate-y-0.5",
-        className
-      )}
-      style={glow ? { boxShadow: `0 0 0 1px ${glow}20, 0 12px 40px -16px ${glow}40` } : undefined}
-    >
-      <span
-        aria-hidden
-        className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover/card:opacity-100"
-        style={{
-          background: "radial-gradient(340px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgba(139,124,246,0.08), transparent 70%)",
-        }}
-      />
-      <div className="relative">{children}</div>
-    </div>
-  );
+export function GlassCard({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return <div className={cx("min-w-0 rounded-3xl bg-panel p-5 md:p-6", className)}>{children}</div>;
 }
 
 /** Yükleme iskeleti — parıltılı placeholder (boş 'Yükleniyor…' yazısı yerine). */
 export function Skeleton({ className = "" }: { className?: string }) {
-  return (
-    <div className={cx("relative overflow-hidden rounded-xl bg-white/[0.04]", className)}>
-      <motion.span
-        aria-hidden
-        className="absolute inset-0"
-        style={{ background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.06), transparent)" }}
-        animate={{ x: ["-100%", "100%"] }}
-        transition={{ duration: 1.4, repeat: Infinity, ease: "linear" }}
-      />
-    </div>
-  );
+  return <div aria-hidden className={cx("animate-pulse rounded-2xl bg-raised", className)} />;
 }
 
 // ── Rozet ─────────────────────────────────────────────────────────────────
 
 const TONES: Record<string, string> = {
-  slate: "bg-white/[0.06] text-slate-300 ring-white/10",
-  green: "bg-emerald-400/10 text-emerald-300 ring-emerald-400/20",
-  red: "bg-rose-400/10 text-rose-300 ring-rose-400/20",
-  amber: "bg-amber-400/10 text-amber-300 ring-amber-400/20",
-  blue: "bg-sky-400/10 text-sky-300 ring-sky-400/20",
-  purple: "bg-violet-400/10 text-violet-300 ring-violet-400/20",
-  teal: "bg-teal-400/10 text-teal-300 ring-teal-400/20",
+  slate: "bg-overlay text-ink-2",
+  green: "bg-up/15 text-up",
+  red: "bg-down/15 text-down",
+  amber: "bg-warn/20 text-warn",
+  blue: "bg-info/15 text-info",
+  purple: "bg-info/15 text-info",
+  teal: "bg-info/15 text-info",
 };
 
 export function Badge({
@@ -181,7 +99,7 @@ export function Badge({
   tone?: keyof typeof TONES;
 }) {
   return (
-    <span className={cx("inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-medium ring-1", TONES[tone])}>
+    <span className={cx("inline-flex items-center gap-1 rounded-full px-3 py-1 text-[14px]", TONES[tone])}>
       {children}
     </span>
   );
@@ -192,17 +110,14 @@ export function Badge({
 export function ProgressBar({ pct, color, delay = 0 }: { pct: number; color: string; delay?: number }) {
   const clamped = Math.max(2, Math.min(100, pct));
   return (
-    <div className="h-2.5 w-full overflow-hidden rounded-full bg-white/[0.05]">
+    <div className="h-2.5 w-full overflow-hidden rounded-full bg-well">
       <motion.div
         initial={{ width: 0 }}
         whileInView={{ width: `${clamped}%` }}
         viewport={{ once: true }}
         transition={{ duration: 1, delay, ease: [0.22, 1, 0.36, 1] }}
         className="h-full rounded-full"
-        style={{
-          background: `linear-gradient(90deg, ${color}88, ${color})`,
-          boxShadow: `0 0 12px ${color}66`,
-        }}
+        style={{ background: color }}
       />
     </div>
   );
@@ -214,7 +129,7 @@ export function Ring({
   pct,
   size = 132,
   stroke = 10,
-  color = "#8B7CF6",
+  color = "#A6C1FF",
   children,
 }: {
   pct: number;
@@ -229,7 +144,7 @@ export function Ring({
   return (
     <div className="relative" style={{ width: size, height: size }}>
       <svg width={size} height={size} className="-rotate-90">
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth={stroke} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgb(var(--fx-well))" strokeWidth={stroke} />
         <motion.circle
           cx={size / 2}
           cy={size / 2}
@@ -243,7 +158,6 @@ export function Ring({
           whileInView={{ strokeDashoffset: circ - (circ * clamped) / 100 }}
           viewport={{ once: true }}
           transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
-          style={{ filter: `drop-shadow(0 0 6px ${color}aa)` }}
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">{children}</div>
@@ -292,7 +206,7 @@ export function AnimatedNumber({ value, className = "" }: { value: number; class
 
 // ── Canlı nabız ─────────────────────────────────────────────────────────────
 
-export function PulseDot({ color = "#34D399" }: { color?: string }) {
+export function PulseDot({ color = "#7FDCA6" }: { color?: string }) {
   return (
     <span className="relative flex h-2.5 w-2.5">
       <span className="absolute inline-flex h-full w-full animate-ping rounded-full opacity-70" style={{ backgroundColor: color }} />
@@ -301,10 +215,10 @@ export function PulseDot({ color = "#34D399" }: { color?: string }) {
   );
 }
 
-export function EmptyState({ text, icon }: { text: string; icon?: ReactNode }) {
+export function EmptyState({ text }: { text: string; icon?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-white/10 py-10 text-center text-sm text-slate-500">
-      {icon && <span className="text-slate-600">{icon}</span>}
+    <div className="flex flex-col items-center gap-3 py-10 text-center text-[16px] text-ink-2">
+      <Mascot mood="sleepy" size={64} />
       {text}
     </div>
   );

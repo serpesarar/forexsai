@@ -161,7 +161,7 @@ function MtfPills({ tf }: { tf: Array<{ tf: string; dir: string }> }) {
       {tf.map((t) => {
         const c = t.dir === "up" ? theme.green : t.dir === "down" ? theme.red : theme.warn;
         return (
-          <div key={t.tf} className="flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-mono font-bold"
+          <div key={t.tf} className="flex items-center gap-1 px-1.5 py-0.5 rounded text-[12px] font-mono font-bold"
             style={{ background: `${c}10`, border: `1px solid ${c}20`, color: c }}>
             <DirArrow d={t.dir} size={10} />{t.tf}
           </div>
@@ -188,10 +188,10 @@ function CoreCheckCard({ check }: { check: CheckItem }) {
             <Icon className="w-4 h-4" />
           </div>
           <div className="flex flex-col">
-            <span className="text-[11px] font-bold uppercase tracking-wider leading-none" style={{ color: theme.text }}>
+            <span className="text-[13px] font-bold leading-none" style={{ color: theme.text }}>
               {check.name}
             </span>
-            <span className="text-[9px] mt-1" style={{ color: theme.muted }}>{check.subtitle}</span>
+            <span className="text-[12px] mt-1" style={{ color: theme.muted }}>{check.subtitle}</span>
           </div>
         </div>
         <StatusIcon s={check.status} size={16} />
@@ -212,7 +212,7 @@ function CoreCheckCard({ check }: { check: CheckItem }) {
             .filter(([k]) => !["timeframes", "debug"].includes(k))
             .slice(0, 3)
             .map(([k, v]) => (
-              <div key={k} className="flex justify-between text-[10px]">
+              <div key={k} className="flex justify-between text-[12px]">
                 <span style={{ color: theme.muted }}>{k.replace(/_/g, " ")}</span>
                 <span className="font-bold" style={{ color: theme.text }}>
                   {typeof v === "number" ? (Number.isInteger(v) ? v : v.toFixed(2)) : String(v)}
@@ -222,7 +222,7 @@ function CoreCheckCard({ check }: { check: CheckItem }) {
         </div>
       )}
 
-      <div className="text-[10px] leading-relaxed pt-2 border-t" style={{ borderColor: theme.border, color: "rgba(255,255,255,0.6)" }}>
+      <div className="text-[12px] leading-relaxed pt-2 border-t" style={{ borderColor: theme.border, color: "rgba(255,255,255,0.6)" }}>
         {check.comment}
       </div>
     </div>
@@ -238,12 +238,12 @@ function ContextCheckCard({ check }: { check: CheckItem }) {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-1.5">
           <Icon className="w-3.5 h-3.5" style={{ color: c }} />
-          <span className="text-[10px] font-bold uppercase tracking-wider" style={{ color: theme.text }}>{check.name}</span>
+          <span className="text-[12px] font-bold" style={{ color: theme.text }}>{check.name}</span>
         </div>
         <StatusIcon s={check.status} size={12} />
       </div>
       <div className="text-[13px] font-bold" style={{ color: c }}>{check.label}</div>
-      <div className="text-[9px] leading-snug" style={{ color: "rgba(255,255,255,0.55)" }}>{check.comment}</div>
+      <div className="text-[12px] leading-snug" style={{ color: "rgba(255,255,255,0.55)" }}>{check.comment}</div>
     </div>
   );
 }
@@ -256,10 +256,10 @@ function GuardCheckRow({ check }: { check: CheckItem }) {
     <div className="flex items-center justify-between px-3 py-2" style={{ background: theme.bg }}>
       <div className="flex items-center gap-2">
         <Icon className="w-3 h-3" style={{ color: c }} />
-        <span className="text-[10px] font-bold uppercase tracking-wider" style={{ color: theme.text }}>{check.name}</span>
+        <span className="text-[12px] font-bold" style={{ color: theme.text }}>{check.name}</span>
       </div>
       <div className="flex items-center gap-2">
-        <span className="text-[10px] font-bold font-mono" style={{ color: c }}>{check.label}</span>
+        <span className="text-[12px] font-bold font-mono" style={{ color: c }}>{check.label}</span>
         <StatusIcon s={check.status} size={12} />
       </div>
     </div>
@@ -415,7 +415,7 @@ export default function EmelPanel({ symbol: initialSymbol = "NDX.INDX", onSwitch
             {onSwitchMode && (
               <button
                 onClick={onSwitchMode}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[10px] font-bold font-mono"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[12px] font-bold font-mono"
                 style={{ background: `${theme.warn}15`, border: `1px solid ${theme.warn}30`, color: theme.warn }}>
                 <PulseIcon size={12} style={{ color: theme.warn }} /> SWAP
               </button>
@@ -432,12 +432,12 @@ export default function EmelPanel({ symbol: initialSymbol = "NDX.INDX", onSwitch
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75" style={{ backgroundColor: sigColor }}></span>
             <span className="relative inline-flex rounded-full h-2 w-2" style={{ backgroundColor: sigColor }}></span>
           </div>
-          <span className="text-[9px] uppercase tracking-widest font-bold mb-1" style={{ color: theme.muted }}>Signal</span>
+          <span className="text-[12px] font-bold mb-1" style={{ color: theme.muted }}>Signal</span>
           <span className="text-[24px] leading-none font-bold tracking-tight" style={{ color: sigColor }}>{data.signal || "HOLD"}</span>
         </div>
         {/* Confluence */}
         <div className="p-4 flex flex-col justify-center items-center" style={{ background: theme.bg }}>
-          <span className="text-[9px] uppercase tracking-widest font-bold mb-1" style={{ color: theme.muted }}>Confluence</span>
+          <span className="text-[12px] font-bold mb-1" style={{ color: theme.muted }}>Confluence</span>
           <span className="text-[24px] leading-none font-bold tracking-tight font-mono" style={{
             color: finalScore >= confluenceStrong ? theme.green :
               finalScore >= confluenceThreshold ? theme.warn :
@@ -455,26 +455,26 @@ export default function EmelPanel({ symbol: initialSymbol = "NDX.INDX", onSwitch
         </div>
         {/* Confidence (reliability-weighted) */}
         <div className="p-4 flex flex-col justify-center items-center" style={{ background: theme.bg }}>
-          <span className="text-[9px] uppercase tracking-widest font-bold mb-1" style={{ color: theme.muted }}>
+          <span className="text-[12px] font-bold mb-1" style={{ color: theme.muted }}>
             Confidence
             <span className="ml-1 font-mono opacity-60">×{reliability.toFixed(2)}</span>
           </span>
           <span className="text-[24px] leading-none font-bold tracking-tight font-mono" style={{ color: theme.accent }}>
             {confidence.toFixed(0)}%
           </span>
-          <div className="text-[8px] mt-1" style={{ color: theme.muted }}>
+          <div className="text-[12px] mt-1" style={{ color: theme.muted }}>
             reliability = {(reliability * 100).toFixed(0)}%
           </div>
         </div>
         {/* Checks summary */}
         <div className="p-4 flex flex-col justify-center" style={{ background: theme.bg }}>
-          <span className="text-[9px] uppercase tracking-widest font-bold mb-2" style={{ color: theme.muted }}>Checks</span>
+          <span className="text-[12px] font-bold mb-2" style={{ color: theme.muted }}>Checks</span>
           <div className="flex gap-0.5 rounded-full overflow-hidden mb-2" style={{ height: 6, background: "rgba(255,255,255,0.06)" }}>
             <div className="h-full" style={{ width: `${(gc / tot) * 100}%`, background: theme.green }} />
             <div className="h-full" style={{ width: `${(yc / tot) * 100}%`, background: theme.warn }} />
             <div className="h-full" style={{ width: `${(rc / tot) * 100}%`, background: theme.red }} />
           </div>
-          <div className="flex justify-between items-center text-[10px] font-mono font-bold">
+          <div className="flex justify-between items-center text-[12px] font-mono font-bold">
             <span style={{ color: theme.green }}>{gc}✓</span>
             <span style={{ color: theme.warn }}>{yc}~</span>
             <span style={{ color: theme.red }}>{rc}✗</span>
@@ -486,37 +486,37 @@ export default function EmelPanel({ symbol: initialSymbol = "NDX.INDX", onSwitch
       <div className="p-4 flex flex-col gap-3" style={{ background: `${actionColor}08`, borderTop: `1px solid ${theme.border}`, borderLeft: `4px solid ${actionColor}` }}>
         <div className="flex items-center justify-between flex-wrap gap-2">
           <div>
-            <div className="text-[10px] uppercase tracking-widest font-bold mb-0.5" style={{ color: theme.muted }}>Action</div>
+            <div className="text-[12px] font-bold mb-0.5" style={{ color: theme.muted }}>Action</div>
             <div className="text-[22px] font-bold tracking-tight leading-none" style={{ color: actionColor }}>{actionHeadline}</div>
           </div>
           <div className="flex items-center gap-2 flex-wrap">
             {fallbackUsed && (
-              <span className="text-[9px] font-mono font-bold px-2 py-1 rounded"
+              <span className="text-[12px] font-mono font-bold px-2 py-1 rounded"
                 style={{ background: `${theme.warn}15`, border: `1px solid ${theme.warn}30`, color: theme.warn }}>
                 TF FALLBACK → {data.effective_timeframe}
               </span>
             )}
             {gates?.is_ath_zone && (
-              <span className="text-[9px] font-mono font-bold px-2 py-1 rounded"
+              <span className="text-[12px] font-mono font-bold px-2 py-1 rounded"
                 style={{ background: `${theme.purple}15`, border: `1px solid ${theme.purple}30`, color: theme.purple }}>
                 ATH ZONE
               </span>
             )}
             {gates && gates.market_open === false && (
-              <span className="text-[9px] font-mono font-bold px-2 py-1 rounded"
+              <span className="text-[12px] font-mono font-bold px-2 py-1 rounded"
                 style={{ background: `${theme.muted}15`, border: `1px solid ${theme.border}`, color: theme.muted }}>
                 MARKET CLOSED
               </span>
             )}
           </div>
         </div>
-        <div className="text-[11px] leading-relaxed" style={{ color: theme.text, opacity: 0.85 }}>{actionBody}</div>
+        <div className="text-[13px] leading-relaxed" style={{ color: theme.text, opacity: 0.85 }}>{actionBody}</div>
 
         {entryConditions.length > 0 && (
           <div className="flex flex-col gap-1 pt-2 border-t" style={{ borderColor: theme.border }}>
-            <div className="text-[9px] uppercase tracking-widest font-bold" style={{ color: theme.accent }}>Giriş İçin Gerekli</div>
+            <div className="text-[12px] font-bold" style={{ color: theme.accent }}>Giriş İçin Gerekli</div>
             {entryConditions.map((c, i) => (
-              <div key={i} className="text-[10px] flex items-start gap-1.5">
+              <div key={i} className="text-[12px] flex items-start gap-1.5">
                 <span style={{ color: theme.accent }}>→</span>
                 <span style={{ color: theme.text, opacity: 0.8 }}>{c}</span>
               </div>
@@ -526,9 +526,9 @@ export default function EmelPanel({ symbol: initialSymbol = "NDX.INDX", onSwitch
 
         {rejections.length > 0 && (
           <div className="flex flex-col gap-1 pt-2 border-t" style={{ borderColor: theme.border }}>
-            <div className="text-[9px] uppercase tracking-widest font-bold" style={{ color: theme.red }}>Risk Faktörleri</div>
+            <div className="text-[12px] font-bold" style={{ color: theme.red }}>Risk Faktörleri</div>
             {rejections.map((r, i) => (
-              <div key={i} className="text-[10px] flex items-start gap-1.5" style={{ color: theme.red }}>
+              <div key={i} className="text-[12px] flex items-start gap-1.5" style={{ color: theme.red }}>
                 <span className="opacity-50">•</span>
                 <span className="opacity-90">{r}</span>
               </div>
@@ -538,9 +538,9 @@ export default function EmelPanel({ symbol: initialSymbol = "NDX.INDX", onSwitch
 
         {gates?.notes && gates.notes.length > 0 && (
           <div className="flex flex-col gap-1 pt-2 border-t" style={{ borderColor: theme.border }}>
-            <div className="text-[9px] uppercase tracking-widest font-bold" style={{ color: theme.purple }}>Gates</div>
+            <div className="text-[12px] font-bold" style={{ color: theme.purple }}>Gates</div>
             {gates.notes.map((n, i) => (
-              <div key={i} className="text-[10px]" style={{ color: theme.purple, opacity: 0.9 }}>• {n}</div>
+              <div key={i} className="text-[12px]" style={{ color: theme.purple, opacity: 0.9 }}>• {n}</div>
             ))}
           </div>
         )}
@@ -571,10 +571,10 @@ export default function EmelPanel({ symbol: initialSymbol = "NDX.INDX", onSwitch
             className="w-full flex items-center justify-between px-4 py-3 hover:bg-white/5 transition">
             <div className="flex items-center gap-2">
               <Gauge className="w-3.5 h-3.5" style={{ color: theme.accent }} />
-              <span className="text-[10px] uppercase tracking-widest font-bold" style={{ color: theme.text }}>
+              <span className="text-[12px] font-bold" style={{ color: theme.text }}>
                 Confluence Breakdown
               </span>
-              <span className="text-[10px] font-mono" style={{ color: theme.muted }}>
+              <span className="text-[12px] font-mono" style={{ color: theme.muted }}>
                 raw {rawScore > 0 ? "+" : ""}{rawScore.toFixed(1)} + ml {mlBoost > 0 ? "+" : ""}{mlBoost.toFixed(1)} = {finalScore > 0 ? "+" : ""}{finalScore.toFixed(1)}
               </span>
             </div>
@@ -585,13 +585,13 @@ export default function EmelPanel({ symbol: initialSymbol = "NDX.INDX", onSwitch
               {/* Factor contributions */}
               {confluence.factor_contributions && (
                 <div className="p-3 rounded border" style={{ background: theme.surface, borderColor: theme.border }}>
-                  <div className="text-[9px] uppercase tracking-widest font-bold mb-2" style={{ color: theme.muted }}>Factor Contributions</div>
+                  <div className="text-[12px] font-bold mb-2" style={{ color: theme.muted }}>Factor Contributions</div>
                   <div className="flex flex-col gap-1">
                     {Object.entries(confluence.factor_contributions).map(([factor, info]) => {
                       const contrib = info.contribution || 0;
                       const c = contrib > 0 ? theme.green : contrib < 0 ? theme.red : theme.warn;
                       return (
-                        <div key={factor} className="flex items-center gap-2 text-[10px]">
+                        <div key={factor} className="flex items-center gap-2 text-[12px]">
                           <span className="w-16 capitalize" style={{ color: theme.muted }}>{factor}</span>
                           <span className="font-mono flex-1 text-right" style={{ color: theme.text }}>
                             w{info.weight} • {info.status}
@@ -608,13 +608,13 @@ export default function EmelPanel({ symbol: initialSymbol = "NDX.INDX", onSwitch
               )}
               {/* Bonuses */}
               <div className="p-3 rounded border" style={{ background: theme.surface, borderColor: theme.border }}>
-                <div className="text-[9px] uppercase tracking-widest font-bold mb-2" style={{ color: theme.muted }}>Bonuses & Gates</div>
+                <div className="text-[12px] font-bold mb-2" style={{ color: theme.muted }}>Bonuses & Gates</div>
                 {confluence.bonuses && confluence.bonuses.length > 0 ? (
                   <div className="flex flex-col gap-1">
                     {confluence.bonuses.map((b, i) => {
                       const c = b.hard_gate ? theme.purple : b.value > 0 ? theme.green : b.value < 0 ? theme.red : theme.muted;
                       return (
-                        <div key={i} className="flex justify-between text-[10px]">
+                        <div key={i} className="flex justify-between text-[12px]">
                           <span style={{ color: theme.text, opacity: 0.85 }}>{b.name}</span>
                           <span className="font-mono font-bold" style={{ color: c }}>
                             {b.hard_gate ? "GATE" : (b.value > 0 ? "+" : "") + b.value}
@@ -624,7 +624,7 @@ export default function EmelPanel({ symbol: initialSymbol = "NDX.INDX", onSwitch
                     })}
                   </div>
                 ) : (
-                  <div className="text-[10px]" style={{ color: theme.muted }}>Aktif bonus/gate yok.</div>
+                  <div className="text-[12px]" style={{ color: theme.muted }}>Aktif bonus/gate yok.</div>
                 )}
               </div>
             </div>
@@ -640,11 +640,11 @@ export default function EmelPanel({ symbol: initialSymbol = "NDX.INDX", onSwitch
             className="w-full flex items-center justify-between px-4 py-3 hover:bg-white/5 transition">
             <div className="flex items-center gap-2">
               <PulseIcon size={14} style={{ color: theme.accent }} />
-              <span className="text-[10px] uppercase tracking-widest font-bold" style={{ color: theme.text }}>
+              <span className="text-[12px] font-bold" style={{ color: theme.text }}>
                 Rebound Analysis
               </span>
               {reboundLong?.label && (
-                <span className="text-[10px] font-mono" style={{ color: theme.muted }}>
+                <span className="text-[12px] font-mono" style={{ color: theme.muted }}>
                   {reboundLong.label} / {reboundExit?.label || "--"}
                 </span>
               )}
@@ -656,8 +656,8 @@ export default function EmelPanel({ symbol: initialSymbol = "NDX.INDX", onSwitch
               {reboundLong && (
                 <div className="p-4 flex flex-col gap-2" style={{ background: theme.bg }}>
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] uppercase tracking-widest font-bold" style={{ color: theme.muted }}>Rebound Entry</span>
-                    <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded" style={{
+                    <span className="text-[12px] font-bold" style={{ color: theme.muted }}>Rebound Entry</span>
+                    <span className="text-[12px] font-mono font-bold px-2 py-0.5 rounded" style={{
                       color: reboundLong.is_high_probability ? theme.green : theme.warn,
                       background: reboundLong.is_high_probability ? `${theme.green}15` : `${theme.warn}15`,
                       border: `1px solid ${reboundLong.is_high_probability ? `${theme.green}30` : `${theme.warn}30`}`,
@@ -667,11 +667,11 @@ export default function EmelPanel({ symbol: initialSymbol = "NDX.INDX", onSwitch
                     <span className="text-[22px] font-bold font-mono" style={{ color: reboundLong.is_high_probability ? theme.green : theme.warn }}>
                       {typeof reboundLong.score === "number" ? reboundLong.score.toFixed(0) : "--"}
                     </span>
-                    <span className="text-[10px] font-mono" style={{ color: theme.muted }}>
+                    <span className="text-[12px] font-mono" style={{ color: theme.muted }}>
                       / threshold {typeof reboundLong.threshold === "number" ? reboundLong.threshold.toFixed(0) : "--"}
                     </span>
                   </div>
-                  <div className="grid grid-cols-2 gap-2 text-[10px] font-mono">
+                  <div className="grid grid-cols-2 gap-2 text-[12px] font-mono">
                     <div className="rounded px-2 py-1" style={{ background: `${theme.green}08`, border: `1px solid ${theme.green}15` }}>
                       <div style={{ color: theme.muted }}>Bounce</div>
                       <div style={{ color: theme.green }}>{typeof reboundLong.expected_bounce_to === "number" ? reboundLong.expected_bounce_to.toFixed(2) : "--"}</div>
@@ -686,8 +686,8 @@ export default function EmelPanel({ symbol: initialSymbol = "NDX.INDX", onSwitch
               {reboundExit && (
                 <div className="p-4 flex flex-col gap-2" style={{ background: theme.bg }}>
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] uppercase tracking-widest font-bold" style={{ color: theme.muted }}>Rebound Exit</span>
-                    <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded" style={{
+                    <span className="text-[12px] font-bold" style={{ color: theme.muted }}>Rebound Exit</span>
+                    <span className="text-[12px] font-mono font-bold px-2 py-0.5 rounded" style={{
                       color: reboundExit.is_exit_trigger ? theme.red : theme.warn,
                       background: reboundExit.is_exit_trigger ? `${theme.red}15` : `${theme.warn}15`,
                       border: `1px solid ${reboundExit.is_exit_trigger ? `${theme.red}30` : `${theme.warn}30`}`,
@@ -697,11 +697,11 @@ export default function EmelPanel({ symbol: initialSymbol = "NDX.INDX", onSwitch
                     <span className="text-[22px] font-bold font-mono" style={{ color: reboundExit.is_exit_trigger ? theme.red : theme.warn }}>
                       {typeof reboundExit.score === "number" ? reboundExit.score.toFixed(0) : "--"}
                     </span>
-                    <span className="text-[10px] font-mono" style={{ color: theme.muted }}>
+                    <span className="text-[12px] font-mono" style={{ color: theme.muted }}>
                       / threshold {typeof reboundExit.threshold === "number" ? reboundExit.threshold.toFixed(0) : "--"}
                     </span>
                   </div>
-                  <div className="grid grid-cols-2 gap-2 text-[10px] font-mono">
+                  <div className="grid grid-cols-2 gap-2 text-[12px] font-mono">
                     <div className="rounded px-2 py-1" style={{ background: `${theme.red}08`, border: `1px solid ${theme.red}15` }}>
                       <div style={{ color: theme.muted }}>TP Zone</div>
                       <div style={{ color: theme.red }}>{typeof reboundExit.take_profit_zone === "number" ? reboundExit.take_profit_zone.toFixed(2) : "--"}</div>

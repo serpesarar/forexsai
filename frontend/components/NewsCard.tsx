@@ -43,7 +43,7 @@ export default function NewsCard({ news }: { news: NewsItem }) {
       <div className="flex items-center justify-between gap-2 text-xs text-textSecondary">
         <span
           className={clsx(
-            "px-2 py-1 rounded-full border text-[10px] font-semibold uppercase",
+            "px-2 py-1 rounded-full border text-[12px] font-semibold ",
             impactStyles[impactLabel] ?? "bg-white/10 text-white/80 border-white/10"
           )}
         >
@@ -55,15 +55,15 @@ export default function NewsCard({ news }: { news: NewsItem }) {
       {news.type === "economic_event" && (
         <div className="grid grid-cols-3 gap-2 text-xs text-textSecondary">
           <div>
-            <p className="uppercase text-[10px]">Actual</p>
+            <p className="text-[12px]">Actual</p>
             <p className="text-white">{news.actual ?? "--"}</p>
           </div>
           <div>
-            <p className="uppercase text-[10px]">Expected</p>
+            <p className="text-[12px]">Expected</p>
             <p className="text-white">{news.expected ?? "--"}</p>
           </div>
           <div>
-            <p className="uppercase text-[10px]">Previous</p>
+            <p className="text-[12px]">Previous</p>
             <p className="text-white">{news.previous ?? "--"}</p>
           </div>
         </div>
@@ -79,7 +79,7 @@ export default function NewsCard({ news }: { news: NewsItem }) {
           </a>
         )}
       </div>
-      {news.market_reaction && <p className="text-[11px] text-textSecondary">{news.market_reaction}</p>}
+      {news.market_reaction && <p className="text-[13px] text-textSecondary">{news.market_reaction}</p>}
     </article>
   );
 }

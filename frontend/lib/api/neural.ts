@@ -25,6 +25,7 @@
  *  oil intel    GET /api/panel/oil-baltic-intelligence   (USOIL only)
  */
 
+import { formatNumber, formatQuote } from "@/lib/market/format";
 import { useEffect, useState } from "react";
 import { buildApiUrl } from "./base";
 import { fetchLiveCalendar, type CalendarEvent } from "./liveCalendar";
@@ -89,8 +90,7 @@ function pickConf(o: any): number | null {
   return null;
 }
 
-const fmtPrice = (p: number) =>
-  p >= 1000 ? p.toLocaleString("en-US", { maximumFractionDigits: 1 }) : p.toFixed(2);
+const fmtPrice = formatQuote;
 
 /** Makro göstergeler: backend anahtarı → ekran adı. */
 const MACRO_KEYS: [string, string][] = [["dxy", "DXY"], ["yield_curve", "10Y−2Y"], ["risk_ratio", "RISK"]];
@@ -555,7 +555,7 @@ function assembleSnapshot(code: string, results: any[]): NeuralSnapshot {
         tiles.push({
           key: k,
           label,
-          value: Number(g.value).toFixed(2),
+          value: formatNumber(Number(g.value)),
           z: g.z_score == null || !Number.isFinite(Number(g.z_score)) ? null : Number(g.z_score),
         });
       }

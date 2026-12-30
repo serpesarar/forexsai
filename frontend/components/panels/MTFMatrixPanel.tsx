@@ -244,14 +244,14 @@ export default function MTFMatrixPanel({ symbol: lockedSymbol }: MTFMatrixPanelP
                   <div className="text-xs font-bold font-mono" style={{ color: confluenceColor }}>
                     {confDir.replace(/_/g, " ")} CONFLUENCE
                   </div>
-                  <div className="text-[10px] font-mono" style={{ color: P.muted }}>
+                  <div className="text-[12px] font-mono" style={{ color: P.muted }}>
                     Risk: {data.confluence.risk_level || "N/A"} • Uyum: {confAlign.toFixed(0)}%
                   </div>
                 </div>
               </div>
               {data.current_price && (
                 <div className="text-right">
-                  <div className="text-[10px] font-mono" style={{ color: P.muted }}>Fiyat</div>
+                  <div className="text-[12px] font-mono" style={{ color: P.muted }}>Fiyat</div>
                   <div className="text-sm font-bold font-mono text-white/80">{data.current_price?.toFixed(2)}</div>
                 </div>
               )}
@@ -264,12 +264,12 @@ export default function MTFMatrixPanel({ symbol: lockedSymbol }: MTFMatrixPanelP
             <div className="min-w-[520px] md:min-w-0">
             {/* Table Header */}
             <div className="grid grid-cols-6 gap-1 mb-1.5 px-1">
-              <div className="text-[9px] font-mono uppercase tracking-widest" style={{ color: P.muted }}>TF</div>
-              <div className="text-[9px] font-mono uppercase tracking-widest" style={{ color: P.muted }}>Trend</div>
-              <div className="text-[9px] font-mono uppercase tracking-widest" style={{ color: P.muted }}>EMA</div>
-              <div className="text-[9px] font-mono uppercase tracking-widest" style={{ color: P.muted }}>RSI</div>
-              <div className="text-[9px] font-mono uppercase tracking-widest" style={{ color: P.muted }}>Vol</div>
-              <div className="text-[9px] font-mono uppercase tracking-widest text-center" style={{ color: P.muted }}>Sinyal</div>
+              <div className="text-[12px] font-mono" style={{ color: P.muted }}>TF</div>
+              <div className="text-[12px] font-mono" style={{ color: P.muted }}>Trend</div>
+              <div className="text-[12px] font-mono" style={{ color: P.muted }}>EMA</div>
+              <div className="text-[12px] font-mono" style={{ color: P.muted }}>RSI</div>
+              <div className="text-[12px] font-mono" style={{ color: P.muted }}>Vol</div>
+              <div className="text-[12px] font-mono text-center" style={{ color: P.muted }}>Sinyal</div>
             </div>
 
             {/* Table Rows */}
@@ -290,29 +290,29 @@ export default function MTFMatrixPanel({ symbol: lockedSymbol }: MTFMatrixPanelP
                     {/* Trend */}
                     <div className="flex items-center gap-1">
                       {trendIcon(dir)}
-                      <span className="text-[10px] font-mono" style={{ color: trendColor(dir) }}>
+                      <span className="text-[12px] font-mono" style={{ color: trendColor(dir) }}>
                         {dir?.slice(0, 5) || "—"}
                       </span>
                     </div>
                     {/* EMA Stack */}
-                    <div className="text-[10px] font-mono" style={{ color: trendColor(emaAlign) }}>
+                    <div className="text-[12px] font-mono" style={{ color: trendColor(emaAlign) }}>
                       {emaAlign.slice(0, 8)}
                     </div>
                     {/* RSI */}
                     <div className="flex items-center gap-1">
-                      <span className="text-[10px] font-bold font-mono" style={{ color: rsiColor(rsiVal) }}>
+                      <span className="text-[12px] font-bold font-mono" style={{ color: rsiColor(rsiVal) }}>
                         {rsiVal != null ? rsiVal.toFixed(0) : "—"}
                       </span>
                     </div>
                     {/* Volatility */}
-                    <div className="text-[10px] font-mono" style={{ color: P.muted }}>
+                    <div className="text-[12px] font-mono" style={{ color: P.muted }}>
                       {bbPos}
                     </div>
                     {/* Signal */}
                     <div className="flex justify-center">
                       <div className="flex items-center gap-1 px-2 py-0.5 rounded-full" style={{ background: `${sig.color}15`, border: `1px solid ${sig.color}25` }}>
                         <SigIcon className="w-2.5 h-2.5" style={{ color: sig.color }} />
-                        <span className="text-[9px] font-bold font-mono" style={{ color: sig.color }}>{sig.label}</span>
+                        <span className="text-[12px] font-bold font-mono" style={{ color: sig.color }}>{sig.label}</span>
                       </div>
                     </div>
                   </div>
@@ -327,7 +327,7 @@ export default function MTFMatrixPanel({ symbol: lockedSymbol }: MTFMatrixPanelP
             <div className="px-4 pb-3">
               <div className="rounded-xl p-2.5 flex items-center gap-2" style={{ background: "var(--accent-warning-06)", border: "1px solid var(--accent-warning-12)" }}>
                 <AlertTriangle className="w-4 h-4 shrink-0" style={{ color: P.warn }} />
-                <p className="text-[10px] font-mono" style={{ color: P.warn }}>
+                <p className="text-[12px] font-mono" style={{ color: P.warn }}>
                   Timeframe çelişkisi tespit edildi. Higher TF pullback olabilir - dikkatli olun.
                 </p>
               </div>
@@ -338,7 +338,7 @@ export default function MTFMatrixPanel({ symbol: lockedSymbol }: MTFMatrixPanelP
 
       {/* Footer */}
       <div className="px-4 py-2 text-center" style={{ background: "rgba(0,0,0,0.2)", borderTop: "1px solid var(--border-subtle)" }}>
-        <p className="text-[10px] font-mono" style={{ color: P.muted }}>
+        <p className="text-[12px] font-mono" style={{ color: P.muted }}>
           MTF Analysis
         </p>
       </div>

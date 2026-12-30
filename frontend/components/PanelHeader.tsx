@@ -138,7 +138,7 @@ export function PanelHeader({
               </h1>
               {timeframe && (
                 <span
-                  className="text-[11px] px-2 py-0.5 rounded-md uppercase tracking-wider font-semibold"
+                  className="text-[13px] px-2 py-0.5 rounded-md font-semibold"
                   style={{
                     background: "var(--bg-input)",
                     color: "var(--text-muted)",
@@ -152,7 +152,7 @@ export function PanelHeader({
 
             {/* Subtitle */}
             <div
-              className="text-xs font-medium uppercase tracking-wider"
+              className="text-xs font-medium"
               style={{
                 color: "var(--text-muted)",
                 opacity: 0.9,
@@ -354,7 +354,7 @@ export function PanelHeaderCompact({
             {title}
           </h1>
           <div
-            className="text-[11px] font-medium uppercase tracking-wider"
+            className="text-[13px] font-medium"
             style={{ color: "var(--text-muted)" }}
           >
             {subtitle}

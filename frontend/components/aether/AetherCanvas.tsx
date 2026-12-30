@@ -4,6 +4,7 @@ import React, { forwardRef, useCallback, useEffect, useImperativeHandle, useRef,
 import { hapticImpact, hapticSelection } from "@/lib/mobile/nativeBridge";
 import { AETHER_I18N, type AetherLang } from "./i18n";
 import { ComputedChartModel, TF_MINUTES, formatPrice, formatTimestamp } from "./chartMath";
+import { formatPercent } from "@/lib/market/names";
 import { ChartNavigator } from "./ChartNavigator";
 import styles from "./studio.module.css";
 import type { AetherCandle, ChartType, LayerState, MarkerScreenCoord, NewsMarkerItem } from "./types";
@@ -41,6 +42,13 @@ interface AetherCanvasProps {
   onInspectBar?: (bar: AetherCandle | null) => void;
 }
 
+/** Canvas CSS değişkeni okuyamaz; sitenin yazı tipi kök öğeden alınır. */
+let fontFamily = "";
+function canvasFont(weight: number, size = 12.5) {
+  fontFamily ||= getComputedStyle(document.documentElement).getPropertyValue("--font-body") || "system-ui";
+  return `${weight} ${size}px ${fontFamily}, sans-serif`;
+}
+
 function roundRect(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
   const rad = Math.min(r, w / 2, h / 2);
   c.beginPath();
@@ -62,16 +70,16 @@ function paintLabel(
   borderColor: string
 ) {
   c.save();
-  c.font = "500 10px -apple-system, BlinkMacSystemFont, Inter, sans-serif";
-  const w = c.measureText(text).width + 12;
+  c.font = canvasFont(500);
+  const w = c.measureText(text).width + 16;
   c.fillStyle = bgColor;
-  roundRect(c, x, y, w, 17, 6);
+  roundRect(c, x, y, w, 20, 10);
   c.fill();
   c.strokeStyle = borderColor;
   c.lineWidth = 0.75;
   c.stroke();
   c.fillStyle = textColor;
-  c.fillText(text, x + 6, y + 11.8);
+  c.fillText(text, x + 8, y + 14.3);
   c.restore();
 }
 
@@ -346,22 +354,22 @@ export const AetherCanvas = forwardRef<AetherCanvasHandle, AetherCanvasProps>(fu
     const light = theme === "light";
     // Calm Contrast: candles, prices and axis labels are bright; ground, grid and frames recede.
     const pal = {
-      bg: light ? "#f7f7f9" : "#0E1015",
-      grid: light ? "rgba(15,18,26,0.05)" : "rgba(255,255,255,0.03)",
-      axisText: light ? "#606675" : "#B0B8C5",
-      axisBorder: light ? "rgba(15,18,26,0.09)" : "rgba(255,255,255,0.06)",
-      bull: light ? "#0d7350" : "#2ed49a",
-      bear: light ? "#c22a3c" : "#FF6B7A",
-      accent: light ? "#3366d6" : "#6c9eff",
-      amber: light ? "#8a5a0b" : "#f0b44c",
-      purple: light ? "#6c52cf" : "#a78bfa",
-      teal: light ? "#1f7d87" : "#2dd4bf",
-      crosshair: light ? "rgba(15,18,26,0.24)" : "rgba(240,180,76,0.34)",
-      pillBg: light ? "rgba(255,255,255,0.95)" : "rgba(17,19,24,0.92)",
-      pillBorder: light ? "rgba(15,18,26,0.1)" : "rgba(255,255,255,0.12)",
-      labelBg: light ? "#14161c" : "#242834",
-      labelText: "#ffffff",
-      lineStroke: light ? "#14161c" : "#e8ecf4",
+      bg: light ? "#FFFDFE" : "#2D212F",
+      grid: light ? "rgba(43,29,45,0.06)" : "rgba(255,226,238,0.05)",
+      axisText: light ? "#66566A" : "#D6C6CF",
+      axisBorder: light ? "rgba(43,29,45,0.1)" : "rgba(255,226,238,0.08)",
+      bull: light ? "#1A7049" : "#7FDCA6",
+      bear: light ? "#B3372F" : "#FF9184",
+      accent: light ? "#3F5BB0" : "#A6C1FF",
+      amber: light ? "#855608" : "#FBC55F",
+      purple: light ? "#7443A6" : "#CBA8F2",
+      teal: light ? "#2B7480" : "#8FD3D6",
+      crosshair: light ? "rgba(43,29,45,0.4)" : "rgba(255,246,239,0.45)",
+      pillBg: light ? "rgba(255,253,254,0.95)" : "rgba(35,25,37,0.92)",
+      pillBorder: light ? "rgba(43,29,45,0.14)" : "rgba(255,226,238,0.14)",
+      labelBg: light ? "#2B1D2D" : "#FFF6EF",
+      labelText: light ? "#FFFDFE" : "#231925",
+      lineStroke: light ? "#2B1D2D" : "#FFF6EF",
     };
 
     const decimals = model.decimals;
@@ -369,21 +377,21 @@ export const AetherCanvas = forwardRef<AetherCanvasHandle, AetherCanvasProps>(fu
     const isLineOrArea = chartType === "line" || chartType === "area" || chartType === "baseline";
 
     const isNarrow = W < 560;
-    const padTop = W < 491 ? 14 : 30;
+    const padTop = W < 491 ? 14 : 38;
     const padBottom = 30;
     const padLeft = isNarrow ? 6 : 12;
     const samplePrice = activeSeries[activeSeries.length - 1]?.close ?? 100;
     const axisFont = isNarrow
-      ? "500 11px -apple-system, Inter, monospace"
-      : "500 10.5px -apple-system, Inter, monospace";
+      ? canvasFont(500)
+      : canvasFont(500);
     const badgeFont = isNarrow
-      ? "600 11px -apple-system, Inter, monospace"
-      : "600 10.5px -apple-system, Inter, monospace";
+      ? canvasFont(600)
+      : canvasFont(600);
     ctx.font = badgeFont;
     const sampleW = ctx.measureText(formatPrice(samplePrice, decimals)).width;
     const padRight = isNarrow
-      ? Math.max(62, Math.ceil(sampleW + 14))
-      : Math.max(78, Math.ceil(sampleW + 22));
+      ? Math.max(66, Math.ceil(sampleW + 16))
+      : Math.max(84, Math.ceil(sampleW + 26));
     const plotW = W - padLeft - padRight;
     const plotH = H - padTop - padBottom;
 
@@ -449,22 +457,22 @@ export const AetherCanvas = forwardRef<AetherCanvasHandle, AetherCanvasProps>(fu
     const occupied: {left:number; right:number; y:number}[] = [];
     const drawMattePill = (c: CanvasRenderingContext2D, x: number, y: number, text: string,
       color: string, bg: string, border: string): boolean => {
-      if (y < padTop || y+17 > padTop+plotH || x < padLeft-5 || x > padLeft+plotW) return false;
+      if (y < padTop || y+20 > padTop+plotH || x < padLeft-5 || x > padLeft+plotW) return false;
       c.save();
-      c.font = "500 10px -apple-system, BlinkMacSystemFont, Inter, sans-serif";
-      const width = c.measureText(text).width+12;
+      c.font = canvasFont(500);
+      const width = c.measureText(text).width+16;
       c.restore();
       if (width > plotW) return false;
       for (const dx of [0, 14, -14, 28, -28]) {
         const left = Math.max(padLeft, Math.min(padLeft+plotW-width, x+dx));
         const right = left+width;
-        if (occupied.some(r => Math.abs(r.y-y)<20 && left<r.right+3 && right>r.left-3)) continue;
+        if (occupied.some(r => Math.abs(r.y-y)<23 && left<r.right+3 && right>r.left-3)) continue;
         let overlaps = false;
         const first = Math.max(startIdx, Math.floor(effStart + (left-padLeft-barW/2)*visibleSpan/plotW));
         for (let i=first; i<=endIdx && xOf(i)<=right+barW/2; i++) {
           if (xOf(i)<left-barW/2) continue;
           const bar = activeSeries[i];
-          if (yOf(isLineOrArea ? bar.close : bar.high)<y+18 && yOf(isLineOrArea ? bar.close : bar.low)>y-1) {
+          if (yOf(isLineOrArea ? bar.close : bar.high)<y+21 && yOf(isLineOrArea ? bar.close : bar.low)>y-1) {
             overlaps = true;
             break;
           }
@@ -537,7 +545,7 @@ export const AetherCanvas = forwardRef<AetherCanvasHandle, AetherCanvasProps>(fu
           ctx,
           padLeft + plotW - 196,
           yTop + 2,
-          `${cz.layer_count}× ${cz.layers.slice(0, 3).join(" · ")}`,
+          lang === "tr" ? `${cz.layer_count} gösterge burada kesişiyor` : `${cz.layer_count} indicators overlap here`,
           cz.bias === "bull" ? pal.bull : cz.bias === "bear" ? pal.bear : pal.amber,
           pal.pillBg,
           pal.pillBorder
@@ -571,17 +579,17 @@ export const AetherCanvas = forwardRef<AetherCanvasHandle, AetherCanvasProps>(fu
         const y = yOf(price);
         ctx.save();
         ctx.strokeStyle = color;
-        ctx.lineWidth = label === "POC" ? 1.15 : 0.85;
+        ctx.lineWidth = price === prof.poc ? 1.15 : 0.85;
         ctx.setLineDash(dash);
         ctx.beginPath();
         ctx.moveTo(padLeft + plotW * 0.58, y);
         ctx.lineTo(padLeft + plotW, y);
         ctx.stroke();
         ctx.setLineDash([]);
-        drawMattePill(ctx, padLeft + plotW - 58, y - 9, label, color, pal.pillBg, pal.pillBorder);
+        drawMattePill(ctx, padLeft + plotW - 108, y - 10, label, color, pal.pillBg, pal.pillBorder);
         ctx.restore();
       };
-      drawProfRail(prof.poc, "POC", pal.accent, []);
+      drawProfRail(prof.poc, lang === "tr" ? "En çok işlem" : "Most traded", pal.accent, []);
       drawProfRail(prof.vah, "VAH", pal.axisText);
       drawProfRail(prof.val, "VAL", pal.axisText);
       if (model.gex) {
@@ -750,8 +758,8 @@ export const AetherCanvas = forwardRef<AetherCanvasHandle, AetherCanvasProps>(fu
           ctx.lineWidth = isDragHover ? 1.35 : 1.0;
           ctx.stroke();
 
-          ctx.fillStyle = isDragHover ? (light ? "#FFFFFF" : "#07111d") : chColor;
-          ctx.font = "700 10.5px -apple-system, BlinkMacSystemFont, Inter, sans-serif";
+          ctx.fillStyle = isDragHover ? (light ? "#FFFFFF" : "#231925") : chColor;
+          ctx.font = canvasFont(700);
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
           ctx.fillText("⇔", x1, gripY + 0.5);
@@ -776,7 +784,7 @@ export const AetherCanvas = forwardRef<AetherCanvasHandle, AetherCanvasProps>(fu
           const pillY = W < 640 ? padTop + 8 : Math.max(padTop + 22, padTop + plotH - 25);
           const jumpTxt = `← ${spanBars}B`;
           ctx.save();
-          ctx.font = "600 10px -apple-system, BlinkMacSystemFont, Inter, monospace";
+          ctx.font = canvasFont(600);
           const jw = ctx.measureText(jumpTxt).width + 14;
           const jx = padLeft + 8;
           const isJumpHover = hoverChannelCtrl === "jump";
@@ -827,7 +835,7 @@ export const AetherCanvas = forwardRef<AetherCanvasHandle, AetherCanvasProps>(fu
         const y2 = yOf(Math.min(fvg.top, fvg.bottom));
         const h = Math.max(4, y2 - y1);
         const w = Math.max(12, x2 - x1);
-        const rgb = fvg.type === "bull" ? "90, 200, 250" : "167, 139, 250";
+        const rgb = fvg.type === "bull" ? "90, 200, 250" : "203, 168, 242";
         ctx.fillStyle = `rgba(${rgb}, ${isLineOrArea ? 0.05 : 0.08})`;
         ctx.fillRect(x1, y1, w, h);
         ctx.strokeStyle = `rgba(${rgb}, 0.30)`;
@@ -886,8 +894,8 @@ export const AetherCanvas = forwardRef<AetherCanvasHandle, AetherCanvasProps>(fu
         }
         const obLabel =
           lang === "tr"
-            ? `${ob.type === "bear" ? "Arz" : "Talep"} OB · ${ob.score}`
-            : `${ob.type === "bear" ? "Supply" : "Demand"} OB · ${ob.score}`;
+            ? `${ob.type === "bear" ? "Satıcı" : "Alıcı"} bölgesi`
+            : `${ob.type === "bear" ? "Seller" : "Buyer"} zone`;
         // Keep OB label visible even after the origin candle pans off the left edge
         if (x2 > padLeft + 48) {
           const pillX = Math.max(padLeft + 8, x1 + 7);
@@ -914,10 +922,10 @@ export const AetherCanvas = forwardRef<AetherCanvasHandle, AetherCanvasProps>(fu
         ctx.lineTo(padLeft + plotW, yMid);
         ctx.stroke();
         ctx.setLineDash([]);
-        const sideLetter = z.type === "support" ? "S" : "R";
+        const sideLetter = z.type === "support" ? (lang === "tr" ? "Destek" : "Support") : lang === "tr" ? "Direnç" : "Resistance";
         const tag = z.fakeoutTag
-          ? `${sideLetter} · ${z.touches}× · ${z.fakeoutTag}`
-          : `${sideLetter} · ${z.touches}×`;
+          ? `${sideLetter} · ${z.fakeoutTag}`
+          : sideLetter;
         drawMattePill(
           ctx,
           padLeft + 10,
@@ -963,10 +971,7 @@ export const AetherCanvas = forwardRef<AetherCanvasHandle, AetherCanvasProps>(fu
           drawTechNode(ctx, origX, yMid, histCol, histRgb, false, light);
         }
 
-        const sideCode = z.type === "resistance" ? "H·R" : "H·S";
-        const touchBit = z.touches >= 2 ? ` · ${z.touches}×` : "";
-        const ageBit = z.ageBars != null ? ` · ${z.ageBars}B` : "";
-        const tag = `${sideCode}${touchBit}${ageBit}`;
+        const tag = z.type === "resistance" ? (lang === "tr" ? "Eski direnç" : "Older resistance") : lang === "tr" ? "Eski destek" : "Older support";
         const pillPlaced = drawMattePill(
           ctx,
           padLeft + plotW - 110,
@@ -1150,9 +1155,7 @@ export const AetherCanvas = forwardRef<AetherCanvasHandle, AetherCanvasProps>(fu
         ctx.setLineDash([]);
       }
 
-      const regText = tm.volRegime
-        ? `TM v3 · ${tm.volRegime.multiplier.toFixed(2)}× ${lang === "en" ? tm.volRegime.labelEn : tm.volRegime.labelTr}`
-        : `TM · ${tm.horizonLabel ?? "P05–P95"}`;
+      const regText = lang === "tr" ? "Olası aralık" : "Possible range";
       drawMattePill(
         ctx,
         Math.min(x0 + 6, padLeft + plotW - 134),
@@ -1390,10 +1393,10 @@ export const AetherCanvas = forwardRef<AetherCanvasHandle, AetherCanvasProps>(fu
           projected: isProjectedPt,
         };
       });
-      const hColor = light ? "#6D4AFF" : "#A78BFA";
-      const hRgb = light ? "109, 74, 255" : "167, 139, 250";
-      const dColor = light ? "#1E8E5A" : "#34D399";
-      const dRgb = light ? "30, 142, 90" : "52, 211, 153";
+      const hColor = light ? "#6D4AFF" : "#CBA8F2";
+      const hRgb = light ? "109, 74, 255" : "203, 168, 242";
+      const dColor = light ? "#1E8E5A" : "#7FDCA6";
+      const dRgb = light ? "30, 142, 90" : "127, 220, 166";
 
       ctx.save();
       // 1) Dual-wing gradient fills (X-A-B realized + B-C-D realized or lighter projected)
@@ -1520,16 +1523,16 @@ export const AetherCanvas = forwardRef<AetherCanvasHandle, AetherCanvasProps>(fu
         // Always ensure point D PRZ target pill renders cleanly even near the right edge
         const fullTag = isForming
           ? lang === "tr"
-            ? "D · PRZ (Hedef)"
-            : "D · PRZ (Target)"
-          : "D · PRZ";
+            ? "Olası dönüş yeri"
+            : "Possible turning point"
+          : "D";
         const dCandidates: [number, number, string][] = [
           [p.x - 28, p.y + 9, fullTag],
           [p.x - 28, p.y - 25, fullTag],
           [p.x - 76, p.y + 9, fullTag],
           [p.x - 76, p.y - 25, fullTag],
-          [p.x - 24, p.y + 9, "D · PRZ"],
-          [p.x - 24, p.y - 25, "D · PRZ"],
+          [p.x - 24, p.y + 9, "D"],
+          [p.x - 24, p.y - 25, "D"],
         ];
         for (const [dx, dy, txt] of dCandidates) {
           const clampedDx = Math.max(padLeft + 4, Math.min(padLeft + plotW - 92, dx));
@@ -1659,7 +1662,7 @@ export const AetherCanvas = forwardRef<AetherCanvasHandle, AetherCanvasProps>(fu
           ctx,
           coord.x + 13,
           pinY - 8.5,
-          `${n.move_pct >= 0 ? "+" : ""}${n.move_pct.toFixed(2)}%`,
+          `${n.move_pct >= 0 ? "+" : "−"}${formatPercent(n.move_pct, lang === "tr")}`,
           pinColor,
           pal.pillBg,
           pal.pillBorder
@@ -1769,10 +1772,10 @@ export const AetherCanvas = forwardRef<AetherCanvasHandle, AetherCanvasProps>(fu
     const pillW = padRight - 6;
     if (lastY >= padTop && lastY <= padTop + plotH) {
       ctx.fillStyle = lastCol;
-      roundRect(ctx, pillX, lastY - 10, pillW, 20, 6);
+      roundRect(ctx, pillX, lastY - 12, pillW, 24, 12);
       ctx.fill();
       ctx.save();
-      ctx.fillStyle = light ? "#FFFFFF" : "#07111d";
+      ctx.fillStyle = light ? "#FFFFFF" : "#231925";
       ctx.font = badgeFont;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
@@ -1806,10 +1809,10 @@ export const AetherCanvas = forwardRef<AetherCanvasHandle, AetherCanvasProps>(fu
       ctx.restore();
 
       ctx.fillStyle = alertMode ? pal.amber : pal.labelBg;
-      roundRect(ctx, pillX, mouse.y - 10, pillW, 20, 6);
+      roundRect(ctx, pillX, mouse.y - 12, pillW, 24, 12);
       ctx.fill();
       ctx.save();
-      ctx.fillStyle = alertMode ? "#0A0A0C" : pal.labelText;
+      ctx.fillStyle = alertMode ? (light ? "#FFFDFE" : "#231925") : pal.labelText;
       ctx.font = badgeFont;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
@@ -1818,7 +1821,7 @@ export const AetherCanvas = forwardRef<AetherCanvasHandle, AetherCanvasProps>(fu
       const width = ctx.measureText(stamp).width+18;
       const left = Math.max(padLeft, Math.min(padLeft+plotW-width, snapX-width/2));
       ctx.fillStyle = pal.labelBg;
-      roundRect(ctx, left, H-26, width, 22, 5);
+      roundRect(ctx, left, H-27, width, 24, 12);
       ctx.fill();
       ctx.fillStyle = pal.labelText;
       ctx.fillText(stamp, left+width/2, H-15);
@@ -2375,9 +2378,6 @@ export const AetherCanvas = forwardRef<AetherCanvasHandle, AetherCanvasProps>(fu
   const bar =
     (mouse && hudCandle && hudSeries.find((c) => c.timestamp === hudCandle.timestamp)) ||
     hudSeries[totalBars - 1];
-  const pattern = model.harmonic ?? model.classic;
-  const radar = layers.sr_fakeout && model.fakeoutLabel !== "—" ? model.fakeoutLabel : null;
-  const isLight = theme === "light";
 
   // Gesture hint: shown once per device for a few seconds, never parked on top of the chart.
   const [showTouchHint, setShowTouchHint] = useState(false);
@@ -2396,10 +2396,6 @@ export const AetherCanvas = forwardRef<AetherCanvasHandle, AetherCanvasProps>(fu
     const timer = setTimeout(() => setShowTouchHint(false), TOUCH_HINT_MS);
     return () => clearTimeout(timer);
   }, [showTouchHint]);
-
-  const hudGlass = isLight
-    ? "bg-white/[0.92] text-[#1D1D1F] border-black/[0.08] shadow-[0_2px_8px_rgba(0,0,0,0.04)]"
-    : "bg-raised/90 text-ink border-white/[0.07] shadow-[0_4px_14px_rgba(0,0,0,0.3)]";
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -2435,34 +2431,23 @@ export const AetherCanvas = forwardRef<AetherCanvasHandle, AetherCanvasProps>(fu
           : "cursor-crosshair"
       }`}
     >
-      <div className={styles.hud}>
-        <span>{model.symbol} · {model.timeframe.toUpperCase()}</span>
-        <span style={{color: model.isLive ? "var(--accent)" : "var(--gold)"}}>
-          <i/>{model.isLive ? dict.liveFeed : dict.demoFallback}
-        </span>
-        {touchInspecting && bar && <span>{formatTimestamp(bar.timestamp, model.timeframe)}</span>}
-        {bar && (
-          <div className={styles.readout}>
-            {chartType === "heikin" && <span style={{ color: "var(--accent)", fontWeight: 700 }}>HA</span>}
-            <span>O <b>{formatPrice(bar.open,model.decimals)}</b></span>
-            <span>H <b style={{color:"var(--up)"}}>{formatPrice(bar.high,model.decimals)}</b></span>
-            <span>L <b style={{color:"var(--down)"}}>{formatPrice(bar.low,model.decimals)}</b></span>
-            <span>C <b>{formatPrice(bar.close,model.decimals)}</b></span>
-          </div>
-        )}
-        {radar && <div className={styles.hudPattern}>{radar}</div>}
-        {layers.harmonic && pattern && <div className={styles.hudPattern}>
-          {lang === "tr" ? pattern.name_tr || pattern.name : pattern.name} {pattern.confidence}%
-        </div>}
-      </div>
+      {bar && (
+        <div className={styles.hud}>
+          {!model.isLive && <span style={{ color: "var(--gold)" }}>{dict.demoFallback}</span>}
+          {(compact || panorama) && <span>{model.label} · {model.timeframe}</span>}
+          <span>{formatTimestamp(bar.timestamp, model.timeframe)}</span>
+          {(lang === "tr"
+            ? ([["Açılış", bar.open], ["En yüksek", bar.high], ["En düşük", bar.low], ["Kapanış", bar.close]] as const)
+            : ([["Open", bar.open], ["High", bar.high], ["Low", bar.low], ["Close", bar.close]] as const)
+          ).map(([label, value]) => (
+            <span key={label}>{label} <b>{formatPrice(value, model.decimals)}</b></span>
+          ))}
+        </div>
+      )}
       {/* Alert Mode Hint Pill */}
       {alertMode && (
         <div
-          className={`absolute top-14 left-1/2 -translate-x-1/2 z-30 px-3.5 py-1.5 rounded-[8px] text-[11.5px] font-medium backdrop-blur-md border pointer-events-none text-center max-w-[90%] ${
-            isLight
-              ? "bg-white/95 border-[#B87A14]/35 text-[#B87A14]"
-              : "bg-raised/95 border-[#D69A3A]/35 text-[#D69A3A]"
-          }`}
+          className="pointer-events-none absolute left-1/2 top-12 z-30 max-w-[90%] -translate-x-1/2 rounded-full bg-ink px-5 py-2.5 text-center text-[15px] font-semibold text-canvas"
         >
           {dict.alertModeHint}
         </div>
@@ -2471,7 +2456,7 @@ export const AetherCanvas = forwardRef<AetherCanvasHandle, AetherCanvasProps>(fu
       {/* Subtle Touch Gesture Hint on Mobile Bottom-Left */}
       {!compact && showTouchHint && (
         <div
-          className={`absolute bottom-10 left-1/2 -translate-x-1/2 whitespace-nowrap z-10 px-3 py-1.5 rounded-full text-[12px] font-medium backdrop-blur-sm border pointer-events-none ${hudGlass}`}
+          className="pointer-events-none absolute bottom-10 left-1/2 z-10 w-max max-w-[90%] -translate-x-1/2 rounded-2xl bg-overlay px-4 py-2 text-center text-[13px]"
         >
           {dict.touchCrosshairHint}
         </div>

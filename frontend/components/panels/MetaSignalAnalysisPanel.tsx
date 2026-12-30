@@ -68,7 +68,7 @@ function StatCard({ label, value, subtext, color }: { label: string; value: stri
         border: "1px solid var(--border-subtle)",
       }}
     >
-      <div style={{ fontFamily: FONT, fontSize: 11, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.08em" }}>
+      <div style={{ fontFamily: FONT, fontSize: 11, color: "var(--text-muted)", textTransform: "", letterSpacing: "0.08em" }}>
         {label}
       </div>
       <div style={{ fontFamily: FONT, fontSize: 28, fontWeight: 700, color: color || "var(--text-primary)", marginTop: 10, lineHeight: 1 }}>
@@ -179,8 +179,8 @@ export default function MetaSignalAnalysisPanel() {
         style={{ background: "var(--bg-surface)", borderBottom: "1px solid var(--border-subtle)" }}
       >
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: "rgba(110, 160, 255,0.14)", border: "1px solid rgba(110, 160, 255,0.2)" }}>
-            <BrainCircuit className="w-5 h-5" style={{ color: "#6EA0FF" }} />
+          <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: "rgba(166, 193, 255,0.14)", border: "1px solid rgba(166, 193, 255,0.2)" }}>
+            <BrainCircuit className="w-5 h-5" style={{ color: "#A6C1FF" }} />
           </div>
           <div>
             <h2 style={{ fontFamily: FONT, fontSize: 15, fontWeight: 600, color: "var(--text-primary)", letterSpacing: "-0.01em" }}>
@@ -193,10 +193,10 @@ export default function MetaSignalAnalysisPanel() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg" style={{ background: "rgba(110, 160, 255,0.08)", border: "1px solid rgba(110, 160, 255,0.15)", color: "#6EA0FF", fontSize: 11, fontWeight: 500 }}>
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg" style={{ background: "rgba(166, 193, 255,0.08)", border: "1px solid rgba(166, 193, 255,0.15)", color: "#A6C1FF", fontSize: 11, fontWeight: 500 }}>
             <ClockBadge /> Meta snapshot 20m
           </span>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg" style={{ background: "rgba(46,212,154,0.08)", border: "1px solid rgba(46,212,154,0.15)", color: "var(--accent-positive)", fontSize: 11, fontWeight: 500 }}>
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg" style={{ background: "rgba(127,220,166,0.08)", border: "1px solid rgba(127,220,166,0.15)", color: "var(--accent-positive)", fontSize: 11, fontWeight: 500 }}>
             <ShieldCheck className="w-3.5 h-3.5" /> Lifecycle eval 60s
           </span>
           <select
@@ -215,7 +215,7 @@ export default function MetaSignalAnalysisPanel() {
           <button
             onClick={handleCheck}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all duration-150"
-            style={{ fontFamily: FONT, fontSize: 11, fontWeight: 500, background: "rgba(110, 160, 255,0.10)", border: "1px solid rgba(110, 160, 255,0.18)", color: "#6EA0FF" }}
+            style={{ fontFamily: FONT, fontSize: 11, fontWeight: 500, background: "rgba(166, 193, 255,0.10)", border: "1px solid rgba(166, 193, 255,0.18)", color: "#A6C1FF" }}
           >
             <RefreshCw className={`w-3.5 h-3.5 ${checking ? "animate-spin" : ""}`} />
             Check
@@ -225,12 +225,12 @@ export default function MetaSignalAnalysisPanel() {
 
       {isLoading ? (
         <div className="p-16 flex items-center justify-center">
-          <RefreshCw className="w-5 h-5 animate-spin" style={{ color: "#6EA0FF" }} />
+          <RefreshCw className="w-5 h-5 animate-spin" style={{ color: "#A6C1FF" }} />
         </div>
       ) : (
         <div className="p-5 space-y-5">
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-            <StatCard label="Active Meta Signals" value={String(metaActiveSignals.length)} subtext="Tracked by shared lifecycle engine" color="#6EA0FF" />
+            <StatCard label="Active Meta Signals" value={String(metaActiveSignals.length)} subtext="Tracked by shared lifecycle engine" color="#A6C1FF" />
             <StatCard label="Resolved Signals" value={String(resolvedSignals)} subtext={`${metaStats?.completed || 0} wins / ${metaStats?.stopped || 0} losses`} color="var(--text-primary)" />
             <StatCard label="Win Rate" value={`${winRate.toFixed(1)}%`} subtext="Meta model outcomes" color={winRate >= 50 ? "var(--accent-positive)" : "var(--accent-negative)"} />
             <StatCard label="Net Pips" value={`${netPips >= 0 ? "+" : ""}${netPips.toFixed(1)}p`} subtext={`R/R ${rr.toFixed(2)}`} color={netPips >= 0 ? "var(--accent-positive)" : "var(--accent-negative)"} />
@@ -239,8 +239,8 @@ export default function MetaSignalAnalysisPanel() {
           <div className="grid grid-cols-1 xl:grid-cols-[1.4fr_1fr] gap-5">
             <div className="rounded-xl p-4" style={{ background: "var(--bg-card)", border: "1px solid var(--border-subtle)" }}>
               <div className="flex items-center gap-2 mb-4">
-                <Activity className="w-4 h-4" style={{ color: "#6EA0FF" }} />
-                <p style={{ fontFamily: FONT, fontSize: 11, fontWeight: 500, color: "var(--text-muted)", letterSpacing: "0.08em", textTransform: "uppercase" }}>
+                <Activity className="w-4 h-4" style={{ color: "#A6C1FF" }} />
+                <p style={{ fontFamily: FONT, fontSize: 11, fontWeight: 500, color: "var(--text-muted)", letterSpacing: "0.08em", textTransform: "" }}>
                   Live Meta Signals
                 </p>
               </div>
@@ -284,7 +284,7 @@ export default function MetaSignalAnalysisPanel() {
             <div className="rounded-xl p-4" style={{ background: "var(--bg-card)", border: "1px solid var(--border-subtle)" }}>
               <div className="flex items-center gap-2 mb-4">
                 <Target className="w-4 h-4" style={{ color: "var(--accent-positive)" }} />
-                <p style={{ fontFamily: FONT, fontSize: 11, fontWeight: 500, color: "var(--text-muted)", letterSpacing: "0.08em", textTransform: "uppercase" }}>
+                <p style={{ fontFamily: FONT, fontSize: 11, fontWeight: 500, color: "var(--text-muted)", letterSpacing: "0.08em", textTransform: "" }}>
                   Meta Target Hit Rates
                 </p>
               </div>
@@ -306,7 +306,7 @@ export default function MetaSignalAnalysisPanel() {
             <div className="rounded-xl p-4" style={{ background: "var(--bg-card)", border: "1px solid var(--border-subtle)" }}>
               <div className="flex items-center gap-2 mb-4">
                 <div className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: "var(--accent-positive)" }} />
-                <p style={{ fontFamily: FONT, fontSize: 11, fontWeight: 500, color: "var(--text-muted)", letterSpacing: "0.08em", textTransform: "uppercase" }}>
+                <p style={{ fontFamily: FONT, fontSize: 11, fontWeight: 500, color: "var(--text-muted)", letterSpacing: "0.08em", textTransform: "" }}>
                   Active Meta Lifecycle Signals ({metaActiveSignals.length})
                 </p>
               </div>
@@ -337,8 +337,8 @@ export default function MetaSignalAnalysisPanel() {
           {Object.keys(metaStats?.symbols || {}).length > 0 && (
             <div className="rounded-xl p-4" style={{ background: "var(--bg-card)", border: "1px solid var(--border-subtle)" }}>
               <div className="flex items-center gap-2 mb-4">
-                <BarChart3 className="w-4 h-4" style={{ color: "#6EA0FF" }} />
-                <p style={{ fontFamily: FONT, fontSize: 11, fontWeight: 500, color: "var(--text-muted)", letterSpacing: "0.08em", textTransform: "uppercase" }}>
+                <BarChart3 className="w-4 h-4" style={{ color: "#A6C1FF" }} />
+                <p style={{ fontFamily: FONT, fontSize: 11, fontWeight: 500, color: "var(--text-muted)", letterSpacing: "0.08em", textTransform: "" }}>
                   Symbol Performance
                 </p>
               </div>
@@ -387,7 +387,7 @@ export default function MetaSignalAnalysisPanel() {
 function MiniMetric({ label, value, mono = false }: { label: string; value: string; mono?: boolean }) {
   return (
     <div>
-      <div style={{ fontFamily: FONT, fontSize: 10, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 4 }}>
+      <div style={{ fontFamily: FONT, fontSize: 10, color: "var(--text-muted)", textTransform: "", letterSpacing: "0.06em", marginBottom: 4 }}>
         {label}
       </div>
       <div style={{ fontFamily: mono ? "ui-monospace, SFMono-Regular, Menlo, monospace" : FONT, fontSize: 12, fontWeight: 600, color: "var(--text-primary)" }}>

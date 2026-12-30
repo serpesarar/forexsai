@@ -1,31 +1,26 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { useI18nStore } from "@/lib/i18n/store";
+import { useI18nStore, type Locale } from "@/lib/i18n/store";
+
+const LANGUAGES: { code: Locale; label: string }[] = [
+  { code: "tr", label: "Türkçe" },
+  { code: "en", label: "English" },
+];
 
 export function LanguageSwitcher() {
   const { locale, setLocale } = useI18nStore();
-
   return (
-    <div className="flex items-center p-1 rounded-full bg-white/[0.06] border border-white/[0.08] backdrop-blur-md">
-      {["en", "tr"].map((lang) => (
+    <div className="inline-flex rounded-full bg-raised p-1">
+      {LANGUAGES.map(({ code, label }) => (
         <button
-          key={lang}
-          onClick={() => setLocale(lang as "en" | "tr")}
-          className={`relative px-3.5 py-1.5 text-sm font-medium rounded-full transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#00E0C6]/50 ${locale === lang
-              ? "text-[#0B1220]"
-              : "text-ink-3 hover:text-ink"
-            }`}
-          aria-label={`Switch to ${lang === "en" ? "English" : "Turkish"}`}
+          key={code}
+          type="button"
+          lang={code}
+          onClick={() => setLocale(code)}
+          aria-pressed={locale === code}
+          className={`h-10 rounded-full px-3.5 text-[14px] font-medium transition-colors ${locale === code ? "bg-ink text-canvas" : "text-ink-2 hover:text-ink"}`}
         >
-          {locale === lang && (
-            <motion.div
-              layoutId="langPillSwitcher"
-              className="absolute inset-0 bg-gradient-to-r from-[#00E0C6] to-[#3B82F6] rounded-full"
-              transition={{ type: "spring", stiffness: 400, damping: 30 }}
-            />
-          )}
-          <span className="relative z-10 uppercase">{lang}</span>
+          {label}
         </button>
       ))}
     </div>

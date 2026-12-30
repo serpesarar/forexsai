@@ -11,13 +11,14 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowDownRight, ArrowUpRight, Clock, X } from "lucide-react";
 
 import { useModelDetail } from "@/lib/api/evolution";
+import { Sheet } from "@/components/ui/Sheet";
 import { Badge, ProgressBar, Ring, Skeleton, cx, modelColor, timeAgo } from "./ui";
 
 function wrColor(pct: number | null): string {
-  if (pct === null) return "#8B93A3";
-  if (pct >= 55) return "#34D399";
-  if (pct >= 45) return "#FBBF24";
-  return "#FB7185";
+  if (pct === null) return "#B3A1AD";
+  if (pct >= 55) return "#7FDCA6";
+  if (pct >= 45) return "#FBC55F";
+  return "#FF9184";
 }
 
 const OUTCOME_LABEL: Record<string, { text: string; tone: "green" | "red" | "slate" | "amber" }> = {
@@ -41,36 +42,11 @@ export default function ModelDetailDrawer({
   const symbols = Object.entries(data?.by_symbol ?? {}).sort((a, b) => b[1].total - a[1].total);
 
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-3 backdrop-blur-sm sm:items-center sm:p-6"
-      onClick={onClose}
-    >
-      <motion.div
-        initial={{ y: 40, opacity: 0, scale: 0.98 }}
-        animate={{ y: 0, opacity: 1, scale: 1 }}
-        exit={{ y: 40, opacity: 0, scale: 0.98 }}
-        transition={{ type: "spring", damping: 28, stiffness: 320 }}
-        className="flex max-h-[86vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-white/10 bg-canvas shadow-2xl"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Başlık */}
-        <div className="flex items-center justify-between border-b border-white/[0.07] px-5 py-3.5">
-          <div className="flex items-center gap-2.5">
-            <span className="h-3 w-3 rounded-full" style={{ background: color, boxShadow: `0 0 10px ${color}` }} />
-            <span className="text-sm font-semibold text-slate-100">{strategy}</span>
-            <Badge tone="slate">son {days} gün</Badge>
-          </div>
-          <button onClick={onClose} className="rounded-lg p-1.5 text-slate-500 transition hover:bg-white/5 hover:text-white">
-            <X size={18} />
-          </button>
-        </div>
+    <Sheet onClose={onClose} title={strategy} badge={<Badge>{`${days} gün`}</Badge>}>
 
         <div className="overflow-y-auto px-5 py-4">
           {isError && (
-            <p className="rounded-xl border border-rose-400/20 bg-rose-400/[0.06] p-3 text-center text-[12px] text-rose-300">
+            <p className="rounded-xl bg-down/[0.06] p-3 text-center text-[14px] text-down">
               Detay yüklenemedi — backend çalışıyor mu?
             </p>
           )}
@@ -87,20 +63,20 @@ export default function ModelDetailDrawer({
               {/* Özet şerit */}
               <div className="mb-5 flex items-center gap-5">
                 <Ring pct={data.win_rate ?? 0} color={wrColor(data.win_rate)} size={96} stroke={8}>
-                  <span className="text-2xl font-bold tabular-nums text-white">
+                  <span className="text-2xl font-bold tabular-nums text-ink">
                     {data.win_rate !== null ? `%${Math.round(data.win_rate)}` : "—"}
                   </span>
                 </Ring>
-                <div className="grid flex-1 grid-cols-2 gap-x-6 gap-y-1.5 text-[12px] sm:grid-cols-4">
-                  <div><span className="block text-lg font-bold tabular-nums text-emerald-300">{data.wins}</span><span className="text-slate-500">kazanç</span></div>
-                  <div><span className="block text-lg font-bold tabular-nums text-rose-300">{data.losses}</span><span className="text-slate-500">kayıp</span></div>
-                  <div><span className="block text-lg font-bold tabular-nums text-amber-300">{data.flips}</span><span className="text-slate-500">flip (nötr)</span></div>
-                  <div><span className="block text-lg font-bold tabular-nums text-slate-300">{data.expired}</span><span className="text-slate-500">süresi doldu</span></div>
+                <div className="grid flex-1 grid-cols-2 gap-x-6 gap-y-1.5 text-[14px] sm:grid-cols-4">
+                  <div><span className="block text-lg font-bold tabular-nums text-up">{data.wins}</span><span className="text-ink-2">kazanç</span></div>
+                  <div><span className="block text-lg font-bold tabular-nums text-down">{data.losses}</span><span className="text-ink-2">kayıp</span></div>
+                  <div><span className="block text-lg font-bold tabular-nums text-warn">{data.flips}</span><span className="text-ink-2">flip (nötr)</span></div>
+                  <div><span className="block text-lg font-bold tabular-nums text-ink-2">{data.expired}</span><span className="text-ink-2">süresi doldu</span></div>
                 </div>
               </div>
 
               {data.total === 0 && (
-                <p className="rounded-xl border border-dashed border-white/10 p-4 text-center text-[12px] text-slate-500">
+                <p className="rounded-xl border border-dashed border-line/10 p-4 text-center text-[14px] text-ink-2">
                   Bu pencerede sinyal yok — gün aralığını genişletmeyi dene.
                 </p>
               )}
@@ -108,19 +84,19 @@ export default function ModelDetailDrawer({
               {/* Sembol kırılımı */}
               {symbols.length > 0 && (
                 <div className="space-y-3">
-                  <h4 className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Sembol kırılımı</h4>
+                  <h4 className="text-[15px] font-semibold text-ink-2">Sembol kırılımı</h4>
                   {symbols.map(([sym, s], i) => (
                     <motion.div
                       key={sym}
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: i * 0.05 }}
-                      className="rounded-2xl border border-white/[0.07] bg-white/[0.02] p-3.5"
+                      className="rounded-2xl bg-raised p-3.5"
                     >
                       <div className="mb-2 flex items-baseline justify-between">
-                        <span className="text-[13px] font-semibold text-slate-200">{sym}</span>
-                        <span className="text-xs tabular-nums text-slate-500">
-                          <span className="text-sm font-bold" style={{ color: wrColor(s.win_rate) }}>
+                        <span className="text-[15px] font-semibold text-ink">{sym}</span>
+                        <span className="text-[14px] tabular-nums text-ink-2">
+                          <span className="text-[16px] font-bold" style={{ color: wrColor(s.win_rate) }}>
                             {s.win_rate !== null ? `%${Math.round(s.win_rate)}` : "—"}
                           </span>{" "}
                           · {s.total} sinyal
@@ -134,12 +110,12 @@ export default function ModelDetailDrawer({
                             <span
                               key={dir}
                               className={cx(
-                                "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium ring-1",
+                                "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[15px] font-medium ring-1",
                                 dir === "BUY"
-                                  ? "bg-emerald-400/10 text-emerald-300 ring-emerald-400/20"
+                                  ? "bg-up/10 text-up ring-up/20"
                                   : dir === "SELL"
-                                    ? "bg-rose-400/10 text-rose-300 ring-rose-400/20"
-                                    : "bg-white/[0.06] text-slate-300 ring-white/10"
+                                    ? "bg-down/10 text-down ring-down/20"
+                                    : "bg-raised text-ink-2 ring-white/10"
                               )}
                             >
                               {dir === "BUY" ? <ArrowUpRight size={11} /> : dir === "SELL" ? <ArrowDownRight size={11} /> : null}
@@ -157,23 +133,23 @@ export default function ModelDetailDrawer({
               {/* Son sinyaller */}
               {data.recent.length > 0 && (
                 <div className="mt-5">
-                  <h4 className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                  <h4 className="mb-2 flex items-center gap-1.5 text-[15px] font-semibold text-ink-2">
                     <Clock size={11} /> Son sinyaller
                   </h4>
                   <div className="space-y-0.5">
                     {data.recent.map((r, i) => {
                       const o = OUTCOME_LABEL[r.outcome] ?? { text: r.outcome, tone: "slate" as const };
                       return (
-                        <div key={i} className="flex items-center justify-between rounded-lg px-2.5 py-1.5 text-[11px] odd:bg-white/[0.02]">
-                          <span className="flex items-center gap-2 text-slate-300">
-                            <span className={cx("font-semibold", r.direction === "BUY" ? "text-emerald-300" : "text-rose-300")}>
+                        <div key={i} className="flex items-center justify-between rounded-lg px-2.5 py-1.5 text-[15px] odd:bg-raised">
+                          <span className="flex items-center gap-2 text-ink-2">
+                            <span className={cx("font-semibold", r.direction === "BUY" ? "text-up" : "text-down")}>
                               {r.direction}
                             </span>
                             {r.symbol}
                           </span>
-                          <span className="flex items-center gap-2.5 text-slate-500">
+                          <span className="flex items-center gap-2.5 text-ink-2">
                             {r.profit_pips !== null && (
-                              <span className={cx("tabular-nums", r.profit_pips >= 0 ? "text-emerald-300/80" : "text-rose-300/80")}>
+                              <span className={cx("tabular-nums", r.profit_pips >= 0 ? "text-up" : "text-down")}>
                                 {r.profit_pips >= 0 ? "+" : ""}{r.profit_pips} pip
                               </span>
                             )}
@@ -189,7 +165,6 @@ export default function ModelDetailDrawer({
             </>
           )}
         </div>
-      </motion.div>
-    </motion.div>
+    </Sheet>
   );
 }

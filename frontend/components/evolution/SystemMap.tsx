@@ -24,50 +24,50 @@ const CAT_ICONS: Record<string, ReactNode> = {
 };
 
 const CAT_COLORS: Record<string, string> = {
-  signal_engine: "#60A5FA",
-  agent: "#C4B5FD",
-  learning: "#34D399",
-  gate: "#FB7185",
-  data: "#38BDF8",
-  bot: "#FB923C",
-  infra: "#B0B8C5",
+  signal_engine: "#A6C1FF",
+  agent: "#A6C1FF",
+  learning: "#7FDCA6",
+  gate: "#FF9184",
+  data: "#A6C1FF",
+  bot: "#F2A277",
+  infra: "#D6C6CF",
 };
 
 function ComponentCard({ comp, index }: { comp: RegistryComponent; index: number }) {
   const [open, setOpen] = useState(false);
-  const color = CAT_COLORS[comp.category] ?? "#B0B8C5";
+  const color = CAT_COLORS[comp.category] ?? "#D6C6CF";
 
   return (
     <motion.button
       {...stagger(index)}
       layout
       onClick={() => setOpen(!open)}
-      className="w-full rounded-2xl border border-white/[0.07] bg-white/[0.02] p-3.5 text-left transition hover:border-white/15 hover:bg-white/[0.04]"
+      className="w-full rounded-2xl bg-raised p-3.5 text-left transition hover:border-line/10 hover:bg-raised"
     >
       <div className="flex items-center justify-between gap-2">
-        <span className="flex items-center gap-2.5 text-[13px] font-semibold text-slate-100">
-          <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: color, boxShadow: `0 0 8px ${color}` }} />
+        <span className="flex items-center gap-2.5 text-[15px] font-semibold text-ink">
+          <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: color }} />
           {comp.name}
         </span>
-        <ChevronDown size={14} className={cx("shrink-0 text-slate-500 transition-transform", open && "rotate-180")} />
+        <ChevronDown size={14} className={cx("shrink-0 text-ink-2 transition-transform", open && "rotate-180")} />
       </div>
       <AnimatePresence initial={false}>
         {open && (
           <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.22 }} className="overflow-hidden">
-            <p className="mt-2.5 text-[11px] leading-relaxed text-slate-400">{comp.purpose}</p>
-            <p className="mt-2 font-mono text-[10px] text-slate-600">{comp.file}</p>
+            <p className="mt-2.5 text-[15px] leading-relaxed text-ink-2">{comp.purpose}</p>
+            <p className="mt-2 tabular-nums text-[14px] text-ink-2">{comp.file}</p>
             {comp.agents && comp.agents.length > 0 && (
-              <div className="mt-2.5 space-y-1 rounded-xl bg-violet-500/[0.06] p-2.5">
-                <p className="text-[10px] font-semibold text-violet-300">İçindeki ajanlar:</p>
+              <div className="mt-2.5 space-y-1 rounded-xl bg-info/[0.06] p-2.5">
+                <p className="text-[14px] font-semibold text-info">İçinde çalışanlar</p>
                 {comp.agents.map((a) => (
-                  <p key={a.id} className="text-[10px] text-slate-400">
-                    <span className="font-medium text-slate-300">{a.id}</span> — {a.role}
+                  <p key={a.id} className="text-[14px] text-ink-2">
+                    <span className="font-medium text-ink-2">{a.id}</span> — {a.role}
                   </p>
                 ))}
               </div>
             )}
-            <p className="mt-2.5 text-[10px] text-slate-500">
-              <span className="font-semibold text-slate-400">Canlılık:</span> {comp.status_hint}
+            <p className="mt-2.5 text-[14px] text-ink-2">
+              <span className="font-semibold text-ink-2">Çalıştığını nereden anlarız:</span> {comp.status_hint}
             </p>
           </motion.div>
         )}
@@ -91,23 +91,21 @@ export default function SystemMap() {
   return (
     <Section
       id="harita"
-      title="Sistem Haritası"
-      subtitle={`${data?.components.length ?? 0} bileşen — motorlar, ajanlar, kapılar, veri`}
-      accent="#38BDF8"
-      icon={<Network size={22} />}
+      title="İçeride neler var?"
+      subtitle={`${data?.components.length ?? 0} parça birlikte çalışıyor. Birine dokun, ne yaptığını gör.`}
     >
       <DataFlowRibbon />
       <GlassCard>
         <div className="mb-4 flex flex-wrap gap-2">
           {cats.map((cat) => {
             const active = activeCat === cat;
-            const color = CAT_COLORS[cat] ?? "#B0B8C5";
+            const color = CAT_COLORS[cat] ?? "#D6C6CF";
             return (
               <button
                 key={cat}
                 onClick={() => setActiveCat(cat)}
-                className={cx("flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12px] font-medium transition", active ? "text-white" : "bg-white/[0.04] text-slate-400 hover:text-slate-200")}
-                style={active ? { background: `${color}22`, boxShadow: `inset 0 0 0 1px ${color}55` } : undefined}
+                className={cx("flex items-center gap-1.5 min-h-[44px] rounded-full px-4 text-[15px] font-medium transition", active ? "text-ink" : "bg-raised text-ink-2 hover:text-ink")}
+                style={active ? { background: `${color}22` } : undefined}
               >
                 <span style={{ color: active ? color : undefined }}>{CAT_ICONS[cat]}</span>
                 {catLabel(cat)}
@@ -116,7 +114,7 @@ export default function SystemMap() {
             );
           })}
         </div>
-        {cats.length === 0 && <EmptyState text="Harita yükleniyor…" />}
+        {cats.length === 0 && <EmptyState text="Liste geliyor" />}
         <div className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
           {(grouped[activeCat] ?? []).map((c, i) => (
             <ComponentCard key={c.id} comp={c} index={i} />

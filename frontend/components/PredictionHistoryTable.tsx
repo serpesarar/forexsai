@@ -232,7 +232,7 @@ export default function PredictionHistoryTable({ symbol }: PredictionHistoryTabl
               <div className="text-xs text-textSecondary">
                 {locale === "en" ? "Real WR" : "Gerçek WR"}
               </div>
-              <div className="text-[10px] text-textSecondary opacity-60 mt-0.5">
+              <div className="text-[12px] text-textSecondary opacity-60 mt-0.5">
                 {locale === "en" ? "real TPs only" : "gerçek TP hit"}
               </div>
             </div>
@@ -243,13 +243,13 @@ export default function PredictionHistoryTable({ symbol }: PredictionHistoryTabl
               </div>
             </div>
             <div>
-              <div className="text-2xl font-bold text-warning" style={{ color: "#fbbf24" }}>
+              <div className="text-2xl font-bold text-warning" style={{ color: "#FBC55F" }}>
                 {(correctedSummary as any).window_target_hits ?? 0}
               </div>
               <div className="text-xs text-textSecondary">
                 {locale === "en" ? "Window Win" : "Süre Win"}
               </div>
-              <div className="text-[10px] text-textSecondary opacity-60 mt-0.5">
+              <div className="text-[12px] text-textSecondary opacity-60 mt-0.5">
                 {locale === "en" ? "MFE≥TP1, no fire" : "TP1 değdi, ateşlenmedi"}
               </div>
             </div>
@@ -300,7 +300,7 @@ export default function PredictionHistoryTable({ symbol }: PredictionHistoryTabl
           </div>
         ) : (
           <table className="w-full text-sm">
-            <thead className="text-xs text-textSecondary uppercase bg-white/5">
+            <thead className="text-xs text-textSecondary bg-white/5">
               <tr>
                 <th className="px-4 py-3 text-left">{locale === "en" ? "Date" : "Tarih"}</th>
                 <th className="px-4 py-3 text-left">{locale === "en" ? "Symbol" : "Sembol"}</th>

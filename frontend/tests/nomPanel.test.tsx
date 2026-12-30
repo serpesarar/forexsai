@@ -24,49 +24,56 @@ vi.mock("@/lib/api/nom", async (orig) => {
   };
 });
 
+import { I18nProvider } from "@/lib/i18n";
+import { useI18nStore } from "@/lib/i18n/store";
 import ProbabilityEnginePanel from "../components/nom/ProbabilityEnginePanel";
 
+const show = () => render(<I18nProvider><ProbabilityEnginePanel /></I18nProvider>);
+const tr = (x: number, d: number) => x.toLocaleString("tr-TR", { minimumFractionDigits: d, maximumFractionDigits: d });
+
 beforeEach(() => {
+  localStorage.setItem("locale", "tr");
+  useI18nStore.setState({ locale: "tr" });
   calls.length = 0;
   probState = { data: prob, isLoading: false, error: null };
 });
 
 describe("ProbabilityEnginePanel", () => {
-  it("LONG/SHORT olasılıkları, %95 bandı, NÖTR durumu ve yön uyarısını gösterir", () => {
-    render(<ProbabilityEnginePanel />);
-    expect(screen.getByText(prob.durum)).toBeInTheDocument();
+  it("iki planın olasılıklarını, geçmiş aralığını, nötr durumu ve yön uyarısını gösterir", () => {
+    show();
+    expect(screen.getByText("Öne çıkan bir taraf yok")).toBeInTheDocument();
     expect(screen.getByText(/yön sinyali değildir/)).toBeInTheDocument();
-    const pct = (x: number) => `%${(100 * x).toFixed(1)}`;
+    const pct = (x: number) => `%${tr(100 * x, 1)}`;
     for (const side of ["long", "short"] as const) {
       const s = prob.tahmin[side];
       expect(screen.getAllByText(pct(s.p_tp_once)).length).toBeGreaterThan(0);
       expect(screen.getAllByText(pct(s.p_sl_once)).length).toBeGreaterThan(0);
     }
-    expect(screen.getAllByText(/%95:/).length).toBeGreaterThanOrEqual(2);
+    expect(screen.getAllByText(/olası aralık/).length).toBeGreaterThanOrEqual(2);
   });
 
-  it("Neden? bölümünde 5 SHAP faktörünü, S/R haritasını, RSI/rejim/VIX bağlamını gösterir", () => {
-    render(<ProbabilityEnginePanel />);
-    expect(screen.getAllByText(/en çok etkileyen 5 faktör/).length).toBe(2);
-    for (const r of prob.tahmin.long.neden) expect(screen.getAllByText(r.metin).length).toBeGreaterThan(0);
-    expect(screen.getByText(/Destek \/ direnç haritası/)).toBeInTheDocument();
+  it("Neden? bölümünde 5 etkeni, yakındaki seviyeleri, RSI/rejim/VIX bağlamını gösterir", () => {
+    show();
+    expect(screen.getAllByText(/En çok etkileyen 5 şey/).length).toBe(2);
+    for (const r of prob.tahmin.long.neden) expect(screen.getAllByText(r.ad).length).toBeGreaterThan(0);
+    expect(screen.getByText(/Yakındaki dönüş noktaları/)).toBeInTheDocument();
     for (const lv of [...prob.baglam.destekler, ...prob.baglam.direncler])
-      expect(screen.getAllByText(new RegExp(lv.price.toFixed(1).replace(".", "\\."))).length).toBeGreaterThan(0);
-    expect(screen.getByText(/RSI ve rejim/)).toBeInTheDocument();
+      expect(screen.getAllByText(lv.price.toLocaleString("tr-TR", { maximumFractionDigits: 1 })).length).toBeGreaterThan(0);
+    expect(screen.getByText(/Piyasanın hâli/)).toBeInTheDocument();
     expect(screen.getByText(`${prob.baglam.vix.deger} · ${prob.baglam.vix.rejim}`)).toBeInTheDocument();
     expect(screen.getByText(new RegExp(`Model ${prob.model.surum}`))).toBeInTheDocument();
   });
 
   it("canlı kalibrasyon grafiğini ve mezuniyet durumunu gösterir", () => {
-    const { container } = render(<ProbabilityEnginePanel />);
-    expect(screen.getByText(/Canlı kalibrasyon/)).toBeInTheDocument();
-    expect(screen.getAllByText(/WF bandı/).length).toBe(2);
-    expect(screen.getAllByText(/mezun değil/).length).toBe(2);
+    const { container } = show();
+    expect(screen.getByText(/Model ne kadar tutarlı/)).toBeInTheDocument();
+    expect(screen.getAllByText(/canlı deneme\./).length).toBe(2);
+    expect(screen.getAllByText(/Henüz sınavı geçmedi/).length).toBe(2);
     expect(container.querySelectorAll("svg line").length).toBeGreaterThan(5);
   });
 
   it("ufuk ve geometri seçicisi hook'u yeni hedefle çağırır", () => {
-    render(<ProbabilityEnginePanel />);
+    show();
     expect(calls.at(-1)).toEqual({ h: "1h", g: "1.5x1.0" });
     fireEvent.click(screen.getByRole("button", { name: "4 saat" }));
     expect(calls.at(-1)?.h).toBe("4h");
@@ -77,8 +84,8 @@ describe("ProbabilityEnginePanel", () => {
 
   it("veri bayatsa tahmin göstermez, nedenini yazar", () => {
     probState = { data: { ...prob, durum: "VERI_BAYAT", tahmin: null, aciklama: "son bar 12 dk önce kapandı" }, isLoading: false, error: null };
-    render(<ProbabilityEnginePanel />);
-    expect(screen.getAllByText(/VERI_BAYAT|bayat|12 dk/).length).toBeGreaterThan(0);
-    expect(screen.queryByText(/en çok etkileyen 5 faktör/)).toBeNull();
+    show();
+    expect(screen.getAllByText(/taze değil.*12 dk/).length).toBeGreaterThan(0);
+    expect(screen.queryByText(/En çok etkileyen 5 şey/)).toBeNull();
   });
 });

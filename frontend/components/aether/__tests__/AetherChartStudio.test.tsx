@@ -47,27 +47,35 @@ describe("AetherChartStudio Space Black Matte & Time Machine v3", () => {
     );
   };
 
-  it("renders 2026 Liquid Glass Space Graphite shell with importance-tiered layer ribbon and zero permanent sidebars", () => {
+  const openLayers = () => {
+    fireEvent.click(screen.getByTestId("layers-toggle"));
+    return within(screen.getByTestId("aether-layers-panel"));
+  };
+  const tool = (name: string | RegExp, menu = "More tools") => {
+    if (!screen.queryByRole("button", { name })) fireEvent.click(screen.getByRole("button", { name: menu }));
+    fireEvent.click(screen.getByRole("button", { name }));
+  };
+
+  it("starts calm: one toolbar, no open panels, and one panel at a time", () => {
     const { container } = renderStudio();
     const shell = container.firstElementChild as HTMLElement;
-    expect(shell.className).toContain("bg-canvas");
-    expect(screen.getAllByText("NDX").length).toBeGreaterThan(0);
-    // All 12 chart layers are immediately accessible in the top glass ribbon with importance tiers
-    expect(screen.getAllByRole("switch")).toHaveLength(12);
-    expect(container.querySelectorAll('[data-tier="critical"]').length).toBeGreaterThanOrEqual(4);
-    expect(container.querySelectorAll('[data-tier="high"]').length).toBeGreaterThanOrEqual(4);
-    expect(container.querySelectorAll('[data-tier="context"]').length).toBeGreaterThanOrEqual(4);
-    // Floating News Radar starts closed for 100% full-width chart, then opens on click
+    expect(shell).toHaveAttribute("data-theme", "dark");
+    expect(screen.getByRole("button", { name: /Nasdaq 100/ })).toBeTruthy();
+    expect(screen.queryAllByRole("switch")).toHaveLength(0);
     expect(screen.queryByTestId("aether-news-sidebar")).toBeNull();
+
+    const panel = openLayers();
+    expect(panel.getAllByRole("switch")).toHaveLength(12);
+    expect(panel.getAllByRole("switch").filter((el) => el.getAttribute("aria-checked") === "true")).toHaveLength(3);
+
     fireEvent.click(screen.getByTitle("News"));
-    const newsSidebar = screen.getByTestId("aether-news-sidebar");
-    expect(newsSidebar).toBeTruthy();
-    expect(newsSidebar).toHaveAttribute("data-mode", "dark");
+    expect(screen.getByTestId("aether-news-sidebar")).toHaveAttribute("data-mode", "dark");
+    expect(screen.queryByTestId("aether-layers-panel")).toBeNull();
   });
 
   it("never shows generated placeholder candles as prices when market data is missing", async () => {
     renderStudio();
-    expect(screen.getByTestId("chart-data-veil")).toHaveTextContent("Loading market data");
+    expect(screen.getByTestId("chart-data-veil")).toHaveTextContent("Getting prices");
     expect(screen.getAllByText("—").length).toBeGreaterThan(0);
     expect(await screen.findByRole("button", { name: "Try again" })).toBeTruthy();
   });
@@ -79,7 +87,7 @@ describe("AetherChartStudio Space Black Matte & Time Machine v3", () => {
     const sidebar = screen.getByTestId("aether-news-sidebar");
     fireEvent.click(screen.getByTitle("Zoom in"));
     const before = original.getAttribute("aria-valuetext");
-    fireEvent.click(screen.getByRole("button", { name: "Panorama" }));
+    tool("Panorama");
     const dialog = screen.getByRole("dialog", { name: "Panorama" });
     const wide = within(dialog);
     expect(dialog).toHaveAttribute("data-ratio", "32:9");
@@ -113,116 +121,106 @@ describe("AetherChartStudio Space Black Matte & Time Machine v3", () => {
         <AetherChartStudio embedded />
       </QueryClientProvider>,
     );
-    // Open Modes popover to access saved profile input
-    fireEvent.click(screen.getByRole("button", { name: /Modes/i }));
-    fireEvent.keyDown(screen.getByPlaceholderText("Profile name..."), { key: "p" });
+    openLayers();
+    fireEvent.keyDown(screen.getByPlaceholderText("Name this view"), { key: "p" });
     expect(screen.queryByRole("dialog", { name: "Panorama" })).toBeNull();
     fireEvent.keyDown(window, { key: "Escape" });
     fireEvent.keyDown(window, { key: "p" });
     const wide = within(screen.getByRole("dialog", { name: "Panorama" }));
-    fireEvent.click(wide.getByRole("button", { name: "CHART STYLE" }));
+    fireEvent.click(wide.getByRole("button", { name: "Chart type" }));
     fireEvent.click(wide.getByRole("button", { name: "Line" }));
     expect(wide.getByLabelText(/NDX .* Line/)).toBeTruthy();
     fireEvent.click(wide.getByRole("button", { name: "Exit panorama" }));
     expect(screen.getByLabelText(/NDX .* Candles/)).toBeTruthy();
   });
 
-  it("toggles Focus Mode (F) to hide and restore the top layer ribbon cleanly", () => {
-    renderStudio();
-    expect(screen.getAllByRole("switch")).toHaveLength(12);
-
+  it("toggles full screen with F", () => {
+    const { container } = renderStudio();
     fireEvent.keyDown(window, { key: "f" });
-    expect(screen.queryAllByRole("switch")).toHaveLength(0);
-
+    expect(container.firstElementChild).toHaveAttribute("data-fullscreen", "true");
     fireEvent.keyDown(window, { key: "f" });
-    expect(screen.getAllByRole("switch")).toHaveLength(12);
+    expect(container.firstElementChild).toHaveAttribute("data-fullscreen", "false");
   });
 
   it("verifies all major toolbar, preset, layer, profile, theme, language and alert buttons work cleanly", () => {
     const { container } = renderStudio();
 
-    // 1) Dynamic Island Markets picker + timeframe buttons
-    fireEvent.click(screen.getByRole("button", { name: /NDX · Markets/i }));
-    fireEvent.click(screen.getByRole("button", { name: /DAX/i }));
+    // 1) Market picker + timeframe
+    fireEvent.click(screen.getByRole("button", { name: /Nasdaq 100 · All markets/i }));
+    fireEvent.click(within(screen.getByRole("dialog")).getByText("DAX 40"));
+    expect(screen.queryByRole("dialog")).toBeNull();
     fireEvent.click(screen.getAllByRole("button", { name: "4h" })[0]);
-    expect(screen.getByText(/GDAXI\.INDX · 4H/i)).toBeTruthy();
+    expect(screen.getByLabelText("DAX · 4h · Candles")).toBeTruthy();
 
-    // 2) Language toggle (EN -> TR) so we verify both languages work
-    fireEvent.click(screen.getByRole("button", { name: "EN" }));
-    expect(screen.getByRole("button", { name: "TR" })).toBeTruthy();
+    // 2) Language
+    tool("Türkçe");
+    expect(screen.getAllByRole("button", { name: "4 sa" })[0]).toHaveAttribute("aria-pressed", "true");
 
-    // 3) Chart type button (in Turkish now)
-    fireEvent.click(screen.getAllByRole("button", { name: "GRAFİK TİPİ" })[0]);
-    fireEvent.click(screen.getByRole("button", { name: "Alan" }));
+    // 3) Split cycle: single -> two timeframes -> two markets -> single
+    tool("Tek grafik", "Diğer araçlar");
+    tool(/^İki zaman dilimi/, "Diğer araçlar");
+    tool(/^İki piyasa/, "Diğer araçlar");
+    tool("Tek grafik", "Diğer araçlar");
+    tool(/^İki zaman dilimi/, "Diğer araçlar");
+    tool(/^İki piyasa/, "Diğer araçlar");
 
-    // 4) Split mode cycle: Single -> MTF -> Cross -> Single
-    fireEvent.click(screen.getByRole("button", { name: /Tek Grafik/i }));
-    expect(screen.getByRole("button", { name: /MTF Böl/i })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: /MTF Böl/i }));
-    expect(screen.getByRole("button", { name: /Çapraz/i })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: /Çapraz/i }));
-    expect(screen.getByRole("button", { name: /Tek Grafik/i })).toBeTruthy();
+    // 4) Alert mode; the reset button must not leak a mousedown into the alert dialog
+    fireEvent.click(screen.getByTitle("Alarm kur"));
+    expect(screen.getByText("Haber almak istediğin fiyata grafikte dokun")).toBeTruthy();
+    fireEvent.mouseDown(screen.getByRole("button", { name: "Görünümü sıfırla" }));
+    fireEvent.click(screen.getByRole("button", { name: "Görünümü sıfırla" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    fireEvent.click(screen.getByTitle("Alarm kur"));
 
-    // 5) Alert mode + verify Zoom Reset button does NOT leak mousedown into Alert Modal
-    fireEvent.click(screen.getByTitle("Alarm Kur"));
-    expect(screen.getByText(/Fiyat alarmı kurmak için grafikte/i)).toBeTruthy();
-    fireEvent.mouseDown(screen.getByRole("button", { name: "Sıfırla" }));
-    fireEvent.click(screen.getByRole("button", { name: "Sıfırla" }));
-    expect(screen.queryByText(/Fiyat Alarmı Oluştur/i)).toBeNull();
-    fireEvent.click(screen.getByTitle("Alarm Kur")); // turn off alert mode
+    // 5) Presets, clear and a single indicator, all in the indicators panel
+    const panel = openLayers();
+    const count = () => screen.getByTestId("layers-toggle").getAttribute("aria-label");
+    fireEvent.click(panel.getByRole("button", { name: "Hepsi" }));
+    expect(count()).toBe("Göstergeler (12)");
+    fireEvent.click(panel.getByRole("button", { name: "Hepsini kapat" }));
+    expect(count()).toBe("Göstergeler (0)");
+    fireEvent.click(panel.getByRole("switch", { name: "Trend kanalı" }));
+    expect(count()).toBe("Göstergeler (1)");
 
-    // 6) Presets & Clear all via floating Modes popover
-    fireEvent.click(screen.getByRole("button", { name: /Modlar/i }));
-    fireEvent.click(screen.getByRole("button", { name: "Tam Kesişim" }));
-    expect(screen.getByText("12/12")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: /Modlar/i }));
-    fireEvent.click(screen.getByRole("button", { name: "Temizle" }));
-    expect(screen.getByText("0/12")).toBeTruthy();
+    // 6) Chart type
+    fireEvent.click(panel.getByRole("button", { name: "Alan" }));
+    expect(screen.getByLabelText("DAX · 4h · Alan")).toBeTruthy();
 
-    // 7) Individual layer toggle directly in Top Glass Ribbon (Trend Kanalı)
-    fireEvent.click(screen.getByRole("switch", { name: "Trend Kanalı" }));
-    expect(screen.getByText("1/12")).toBeTruthy();
+    // 7) Save a view with Enter
+    const input = panel.getByPlaceholderText("Bu görünüme bir ad ver");
+    fireEvent.change(input, { target: { value: "Benim Kurulum" } });
+    fireEvent.keyDown(input, { key: "Enter" });
+    expect(panel.getByRole("button", { name: "Benim Kurulum" })).toBeTruthy();
 
-    // 8) Save profile via Enter key inside Modes popover
-    fireEvent.click(screen.getByRole("button", { name: /Modlar/i }));
-    const profInput = screen.getByPlaceholderText("Profil adı...");
-    fireEvent.change(profInput, { target: { value: "Benim Kurulum" } });
-    fireEvent.keyDown(profInput, { key: "Enter" });
-    expect(screen.getByText("Benim Kurulum")).toBeTruthy();
-    fireEvent.keyDown(window, { key: "Escape" });
-
-    // 9) Theme toggle Midnight Sapphire <-> Apple Porcelain Light + persistence
-    fireEvent.click(screen.getByTitle("Paper Mat Açık"));
-    const shell = container.firstElementChild as HTMLElement;
-    expect(shell.className).toContain("bg-[#F7F7F9]");
-    const savedPrefs = JSON.parse(localStorage.getItem("forexsai_aether_prefs_v1") || "{}");
-    expect(savedPrefs.theme).toBe("light");
+    // 8) Light chart, remembered, and shared by the news panel
+    tool("Açık renkli grafik", "Diğer araçlar");
+    expect(container.firstElementChild).toHaveAttribute("data-theme", "light");
+    expect(JSON.parse(localStorage.getItem("forexsai_aether_prefs_v1") || "{}").theme).toBe("light");
     fireEvent.click(screen.getByTitle("Haberler"));
     expect(screen.getByTestId("aether-news-sidebar")).toHaveAttribute("data-mode", "light");
   });
 
-  it("isolates one layer from the Modes popover and restores the saved selection with Escape", () => {
+  it("isolates one indicator and restores the saved selection", () => {
     renderStudio();
     const key = "forexsai_aether_prefs_v1";
     const before = localStorage.getItem(key);
-    fireEvent.click(screen.getByRole("button", { name: /Modes/i }));
-    fireEvent.click(screen.getByRole("button", { name: "Show only · Trend Channel" }));
-    expect(screen.getByText(/Trend Channel · Restore/)).toBeTruthy();
-    fireEvent.keyDown(window, { key: "Escape" });
-    expect(screen.queryByText(/Trend Channel · Restore/)).toBeNull();
+    const panel = openLayers();
+    fireEvent.click(panel.getByRole("button", { name: "Show only · Trend channel" }));
+    const notice = screen.getByRole("button", { name: /Only trend channel · Restore all/ });
     expect(localStorage.getItem(key)).toBe(before);
-    expect(screen.getByRole("switch", { name: "Trend Channel" })).toHaveAttribute("aria-checked", "false");
+    fireEvent.click(notice);
+    expect(screen.queryByText(/Only trend channel/)).toBeNull();
+    expect(panel.getByRole("switch", { name: "Trend channel" })).toHaveAttribute("aria-checked", "false");
   });
 
-  it("shares selected overlays between floating Levels panel and the top layer ribbon", () => {
+  it("shares selected overlays between the Levels tab and the indicators panel", () => {
     renderStudio();
     fireEvent.click(screen.getByTitle("News"));
     fireEvent.click(screen.getByRole("button", { name: "Levels" }));
-    const toggle = screen.getByRole("button", { name: "EMA / VWAP + ATR" });
+    const toggle = screen.getByRole("button", { name: "Average lines" });
     expect(toggle).toHaveAttribute("aria-pressed", "false");
     fireEvent.click(toggle);
-    expect(screen.getByRole("switch", { name: "EMA / VWAP + ATR" })).toHaveAttribute("aria-checked", "true");
-    expect(screen.getByText("10/12")).toBeTruthy();
+    expect(openLayers().getByRole("switch", { name: "Average lines" })).toHaveAttribute("aria-checked", "true");
   });
 
   it("moves the overview with the keyboard and resets without triggering alerts", () => {
@@ -231,7 +229,7 @@ describe("AetherChartStudio Space Black Matte & Time Machine v3", () => {
     const initial = range.getAttribute("aria-valuenow");
     fireEvent.keyDown(range, { key: "Home" });
     expect(range).toHaveAttribute("aria-valuenow", "0");
-    fireEvent.click(screen.getByRole("button", { name: "Reset" }));
+    fireEvent.click(screen.getByRole("button", { name: "Reset view" }));
     expect(range).toHaveAttribute("aria-valuenow", initial);
   });
 
@@ -248,8 +246,8 @@ describe("AetherChartStudio Space Black Matte & Time Machine v3", () => {
       fireEvent.click(within(bar).getByRole("button", { name: "4h" }));
       expect(within(bar).getByRole("button", { name: "4h" })).toHaveAttribute("aria-pressed", "true");
       expect(screen.queryAllByRole("switch")).toHaveLength(0);
-      fireEvent.click(screen.getByTestId("mobile-layers-toggle"));
-      const sheet = screen.getByTestId("aether-modes-popover");
+      fireEvent.click(screen.getByTestId("layers-toggle"));
+      const sheet = screen.getByTestId("aether-layers-panel");
       expect(within(sheet).getAllByRole("switch")).toHaveLength(12);
       const fibo = within(sheet).getByRole("switch", { name: /fibo/i });
       expect(fibo).toHaveAttribute("aria-checked", "false");
@@ -257,7 +255,7 @@ describe("AetherChartStudio Space Black Matte & Time Machine v3", () => {
       fireEvent.click(fibo);
       expect(within(sheet).getByRole("switch", { name: /fibo/i })).toHaveAttribute("aria-checked", "true");
       fireEvent.keyDown(window, { key: "Escape" });
-      expect(screen.queryByTestId("aether-modes-popover")).toBeNull();
+      expect(screen.queryByTestId("aether-layers-panel")).toBeNull();
       // Timeframes stay reachable in fullscreen too
       fireEvent.click(screen.getByTestId("enter-fullscreen-btn"));
       expect(within(screen.getByTestId("mobile-timeframe-bar")).getByRole("button", { name: "15m" })).toBeTruthy();
@@ -443,22 +441,22 @@ describe("AetherChartStudio Space Black Matte & Time Machine v3", () => {
     expect(screen.queryByTestId("trend-channel-controls")).toBeNull();
 
     // Turn Trend Channel ON -> inline drawer appears
-    fireEvent.click(screen.getByRole("switch", { name: "Trend Channel" }));
+    fireEvent.click(openLayers().getByRole("switch", { name: "Trend channel" }));
     const drawer = screen.getByTestId("trend-channel-controls");
     expect(drawer).toBeTruthy();
 
     const w = within(drawer);
-    const autoBtn = w.getByRole("button", { name: "Auto" });
+    const autoBtn = w.getByRole("button", { name: "Automatic" });
     expect(autoBtn).toHaveAttribute("aria-pressed", "true");
 
     // Adjust span slider -> switches from Auto to Manual
-    const spanSlider = w.getByRole("slider", { name: "Channel Span" });
+    const spanSlider = w.getByRole("slider", { name: "Channel length" });
     fireEvent.change(spanSlider, { target: { value: "210" } });
     expect(autoBtn).toHaveAttribute("aria-pressed", "false");
-    expect(w.getByText("210B")).toBeTruthy();
+    expect(w.getByText("210 bars")).toBeTruthy();
 
     // Forward ray +16B toggle
-    const ray16 = w.getByRole("button", { name: "+16B" });
+    const ray16 = w.getByRole("button", { name: "16 bars" });
     fireEvent.click(ray16);
     expect(ray16).toHaveAttribute("aria-pressed", "true");
 
@@ -554,7 +552,7 @@ describe("AetherChartStudio Space Black Matte & Time Machine v3", () => {
   it("handles corrupt savedProfiles localStorage safely without crashing", () => {
     localStorage.setItem("forexsai_aether_profiles_v1", '{"corrupt": true}');
     renderStudio();
-    expect(screen.getAllByText("NDX").length).toBeGreaterThan(0);
+    expect(screen.getByRole("button", { name: /Nasdaq 100/ })).toBeTruthy();
   });
 
   it("preserves historical pan when toggling Trend Channel +16B/+32B forward rays", () => {
@@ -564,11 +562,11 @@ describe("AetherChartStudio Space Black Matte & Time Machine v3", () => {
     fireEvent.keyDown(range, { key: "Home" });
     expect(range).toHaveAttribute("aria-valuenow", "0");
     // Turn Trend Channel ON and toggle +16B & +32B forward rays -> MUST stay at bar 0!
-    fireEvent.click(screen.getByRole("switch", { name: "Trend Channel" }));
+    fireEvent.click(openLayers().getByRole("switch", { name: "Trend channel" }));
     const drawer = screen.getByTestId("trend-channel-controls");
-    fireEvent.click(within(drawer).getByRole("button", { name: "+16B" }));
+    fireEvent.click(within(drawer).getByRole("button", { name: "16 bars" }));
     expect(range).toHaveAttribute("aria-valuenow", "0");
-    fireEvent.click(within(drawer).getByRole("button", { name: "+32B" }));
+    fireEvent.click(within(drawer).getByRole("button", { name: "32 bars" }));
     expect(range).toHaveAttribute("aria-valuenow", "0");
   });
 
@@ -612,9 +610,9 @@ describe("AetherChartStudio Space Black Matte & Time Machine v3", () => {
     expect(screen.queryAllByRole("switch")).toHaveLength(0);
 
     // 2) Toggle Quick Layers right inside Fullscreen
-    fireEvent.click(screen.getByTestId("fs-layers-toggle"));
+    fireEvent.click(screen.getByTestId("layers-toggle"));
     expect(screen.getAllByRole("switch")).toHaveLength(12);
-    fireEvent.click(screen.getByTestId("fs-layers-toggle"));
+    fireEvent.click(screen.getByTestId("layers-toggle"));
     expect(screen.queryAllByRole("switch")).toHaveLength(0);
 
     // 3) Exit Fullscreen via Exit button
@@ -622,7 +620,6 @@ describe("AetherChartStudio Space Black Matte & Time Machine v3", () => {
     expect(shell).toHaveAttribute("data-fullscreen", "false");
     expect(useMobileStore.getState().chartFullscreen).toBe(false);
     expect(document.body.style.overflow).toBe("");
-    expect(screen.getAllByRole("switch")).toHaveLength(12);
 
     // 4) Enter again and verify Escape exits cleanly
     fireEvent.click(screen.getByTestId("enter-fullscreen-btn"));
@@ -655,9 +652,9 @@ describe("AetherChartStudio Space Black Matte & Time Machine v3", () => {
 
       // Switch symbol directly inside Fullscreen HUD without exiting Fullscreen
       const fsHud = screen.getByTestId("aether-fullscreen-hud");
-      fireEvent.click(within(fsHud).getByRole("button", { name: /NDX · Markets/i }));
-      fireEvent.click(screen.getByRole("button", { name: /DAX/i }));
-      expect(within(fsHud).getByText("DAX")).toBeTruthy();
+      fireEvent.click(within(fsHud).getByRole("button", { name: /Nasdaq 100 · All markets/i }));
+      fireEvent.click(within(screen.getByRole("dialog")).getByText("DAX 40"));
+      expect(within(fsHud).getByText("DAX 40")).toBeTruthy();
       expect(shell).toHaveAttribute("data-fullscreen", "true");
 
       fireEvent.click(screen.getByTestId("exit-fullscreen-btn"));

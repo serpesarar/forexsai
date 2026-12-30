@@ -40,10 +40,10 @@ import { Badge, GlassCard, Section, Skeleton, cx, timeAgo } from "./ui";
 
 /** Renk KAYNAĞI beklentidir — WR değil. Bilerek böyle. */
 function rColor(v: number | null | undefined): string {
-  if (v === null || v === undefined) return "#8B93A3";
-  if (v > 0.05) return "#34D399";
-  if (v < -0.05) return "#FB7185";
-  return "#B0B8C5";
+  if (v === null || v === undefined) return "#B3A1AD";
+  if (v > 0.05) return "#7FDCA6";
+  if (v < -0.05) return "#FF9184";
+  return "#D6C6CF";
 }
 
 function fmtR(v: number | null | undefined, digits = 3): string {
@@ -67,33 +67,33 @@ function MetricTriad({
 }) {
   const above = wr !== null && breakeven !== null && wr >= breakeven;
   return (
-    <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-[11.5px] tabular-nums">
+    <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-[15px] tabular-nums">
       <span>
-        <span className="text-slate-600">isabet </span>
-        <span className={cx("font-semibold", above ? "text-slate-200" : "text-slate-400")}>
+        <span className="text-ink-2">isabet </span>
+        <span className={cx("font-semibold", above ? "text-ink" : "text-ink-2")}>
           {pct(wr)}
         </span>
         {breakeven !== null && (
-          <span className={cx("ml-1", above ? "text-emerald-500/70" : "text-amber-500/80")}>
+          <span className={cx("ml-1", above ? "text-up" : "text-warn")}>
             (başabaş {pct(breakeven)})
           </span>
         )}
       </span>
       <span>
-        <span className="text-slate-600">beklenti </span>
+        <span className="text-ink-2">beklenti </span>
         <span className="font-semibold" style={{ color: rColor(expectancy) }}>
           {fmtR(expectancy)}
         </span>
       </span>
       {totalR !== undefined && (
         <span>
-          <span className="text-slate-600">toplam </span>
+          <span className="text-ink-2">toplam </span>
           <span className="font-semibold" style={{ color: rColor(totalR) }}>
             {totalR > 0 ? "+" : ""}{totalR.toFixed(1)}R
           </span>
         </span>
       )}
-      <span className="text-slate-600">n={n}</span>
+      <span className="text-ink-2">n={n}</span>
     </div>
   );
 }
@@ -103,7 +103,7 @@ function WarnList({ items }: { items: string[] }) {
   return (
     <ul className="mt-2 space-y-1">
       {items.map((w, i) => (
-        <li key={i} className="flex gap-1.5 text-[10.5px] leading-snug text-amber-200/70">
+        <li key={i} className="flex gap-1.5 text-[14px] leading-snug text-warn">
           <AlertTriangle size={11} className="mt-0.5 shrink-0" />
           <span>{w}</span>
         </li>
@@ -122,7 +122,7 @@ function Collapsible({
     <div>
       <button
         onClick={() => setOpen((v) => !v)}
-        className="flex w-full items-center gap-1.5 py-1 text-left text-[11px] text-slate-500 transition hover:text-slate-300"
+        className="flex min-h-[44px] w-full items-center gap-1.5 text-left text-[15px] text-ink-2 transition hover:text-ink-2"
       >
         <ChevronDown size={12} className={cx("transition-transform", !open && "-rotate-90")} />
         {title}
@@ -157,27 +157,27 @@ function GateCard({ gate }: { gate: ShadowGate }) {
   const m = gate.metrics;
   const v = gate.verdict;
   return (
-    <GlassCard hover className="p-4">
+    <GlassCard className="p-4">
       <div className="flex items-start gap-2">
         <span className="mt-0.5 shrink-0">
           {gate.blocking ? (
-            <Shield size={15} className="text-emerald-400" />
+            <Shield size={15} className="text-up" />
           ) : (
-            <ShieldOff size={15} className="text-slate-500" />
+            <ShieldOff size={15} className="text-ink-2" />
           )}
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[13px] font-semibold text-slate-200">{gate.label}</span>
+            <span className="text-[15px] font-semibold text-ink">{gate.label}</span>
             <Badge tone={gate.blocking ? "green" : "slate"}>{gate.mode}</Badge>
             {!gate.enabled && <Badge tone="red">kapalı</Badge>}
           </div>
-          <p className="mt-1 text-[10.5px] leading-snug text-slate-500">{gate.note}</p>
+          <p className="mt-1 text-[14px] leading-snug text-ink-2">{gate.note}</p>
         </div>
       </div>
 
-      <div className="mt-3 rounded-xl bg-white/[0.03] px-3 py-2">
-        <div className="text-[10px] text-slate-600">
+      <div className="mt-3 rounded-xl bg-raised px-3 py-2">
+        <div className="text-[14px] text-ink-2">
           {gate.blocking ? "Bu kapı bloklamış" : "Bloklayacağı"} sinyaller — {gate.would_block_total} adet
         </div>
         <div className="mt-1">
@@ -190,7 +190,7 @@ function GateCard({ gate }: { gate: ShadowGate }) {
           />
         </div>
         {m.mixed_epochs && (
-          <p className="mt-1.5 text-[10px] text-amber-200/60">
+          <p className="mt-1.5 text-[14px] text-warn">
             ⚠ Farklı geometri dönemleri karışık — epoch kırılımına bak.
           </p>
         )}
@@ -199,12 +199,12 @@ function GateCard({ gate }: { gate: ShadowGate }) {
 
       <div className="mt-2.5 flex items-start gap-2 rounded-xl px-3 py-2 ring-1 ring-inset ring-white/[0.07]">
         <Badge tone={VERDICT_TONE[v.code] ?? "slate"}>{v.label}</Badge>
-        <p className="flex-1 text-[10.5px] leading-snug text-slate-400">{v.detail}</p>
+        <p className="flex-1 text-[14px] leading-snug text-ink-2">{v.detail}</p>
       </div>
 
       {v.code !== "veri_yok" && (
-        <p className="mt-2 text-[10px] leading-snug text-slate-600">
-          Açmak için: <code className="text-slate-400">{gate.flag}=1</code>
+        <p className="mt-2 text-[14px] leading-snug text-ink-2">
+          Açmak için: <code className="text-ink-2">{gate.flag}=1</code>
         </p>
       )}
 
@@ -213,22 +213,22 @@ function GateCard({ gate }: { gate: ShadowGate }) {
           <Collapsible title={`son ${gate.recent.length} verdikt`}>
             <div className="space-y-1">
               {gate.recent.map((r) => (
-                <div key={r.id} className="rounded-lg px-2 py-1 text-[10.5px] odd:bg-white/[0.02]">
+                <div key={r.id} className="rounded-lg px-2 py-1 text-[14px] odd:bg-raised">
                   <div className="flex items-center gap-2">
-                    <span className="text-slate-400">{r.symbol}</span>
+                    <span className="text-ink-2">{r.symbol}</span>
                     <span
                       className={cx(
                         "font-semibold",
-                        r.direction === "BUY" ? "text-emerald-300" : "text-rose-300",
+                        r.direction === "BUY" ? "text-up" : "text-down",
                       )}
                     >
                       {r.direction}
                     </span>
-                    <span className="text-slate-600">{r.model}</span>
-                    <span className="ml-auto text-slate-600">{timeAgo(r.at)}</span>
+                    <span className="text-ink-2">{r.model}</span>
+                    <span className="ml-auto text-ink-2">{timeAgo(r.at)}</span>
                   </div>
                   {r.reason && (
-                    <p className="mt-0.5 leading-snug text-slate-600">{r.reason}</p>
+                    <p className="mt-0.5 leading-snug text-ink-2">{r.reason}</p>
                   )}
                 </div>
               ))}
@@ -245,15 +245,15 @@ function GateCard({ gate }: { gate: ShadowGate }) {
 function ModelFamilyCard({ fam }: { fam: ShadowModelFamily }) {
   const m = fam.metrics;
   return (
-    <GlassCard hover className="p-4">
+    <GlassCard className="p-4">
       <div className="flex flex-wrap items-center gap-2">
-        <FlaskConical size={15} className="text-violet-400" />
-        <span className="text-[13px] font-semibold text-slate-200">{fam.label}</span>
-        <span className="text-[10.5px] text-slate-600">{fam.total} sinyal</span>
+        <FlaskConical size={15} className="text-info" />
+        <span className="text-[15px] font-semibold text-ink">{fam.label}</span>
+        <span className="text-[14px] text-ink-2">{fam.total} sinyal</span>
       </div>
-      <p className="mt-1 text-[10.5px] leading-snug text-slate-500">{fam.note}</p>
+      <p className="mt-1 text-[14px] leading-snug text-ink-2">{fam.note}</p>
 
-      <div className="mt-3 rounded-xl bg-white/[0.03] px-3 py-2">
+      <div className="mt-3 rounded-xl bg-raised px-3 py-2">
         <MetricTriad
           wr={m.win_rate}
           breakeven={m.breakeven_wr}
@@ -262,7 +262,7 @@ function ModelFamilyCard({ fam }: { fam: ShadowModelFamily }) {
           totalR={m.total_r}
         />
         {m.mixed_epochs && (
-          <p className="mt-1.5 text-[10px] text-amber-200/60">
+          <p className="mt-1.5 text-[14px] text-warn">
             ⚠ Geometri dönemleri karışık — aile toplamı yanıltıcı olabilir.
           </p>
         )}
@@ -275,11 +275,11 @@ function ModelFamilyCard({ fam }: { fam: ShadowModelFamily }) {
               {fam.models.map((mm) => (
                 <div
                   key={mm.model_type}
-                  className="rounded-lg px-2 py-1.5 odd:bg-white/[0.02]"
+                  className="rounded-lg px-2 py-1.5 odd:bg-raised"
                 >
-                  <div className="flex items-center gap-2 text-[11px]">
-                    <span className="font-medium text-slate-300">{mm.model_type}</span>
-                    <span className="ml-auto text-[10px] text-slate-600">{mm.total} sinyal</span>
+                  <div className="flex items-center gap-2 text-[15px]">
+                    <span className="font-medium text-ink-2">{mm.model_type}</span>
+                    <span className="ml-auto text-[14px] text-ink-2">{mm.total} sinyal</span>
                   </div>
                   <div className="mt-0.5">
                     <MetricTriad
@@ -304,16 +304,16 @@ function ModelFamilyCard({ fam }: { fam: ShadowModelFamily }) {
 
 function TradeSourceCard({ src }: { src: ShadowTradeBucket }) {
   return (
-    <GlassCard hover className="p-4">
+    <GlassCard className="p-4">
       <div className="flex flex-wrap items-center gap-2">
-        <Eye size={15} className="text-teal-400" />
-        <span className="text-[13px] font-semibold text-slate-200">{src.label}</span>
-        <span className="text-[10.5px] text-slate-600">
+        <Eye size={15} className="text-info" />
+        <span className="text-[15px] font-semibold text-ink">{src.label}</span>
+        <span className="text-[14px] text-ink-2">
           {src.total} kâğıt-işlem · {src.open} açık
         </span>
       </div>
 
-      <div className="mt-2.5 rounded-xl bg-white/[0.03] px-3 py-2">
+      <div className="mt-2.5 rounded-xl bg-raised px-3 py-2">
         <MetricTriad
           wr={src.win_rate}
           breakeven={src.breakeven_wr}
@@ -321,7 +321,7 @@ function TradeSourceCard({ src }: { src: ShadowTradeBucket }) {
           n={src.resolved}
           totalR={src.total_r}
         />
-        <div className="mt-1 text-[10px] text-slate-600 tabular-nums">
+        <div className="mt-1 text-[14px] text-ink-2 tabular-nums">
           {src.wins} kazanç / {src.losses} kayıp
           {src.expired > 0 && ` · ${src.expired} süresi doldu`}
           {src.median_rr !== null && ` · medyan RR ${src.median_rr}`}
@@ -334,17 +334,17 @@ function TradeSourceCard({ src }: { src: ShadowTradeBucket }) {
           <Collapsible title="yön kırılımı">
             <div className="space-y-1">
               {src.by_direction!.map((d) => (
-                <div key={d.key} className="rounded-lg px-2 py-1 odd:bg-white/[0.02]">
-                  <div className="flex items-center gap-2 text-[11px]">
+                <div key={d.key} className="rounded-lg px-2 py-1 odd:bg-raised">
+                  <div className="flex items-center gap-2 text-[15px]">
                     <span
                       className={cx(
                         "font-semibold",
-                        d.key === "BUY" ? "text-emerald-300" : "text-rose-300",
+                        d.key === "BUY" ? "text-up" : "text-down",
                       )}
                     >
                       {d.key}
                     </span>
-                    <span className="ml-auto text-[10px] text-slate-600">{d.total}</span>
+                    <span className="ml-auto text-[14px] text-ink-2">{d.total}</span>
                   </div>
                   <MetricTriad
                     wr={d.win_rate}
@@ -365,10 +365,10 @@ function TradeSourceCard({ src }: { src: ShadowTradeBucket }) {
           <Collapsible title="sembol kırılımı">
             <div className="space-y-1">
               {src.by_symbol!.map((d) => (
-                <div key={d.key} className="rounded-lg px-2 py-1 odd:bg-white/[0.02]">
-                  <div className="flex items-center gap-2 text-[11px]">
-                    <span className="font-medium text-slate-300">{d.key}</span>
-                    <span className="ml-auto text-[10px] text-slate-600">{d.total}</span>
+                <div key={d.key} className="rounded-lg px-2 py-1 odd:bg-raised">
+                  <div className="flex items-center gap-2 text-[15px]">
+                    <span className="font-medium text-ink-2">{d.key}</span>
+                    <span className="ml-auto text-[14px] text-ink-2">{d.total}</span>
                   </div>
                   <MetricTriad
                     wr={d.win_rate}
@@ -405,7 +405,7 @@ export default function ShadowBoard({ days }: { days: number }) {
   if (isError || !data) {
     return (
       <GlassCard>
-        <p className="text-sm text-slate-400">
+        <p className="text-[16px] text-ink-2">
           Gölge verisi alınamadı — backend çalışıyor mu?
         </p>
       </GlassCard>
@@ -423,37 +423,37 @@ export default function ShadowBoard({ days }: { days: number }) {
   return (
     <div className="space-y-6">
       {/* Üst şerit: gölgede ne var, ne kadar */}
-      <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
         <StatTile
           label="gölge kapı"
           value={shadowGateCount}
           sub={`${liveGateCount} kapı gerçekten blokluyor`}
-          color="#8B7CF6"
+          color="#A6C1FF"
         />
         <StatTile
           label="ölçülmüş kapı"
           value={gates?.measured_gates ?? 0}
           sub={`${gates?.signals_with_shadow_verdict ?? 0} sinyalde verdikt var`}
-          color="#38BDF8"
+          color="#A6C1FF"
         />
         <StatTile
           label="gölge sinyal"
           value={models?.families.reduce((a, f) => a + f.total, 0) ?? 0}
           sub="ters + deney modelleri"
-          color="#A78BFA"
+          color="#A6C1FF"
         />
         <StatTile
           label="kâğıt-işlem"
           value={trades?.total ?? 0}
           sub={trades?.last_at ? `son: ${timeAgo(trades.last_at)}` : "—"}
-          color="#2DD4BF"
+          color="#A6C1FF"
         />
       </div>
 
       {data.errors?.length > 0 && (
-        <GlassCard className="border-amber-400/20 p-4">
+        <GlassCard className="border-warn/20 p-4">
           {data.errors.map((e) => (
-            <p key={e.block} className="text-[11.5px] text-amber-200/80">
+            <p key={e.block} className="text-[15px] text-warn">
               <span className="font-semibold">{e.block}</span> bloğu yüklenemedi: {e.error}
             </p>
           ))}
@@ -461,8 +461,8 @@ export default function ShadowBoard({ days }: { days: number }) {
       )}
 
       {models?.alerts?.map((a, i) => (
-        <GlassCard key={i} className="border-amber-400/20 p-4">
-          <p className="flex gap-2 text-[11.5px] leading-snug text-amber-200/80">
+        <GlassCard key={i} className="border-warn/20 p-4">
+          <p className="flex gap-2 text-[15px] leading-snug text-warn">
             <AlertTriangle size={14} className="mt-0.5 shrink-0" />
             {a.text}
           </p>
@@ -521,10 +521,10 @@ export default function ShadowBoard({ days }: { days: number }) {
               {flags.gates.map((g) => (
                 <div
                   key={g.id}
-                  className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-[11px] odd:bg-white/[0.02]"
+                  className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-[15px] odd:bg-raised"
                 >
-                  <span className="text-slate-300">{g.label}</span>
-                  <code className="text-[9.5px] text-slate-600">{g.block_flag}</code>
+                  <span className="text-ink-2">{g.label}</span>
+                  <code className="text-[14px] text-ink-2">{g.block_flag}</code>
                   <span className="ml-auto">
                     <Badge
                       tone={g.mode === "BLOK" ? "green" : g.mode === "GÖLGE" ? "purple" : "red"}
@@ -535,11 +535,11 @@ export default function ShadowBoard({ days }: { days: number }) {
                 </div>
               ))}
             </div>
-            <div className="mt-3 border-t border-white/[0.06] pt-2.5">
+            <div className="mt-3 border-t border-line/10 pt-2.5">
               <div className="grid gap-1.5 sm:grid-cols-2">
                 {flags.experiments.map((e) => (
-                  <div key={e.flag} className="flex items-center gap-2 text-[11px]">
-                    <span className="text-slate-400">{e.label}</span>
+                  <div key={e.flag} className="flex items-center gap-2 text-[15px]">
+                    <span className="text-ink-2">{e.label}</span>
                     <span className="ml-auto">
                       <Badge tone={e.on ? "blue" : "slate"}>{e.on ? "açık" : "kapalı"}</Badge>
                     </span>
@@ -560,12 +560,12 @@ function StatTile({
   label: string; value: number; sub: string; color: string;
 }) {
   return (
-    <div className="rounded-2xl border border-white/[0.07] bg-white/[0.03] px-4 py-3">
+    <div className="rounded-2xl bg-raised px-4 py-3">
       <div className="text-2xl font-bold tabular-nums" style={{ color }}>
         {value}
       </div>
-      <div className="text-[11px] font-medium text-slate-400">{label}</div>
-      <div className="mt-0.5 text-[10px] text-slate-600">{sub}</div>
+      <div className="text-[15px] font-medium text-ink-2">{label}</div>
+      <div className="mt-0.5 text-[14px] text-ink-2">{sub}</div>
     </div>
   );
 }
@@ -573,8 +573,8 @@ function StatTile({
 function SubHeader({ title, desc }: { title: string; desc: string }) {
   return (
     <div className="mb-3">
-      <h3 className="text-[15px] font-semibold text-slate-200">{title}</h3>
-      <p className="mt-0.5 text-[11.5px] leading-snug text-slate-500">{desc}</p>
+      <h3 className="text-[15px] font-semibold text-ink">{title}</h3>
+      <p className="mt-0.5 text-[15px] leading-snug text-ink-2">{desc}</p>
     </div>
   );
 }
@@ -584,10 +584,8 @@ export function ShadowSection({ days }: { days: number }) {
   return (
     <Section
       id="golge"
-      title="Gölge Modu"
-      icon={<Ghost size={22} />}
-      accent="#8B7CF6"
-      subtitle="Karar veren ama canlıya dokunmayan her şeyin karnesi — kapılar, ters modeller, kâğıt-işlemler."
+      title="Denemede olanlar"
+      subtitle="Bunlar karar veriyor ama gerçek paraya dokunmuyor. İşe yarayan canlıya geçebilir."
     >
       <ShadowBoard days={days} />
     </Section>

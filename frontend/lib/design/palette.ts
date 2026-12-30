@@ -17,8 +17,8 @@ export function mix(from: string, to: string, amount: number): string {
   return `#${a.map((v, i) => Math.round(v + (b[i] - v) * amount).toString(16).padStart(2, "0")).join("")}`;
 }
 
-const LIGHT = "#FFFFFF";
-const DARK = "#0A0C10";
+const LIGHT = "#FFF6EF";
+const DARK = "#1B131D";
 
 export interface StatusHue {
   /** Bright enough to read as text on every surface */
@@ -28,14 +28,14 @@ export interface StatusHue {
 }
 
 export const STATUS_HUES = {
-  up: { label: "#2ED49A", fill: "#12825C" },
-  down: { label: "#FF6B7A", fill: "#C93546" },
-  warn: { label: "#F0B44C", fill: "#8F640F" },
-  info: { label: "#6EA0FF", fill: "#2F69DB" },
-  violet: { label: "#A78BFA", fill: "#7A52E0" },
-  indigo: { label: "#93A1FF", fill: "#5661DE" },
-  cyan: { label: "#4CCDE0", fill: "#0B7C90" },
-  orange: { label: "#F79A5B", fill: "#B9520D" },
+  up: { label: "#7FDCA6", fill: "#1F7A52" },
+  down: { label: "#FF9184", fill: "#BC4038" },
+  warn: { label: "#FBC55F", fill: "#8A5F14" },
+  info: { label: "#A6C1FF", fill: "#4663B8" },
+  violet: { label: "#CBA8F2", fill: "#8455B5" },
+  indigo: { label: "#B9B6FF", fill: "#5F62BE" },
+  cyan: { label: "#8FD3D6", fill: "#2B7480" },
+  orange: { label: "#FFB07C", fill: "#AF5320" },
 } satisfies Record<string, StatusHue>;
 
 /** Borders, gradients, rings and tints. */

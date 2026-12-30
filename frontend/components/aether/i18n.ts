@@ -4,7 +4,6 @@ export type AetherLang = "tr" | "en";
 
 export interface AetherDictionary {
   backDashboard: string;
-  studioSubtitle: string;
   liveFeed: string;
   demoFallback: string;
   splitSingle: string;
@@ -12,7 +11,6 @@ export interface AetherDictionary {
   splitCross: string;
   alertMode: string;
   alertModeHint: string;
-  exportPng: string;
   exportSuccess: string;
   simBreaking: string;
   newsBtn: string;
@@ -21,10 +19,6 @@ export interface AetherDictionary {
   saveLayoutPlaceholder: string;
   saveBtn: string;
   cleanAll: string;
-  layersTitle: string;
-  adaptiveTitle: string;
-  fakeoutRadar: string;
-  activePattern: string;
   reset: string;
   candleMove: string;
   threshold5m: string;
@@ -33,21 +27,11 @@ export interface AetherDictionary {
   analyzingAi: string;
   confluenceLbl: string;
   matchedCandlesLbl: string;
-  tmRangeLbl: string;
-  shortcutsHint: string;
-  newsHeader: string;
-  scopeRelevant: string;
   scopeAll: string;
   engineLabel: string;
-  legPerm: string;
-  legConf: string;
-  legPend: string;
   focusCandle: string;
   switchSymbol: string;
   filterAll: string;
-  filterMatched: string;
-  filterPermanent: string;
-  filterConfirmed: string;
   statusPermanent: string;
   statusConfirmed: string;
   statusPending: string;
@@ -57,7 +41,6 @@ export interface AetherDictionary {
   alertConditionLbl: string;
   alertConditionAbove: string;
   alertConditionBelow: string;
-  zonesSuffix: string;
   alertNotePlaceholder: string;
   alertSubmit: string;
   alertCancel: string;
@@ -72,10 +55,7 @@ export interface AetherDictionary {
   channelAuto: string;
   channelManual: string;
   channelExtendLbl: string;
-  channelDragHint: string;
-  channelPositionLbl: string;
   channelFitBtn: string;
-  channelContainLbl: string;
   toggleLayers: string;
   focusMode: string;
   exitFocusMode: string;
@@ -93,7 +73,6 @@ export interface AetherDictionary {
   unpinFavorite: string;
   noInstrumentMatch: string;
   touchCrosshairHint: string;
-  touchInspectActive: string;
   shareChart: string;
   shareSuccess: string;
   wakeLockOn: string;
@@ -102,25 +81,17 @@ export interface AetherDictionary {
   exitLandscape: string;
   chartStyleLabel: string;
   closeSheet: string;
-  workspacesBtn: string;
   channelSettingsTitle: string;
   fullscreenBtn: string;
   exitFullscreenBtn: string;
-  tierCritical: string;
-  tierHigh: string;
-  tierContext: string;
-  presetBadges: {
-    smc: string;
-    harmonic: string;
-    macro: string;
-    full: string;
-  };
-  presets: {
-    smc: string;
-    harmonic: string;
-    macro: string;
-    full: string;
-  };
+  groupLevels: string;
+  groupTrend: string;
+  groupEvents: string;
+  noDataHere: string;
+  soloOn: string;
+  soloOff: string;
+  deleteBtn: string;
+  presets: Record<"calm" | "smc" | "harmonic" | "macro" | "full", string>;
   chartTypes: Record<ChartType, { short: string; desc: string }>;
   layers: Record<LayerKey, { name: string; short: string; sub: string }>;
 }
@@ -128,330 +99,284 @@ export interface AetherDictionary {
 export const AETHER_I18N: Record<AetherLang, AetherDictionary> = {
   tr: {
     backDashboard: "Panel",
-    studioSubtitle: "AETHER STUDIO",
-    liveFeed: "PİYASA",
-    demoFallback: "DEMO",
-    splitSingle: "Tek Grafik",
-    splitMtf: "MTF Böl (5m/1h)",
-    splitCross: "Çapraz (NDX/XAU)",
-    alertMode: "Alarm Kur",
-    alertModeHint: "Fiyat alarmı kurmak için grafikte herhangi bir seviyeye tıkla",
-    exportPng: "PNG Paylaş",
-    exportSuccess: "Analiz kartı PNG olarak indirildi.",
+    liveFeed: "Canlı",
+    demoFallback: "Örnek veri",
+    splitSingle: "Tek grafik",
+    splitMtf: "İki zaman dilimi (5m/1h)",
+    splitCross: "İki piyasa (NDX/XAU)",
+    alertMode: "Alarm kur",
+    alertModeHint: "Haber almak istediğin fiyata grafikte dokun",
+    exportSuccess: "Grafik resmi indirildi.",
     simBreaking: "5dk Test",
     newsBtn: "Haberler",
-    presetsTitle: "AKILLI GÖRÜNÜMLER",
-    savedLayoutsTitle: "KAYITLI PROFİLLERİM",
-    saveLayoutPlaceholder: "Profil adı...",
+    presetsTitle: "Hazır görünümler",
+    savedLayoutsTitle: "Kaydettiğim görünümler",
+    saveLayoutPlaceholder: "Bu görünüme bir ad ver",
     saveBtn: "Kaydet",
-    cleanAll: "Temizle",
-    layersTitle: "GRAFİK KATMANLARI",
-    adaptiveTitle: "ADAPTİF MOTOR",
-    fakeoutRadar: "Kırılım Radarı:",
-    activePattern: "Formasyon:",
-    reset: "Sıfırla",
-    candleMove: "Mum Hareketi",
-    threshold5m: "5dk Eşik",
-    aiScore: "Etki Skoru",
-    askDeepSeek: "DeepSeek Otopsi",
-    analyzingAi: "DeepSeek analiz ediyor...",
+    cleanAll: "Hepsini kapat",
+    reset: "Görünümü sıfırla",
+    candleMove: "Fiyat ne yaptı",
+    threshold5m: "Eşik",
+    aiScore: "Etki puanı",
+    askDeepSeek: "Bu hareketi açıkla",
+    analyzingAi: "Açıklama hazırlanıyor",
     confluenceLbl: "Kesişim:",
     matchedCandlesLbl: "Eşleşen Mum:",
-    tmRangeLbl: "Zaman Makinesi 60dk (%90):",
-    shortcutsHint: "Tekerlek: Yakınlaştır · Sürükle: Kaydır · 1-7: Grafik · F: Odak · R: Sıfırla",
-    newsHeader: "CANLI HABER & MUM EŞLEŞME",
-    scopeRelevant: "Bu Grafik",
     scopeAll: "Tüm Haberler",
-    engineLabel: "5 dk etki eşiği",
-    legPerm: "Kalıcı Makro",
-    legConf: "5dk Doğrulandı",
-    legPend: "5dk Test",
-    focusCandle: "Muma Odaklan",
-    switchSymbol: "Grafiğe Geç",
+    engineLabel: "Bir haber şu kadar oynatırsa işaretlenir",
+    focusCandle: "Grafikte göster",
+    switchSymbol: "Grafiğini aç",
     filterAll: "Tümü",
-    filterMatched: "Mum Eşleşen",
-    filterPermanent: "Kalıcı Makro",
-    filterConfirmed: "Doğrulanmış",
-    statusPermanent: "KALICI",
-    statusConfirmed: "DOĞRULANDI",
-    statusPending: "5DK TEST",
-    statusInfo: "PİYASA",
-    alertModalTitle: "Fiyat Alarmı Oluştur (Telegram)",
-    alertPriceLbl: "Hedef Seviye",
-    alertConditionLbl: "Koşul",
-    alertConditionAbove: "Fiyat Üstüne Çıkınca",
-    alertConditionBelow: "Fiyat Altına İnince",
-    zonesSuffix: "Bölge",
-    alertNotePlaceholder: "Alarm notu (ör. SMC OB + Fib 0.618)",
-    alertSubmit: "Alarmı Kaydet",
-    alertCancel: "İptal",
-    alertCreatedOk: "Fiyat alarmı başarıyla oluşturuldu.",
-    alertAuthWarn: "Alarm kaydedilemedi. Oturumunu ve bağlantını kontrol et.",
-    profileSaved: "Çalışma profili kaydedildi.",
-    profileLoaded: "Profil yüklendi.",
+    statusPermanent: "Kalıcı etki",
+    statusConfirmed: "Fiyatı oynattı",
+    statusPending: "İzleniyor",
+    statusInfo: "Piyasa haberi",
+    alertModalTitle: "Fiyat alarmı",
+    alertPriceLbl: "Fiyat",
+    alertConditionLbl: "Ne zaman haber verelim?",
+    alertConditionAbove: "Üstüne çıkınca",
+    alertConditionBelow: "Altına inince",
+    alertNotePlaceholder: "Kendine bir not (isteğe bağlı)",
+    alertSubmit: "Alarmı kur",
+    alertCancel: "Vazgeç",
+    alertCreatedOk: "Alarm kuruldu. Fiyat oraya gelince Telegram'dan yazacağız.",
+    alertAuthWarn: "Alarm kurulamadı. Bağlantını ve oturumunu kontrol edip yeniden dene.",
+    profileSaved: "Görünüm kaydedildi",
+    profileLoaded: "Görünüm açıldı",
     simStarted: "5dk haber doğrulama testi başlatıldı.",
-    noNewsFound: "Seçili filtrede eşleşen haber bulunamadı.",
+    noNewsFound: "Bu seçimle eşleşen haber yok.",
     syncedCrosshair: "Senkron Crosshair Aktif",
-    channelSpanLbl: "Kanal Uzunluğu",
-    channelAuto: "Oto",
+    channelSpanLbl: "Kanal uzunluğu",
+    channelAuto: "Otomatik",
     channelManual: "Manuel",
-    channelExtendLbl: "İleri Uzantı",
-    channelDragHint: "Kanal ucunu sürükleyerek uzat",
-    channelPositionLbl: "Kanal Konumu",
-    channelFitBtn: "Kanalı Sığdır",
-    channelContainLbl: "Uyum",
-    toggleLayers: "Katmanlar",
+    channelExtendLbl: "İleriye uzat",
+    channelFitBtn: "Ekrana sığdır",
+    toggleLayers: "Göstergeler",
     focusMode: "Odak",
     exitFocusMode: "Odaktan Çık",
-    themeMatteDark: "Space Black Mat",
-    themeMatteLight: "Paper Mat Açık",
-    searchInstruments: "Enstrüman ara (BTC, EUR, Gümüş, US500…)",
-    allMarketsBtn: "Piyasalar",
+    themeMatteDark: "Koyu grafik",
+    themeMatteLight: "Açık renkli grafik",
+    searchInstruments: "Altın, euro, bitcoin…",
+    allMarketsBtn: "Tüm piyasalar",
     catAll: "Tümü",
-    catFavorites: "Favoriler",
-    catIndices: "Endeksler",
-    catFx: "Döviz (FX)",
+    catFavorites: "Takip listem",
+    catIndices: "Borsalar",
+    catFx: "Döviz",
     catCrypto: "Kripto",
-    catCommodities: "Emtia & Metal",
-    pinFavorite: "Üst şeride sabitle",
-    unpinFavorite: "Favorilerden çıkar",
-    noInstrumentMatch: "Aramanızla eşleşen enstrüman bulunamadı.",
-    touchCrosshairHint: "Basılı tut: İncele · 2 parmak: Zoom",
-    touchInspectActive: "İNCELEME MODU",
-    shareChart: "Grafiği Paylaş",
-    shareSuccess: "Analiz kartı paylaşıma hazır.",
-    wakeLockOn: "Ekran Açık Kalıyor",
-    wakeLockOff: "Ekranı Açık Tut",
-    landscapeMode: "Yatay Sinema",
-    exitLandscape: "Dikey Mod",
-    chartStyleLabel: "GRAFİK TİPİ",
+    catCommodities: "Altın ve petrol",
+    pinFavorite: "Takip listeme ekle",
+    unpinFavorite: "Takip listemden çıkar",
+    noInstrumentMatch: "Bu adla bir piyasa bulamadık.",
+    touchCrosshairHint: "İncelemek için basılı tut, yakınlaştırmak için iki parmak kullan",
+    shareChart: "Grafiği paylaş",
+    shareSuccess: "Grafik paylaşıma hazır.",
+    wakeLockOn: "Ekran açık kalıyor",
+    wakeLockOff: "Ekranı açık tut",
+    landscapeMode: "Yan çevir",
+    exitLandscape: "Dik çevir",
+    chartStyleLabel: "Grafik tipi",
     closeSheet: "Kapat",
-    workspacesBtn: "Modlar",
-    channelSettingsTitle: "Trend Kanalı Ayarları",
-    fullscreenBtn: "Tam Ekran",
-    exitFullscreenBtn: "Tam Ekrandan Çık",
-    tierCritical: "Kritik",
-    tierHigh: "Önemli",
-    tierContext: "Bağlam",
-    presetBadges: {
-      smc: "KRİTİK",
-      harmonic: "FORMASYON",
-      macro: "MAKRO",
-      full: "TAM GÜÇ",
-    },
+    channelSettingsTitle: "Trend kanalı ayarları",
+    fullscreenBtn: "Tam ekran",
+    exitFullscreenBtn: "Tam ekrandan çık",
+    groupLevels: "Fiyat nerede dönebilir?",
+    groupTrend: "Yön ne tarafa?",
+    groupEvents: "Haberler ve şekiller",
+    noDataHere: "Bu aralıkta gösterecek bir şey yok",
+    soloOn: "Yalnız bunu göster",
+    soloOff: "Tümünü geri getir",
+    deleteBtn: "Sil",
     presets: {
-      smc: "SMC Pro",
-      harmonic: "Harmonik Lab",
-      macro: "Makro & Haber",
-      full: "Tam Kesişim",
+      calm: "Sade",
+      smc: "Alıcı ve satıcı bölgeleri",
+      harmonic: "Formasyonlar",
+      macro: "Haber odaklı",
+      full: "Hepsi",
     },
     chartTypes: {
       candles: {
         short: "Mum",
-        desc: "Klasik kurumsal OHLC mumları. SMC blokları, FVG boşlukları ve haber işaretçileri tam fitil ve gövde uçlarına kilitlenir.",
+        desc: "Her çubuk o sürede fiyatın açılışını, kapanışını ve uçlarını gösterir",
       },
       heikin: {
         short: "Heikin Ashi",
-        desc: "Yumuşatılmış HA trend mumları. Harmonik XABCD ve Fibonacci ankrajları HA gövde geometrisine uyarlanır, trend akışı öne çıkar.",
+        desc: "Mumları yumuşatır, trendi izlemek kolaylaşır",
       },
       hollow: {
-        short: "İçi Boş",
-        desc: "Yoğun katman analizleri için yüksek nefes alan içi boş mumlar. OB, FVG ve Harmonik poligonlar çakışmadan net okunur.",
+        short: "İçi boş",
+        desc: "Yükselen mumların içi boş çizilir",
       },
       area: {
         short: "Alan",
-        desc: "İpek gradyan alan görünümü. SMC blokları şeffaf yatay şeritlere, haber eşleşmeleri ise doğrudan fiyat eğrisi düğümlerine dönüşür.",
+        desc: "Kapanış fiyatlarını dolgulu bir alan olarak çizer",
       },
       line: {
         short: "Çizgi",
-        desc: "Ultra temiz kurumsal kapanış çizgisi. Harmonik ağ, trend kanalı ve Fibonacci rayları yüksek kontrastla eğri üzerinde parlar.",
+        desc: "Yalnız kapanış fiyatlarını çizgiyle birleştirir",
       },
       bars: {
-        short: "OHLC Bar",
-        desc: "Bloomberg tarzı keskin kurumsal çubuklar. Destek/Direnç, Market Profile (POC/VAH/VAL) ve BOS/CHoCH çizgileri için maksimum okunabilirlik.",
+        short: "Çubuk",
+        desc: "Açılış ve kapanışı küçük çentiklerle gösterir",
       },
       baseline: {
         short: "Referans",
-        desc: "VWAP referans çizgisine göre üst/alt polarite ayırır; alıcı/satıcı katman kontrastını dinamik dengeler.",
+        desc: "Fiyatın ortalamanın üstünde mi altında mı olduğunu ayırır",
       },
     },
     layers: {
-      smc_ob: { name: "Order Block & FVG", short: "OB · FVG", sub: "Kurumsal talep/arz + boşluk" },
-      smc_struct: { name: "Yapı (BOS / CHoCH)", short: "BOS", sub: "Kırılım & likidite taraması" },
-      harmonic: { name: "Formasyonlar", short: "Formasyon", sub: "XABCD + PRZ + Üçgen/Takoz" },
-      sr_fakeout: { name: "S/R & Fakeout", short: "S/R", sub: "Aktif 240B fraktal S/R + Kırılım Radarı" },
-      hist_sr: { name: "Makro Tarihi S/R", short: "Makro S/R", sub: "Son 240 bar dışı bakir tarihi seviyeler" },
-      fibo: { name: "Fibonacci", short: "Fibonacci", sub: "0.382–0.786 + Altın Cep + Ext" },
-      channel: { name: "Trend Kanalı", short: "Trend", sub: "Lineer regresyon koridoru" },
-      timemachine: { name: "Zaman Makinesi", short: "Zaman M.", sub: "Kalibre ufuk fiyat bandı" },
-      profile_gex: { name: "Market Profile & GEX", short: "Profil", sub: "POC / VAH / VAL + Opsiyon Duvarı" },
-      confluence: { name: "Kesişim Isı Haritası", short: "Kesişim", sub: "Çoklu katman çakışma bölgeleri" },
-      signals_ema: { name: "EMA / VWAP + ATR", short: "EMA · VWAP", sub: "Örnek ATR seviyeleri + EMA 20/50" },
-      news_pins: { name: "Haber İşaretleri", short: "Haber Pini", sub: "5dk doğrulanmış mum pinleri" },
+      smc_ob: { name: "Büyük alıcı ve satıcı bölgeleri", short: "Bölgeler", sub: "Order block ve FVG boşlukları" },
+      smc_struct: { name: "Yön kırılımları", short: "Kırılım", sub: "Önceki tepe ya da dibin aşıldığı yerler (BOS, CHoCH)" },
+      harmonic: { name: "Formasyonlar", short: "Formasyon", sub: "Harmonik desenler, üçgen ve takoz" },
+      sr_fakeout: { name: "Destek ve direnç", short: "Destek/direnç", sub: "Fiyatın sık sık döndüğü seviyeler" },
+      hist_sr: { name: "Eski büyük seviyeler", short: "Eski seviyeler", sub: "Haftalar öncesinden kalan, yeniden denenmemiş fiyatlar" },
+      fibo: { name: "Fibonacci", short: "Fibonacci", sub: "Son hareketin geri çekilme oranları" },
+      channel: { name: "Trend kanalı", short: "Kanal", sub: "Fiyatın içinde ilerlediği eğimli koridor" },
+      timemachine: { name: "Olası gidişat", short: "Gidişat", sub: "Geçmiş hareketlere göre fiyatın kalabileceği aralık" },
+      profile_gex: { name: "En çok işlem gören fiyatlar", short: "Hacim", sub: "Market profile (POC, VAH, VAL) ve opsiyon duvarları" },
+      confluence: { name: "Kesişen bölgeler", short: "Kesişim", sub: "Birden çok göstergenin aynı yeri işaret ettiği alanlar" },
+      signals_ema: { name: "Ortalama çizgileri", short: "Ortalamalar", sub: "EMA 20 ve 50, VWAP, ATR seviyeleri" },
+      news_pins: { name: "Haber işaretleri", short: "Haberler", sub: "Fiyatı oynatan haberler, mumun üstünde" },
     },
   },
   en: {
     backDashboard: "Panel",
-    studioSubtitle: "AETHER STUDIO",
-    liveFeed: "MARKET",
-    demoFallback: "DEMO",
-    splitSingle: "Single",
-    splitMtf: "Split MTF (5m/1h)",
-    splitCross: "Cross (NDX/XAU)",
-    alertMode: "Set Alert",
-    alertModeHint: "Click any price level on the chart to set a Telegram price alert",
-    exportPng: "Export PNG",
-    exportSuccess: "Analysis card exported as PNG.",
+    liveFeed: "Live",
+    demoFallback: "Sample data",
+    splitSingle: "Single chart",
+    splitMtf: "Two timeframes (5m/1h)",
+    splitCross: "Two markets (NDX/XAU)",
+    alertMode: "Set alert",
+    alertModeHint: "Tap the price you want to hear about",
+    exportSuccess: "Chart image downloaded.",
     simBreaking: "5m Test",
     newsBtn: "News",
-    presetsTitle: "SMART WORKSPACES",
-    savedLayoutsTitle: "MY SAVED PROFILES",
-    saveLayoutPlaceholder: "Profile name...",
+    presetsTitle: "Ready-made views",
+    savedLayoutsTitle: "My saved views",
+    saveLayoutPlaceholder: "Name this view",
     saveBtn: "Save",
-    cleanAll: "Clear",
-    layersTitle: "INTELLIGENCE LAYERS",
-    adaptiveTitle: "ADAPTIVE ENGINE",
-    fakeoutRadar: "Breakout Radar:",
-    activePattern: "Pattern:",
-    reset: "Reset",
-    candleMove: "Candle Move",
-    threshold5m: "5m Threshold",
-    aiScore: "Impact Score",
-    askDeepSeek: "DeepSeek Autopsy",
-    analyzingAi: "DeepSeek analyzing...",
+    cleanAll: "Turn all off",
+    reset: "Reset view",
+    candleMove: "What price did",
+    threshold5m: "Threshold",
+    aiScore: "Impact score",
+    askDeepSeek: "Explain this move",
+    analyzingAi: "Writing the explanation",
     confluenceLbl: "Confluence:",
     matchedCandlesLbl: "Matched Candles:",
-    tmRangeLbl: "Time Machine 60m (90%):",
-    shortcutsHint: "Wheel: Zoom · Drag: Pan · 1-7: Chart · F: Focus · R: Reset",
-    newsHeader: "LIVE NEWS & CANDLE SYNC",
-    scopeRelevant: "This Chart",
     scopeAll: "All News",
-    engineLabel: "5m threshold",
-    legPerm: "Permanent Macro",
-    legConf: "5m Confirmed",
-    legPend: "5m Testing",
-    focusCandle: "Focus Candle",
-    switchSymbol: "Open Chart",
+    engineLabel: "A story is marked when it moves price by",
+    focusCandle: "Show on chart",
+    switchSymbol: "Open its chart",
     filterAll: "All",
-    filterMatched: "Candle Linked",
-    filterPermanent: "Macro Perm.",
-    filterConfirmed: "Confirmed",
-    statusPermanent: "PERMANENT",
-    statusConfirmed: "CONFIRMED",
-    statusPending: "5M CHECK",
-    statusInfo: "MARKET",
-    alertModalTitle: "Create Price Alert (Telegram)",
-    alertPriceLbl: "Target Level",
-    alertConditionLbl: "Condition",
-    alertConditionAbove: "Price Crosses Above",
-    alertConditionBelow: "Price Crosses Below",
-    zonesSuffix: "Zones",
-    alertNotePlaceholder: "Alert note (e.g. SMC OB + Fib 0.618)",
-    alertSubmit: "Save Alert",
+    statusPermanent: "Lasting effect",
+    statusConfirmed: "Moved the price",
+    statusPending: "Watching",
+    statusInfo: "Market news",
+    alertModalTitle: "Price alert",
+    alertPriceLbl: "Price",
+    alertConditionLbl: "When should we tell you?",
+    alertConditionAbove: "When it goes above",
+    alertConditionBelow: "When it goes below",
+    alertNotePlaceholder: "A note to yourself (optional)",
+    alertSubmit: "Set alert",
     alertCancel: "Cancel",
-    alertCreatedOk: "Price alert created successfully.",
-    alertAuthWarn: "Alert was not saved. Check your connection and session.",
-    profileSaved: "Workspace profile saved.",
-    profileLoaded: "Profile loaded.",
+    alertCreatedOk: "Alert set. We'll message you on Telegram when price gets there.",
+    alertAuthWarn: "The alert wasn't set. Check your connection and sign-in, then try again.",
+    profileSaved: "View saved",
+    profileLoaded: "View opened",
     simStarted: "5m news verification test started.",
-    noNewsFound: "No news items match the current filter.",
+    noNewsFound: "No stories match this selection.",
     syncedCrosshair: "Synced Crosshair Active",
-    channelSpanLbl: "Channel Span",
-    channelAuto: "Auto",
+    channelSpanLbl: "Channel length",
+    channelAuto: "Automatic",
     channelManual: "Manual",
-    channelExtendLbl: "Forward Ray",
-    channelDragHint: "Drag handle to resize channel",
-    channelPositionLbl: "Channel Pos",
-    channelFitBtn: "Fit Channel",
-    channelContainLbl: "Fit",
-    toggleLayers: "Layers",
+    channelExtendLbl: "Extend forward",
+    channelFitBtn: "Fit to screen",
+    toggleLayers: "Indicators",
     focusMode: "Focus",
     exitFocusMode: "Exit Focus",
-    themeMatteDark: "Space Black Matte",
-    themeMatteLight: "Paper Matte Light",
-    searchInstruments: "Search instrument (BTC, EUR, Silver, US500…)",
-    allMarketsBtn: "Markets",
+    themeMatteDark: "Dark chart",
+    themeMatteLight: "Light chart",
+    searchInstruments: "Gold, euro, bitcoin…",
+    allMarketsBtn: "All markets",
     catAll: "All",
-    catFavorites: "Favorites",
+    catFavorites: "My watchlist",
     catIndices: "Indices",
-    catFx: "Forex (FX)",
+    catFx: "Currencies",
     catCrypto: "Crypto",
-    catCommodities: "Metals & Energy",
-    pinFavorite: "Pin to top bar",
-    unpinFavorite: "Remove from favorites",
-    noInstrumentMatch: "No instruments match your search.",
-    touchCrosshairHint: "Hold: Inspect · Pinch: Zoom",
-    touchInspectActive: "INSPECT MODE",
-    shareChart: "Share Chart",
-    shareSuccess: "Analysis card ready to share.",
-    wakeLockOn: "Screen Awake On",
-    wakeLockOff: "Keep Screen Awake",
-    landscapeMode: "Landscape Cinema",
-    exitLandscape: "Portrait Mode",
-    chartStyleLabel: "CHART STYLE",
+    catCommodities: "Gold and oil",
+    pinFavorite: "Add to my watchlist",
+    unpinFavorite: "Remove from my watchlist",
+    noInstrumentMatch: "We couldn't find a market with that name.",
+    touchCrosshairHint: "Hold to inspect, pinch to zoom",
+    shareChart: "Share chart",
+    shareSuccess: "Chart ready to share.",
+    wakeLockOn: "Screen stays on",
+    wakeLockOff: "Keep screen on",
+    landscapeMode: "Turn sideways",
+    exitLandscape: "Turn upright",
+    chartStyleLabel: "Chart type",
     closeSheet: "Close",
-    workspacesBtn: "Modes",
-    channelSettingsTitle: "Trend Channel Settings",
-    fullscreenBtn: "Full Screen",
-    exitFullscreenBtn: "Exit Full Screen",
-    tierCritical: "Critical",
-    tierHigh: "High",
-    tierContext: "Context",
-    presetBadges: {
-      smc: "CORE",
-      harmonic: "PATTERN",
-      macro: "MACRO",
-      full: "FULL",
-    },
+    channelSettingsTitle: "Trend channel settings",
+    fullscreenBtn: "Full screen",
+    exitFullscreenBtn: "Exit full screen",
+    groupLevels: "Where might price turn?",
+    groupTrend: "Which way is it heading?",
+    groupEvents: "News and shapes",
+    noDataHere: "Nothing to show in this range",
+    soloOn: "Show only",
+    soloOff: "Restore all",
+    deleteBtn: "Delete",
     presets: {
-      smc: "SMC Pro",
-      harmonic: "Harmonic Lab",
-      macro: "Macro & News",
-      full: "Full Confluence",
+      calm: "Simple",
+      smc: "Buyer and seller zones",
+      harmonic: "Patterns",
+      macro: "News first",
+      full: "Everything",
     },
     chartTypes: {
       candles: {
         short: "Candles",
-        desc: "Institutional OHLC candlesticks. SMC blocks, FVG imbalances, and news beacons lock precisely to wick and body extremes.",
+        desc: "Each candle shows open, close and extremes for that period",
       },
       heikin: {
         short: "Heikin Ashi",
-        desc: "Smoothed HA trend candles. Harmonic XABCD and Fibonacci anchors adapt to HA body geometry to highlight clean trend flow.",
+        desc: "Smooths the candles so the trend is easier to follow",
       },
       hollow: {
         short: "Hollow",
-        desc: "High-breathability hollow candlesticks designed for dense multi-layer stacks (OB + FVG + Harmonic polygons) with zero clutter.",
+        desc: "Rising candles are drawn hollow",
       },
       area: {
         short: "Area",
-        desc: "Silk gradient mountain curve. SMC blocks transform into translucent horizontal ribbons and news pins snap directly onto curve nodes.",
+        desc: "Closing prices as a filled area",
       },
       line: {
         short: "Line",
-        desc: "Razor-sharp institutional close line. Harmonic webs, regression channels, and Fibonacci rails radiate cleanly across vertices.",
+        desc: "Closing prices joined by a line",
       },
       bars: {
-        short: "OHLC Bars",
-        desc: "Classic Bloomberg-grade tick bars delivering maximum legibility for S/R zones, Market Profile (POC/VAH/VAL), and BOS/CHoCH lines.",
+        short: "Bars",
+        desc: "Small ticks mark open and close",
       },
       baseline: {
         short: "Baseline",
-        desc: "Splits price polarity above/below dynamic VWAP reference, auto-balancing bullish/bearish overlay contrast.",
+        desc: "Separates price above and below the average",
       },
     },
     layers: {
-      smc_ob: { name: "Order Block & FVG", short: "OB · FVG", sub: "Institutional demand/supply + gaps" },
-      smc_struct: { name: "BOS / CHoCH", short: "BOS", sub: "Structure breaks & liquidity sweeps" },
-      harmonic: { name: "Patterns", short: "Patterns", sub: "XABCD + PRZ + Wedge/Triangle" },
-      sr_fakeout: { name: "S/R Zones & Fakeout", short: "S/R", sub: "Active 240B fractal S/R + Breakout Radar" },
-      hist_sr: { name: "Historical Macro S/R", short: "Macro S/R", sub: "Untested macro levels outside last 240 bars" },
-      fibo: { name: "Fibonacci", short: "Fibo", sub: "0.382–0.786 + Golden Pocket + Ext" },
-      channel: { name: "Trend Channel", short: "Trend", sub: "Linear regression corridor" },
-      timemachine: { name: "Time Machine", short: "Time M.", sub: "Calibrated forward range cone" },
-      profile_gex: { name: "Market Profile & GEX", short: "Profile", sub: "POC / VAH / VAL + Option Walls" },
-      confluence: { name: "Confluence Heatmap", short: "Confluence", sub: "Multi-layer overlap zones" },
-      signals_ema: { name: "EMA / VWAP + ATR", short: "EMA · VWAP", sub: "ATR reference levels + EMA 20/50" },
-      news_pins: { name: "News-Candle Links", short: "News Pins", sub: "5m verified impact beacons" },
+      smc_ob: { name: "Large buyer and seller zones", short: "Zones", sub: "Order blocks and FVG gaps" },
+      smc_struct: { name: "Direction breaks", short: "Breaks", sub: "Where a previous high or low was passed (BOS, CHoCH)" },
+      harmonic: { name: "Patterns", short: "Patterns", sub: "Harmonic shapes, triangles and wedges" },
+      sr_fakeout: { name: "Support and resistance", short: "Support/resistance", sub: "Levels where price often turns" },
+      hist_sr: { name: "Older major levels", short: "Older levels", sub: "Prices from weeks ago that haven't been retested" },
+      fibo: { name: "Fibonacci", short: "Fibonacci", sub: "Pullback ratios of the last move" },
+      channel: { name: "Trend channel", short: "Channel", sub: "The sloped corridor price is moving in" },
+      timemachine: { name: "Possible range", short: "Range", sub: "Where price may stay, judging by past moves" },
+      profile_gex: { name: "Most traded prices", short: "Volume", sub: "Market profile (POC, VAH, VAL) and option walls" },
+      confluence: { name: "Overlapping zones", short: "Overlap", sub: "Areas several indicators agree on" },
+      signals_ema: { name: "Average lines", short: "Averages", sub: "EMA 20 and 50, VWAP, ATR levels" },
+      news_pins: { name: "News markers", short: "News", sub: "Stories that moved price, pinned to the candle" },
     },
   },
 };

@@ -18,7 +18,7 @@ export default function DashboardCard({ title, children, className }: DashboardC
     >
       {title ? (
         <div className="border-b border-white/5 px-5 py-4">
-          <h3 className="text-sm font-semibold text-textSecondary uppercase tracking-[0.2em]">
+          <h3 className="text-sm font-semibold text-textSecondary">
             {title}
           </h3>
         </div>

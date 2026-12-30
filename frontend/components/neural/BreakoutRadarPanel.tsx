@@ -1,21 +1,16 @@
 "use client";
 
 /**
- * BreakoutRadarPanel v2 — Kırılım Radarı (destek/direnç bölgesinin ana görseli).
- *
- * Backend: GET /api/fakeout/assess/{symbol} (fakeout_service v3+).
- * Görsel çekirdek: DEDEKTÖRLE AYNI 5m mumlar üzerinde gerçek mini-grafik —
- * S/R seviyeleri, kanal bandı, kırılım mumu vurgusu, ±1 ATR hedef/stop
- * çizgileri (yarışın görsel karşılığı) + ışıltılı ikiz 1-100 göstergeler.
- *
- * Dürüstlük: ön-tahmin "yaklaşık" etiketlidir; gösterge değerleri OOS-doğrulanmış
- * modellerden gelir, süs değildir.
+ * Kırılım paneli. Backend: GET /api/fakeout/assess/{symbol}.
+ * Dedektörün kullandığı 5 dakikalık mumlar üzerinde en yakın seviyeler ve
+ * kırılırsa kalıcı olma olasılığı. Ön tahmin "şimdi kırılsa" diye etiketlenir.
  */
 
 import { useEffect, useMemo, useState } from "react";
-import { motion } from "framer-motion";
 import { buildApiUrl } from "@/lib/api/base";
 import { useNeuralLocale } from "@/components/neural/i18n";
+import { formatNumber, formatQuote, wholePercent } from "@/lib/market/format";
+import { DirIcon } from "./panels";
 import ShadowAccuracyCard from "@/components/neural/ShadowAccuracyCard";
 
 // ── Tipler (backend sözleşmesi) ────────────────────────────────────────────
@@ -97,68 +92,8 @@ const openSide = (fc?: SideForecast | null): SideForecast | null => (fc && !fc.a
 const POLL_MS = 45_000;
 
 /** Ölçülmüş isabet varsa yazılır; yoksa yüzde uydurulmaz. */
-const oosText = (c?: { precision: number }) => (c ? ` · OOS %${Math.round(c.precision)}` : "");
-
-// ── Işıltılı yarım-daire gösterge (1-100) ──────────────────────────────────
-
-function Gauge({ value, label, color, colorDim, sub, gid }: {
-  value: number; label: string; color: string; colorDim: string; sub?: string; gid: string;
-}) {
-  const v = Math.max(1, Math.min(100, Math.round(value)));
-  const R = 46, CX = 60, CY = 66;
-  const C = Math.PI * R;
-  const ang = Math.PI * (1 - v / 100);                     // uç noktanın açısı
-  const ex = CX + R * Math.cos(ang), ey = CY - R * Math.sin(ang);
-  const hot = v >= 70;
-  return (
-    <div className="relative flex flex-col items-center rounded-2xl border border-white/[0.05] bg-gradient-to-b from-white/[0.03] to-transparent px-2 pt-3 pb-2">
-      <svg viewBox="0 0 120 80" className="w-full max-w-[185px]">
-        <defs>
-          <linearGradient id={`${gid}-arc`} x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0" stopColor={colorDim} />
-            <stop offset="1" stopColor={color} />
-          </linearGradient>
-          <filter id={`${gid}-glow`} x="-40%" y="-40%" width="180%" height="180%">
-            <feGaussianBlur stdDeviation="2.6" result="b" />
-            <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
-          </filter>
-        </defs>
-        <path d={`M ${CX - R} ${CY} A ${R} ${R} 0 0 1 ${CX + R} ${CY}`} fill="none"
-          stroke="rgba(255,255,255,0.06)" strokeWidth="10" strokeLinecap="round" />
-        <motion.path
-          d={`M ${CX - R} ${CY} A ${R} ${R} 0 0 1 ${CX + R} ${CY}`}
-          fill="none" stroke={`url(#${gid}-arc)`} strokeWidth="10" strokeLinecap="round"
-          strokeDasharray={C}
-          initial={{ strokeDashoffset: C }}
-          animate={{ strokeDashoffset: C * (1 - v / 100) }}
-          transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
-          filter={hot ? `url(#${gid}-glow)` : undefined}
-        />
-        {/* uç ışığı */}
-        <motion.circle cx={ex} cy={ey} r={4} fill={color} filter={`url(#${gid}-glow)`}
-          initial={{ opacity: 0 }} animate={{ opacity: [0.7, 1, 0.7] }}
-          transition={{ delay: 1.0, repeat: Infinity, duration: 1.8 }} />
-        {[0, 25, 50, 75, 100].map((t) => {
-          const a = Math.PI * (1 - t / 100);
-          const x1 = CX + (R + 8) * Math.cos(a), y1 = CY - (R + 8) * Math.sin(a);
-          const x2 = CX + (R + 11) * Math.cos(a), y2 = CY - (R + 11) * Math.sin(a);
-          return <line key={t} x1={x1} y1={y1} x2={x2} y2={y2}
-            stroke="rgba(255,255,255,0.18)" strokeWidth="1.4" />;
-        })}
-        <text x="10" y="78" fontSize="6.5" fill="rgba(255,255,255,0.3)" fontFamily="ui-monospace,monospace">0</text>
-        <text x="106" y="78" fontSize="6.5" fill="rgba(255,255,255,0.3)" fontFamily="ui-monospace,monospace">100</text>
-        <text x={CX} y="54" textAnchor="middle" fontSize="26" fontWeight="800" fill={color}
-          fontFamily="ui-monospace,monospace">{v}</text>
-        <text x={CX} y="66" textAnchor="middle" fontSize="6.5" letterSpacing="2"
-          fill="rgba(255,255,255,0.4)" fontFamily="ui-monospace,monospace">/100</text>
-      </svg>
-      <div className="mt-0.5 text-center">
-        <div className="font-mono text-[9px] font-bold tracking-[0.2em] text-gray-300">{label}</div>
-        {sub && <div className="mt-0.5 font-mono text-[8px] tracking-[0.1em] text-gray-600">{sub}</div>}
-      </div>
-    </div>
-  );
-}
+const oosText = (c: { precision: number } | undefined, L: (tr: string, en: string) => string) =>
+  c ? L(`; bağımsız denemede ${wholePercent(c.precision)} tuttu`, `; it was right ${wholePercent(c.precision)} of the time in testing`) : "";
 
 // ── Gerçek mum grafiği + seviye/hedef katmanları ───────────────────────────
 
@@ -168,7 +103,7 @@ function CandleRadarChart({ data }: { data: Assessment }) {
   const lv = data.levels!;
   const bo = data.status === "assessed" ? data.breakout : undefined;
   const race = bo ? data.race : undefined;
-  const W = 360, H = 252, PADL = 8, PADR = 58, PADT = 12, PADB = 12;
+  const W = 360, H = 252, PADL = 8, PADR = 66, PADT = 12, PADB = 12;
   const plotW = W - PADL - PADR, plotH = H - PADT - PADB;
 
   const dom = useMemo(() => {
@@ -193,7 +128,7 @@ function CandleRadarChart({ data }: { data: Assessment }) {
   const cw = Math.max(2, step * 0.62);
   const x = (i: number) => PADL + i * step + step / 2;
 
-  const fmt = (p: number) => p.toLocaleString(undefined, { maximumFractionDigits: lv.price > 500 ? 0 : 2 });
+  const fmt = (p: number) => (lv.price > 500 ? formatNumber(p, 0) : formatNumber(p, 2));
   const last = candles[candles.length - 1];
   const lastY = last ? y(last.c) : y(lv.price);
   const boIdx = bo ? candles.length - 1 - (bo.bar_offset_from_end ?? bo.bars_ago) : -1;
@@ -202,19 +137,17 @@ function CandleRadarChart({ data }: { data: Assessment }) {
   /** Canlı fiyat etiketinin (16 px) altında kalacak seviye rakamı yazılmaz. */
   const underPriceTag = (p: number) => Math.abs(y(p) - lastY) < 11;
 
-  const LevelLine = ({ p, color, dash, label, broken, glowId }: {
-    p: number; color: string; dash?: string; label: string; broken?: boolean; glowId: string;
+  const LevelLine = ({ p, color, dash, label, broken }: {
+    p: number; color: string; dash?: string; label: string; broken?: boolean;
   }) => (
     <g>
       <line x1={PADL} x2={W - PADR + 4} y1={y(p)} y2={y(p)} stroke={color}
         strokeWidth={broken ? 2.2 : 1.1} strokeDasharray={dash ?? "none"}
-        strokeOpacity={broken ? 1 : 0.75} filter={broken ? `url(#${glowId})` : undefined} />
-      <text x={PADL + 3} y={y(p) - 3.5} fontSize="7.5" fill={color} letterSpacing="1.2"
-        fontFamily="ui-monospace,monospace" fontWeight={broken ? 700 : 400}>
-        {broken ? "⚡ " : ""}{label}
+        strokeOpacity={broken ? 1 : 0.75} />
+      <text x={PADL + 3} y={y(p) - 3.5} fontSize="10.5" fill={color} fontWeight={broken ? 700 : 400}>
+        {label}
       </text>
-      {!underPriceTag(p) && <text x={W - 4} y={y(p) + 2.5} fontSize="8" fill={color} textAnchor="end"
-        fontFamily="ui-monospace,monospace">{fmt(p)}</text>}
+      {!underPriceTag(p) && <text x={W - 4} y={y(p) + 2.5} fontSize="10.5" fill={color} textAnchor="end">{fmt(p)}</text>}
     </g>
   );
 
@@ -233,27 +166,23 @@ function CandleRadarChart({ data }: { data: Assessment }) {
   // kırılan seviye artık snapshot'ta olmayabilir, ayrıca amber çizgiyle çizilir).
   const isBrokenAt = (p: number) => !!bo && Math.abs(p - bo.level_price) < lv.atr * 0.15;
   const BROKEN_KIND: Record<string, [string, string]> = {
-    resistance: ["KIRILAN DİRENÇ", "BROKEN RESISTANCE"],
-    support: ["KIRILAN DESTEK", "BROKEN SUPPORT"],
-    channel_upper: ["KIRILAN KANAL ÜSTÜ", "BROKEN CHAN TOP"],
-    channel_lower: ["KIRILAN KANAL ALTI", "BROKEN CHAN BOT"],
+    resistance: ["Kırılan direnç", "Broken resistance"],
+    support: ["Kırılan destek", "Broken support"],
+    channel_upper: ["Kırılan üst sınır", "Broken upper edge"],
+    channel_lower: ["Kırılan alt sınır", "Broken lower edge"],
   };
 
   return (
-    <div className="rounded-2xl border border-white/[0.06] bg-gradient-to-b from-canvas to-canvas p-1.5">
+    <div className="mx-auto max-w-[520px]">
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full">
         <defs>
-          <filter id="brp-glow" x="-40%" y="-40%" width="180%" height="180%">
-            <feGaussianBlur stdDeviation="2.2" result="b" />
-            <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
-          </filter>
           <linearGradient id="brp-tp" x1="0" y1={dirUp ? "1" : "0"} x2="0" y2={dirUp ? "0" : "1"}>
-            <stop offset="0" stopColor="#34d399" stopOpacity="0" />
-            <stop offset="1" stopColor="#34d399" stopOpacity="0.14" />
+            <stop offset="0" stopColor="#7FDCA6" stopOpacity="0" />
+            <stop offset="1" stopColor="#7FDCA6" stopOpacity="0.14" />
           </linearGradient>
           <linearGradient id="brp-sl" x1="0" y1={dirUp ? "0" : "1"} x2="0" y2={dirUp ? "1" : "0"}>
-            <stop offset="0" stopColor="#f87171" stopOpacity="0" />
-            <stop offset="1" stopColor="#f87171" stopOpacity="0.14" />
+            <stop offset="0" stopColor="#FF9184" stopOpacity="0" />
+            <stop offset="1" stopColor="#FF9184" stopOpacity="0.14" />
           </linearGradient>
         </defs>
 
@@ -268,18 +197,16 @@ function CandleRadarChart({ data }: { data: Assessment }) {
           <g>
             {(() => {
               const up = channelLine(lv.channel.upper), low = channelLine(lv.channel.lower);
-              return <polygon fill="#818cf8" fillOpacity="0.06"
+              return <polygon fill="#CBA8F2" fillOpacity="0.06"
                 points={`${up.x1},${up.y1} ${up.x2},${up.y2} ${low.x2},${low.y2} ${low.x1},${low.y1}`} />;
             })()}
-            {([[lv.channel.upper, L("KANAL ÜSTÜ", "CHAN TOP")], [lv.channel.lower, L("KANAL ALTI", "CHAN BOT")]] as [number, string][]).map(([edge, label]) => {
+            {([[lv.channel.upper, L("Üst sınır", "Upper edge")], [lv.channel.lower, L("Alt sınır", "Lower edge")]] as [number, string][]).map(([edge, label]) => {
               const ln = channelLine(edge);
               return (
                 <g key={label}>
-                  <line {...ln} stroke="#818cf8" strokeWidth={isBrokenAt(edge) ? 2.2 : 1.1} strokeDasharray="5 4" />
-                  <text x={ln.x2 - 2} y={ln.y2 - 3.5} fontSize="7.5" fill="#818cf8" textAnchor="end" letterSpacing="1.2"
-                    fontFamily="ui-monospace,monospace">{label}</text>
-                  {!underPriceTag(edge) && <text x={W - 4} y={ln.y2 + 2.5} fontSize="8" fill="#818cf8" textAnchor="end"
-                    fontFamily="ui-monospace,monospace">{fmt(edge)}</text>}
+                  <line {...ln} stroke="#CBA8F2" strokeWidth={isBrokenAt(edge) ? 2.2 : 1.1} strokeDasharray="5 4" />
+                  <text x={ln.x2 - 2} y={ln.y2 + (edge === lv.channel!.upper ? -9 : 15)} fontSize="10.5" fill="#CBA8F2" textAnchor="end">{label}</text>
+                  {!underPriceTag(edge) && <text x={W - 4} y={ln.y2 + 2.5} fontSize="10.5" fill="#CBA8F2" textAnchor="end">{fmt(edge)}</text>}
                 </g>
               );
             })}
@@ -290,13 +217,12 @@ function CandleRadarChart({ data }: { data: Assessment }) {
         {bo && (
           <g>
             <line x1={PADL} x2={W - PADR + 4} y1={y(bo.level_price)} y2={y(bo.level_price)}
-              stroke="#fbbf24" strokeWidth="1.8" filter="url(#brp-glow)" />
-            <text x={PADL + 3} y={y(bo.level_price) - 3.5} fontSize="7.5" fill="#fbbf24"
-              letterSpacing="1.2" fontWeight="700" fontFamily="ui-monospace,monospace">
-              ⚡ {L(...((BROKEN_KIND[bo.level_kind] ?? ["KIRILAN SEVİYE", "BROKEN LEVEL"]) as [string, string]))}
+              stroke="#FBC55F" strokeWidth="1.8" />
+            <text x={PADL + 3} y={y(bo.level_price) - 3.5} fontSize="10.5" fill="#FBC55F" fontWeight="700">
+              {L(...((BROKEN_KIND[bo.level_kind] ?? ["Kırılan seviye", "Broken level"]) as [string, string]))}
             </text>
-            <text x={W - 4} y={y(bo.level_price) + 2.5} fontSize="8" fill="#fbbf24"
-              textAnchor="end" fontFamily="ui-monospace,monospace">{fmt(bo.level_price)}</text>
+            <text x={W - 4} y={y(bo.level_price) + 2.5} fontSize="10.5" fill="#FBC55F"
+              textAnchor="end">{fmt(bo.level_price)}</text>
           </g>
         )}
 
@@ -310,32 +236,30 @@ function CandleRadarChart({ data }: { data: Assessment }) {
               y={Math.min(y(slPrice), y(race.entry))}
               height={Math.abs(y(slPrice) - y(race.entry))} fill="url(#brp-sl)" />
             <line x1={PADL} x2={W - PADR + 4} y1={y(tpPrice)} y2={y(tpPrice)}
-              stroke="#34d399" strokeWidth="1.2" strokeDasharray="2 3" strokeOpacity="0.9" />
-            <text x={W - 4} y={y(tpPrice) + 2.5} fontSize="7.5" fill="#34d399" textAnchor="end"
-              fontFamily="ui-monospace,monospace">{L("GERÇEK✓", "REAL✓")} {fmt(tpPrice)}</text>
+              stroke="#7FDCA6" strokeWidth="1.2" strokeDasharray="2 3" strokeOpacity="0.9" />
+            <text x={W - 4} y={y(tpPrice) + 2.5} fontSize="10.5" fill="#7FDCA6" textAnchor="end">{L("Gerçek", "Real")} {fmt(tpPrice)}</text>
             <line x1={PADL} x2={W - PADR + 4} y1={y(slPrice)} y2={y(slPrice)}
-              stroke="#f87171" strokeWidth="1.2" strokeDasharray="2 3" strokeOpacity="0.9" />
-            <text x={W - 4} y={y(slPrice) + 2.5} fontSize="7.5" fill="#f87171" textAnchor="end"
-              fontFamily="ui-monospace,monospace">{L("SAHTE✗", "FAKE✗")} {fmt(slPrice)}</text>
+              stroke="#FF9184" strokeWidth="1.2" strokeDasharray="2 3" strokeOpacity="0.9" />
+            <text x={W - 4} y={y(slPrice) + 2.5} fontSize="10.5" fill="#FF9184" textAnchor="end">{L("Sahte", "False")} {fmt(slPrice)}</text>
           </g>
         )}
 
         {/* S/R seviyeleri */}
         {lv.resistance && (
-          <LevelLine p={lv.resistance.price} color="#f87171"
-            label={`${L("DİRENÇ", "RES")} ×${lv.resistance.touches}`} glowId="brp-glow"
+          <LevelLine p={lv.resistance.price} color="#FF9184"
+            label={L("Direnç", "Resistance")}
             broken={isBrokenAt(lv.resistance.price)} />
         )}
         {lv.support && (
-          <LevelLine p={lv.support.price} color="#34d399"
-            label={`${L("DESTEK", "SUP")} ×${lv.support.touches}`} glowId="brp-glow"
+          <LevelLine p={lv.support.price} color="#7FDCA6"
+            label={L("Destek", "Support")}
             broken={isBrokenAt(lv.support.price)} />
         )}
 
         {/* mumlar */}
         {candles.map((k, i) => {
           const up = k.c >= k.o;
-          const col = up ? "#34d399" : "#f87171";
+          const col = up ? "#7FDCA6" : "#FF9184";
           const bodyT = y(Math.max(k.o, k.c)), bodyB = y(Math.min(k.o, k.c));
           const isBo = i === boIdx;
           return (
@@ -343,96 +267,53 @@ function CandleRadarChart({ data }: { data: Assessment }) {
               <line x1={x(i)} x2={x(i)} y1={y(k.h)} y2={y(k.l)} stroke={col} strokeWidth="1" />
               <rect x={x(i) - cw / 2} width={cw} y={bodyT}
                 height={Math.max(1.2, bodyB - bodyT)} fill={col} rx="0.8"
-                stroke={isBo ? "#fbbf24" : "none"} strokeWidth={isBo ? 1.4 : 0} />
+                stroke={isBo ? "#FBC55F" : "none"} strokeWidth={isBo ? 1.4 : 0} />
               {isBo && (
-                <motion.text x={x(i)} y={dirUp ? y(k.h) - 5 : y(k.l) + 11} textAnchor="middle"
-                  fontSize="10" fill="#fbbf24" filter="url(#brp-glow)"
-                  animate={{ opacity: [1, 0.4, 1] }} transition={{ repeat: Infinity, duration: 1.2 }}>
-                  ⚡
-                </motion.text>
+                <circle cx={x(i)} cy={dirUp ? y(k.h) - 7 : y(k.l) + 7} r="3" fill="#FBC55F" />
               )}
             </g>
           );
         })}
 
         {/* canlı fiyat çizgisi + etiket */}
-        <motion.line x1={PADL} x2={W - PADR + 4} y1={lastY} y2={lastY} stroke="#22d3ee"
-          strokeWidth="1.3" strokeDasharray="4 3"
-          animate={{ opacity: [0.55, 1, 0.55] }} transition={{ repeat: Infinity, duration: 2.2 }} />
-        <rect x={W - PADR + 6} y={lastY - 8} width={PADR - 8} height={16} rx="4"
-          fill="#0e7490" fillOpacity="0.9" />
-        <text x={W - PADR + 6 + (PADR - 8) / 2} y={lastY + 3.5} textAnchor="middle" fontSize="8.5"
-          fontWeight="700" fill="#e0faff" fontFamily="ui-monospace,monospace">
+        <line x1={PADL} x2={W - PADR + 4} y1={lastY} y2={lastY} stroke="#FFF6EF"
+          strokeWidth="1.3" strokeDasharray="4 3" />
+        <rect x={W - PADR + 6} y={lastY - 8} width={PADR - 8} height={17} rx="8.5"
+          fill="#FFF6EF" />
+        <text x={W - PADR + 6 + (PADR - 8) / 2} y={lastY + 3.5} textAnchor="middle" fontSize="10.5"
+          fontWeight="700" fill="#231925">
           {fmt(last ? last.c : lv.price)}
         </text>
-        <motion.circle cx={x(candles.length - 1)} cy={lastY} r={3} fill="#22d3ee"
-          filter="url(#brp-glow)" animate={{ r: [2.6, 4.4, 2.6] }}
-          transition={{ repeat: Infinity, duration: 2.2 }} />
       </svg>
 
-      {/* mini lejant */}
-      <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-0.5 pb-1 font-mono text-[7.5px] tracking-[0.12em] text-gray-600">
-        <span><span className="text-red-300">──</span> {L("DİRENÇ", "RESISTANCE")}</span>
-        <span><span className="text-emerald-300">──</span> {L("DESTEK", "SUPPORT")}</span>
-        <span><span className="text-indigo-300">┅┅</span> {L("KANAL", "CHANNEL")}</span>
-        {bo && <span><span className="text-amber-300">⚡</span> {L("KIRILIM MUMU", "BREAKOUT BAR")}</span>}
-        {race && <span>{L(`yarış: kapanıştan +${race.tp_atr} / −${race.sl_atr} ATR`, `race: +${race.tp_atr} / −${race.sl_atr} ATR from close`)}</span>}
-      </div>
     </div>
   );
 }
 
-// ── Mesafe satırı ──────────────────────────────────────────────────────────
-
 function DistanceRow({ side, fc }: { side: "up" | "down"; fc: SideForecast }) {
   const { L } = useNeuralLocale();
-  const distAtr = Math.abs(fc.distance_atr ?? 9);
-  const closeness = Math.max(0, Math.min(100, Math.round((1 - distAtr / 3) * 100)));
-  const near = distAtr <= 0.5;
-  const color = side === "up" ? "#f87171" : "#34d399";
-  const kindLabel = fc.level_kind.startsWith("channel")
-    ? (side === "up" ? L("KANAL ÜSTÜ", "CHANNEL TOP") : L("KANAL ALTI", "CHANNEL BOT"))
-    : side === "up" ? L("DİRENÇ", "RESISTANCE") : L("DESTEK", "SUPPORT");
-  if (fc.already_beyond) {
-    return (
-      <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] px-3 py-2.5 font-mono text-[9px] text-gray-400">
-        <span className="tracking-[0.18em]" style={{ color }}>
-          {side === "up" ? "▲" : "▼"} {kindLabel} {fc.level_price.toLocaleString(undefined, { maximumFractionDigits: fc.level_price > 500 ? 1 : 2 })}
-        </span>
-        <span className="ml-2">{L("Fiyat bu sınırı zaten geçti; tahmin üretilmez.", "Price is already beyond this boundary; no forecast.")}</span>
-      </div>
-    );
-  }
+  const kind = fc.level_kind.startsWith("channel")
+    ? side === "up" ? L("Üst sınır", "Upper edge") : L("Alt sınır", "Lower edge")
+    : side === "up" ? L("Direnç", "Resistance") : L("Destek", "Support");
+  const genuine = Math.round(fc.genuine_probability ?? 0);
+  const near = Math.abs(fc.distance_atr ?? 9) <= 0.5;
   return (
-    <div className={`rounded-xl border px-3 py-2.5 ${near ? "border-amber-400/40 bg-amber-400/[0.05]" : "border-white/[0.06] bg-white/[0.02]"}`}>
-      <div className="flex items-center justify-between gap-2">
-        <span className="font-mono text-[9px] tracking-[0.18em]" style={{ color }}>
-          {side === "up" ? "▲" : "▼"} {kindLabel} {fc.level_price.toLocaleString(undefined, { maximumFractionDigits: fc.level_price > 500 ? 1 : 2 })}
+    <div className="rounded-2xl bg-raised p-4">
+      <p className="flex items-baseline justify-between gap-3">
+        <span className="font-semibold">
+          {kind} <span className="tabular-nums">{formatQuote(fc.level_price)}</span>
         </span>
-        {near && (
-          <motion.span animate={{ opacity: [1, 0.35, 1] }} transition={{ repeat: Infinity, duration: 1.1 }}
-            className="font-mono text-[8px] tracking-[0.2em] text-amber-300">
-            ⚡ {L("KIRILIM YAKIN", "BREAK IMMINENT")}
-          </motion.span>
+        {!fc.already_beyond && (
+          <span className={`text-sm tabular-nums ${near ? "font-semibold text-warn" : "text-ink-2"}`}>
+            {near ? L("çok yakın", "very close") : L(`${formatQuote(Math.abs(fc.distance_points ?? 0))} puan uzakta`, `${formatQuote(Math.abs(fc.distance_points ?? 0))} points away`)}
+          </span>
         )}
-      </div>
-      <div className="mt-1.5 flex items-center gap-2">
-        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/[0.06]">
-          <motion.div className="h-full rounded-full" style={{ background: color }}
-            initial={{ width: 0 }} animate={{ width: `${closeness}%` }} transition={{ duration: 0.9 }} />
-        </div>
-        <span className="shrink-0 font-mono text-[9px] text-gray-400">
-          {Math.abs(fc.distance_points ?? 0).toLocaleString(undefined, { maximumFractionDigits: fc.level_price > 500 ? 1 : 2 })}p · {distAtr.toFixed(2)} ATR · %{Math.abs(fc.distance_pct ?? 0).toFixed(2)}
-        </span>
-      </div>
-      <div className="mt-1.5 flex items-center gap-3 font-mono text-[9px]">
-        <span className="text-emerald-300">{L("GERÇEK", "GENUINE")} {Math.round(fc.genuine_probability ?? 0)}</span>
-        <span className="text-red-300">{L("SAHTE", "FAKE")} {100 - Math.round(fc.genuine_probability ?? 0)}</span>
-        {typeof fc.breakout_score === "number" && (
-          <span className="text-gray-500">{L("skor", "score")} {fc.breakout_score > 0 ? `+${fc.breakout_score}` : fc.breakout_score}</span>
-        )}
-        <span className="ml-auto text-[8px] tracking-[0.14em] text-gray-600">{L("ŞİMDİ KIRILSA (≈)", "IF BROKEN NOW (≈)")}</span>
-      </div>
+      </p>
+      <p className="mt-1 text-[15px] text-ink-2">
+        {fc.already_beyond
+          ? L("Fiyat burayı çoktan geçti.", "Price is already past this.")
+          : L(`Şimdi kırılsa, ${wholePercent(genuine)} olasılıkla kalıcı olur.`, `If it broke now, there's a ${wholePercent(genuine)} chance the move would hold.`)}
+      </p>
     </div>
   );
 }
@@ -482,13 +363,13 @@ export default function BreakoutRadarPanel({ symbol }: { symbol: string }) {
     );
   }
   if (error || !data || data.status === "unavailable") {
-    return <p className="text-[12px] text-gray-500">{L("Kırılım radarına ulaşılamadı — backend kapalı veya eski sürüm olabilir.", "Breakout radar unreachable — backend may be offline or outdated.")}</p>;
+    return <p className="text-[15px] text-ink-2">{L("Bu bilgiye şu an ulaşamıyoruz.", "We can't reach this right now.")}</p>;
   }
   if (data.status === "no_rules") {
-    return <p className="text-[12px] text-gray-500">{L("Bu sembol için doğrulanmış kırılım kuralı yok.", "No validated breakout rules for this symbol yet.")}</p>;
+    return <p className="text-[15px] text-ink-2">{L("Bu piyasa için henüz denenmiş bir kural yok.", "There are no tested rules for this market yet.")}</p>;
   }
   if (!data.levels) {
-    return <p className="text-[12px] text-gray-500">{L("Seviye verisi bekleniyor…", "Waiting for level data…")}</p>;
+    return <p className="text-[15px] text-ink-2">{L("Seviyeler hesaplanıyor…", "Working out the levels…")}</p>;
   }
 
   const fc = live
@@ -499,127 +380,51 @@ export default function BreakoutRadarPanel({ symbol }: { symbol: string }) {
       })();
 
   const REC_TEXT: Record<string, [string, string]> = {
-    fade_candidate: ["FADE ADAYI — KLİMAKS KIRILIM, TERS YÖN KANITI", "FADE CANDIDATE — CLIMAX BREAK, COUNTER-DIRECTION EVIDENCE"],
-    avoid_breakout_direction: ["KIRILIM YÖNÜNDE İŞLEM AÇMA", "DO NOT TRADE THE BREAKOUT DIRECTION"],
-    neutral_no_trade: ["BELİRSİZ — TABAN RİSK GEÇERLİ", "UNCERTAIN — BASE RISK APPLIES"],
-    breakout_leaning_genuine: ["GERÇEĞE YATKIN — TEK BAŞINA EDGE DEĞİL", "LEANS GENUINE — NOT AN EDGE ALONE"],
+    fade_candidate: ["Aşırı bir hareket; geri dönme işaretleri var.", "An exhausted move, with signs it may reverse."],
+    avoid_breakout_direction: ["Kırılım zayıf görünüyor.", "The break looks weak."],
+    neutral_no_trade: ["Henüz belli değil.", "It's not clear yet."],
+    breakout_leaning_genuine: ["Kalıcı olmaya yakın, ama tek başına yeterli bir işaret değil.", "It leans towards holding, though that isn't enough on its own."],
   };
-  const recColor = data.recommendation === "fade_candidate" ? "border-cyan-400/30 bg-cyan-400/[0.06] text-cyan-300"
-    : data.recommendation === "avoid_breakout_direction" ? "border-red-400/30 bg-red-400/[0.06] text-red-300"
-    : data.recommendation === "breakout_leaning_genuine" ? "border-emerald-400/30 bg-emerald-400/[0.06] text-emerald-300"
-    : "border-amber-400/30 bg-amber-400/[0.06] text-amber-300";
-
   const conf = data.confirmation;
-  const confirmChip = conf?.next_bar_confirm === true ? ["✓ " + L("sonraki bar teyitli", "next bar confirmed"), "text-emerald-300"]
-    : conf?.next_bar_confirm === false ? ["✗ " + L("teyit gelmedi", "no confirmation"), "text-red-300"]
-    : ["… " + L("teyit bekleniyor", "confirm pending"), "text-gray-500"];
-  const retestChip = conf?.retest === "hold" ? [L("retest tuttu", "retest held"), "text-emerald-300"]
-    : conf?.retest === "fail" ? [L("retest kırdı", "retest failed"), "text-red-300"]
-    : conf?.retest === "none" ? [L("retest olmadı", "no retest"), "text-gray-400"]
-    : [L("retest bekleniyor", "retest pending"), "text-gray-500"];
+  const det = data.detector;
+  const facts = [
+    det?.call === "pending_next_bar" && L("Kesinleşmesi için bir sonraki 5 dakikalık mum bekleniyor.", "Waiting for the next 5-minute candle to confirm."),
+    det?.call === "fake" && (det.stage === "resolved_observed" ? L("Sonuçlandı: sahte çıktı.", "Resolved: it was a false break.") : L(`Dedektör sahte diyor${oosText(det.oos?.fake_call, L)}.`, `The detector calls it false${oosText(det.oos?.fake_call, L)}.`)),
+    det?.call === "genuine" && (det.stage === "resolved_observed" ? L("Sonuçlandı: gerçek çıktı.", "Resolved: it was a real break.") : L(`Dedektör gerçek diyor${oosText(det.oos?.genuine_call, L)}.`, `The detector calls it real${oosText(det.oos?.genuine_call, L)}.`)),
+    det?.call === "abstain" && L("Dedektör karar veremedi.", "The detector couldn't decide."),
+    conf?.next_bar_confirm === true && L("Sonraki mum doğruladı.", "The next candle confirmed it."),
+    conf?.next_bar_confirm === false && L("Sonraki mum doğrulamadı.", "The next candle didn't confirm it."),
+    conf?.retest === "hold" && L("Fiyat seviyeye dönüp tutundu.", "Price came back to the level and held."),
+    conf?.retest === "fail" && L("Fiyat seviyenin gerisine düştü.", "Price fell back through the level."),
+  ].filter(Boolean) as string[];
 
   return (
-    <div className="space-y-3">
-      {/* mod şeridi */}
-      <div className="flex items-center justify-between">
-        <span className="flex items-center gap-1.5">
-          <motion.span className={`h-1.5 w-1.5 rounded-full ${live ? "bg-red-400" : "bg-cyan-400"}`}
-            animate={{ opacity: [1, 0.3, 1] }} transition={{ repeat: Infinity, duration: live ? 0.9 : 2.2 }} />
-          <span className="font-mono text-[9px] tracking-[0.25em] text-gray-400">
-            {live ? L("CANLI KIRILIM DEĞERLENDİRMESİ", "LIVE BREAKOUT ASSESSMENT") : L("RADAR BEKLEMEDE — SEVİYELER İZLENİYOR", "RADAR ARMED — WATCHING LEVELS")}
-          </span>
-        </span>
-        <span className="font-mono text-[8px] tracking-[0.15em] text-gray-600">OOS·5m·{symbol.split(".")[0]}</span>
-      </div>
-
-      {/* GERÇEK MUM GRAFİĞİ + seviye/hedef katmanları */}
-      {data.candles && data.candles.length > 5 ? (
-        <CandleRadarChart data={data} />
-      ) : (
-        <p className="text-[11px] text-gray-600">{L("Grafik verisi bekleniyor (backend yeniden başlatılınca gelir)…", "Waiting for chart data (arrives after backend restart)…")}</p>
-      )}
-
-      {/* canlı kırılım banner'ı */}
-      {live && data.breakout && (
-        <div className={`rounded-xl border px-4 py-3 ${recColor}`}>
-          <div className="font-mono text-[10px] tracking-[0.18em]">
-            ⚡ {data.breakout.direction === "up" ? "▲" : "▼"} {L(...(REC_TEXT[data.recommendation ?? "neutral_no_trade"] as [string, string]))}
-          </div>
-          <div className="mt-1.5 flex flex-wrap gap-2">
-            {data.detector?.call === "pending_next_bar" && (
-              <motion.span animate={{ opacity: [1, 0.4, 1] }} transition={{ repeat: Infinity, duration: 1.2 }}
-                className="rounded-full border border-amber-400/30 bg-amber-400/[0.08] px-2.5 py-0.5 font-mono text-[9px] text-amber-300">
-                ⏳ {L("AI DEDEKTÖR: TEYİT BARI BEKLENİYOR (~5dk)", "AI DETECTOR: AWAITING CONFIRM BAR (~5min)")}
-              </motion.span>
-            )}
-            {data.detector?.call === "fake" && (
-              <span className="rounded-full border border-red-400/40 bg-red-400/[0.1] px-2.5 py-0.5 font-mono text-[9px] font-bold text-red-300">
-                {data.detector.stage === "resolved_observed"
-                  ? "📉 " + L("SONUÇLANDI: SAHTE ÇIKTI (gözlem)", "RESOLVED: WAS FAKE (observed)")
-                  : "🤖 " + L(`AI ${data.detector.stage === "wave_k2" ? "DALGA" : "DEDEKTÖR"}: SAHTE${oosText(data.detector.oos?.fake_call)}`,
-                        `AI ${data.detector.stage === "wave_k2" ? "WAVE" : "DETECTOR"}: FAKE${oosText(data.detector.oos?.fake_call)}`)}
-              </span>
-            )}
-            {data.detector?.call === "genuine" && (
-              <span className="rounded-full border border-emerald-400/40 bg-emerald-400/[0.1] px-2.5 py-0.5 font-mono text-[9px] font-bold text-emerald-300">
-                {data.detector.stage === "resolved_observed"
-                  ? "📈 " + L("SONUÇLANDI: GERÇEK ÇIKTI (gözlem)", "RESOLVED: WAS GENUINE (observed)")
-                  : "🤖 " + L(`AI ${data.detector.stage === "wave_k2" ? "DALGA" : "DEDEKTÖR"}: GERÇEK${oosText(data.detector.oos?.genuine_call)}`,
-                        `AI ${data.detector.stage === "wave_k2" ? "WAVE" : "DETECTOR"}: GENUINE${oosText(data.detector.oos?.genuine_call)}`)}
-              </span>
-            )}
-            {data.detector?.call === "abstain" && (
-              <span className="rounded-full border border-white/[0.1] bg-white/[0.03] px-2.5 py-0.5 font-mono text-[9px] text-gray-400">
-                🤖 {L("AI DEDEKTÖR: KARARSIZ BÖLGE", "AI DETECTOR: ABSTAIN ZONE")}
-              </span>
-            )}
-            <span className={`rounded-full border border-white/[0.08] bg-black/20 px-2.5 py-0.5 font-mono text-[9px] ${confirmChip[1]}`}>{confirmChip[0]}</span>
-            <span className={`rounded-full border border-white/[0.08] bg-black/20 px-2.5 py-0.5 font-mono text-[9px] ${retestChip[1]}`}>{retestChip[0]}</span>
-            {typeof data.breakout_score === "number" && (
-              <span className="rounded-full border border-white/[0.08] bg-black/20 px-2.5 py-0.5 font-mono text-[9px] text-gray-300">
-                {L("skor", "score")} {data.breakout_score > 0 ? `+${data.breakout_score}` : data.breakout_score}
-              </span>
-            )}
-          </div>
+    <div className="space-y-4">
+      {live && data.breakout ? (
+        <div className="rounded-2xl bg-overlay p-4">
+          <p className="flex items-center gap-2 text-lg font-semibold">
+            <DirIcon dir={data.breakout.direction === "up" ? "BUY" : "SELL"} size={24} />
+            {data.breakout.direction === "up" ? L("Fiyat yukarı kırdı", "Price broke upwards") : L("Fiyat aşağı kırdı", "Price broke downwards")}
+          </p>
+          <p className="mt-1 text-[15px]">{L(...REC_TEXT[data.recommendation ?? "neutral_no_trade"])} {L(`Kalıcı olma olasılığı ${wholePercent(fc.genuine)}.`, `Chance of holding: ${wholePercent(fc.genuine)}.`)}</p>
+          {facts.length > 0 && <p className="mt-1 text-[15px] text-ink-2">{facts.join(" ")}</p>}
         </div>
+      ) : (
+        <p className="text-[15px] text-ink-2">{L("Şu an bir kırılım yok. En yakın iki seviye izleniyor.", "Nothing is breaking right now. The two nearest levels are being watched.")}</p>
       )}
 
-      {data.detector_verified === false && (
-        <p className="rounded-xl border border-amber-400/25 bg-amber-400/[0.05] px-3 py-2 text-[12px] text-amber-200/90">
-          {L("Zayıf kanıt: dedektör bu sembolde bağımsız dönemde %70 isabet çıtasını geçmedi.", "Weak evidence: the detector missed the 70% out-of-sample bar on this symbol.")}
-        </p>
-      )}
+      {data.candles && data.candles.length > 5 && <CandleRadarChart data={data} />}
 
-      {/* ikiz göstergeler */}
-      <div className="grid grid-cols-2 gap-3">
-        <Gauge value={fc.genuine} color="#34d399" colorDim="#0d9488" gid="brp-g1"
-          label={L("GERÇEK KIRILIM TESPİTİ", "GENUINE BREAK DETECTION")}
-          sub={live ? L("canlı kırılım", "live break") : L(`${armedSide === "up" ? "direnç" : "destek"} · şimdi kırılsa ≈`, `${armedSide === "up" ? "resistance" : "support"} · if broken now ≈`)} />
-        <Gauge value={fc.fake} color="#f87171" colorDim="#b91c1c" gid="brp-g2"
-          label={L("SAHTE KIRILIM TESPİTİ", "FAKE BREAK DETECTION")}
-          sub={live ? L("canlı kırılım", "live break") : L("OOS-kalibre kova", "OOS-calibrated bucket")} />
-      </div>
-
-      {/* mesafe satırları */}
       <div className="space-y-2">
         {data.pre_forecast?.up && <DistanceRow side="up" fc={data.pre_forecast.up} />}
         {data.pre_forecast?.down && <DistanceRow side="down" fc={data.pre_forecast.down} />}
       </div>
 
-      {live && data.matched_rules && data.matched_rules.length > 0 && (
-        <div className="space-y-1">
-          <div className="font-mono text-[8px] tracking-[0.2em] text-gray-600">{L("EŞLEŞEN KANIT KURALLARI", "MATCHED EVIDENCE RULES")}</div>
-          {data.matched_rules.slice(0, 2).map((r) => (
-            <div key={r.rule} className="flex items-center justify-between gap-2 rounded-lg border border-white/[0.05] bg-white/[0.02] px-2.5 py-1">
-              <code className="truncate text-[9px] text-gray-400">{r.rule}</code>
-              <span className="shrink-0 font-mono text-[9px] text-gray-300">%{Math.round(r.pooled_fake_rate)}</span>
-            </div>
-          ))}
-        </div>
+      {data.detector_verified === false && (
+        <p className="text-[15px] text-warn">{L("Bu tahminler bu piyasada bağımsız denemede %70 isabeti geçemedi; temkinli oku.", "On this market these forecasts missed 70% accuracy in independent testing, so read them with caution.")}</p>
       )}
 
-      {/* sanal işlem doğrulama karnesi — dedektör çağrıları gerçekten tutuyor mu? */}
-      <div className="border-t border-white/[0.05] pt-3">
+      <div className="border-t border-line/10 pt-5">
         <ShadowAccuracyCard symbol={symbol} sources={["fakeout"]} />
       </div>
     </div>

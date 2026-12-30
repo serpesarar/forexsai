@@ -117,7 +117,7 @@ function SignalCard({
           {isGreen ? <TrendUp size={20} /> : <TrendDown size={20} />}
         </div>
         <div style={{ flex: 1 }}>
-          <div style={{ fontSize: "11px", color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
+          <div style={{ fontSize: "11px", color: "var(--text-muted)", textTransform: "", letterSpacing: "0.05em" }}>
             {title}
           </div>
           <div style={{ fontSize: "16px", fontWeight: 700, color: getStatusColor() }}>
@@ -152,7 +152,7 @@ function SignalCard({
       {/* Prices */}
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px", marginBottom: "12px" }}>
         <div style={{ background: "rgba(255,255,255,0.03)", padding: "10px", borderRadius: "8px", textAlign: "center" }}>
-          <div style={{ fontSize: "10px", color: "var(--text-muted)", textTransform: "uppercase" }}>
+          <div style={{ fontSize: "10px", color: "var(--text-muted)", textTransform: "" }}>
             {isGreen ? "Bounce To" : "Drop To"}
           </div>
           <div style={{ fontSize: "14px", fontWeight: 700, color: colorClass, fontFamily: "monospace" }}>
@@ -160,7 +160,7 @@ function SignalCard({
           </div>
         </div>
         <div style={{ background: "rgba(255,255,255,0.03)", padding: "10px", borderRadius: "8px", textAlign: "center" }}>
-          <div style={{ fontSize: "10px", color: "var(--text-muted)", textTransform: "uppercase" }}>Stop</div>
+          <div style={{ fontSize: "10px", color: "var(--text-muted)", textTransform: "" }}>Stop</div>
           <div style={{ fontSize: "14px", fontWeight: 700, color: "#f59e0b", fontFamily: "monospace" }}>
             {invalidation?.toFixed(2) ?? "--"}
           </div>
@@ -288,7 +288,7 @@ export default function ReboundDetectionPanel({ symbol: initialSymbol = "NDX.IND
         }}
         extraContent={data?.price ? (
           <div style={{ textAlign: "right" }}>
-            <div style={{ fontSize: "10px", color: "var(--text-muted)", textTransform: "uppercase" }}>Price</div>
+            <div style={{ fontSize: "10px", color: "var(--text-muted)", textTransform: "" }}>Price</div>
             <div style={{ fontSize: "22px", fontWeight: 700, fontFamily: "monospace", color: "var(--text-primary)" }}>
               {data.price.toFixed(2)}
             </div>

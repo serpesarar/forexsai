@@ -118,7 +118,7 @@ export default function GuidePanel({ isOpen, onClose, type, symbol }: GuidePanel
 
           {/* Metrics */}
           <div>
-            <h3 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-accent mb-4">
+            <h3 className="flex items-center gap-2 text-sm font-semibold text-accent mb-4">
               <Target className="h-4 w-4" />
               Metrikler ve Anlamları
             </h3>
@@ -134,7 +134,7 @@ export default function GuidePanel({ isOpen, onClose, type, symbol }: GuidePanel
 
           {/* Actions */}
           <div>
-            <h3 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-success mb-4">
+            <h3 className="flex items-center gap-2 text-sm font-semibold text-success mb-4">
               <AlertTriangle className="h-4 w-4" />
               İşlem Kararları
             </h3>
@@ -152,7 +152,7 @@ export default function GuidePanel({ isOpen, onClose, type, symbol }: GuidePanel
 
           {/* Tips */}
           <div>
-            <h3 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-warning mb-4">
+            <h3 className="flex items-center gap-2 text-sm font-semibold text-warning mb-4">
               <Lightbulb className="h-4 w-4" />
               İpuçları
             </h3>

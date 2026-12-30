@@ -113,7 +113,7 @@ function MagnitudeBadge({ magnitude, label }: { magnitude: string; label: string
       : magnitude === "notable" ? <Gauge className="w-3 h-3" /> : null;
   return (
     <span className={cn(
-      "inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full border font-medium capitalize",
+      "inline-flex items-center gap-1 text-[12px] px-2 py-0.5 rounded-full border font-medium capitalize",
       styles[magnitude] || styles.minor
     )}>
       {icon}{label}
@@ -141,22 +141,22 @@ function MacroRow({ driver, locale }: { driver: MacroDriver; locale: string }) {
     )}>
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-1.5">
-          <span className="text-[11px] font-semibold text-gray-200 truncate">{driver.label}</span>
+          <span className="text-[13px] font-semibold text-gray-200 truncate">{driver.label}</span>
           <span className={cn(
-            "inline-flex items-center gap-0.5 text-[11px] font-mono font-semibold",
+            "inline-flex items-center gap-0.5 text-[13px] font-mono font-semibold",
             rising ? "text-green-400" : "text-red-400"
           )}>
             {rising ? <ArrowUp className="w-3 h-3" /> : <ArrowDown className="w-3 h-3" />}
             {driver.change_pct > 0 ? "+" : ""}{driver.change_pct}%
           </span>
         </div>
-        <p className="text-[10px] text-gray-500 leading-snug mt-0.5 line-clamp-2">
+        <p className="text-[12px] text-gray-500 leading-snug mt-0.5 line-clamp-2">
           {isTr(locale) ? driver.note_tr : driver.note_en}
         </p>
       </div>
       <div className="flex flex-col items-end gap-1">
         <Sparkline points={driver.sparkline} positive={rising} />
-        <span className={cn("text-[9px] uppercase tracking-wide font-semibold", impactColor)}>
+        <span className={cn("text-[12px] font-semibold", impactColor)}>
           {driver.impact_on_symbol === "neutral"
             ? t(locale, "neutral")
             : driver.impact_on_symbol === "bullish" ? `↑ ${t(locale, "impact")}` : `↓ ${t(locale, "impact")}`}
@@ -214,19 +214,19 @@ export default function CandleInsightPanel({
           </div>
           {candle && (
             <div className="flex items-center gap-2 mt-1.5 flex-wrap">
-              <span className="inline-flex items-center gap-1 text-[10px] text-gray-400 font-mono bg-gray-800/60 px-2 py-0.5 rounded-md border border-gray-700/60">
+              <span className="inline-flex items-center gap-1 text-[12px] text-gray-400 font-mono bg-gray-800/60 px-2 py-0.5 rounded-md border border-gray-700/60">
                 <Clock className="w-3 h-3" />
                 {format(new Date(candle.timestamp * 1000), "d MMM HH:mm")}
                 <span className="text-gray-600">·</span>
                 {timeframe.toUpperCase()}
               </span>
               {session && (
-                <span className="inline-flex items-center gap-1 text-[10px] text-gray-300 bg-violet-500/10 border border-violet-500/25 px-2 py-0.5 rounded-md">
+                <span className="inline-flex items-center gap-1 text-[12px] text-gray-300 bg-violet-500/10 border border-violet-500/25 px-2 py-0.5 rounded-md">
                   {session.emoji} {isTr(locale) ? session.label_tr : session.label_en}
                 </span>
               )}
               {session?.is_half_day && (
-                <span className="text-[10px] text-amber-300 bg-amber-500/10 border border-amber-500/25 px-2 py-0.5 rounded-md">
+                <span className="text-[12px] text-amber-300 bg-amber-500/10 border border-amber-500/25 px-2 py-0.5 rounded-md">
                   {t(locale, "halfDay")}
                 </span>
               )}
@@ -294,7 +294,7 @@ export default function CandleInsightPanel({
             {/* Olaylar (takvim/haber/bilanço) */}
             {events.length > 0 && (
               <div>
-                <h4 className="text-[10px] uppercase tracking-wider font-bold text-gray-500 mb-2 flex items-center gap-1.5">
+                <h4 className="text-[12px] font-bold text-gray-500 mb-2 flex items-center gap-1.5">
                   <Calendar className="w-3 h-3" /> {t(locale, "catalysts")}
                   <span className="text-gray-600 font-normal">({events.length})</span>
                 </h4>
@@ -307,16 +307,16 @@ export default function CandleInsightPanel({
                     >
                       <div className="flex items-center gap-2">
                         {eventIcon(ev.type)}
-                        <span className="text-[11px] text-gray-200 font-medium flex-1 truncate">
+                        <span className="text-[13px] text-gray-200 font-medium flex-1 truncate">
                           {isTr(locale) ? ev.title_tr : ev.title}
                         </span>
-                        <span className="text-[10px] text-gray-500 font-mono">
+                        <span className="text-[12px] text-gray-500 font-mono">
                           {format(new Date(ev.timestamp), "HH:mm")}
                         </span>
                         <ChevronRight className="w-3 h-3 text-gray-600 group-hover:text-gray-400 transition-colors" />
                       </div>
                       {(ev.forecast || ev.previous) && (
-                        <div className="flex gap-3 mt-1 ml-6 text-[10px] text-gray-500 font-mono">
+                        <div className="flex gap-3 mt-1 ml-6 text-[12px] text-gray-500 font-mono">
                           {ev.forecast && <span>{t(locale, "forecast")}: {ev.forecast}</span>}
                           {ev.previous && <span>{t(locale, "previous")}: {ev.previous}</span>}
                         </div>
@@ -330,7 +330,7 @@ export default function CandleInsightPanel({
             {/* Makro bağlam */}
             {macro.length > 0 && (
               <div>
-                <h4 className="text-[10px] uppercase tracking-wider font-bold text-gray-500 mb-2 flex items-center gap-1.5">
+                <h4 className="text-[12px] font-bold text-gray-500 mb-2 flex items-center gap-1.5">
                   🌐 {t(locale, "macroContext")}
                 </h4>
                 <div className="space-y-1.5">
@@ -344,7 +344,7 @@ export default function CandleInsightPanel({
             {/* Teknik gözlem */}
             {explanation && (isTr(locale) ? explanation.technical_tr : explanation.technical_en) && (
               <div>
-                <h4 className="text-[10px] uppercase tracking-wider font-bold text-gray-500 mb-1.5 flex items-center gap-1.5">
+                <h4 className="text-[12px] font-bold text-gray-500 mb-1.5 flex items-center gap-1.5">
                   <Gauge className="w-3 h-3" /> {t(locale, "technicals")}
                 </h4>
                 <p className="text-xs text-gray-400 leading-relaxed bg-gray-800/30 border border-gray-800 rounded-lg p-2.5">
@@ -363,8 +363,8 @@ export default function CandleInsightPanel({
                   ["close", candle.close, up ? "text-green-400" : flat ? "text-gray-200" : "text-red-400"],
                 ] as const).map(([key, value, color]) => (
                   <div key={key} className="bg-gray-800/40 border border-gray-800 rounded-lg px-2 py-1.5 text-center">
-                    <span className="block text-[9px] uppercase tracking-wide text-gray-600">{t(locale, key)}</span>
-                    <span className={cn("block text-[11px] font-mono font-semibold", color)}>
+                    <span className="block text-[12px] text-gray-600">{t(locale, key)}</span>
+                    <span className={cn("block text-[13px] font-mono font-semibold", color)}>
                       {value.toLocaleString(undefined, { maximumFractionDigits: 2 })}
                     </span>
                   </div>
@@ -375,7 +375,7 @@ export default function CandleInsightPanel({
             {/* Güven barı */}
             {explanation && (
               <div className="flex items-center gap-2 pt-1">
-                <span className="text-[10px] text-gray-600 whitespace-nowrap">{t(locale, "confidence")}</span>
+                <span className="text-[12px] text-gray-600 whitespace-nowrap">{t(locale, "confidence")}</span>
                 <div className="flex-1 h-1 rounded-full bg-gray-800 overflow-hidden">
                   <div
                     className={cn(
@@ -386,7 +386,7 @@ export default function CandleInsightPanel({
                     style={{ width: `${explanation.confidence}%` }}
                   />
                 </div>
-                <span className="text-[10px] font-mono text-gray-500">{explanation.confidence}%</span>
+                <span className="text-[12px] font-mono text-gray-500">{explanation.confidence}%</span>
               </div>
             )}
           </>

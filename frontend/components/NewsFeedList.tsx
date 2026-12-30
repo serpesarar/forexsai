@@ -116,7 +116,7 @@ const NewsCard = ({
       <div className="flex items-center justify-between px-4 py-3 border-b border-white/5">
         <div className="flex items-center gap-2">
           <span className={cn("w-2 h-2 rounded-full animate-pulse", impactStyle.dot)} />
-          <span className={cn("text-xs font-bold tracking-wider", impactStyle.text)}>
+          <span className={cn("text-xs font-bold ", impactStyle.text)}>
             {impactStyle.label}
           </span>
           <span className="text-slate-500 text-xs">
@@ -180,7 +180,7 @@ const NewsCard = ({
               
               {/* Detailed impacts */}
               <div className="space-y-2">
-                <h4 className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">
+                <h4 className="text-xs font-semibold text-slate-400 mb-2">
                   Market Impact Forecast
                 </h4>
                 {news.impacts.map((impact, idx) => (

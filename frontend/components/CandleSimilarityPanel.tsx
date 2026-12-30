@@ -8,42 +8,27 @@
  */
 
 import { memo, useMemo, useState } from "react";
-import { AlertTriangle, Loader2, ScanSearch } from "lucide-react";
 
-import {
-  type HorizonSummary,
-  type NormCandle,
-  type Reliability,
-  type SimilarityMatch,
-  useCandleSimilarity,
-} from "@/lib/api/candleSimilarity";
+import { type LFn, useNeuralLocale } from "@/components/neural/i18n";
+import { Choice, Details, LoadingRows, Panel, StateMessage } from "@/components/ui/PageShell";
+import { type HorizonSummary, type NormCandle, type Reliability, type SimilarityMatch, useCandleSimilarity } from "@/lib/api/candleSimilarity";
+import { formatNumber, wholePercent } from "@/lib/market/format";
+import { formatPercent, marketName } from "@/lib/market/names";
 
-const SYMBOLS = [
-  { key: "NDX", label: "NASDAQ 100" },
-  { key: "DAX", label: "DAX 40" },
-  { key: "XAUUSD", label: "Altın" },
-  { key: "USOIL", label: "Petrol" },
-];
-const TIMEFRAMES = ["5m", "15m", "30m", "1h", "4h"];
+export const TOOL_SYMBOLS = { NDX: "NDX.INDX", DAX: "GDAXI.INDX", XAUUSD: "XAUUSD", USOIL: "USOIL.FOREX" } as const;
 const WINDOWS = [20, 30, 50, 75, 100, 150];
-const TF_LABEL: Record<string, string> = { "5m": "5 dk", "15m": "15 dk", "30m": "30 dk", "1h": "1 saat", "4h": "4 saat" };
-const TF_MIN: Record<string, number> = { "5m": 5, "15m": 15, "30m": 30, "1h": 60, "4h": 240 };
-const UP = "#22c55e";
-const DOWN = "#ef4444";
+const TF_MIN = { "5m": 5, "15m": 15, "30m": 30, "1h": 60, "4h": 240 } as const;
+type Tf = keyof typeof TF_MIN;
+const UP = "rgb(var(--fx-up))";
+const DOWN = "rgb(var(--fx-down))";
 
-function fmtPct(v: number | null | undefined, digits = 2): string {
-  if (v === null || v === undefined || Number.isNaN(v)) return "—";
-  return `${v > 0 ? "+" : ""}${v.toFixed(digits)}%`;
+export function spanLabel(minutes: number, L: LFn): string {
+  if (minutes >= 1440) return L(`${formatNumber(minutes / 1440, 1, 0)} gün`, `${formatNumber(minutes / 1440, 1, 0)} day${minutes === 1440 ? "" : "s"}`);
+  if (minutes >= 60) return L(`${formatNumber(minutes / 60, 1, 0)} saat`, `${formatNumber(minutes / 60, 1, 0)} hour${minutes === 60 ? "" : "s"}`);
+  return L(`${minutes} dk`, `${minutes} min`);
 }
 
-function fmtDate(iso: string): string {
-  return new Date(iso).toLocaleString("tr-TR", { year: "2-digit", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "UTC" });
-}
-
-function horizonLabel(bars: number, tf: string): string {
-  const m = bars * TF_MIN[tf];
-  return m >= 1440 ? `${(m / 1440).toFixed(m % 1440 ? 1 : 0)} gün` : m >= 60 ? `${(m / 60).toFixed(m % 60 ? 1 : 0)} sa` : `${m} dk`;
-}
+const day = (iso: string, locale: string) => new Date(iso).toLocaleDateString(locale === "tr" ? "tr-TR" : "en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
 // ─────────────────────────────── mum çizimi ───────────────────────────────
 interface CandleChartProps {
@@ -63,11 +48,11 @@ const CandleChart = memo(function CandleChart({ window, future = [], height = 22
   const y = (v: number) => pad + (1 - (v - lo) / (hi - lo || 1)) * (height - 2 * pad);
   const body = Math.max(slot * 0.62, 1);
   return (
-    <svg viewBox={`0 0 ${W} ${height}`} preserveAspectRatio="none" className="w-full" style={{ height }}>
+    <svg viewBox={`0 0 ${W} ${height}`} preserveAspectRatio="none" aria-hidden className="w-full" style={{ height }}>
       {future.length > 0 && (
         <>
-          <rect x={window.length * slot} y={0} width={future.length * slot} height={height} fill="rgba(148,163,184,0.07)" />
-          <line x1={window.length * slot} x2={window.length * slot} y1={0} y2={height} stroke="#B0B8C5" strokeDasharray="6 6" strokeWidth={2} />
+          <rect x={window.length * slot} y={0} width={future.length * slot} height={height} fill="rgb(var(--fx-line) / 0.07)" />
+          <line x1={window.length * slot} x2={window.length * slot} y1={0} y2={height} stroke="#D6C6CF" strokeDasharray="6 6" strokeWidth={2} />
         </>
       )}
       {all.map(([o, h, l, c], i) => {
@@ -86,189 +71,124 @@ const CandleChart = memo(function CandleChart({ window, future = [], height = 22
 });
 
 // ─────────────────────────────── alt bileşenler ───────────────────────────────
-function HorizonTable({ horizons, bars, tf, price }: { horizons: Record<string, HorizonSummary>; bars: number[]; tf: string; price?: number }) {
+/** Eşlerin kaçı yukarı, kaçı aşağı gitti; çizgi piyasanın her zamanki oranı. */
+function HorizonRow({ h, minutes }: { h: HorizonSummary; minutes: number }) {
+  const { L, locale } = useNeuralLocale();
+  if (h.up_pct === null) return null;
+  const typical = h.hour_median_abs_pct ?? h.base_median_abs_pct;
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full text-xs">
-        <thead className="text-slate-400">
-          <tr className="border-b border-white/10">
-            <th className="py-2 text-left font-medium">Sonraki</th>
-            <th className="text-right font-medium">Eşler yukarı</th>
-            <th className="text-right font-medium">Taban yukarı</th>
-            <th className="text-right font-medium">Eş medyan</th>
-            <th className="text-right font-medium">≈ puan</th>
-            <th className="text-right font-medium">Tipik hareket (saat)</th>
-            <th className="text-right font-medium">p</th>
-          </tr>
-        </thead>
-        <tbody>
-          {bars.map((b) => {
-            const h = horizons[String(b)];
-            if (!h) return null;
-            const sig = (h.p_value_vs_base ?? 1) < 0.05;
-            return (
-              <tr key={b} className="border-b border-white/5 text-slate-200">
-                <td className="py-2">{b} mum <span className="text-slate-500">({horizonLabel(b, tf)})</span></td>
-                <td className={`text-right font-semibold ${(h.up_pct ?? 50) >= 50 ? "text-green-400" : "text-red-400"}`}>%{h.up_pct?.toFixed(0)}</td>
-                <td className="text-right text-slate-400">%{h.base_up_pct.toFixed(0)}</td>
-                <td className="text-right">{fmtPct(h.median_pct)}</td>
-                <td className="text-right text-slate-300">{h.median_points !== null && price ? h.median_points.toFixed(price > 1000 ? 0 : 2) : "—"}</td>
-                <td className="text-right text-amber-300">±{(h.hour_median_abs_pct ?? h.base_median_abs_pct ?? 0).toFixed(2)}%</td>
-                <td className={`text-right ${sig ? "text-amber-300" : "text-slate-500"}`}>{h.p_value_vs_base?.toFixed(2)}</td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
-function ReliabilityCard({ r }: { r?: Reliability | null }) {
-  if (!r) {
-    return <p className="text-xs text-slate-500">Bu ayar için geçmiş isabet karnesi yok (karne yalnız 50 ve 100 mum için hesaplandı).</p>;
-  }
-  const tone = r.verdict === "tabanı aşıyor" ? "text-green-400" : r.verdict === "tabanın altında" ? "text-red-400" : "text-amber-300";
-  return (
-    <div className="grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
-      <Stat label="Eşleşme yön isabeti" value={`%${r.direction_hit_pct.toFixed(1)}`} />
-      <Stat label="Rastgele komşu" value={`%${r.random_neighbors_hit_pct.toFixed(1)}`} />
-      <Stat label="Hep çoğunluk yönü" value={`%${r.always_majority_hit_pct.toFixed(1)}`} />
-      <Stat label="Karar" value={r.verdict} className={tone} />
-      <p className="col-span-2 text-slate-500 sm:col-span-4">
-        {r.n_queries} geçmiş sorgu ({fmtDate(r.test_from)} sonrası, sızıntısız), {r.horizon_bars} mum ufku. Büyüklük ilişkisi:
-        eşleşme {r.magnitude_corr_matches?.toFixed(2) ?? "—"} · saatin tipik hareketi {r.magnitude_corr_hour_typical?.toFixed(2) ?? "—"}.
+    <li className="py-4">
+      <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4">
+        <span className="text-[17px] font-medium">{L(`${spanLabel(minutes, L)} sonra`, `After ${spanLabel(minutes, L)}`)}</span>
+        <span className="text-[15px]"><span className="text-up">{L(`${wholePercent(h.up_pct)} yukarı`, `${wholePercent(h.up_pct)} up`)}</span> · <span className="text-down">{L(`${wholePercent(100 - h.up_pct)} aşağı`, `${wholePercent(100 - h.up_pct)} down`)}</span></span>
+      </div>
+      <div className="relative">
+        <div className="flex h-3 gap-0.5 overflow-hidden rounded-full"><div className="bg-up" style={{ width: `${h.up_pct}%` }} /><div className="flex-1 bg-down" /></div>
+        <div className="absolute -inset-y-1 w-[3px] rounded-full bg-ink" style={{ left: `${h.base_up_pct}%` }} aria-hidden />
+      </div>
+      <p className="mt-2 text-[15px] leading-6 text-ink-2">
+        {L(`Piyasa zaten her zaman ${wholePercent(h.base_up_pct)} yukarı gidiyor.`, `The market goes up ${wholePercent(h.base_up_pct)} of the time anyway.`)}
+        {typical != null && L(` Bu saatlerde alışılmış oynama ${formatPercent(typical, locale === "tr")}.`, ` A typical move at this time is ${formatPercent(typical, locale === "tr")}.`)}
       </p>
-    </div>
+    </li>
   );
 }
 
-function Stat({ label, value, className = "text-slate-100" }: { label: string; value: string; className?: string }) {
+function ReliabilityNote({ r }: { r?: Reliability | null }) {
+  const { L } = useNeuralLocale();
+  if (!r) return <p className="text-[16px] leading-7 text-ink-2">{L("Bu mum sayısı için geçmiş denemesi yapmadık. 50 ve 100 mumda sonuç var.", "We haven't tested this length. Results exist for 50 and 100 candles.")}</p>;
+  const better = r.verdict === "tabanı aşıyor";
+  const worse = r.verdict === "tabanın altında";
   return (
-    <div className="rounded-lg border border-white/5 bg-white/[0.03] p-2">
-      <div className="text-[10px] uppercase tracking-wide text-slate-500">{label}</div>
-      <div className={`mt-0.5 text-sm font-semibold ${className}`}>{value}</div>
-    </div>
-  );
-}
-
-function Selector<T extends string | number>({ items, value, onChange, label }: { items: { key: T; label: string }[]; value: T; onChange: (v: T) => void; label: string }) {
-  return (
-    <div className="flex flex-wrap items-center gap-1">
-      <span className="mr-1 text-[11px] text-slate-500">{label}</span>
-      {items.map((it) => (
-        <button
-          key={String(it.key)}
-          onClick={() => onChange(it.key)}
-          className={`rounded-md px-2.5 py-1 text-xs transition-colors ${value === it.key ? "bg-blue-600 text-white" : "bg-white/5 text-slate-300 hover:bg-white/10"}`}
-        >
-          {it.label}
-        </button>
-      ))}
+    <div className="text-[16px] leading-7">
+      <p>
+        {L(`${formatNumber(r.n_queries, 0)} kez denedik: benzer günlere bakarak yönü ${wholePercent(r.direction_hit_pct)} oranında bildik. Rastgele gün seçseydik ${wholePercent(r.random_neighbors_hit_pct)} olurdu.`,
+          `We tested it ${formatNumber(r.n_queries, 0)} times: similar days got the direction right ${wholePercent(r.direction_hit_pct)} of the time. Random days would have got ${wholePercent(r.random_neighbors_hit_pct)}.`)}
+      </p>
+      <p className="font-semibold text-warn">
+        {better ? L("Yani bu ayarda benzer günler biraz yardımcı olmuş.", "So similar days helped a little at this setting.")
+          : worse ? L("Yani bu ayarda yön için rastgeleden bile kötü.", "So at this setting it's worse than random for direction.")
+          : L("Yani yönü bilmekte rastgeleden farkı yok. Fikir versin diye bak, karar versin diye değil.", "So it's no better than random at direction. Look for ideas, not decisions.")}
+      </p>
     </div>
   );
 }
 
 // ─────────────────────────────── ana panel ───────────────────────────────
 export default function CandleSimilarityPanel({ initialSymbol = "NDX" }: { initialSymbol?: string }) {
+  const { L, locale } = useNeuralLocale();
+  const tr = locale === "tr";
   const [symbol, setSymbol] = useState(initialSymbol);
-  const [tf, setTf] = useState("1h");
+  const [tf, setTf] = useState<Tf>("1h");
   const [n, setN] = useState(50);
   const [sel, setSel] = useState(0);
-  const { data, isLoading, isFetching, error } = useCandleSimilarity(symbol, tf, n);
+  const { data, isLoading, error } = useCandleSimilarity(symbol, tf, n);
 
   const charted = useMemo(() => (data?.matches ?? []).filter((m): m is SimilarityMatch & { chart: NonNullable<SimilarityMatch["chart"]> } => !!m.chart), [data]);
   const active = charted[Math.min(sel, Math.max(charted.length - 1, 0))];
+  const pick = <T,>(set: (v: T) => void) => (v: T) => { set(v); setSel(0); };
+  const bars = data?.horizons_bars ?? [];
 
   return (
-    <section className="rounded-2xl border border-white/10 bg-slate-900/60 p-4 shadow-xl backdrop-blur sm:p-6">
-      <header className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <ScanSearch className="h-5 w-5 text-teal-400" />
-          <h2 className="text-lg font-semibold text-white">Mum Benzerlik Tarayıcısı</h2>
-          {isFetching && <Loader2 className="h-4 w-4 animate-spin text-slate-400" />}
-        </div>
-        {data?.library && (
-          <span className="text-[11px] text-slate-500">
-            Kütüphane {fmtDate(data.library.start)} → {fmtDate(data.library.end)} · {data.library.candidates.toLocaleString("tr-TR")} aday pencere ·
-            sorgu: {data.source === "canli" ? "canlı mumlar" : "arşivin son mumları"}
-          </span>
-        )}
-      </header>
-
-      <div className="mb-4 flex flex-col gap-2">
-        <Selector label="Sembol" items={SYMBOLS} value={symbol} onChange={(v) => { setSymbol(v); setSel(0); }} />
-        <Selector label="Zaman" items={TIMEFRAMES.map((t) => ({ key: t, label: TF_LABEL[t] }))} value={tf} onChange={(v) => { setTf(v); setSel(0); }} />
-        <Selector label="Mum sayısı" items={WINDOWS.map((w) => ({ key: w, label: String(w) }))} value={n} onChange={(v) => { setN(v); setSel(0); }} />
+    <div className="space-y-6">
+      <div className="flex flex-wrap gap-x-6 gap-y-4">
+        <Choice<string> label={L("Piyasa", "Market")} value={symbol} onChange={pick(setSymbol)} options={Object.entries(TOOL_SYMBOLS).map(([k, code]) => ({ value: k, label: marketName(code, tr) }))} />
+        <Choice<Tf> label={L("Bir mum kaç dakika?", "One candle is")} value={tf} onChange={pick(setTf)} options={(Object.keys(TF_MIN) as Tf[]).map((k) => ({ value: k, label: spanLabel(TF_MIN[k], L) }))} />
+        <Choice<number> label={L("Kaç mumluk şekil arayalım?", "How many candles to match?")} value={n} onChange={pick(setN)} options={WINDOWS.map((w) => ({ value: w, label: String(w) }))} />
       </div>
 
-      {isLoading && (
-        <div className="flex h-64 items-center justify-center text-slate-400"><Loader2 className="mr-2 h-5 w-5 animate-spin" /> Geçmiş taranıyor…</div>
-      )}
-      {error && !data && (
-        <div className="flex items-center gap-2 rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-300">
-          <AlertTriangle className="h-4 w-4" /> Tarama yapılamadı: {(error as Error).message}
-        </div>
-      )}
-      {data?.error && <p className="rounded-lg bg-white/5 p-3 text-sm text-slate-300">Sonuç yok: {data.error}</p>}
+      {isLoading && <><p role="status" className="text-[16px] text-ink-2">{L("Eski günlere bakıyoruz, birkaç saniye sürebilir…", "Looking through past days, this can take a few seconds…")}</p><LoadingRows rows={4} /></>}
+      {((error && !data) || data?.error) && <StateMessage mood="worried">{L("Şu an benzer gün bulamadık. Başka bir ayar dener misin?", "We couldn't find similar days right now. Try another setting?")}</StateMessage>}
 
-      {data?.query && data.horizons && data.horizons_bars && (
-        <div className="space-y-5">
-          <div className="grid gap-4 lg:grid-cols-2">
-            <div className="rounded-xl border border-white/5 bg-black/20 p-3">
-              <div className="mb-1 flex justify-between text-xs text-slate-400">
-                <span>Şimdi — son {n} mum ({TF_LABEL[tf]})</span>
-                <span>{fmtDate(data.query.start)} → {fmtDate(data.query.end)}</span>
-              </div>
-              <CandleChart window={data.query.chart} />
-            </div>
-            <div className="rounded-xl border border-white/5 bg-black/20 p-3">
-              {active ? (
-                <>
-                  <div className="mb-1 flex justify-between text-xs text-slate-400">
-                    <span>#{active.rank} eş · benzerlik <b className="text-teal-300">{active.similarity.toFixed(0)}</b> · sonrası gri alanda</span>
-                    <span>{fmtDate(active.start)} → {fmtDate(active.end)}</span>
-                  </div>
+      {data?.query && data.horizons && (
+        <>
+          <Panel className="p-5 md:p-6">
+            <div className="grid gap-6 lg:grid-cols-2">
+              <figure>
+                <figcaption className="mb-3"><span className="font-display text-[22px] font-bold">{L("Şimdi", "Now")}</span><span className="block text-[15px] text-ink-2">{L(`Son ${n} mum`, `Last ${n} candles`)}</span></figcaption>
+                <CandleChart window={data.query.chart} />
+              </figure>
+              {active && (
+                <figure>
+                  <figcaption className="mb-3"><span className="font-display text-[22px] font-bold">{day(active.end, locale)}</span><span className="block text-[15px] text-ink-2">{L("Kesik çizgiden sonrası, o gün devamında olan", "After the dashed line is what happened next")}</span></figcaption>
                   <CandleChart window={active.chart.window} future={active.chart.future} />
-                </>
-              ) : (
-                <p className="text-sm text-slate-500">Gösterilecek eş yok.</p>
+                </figure>
               )}
             </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
-            {charted.map((m, i) => (
-              <button
-                key={m.rank}
-                onClick={() => setSel(i)}
-                className={`rounded-lg border p-1.5 text-left transition-colors ${i === sel ? "border-teal-400/70 bg-teal-500/10" : "border-white/5 bg-black/20 hover:border-white/20"}`}
-              >
-                <CandleChart window={m.chart.window} future={m.chart.future} height={70} compact />
-                <div className="mt-1 flex justify-between text-[10px] text-slate-400">
-                  <span>#{m.rank} · {m.similarity.toFixed(0)}</span>
-                  <span className={(m.fwd_pct[String(data.horizons_bars?.[1])] ?? 0) >= 0 ? "text-green-400" : "text-red-400"}>
-                    {fmtPct(m.fwd_pct[String(data.horizons_bars?.[1])], 2)}
-                  </span>
+            {charted.length > 1 && (
+              <div className="mt-6">
+                <p className="mb-3 text-[15px] text-ink-2">{L("Diğer benzer günler", "Other similar days")}</p>
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+                  {charted.map((m, i) => {
+                    const fwd = m.fwd_pct[String(bars[1])];
+                    return (
+                      <button key={m.rank} type="button" aria-pressed={i === sel} onClick={() => setSel(i)} className={`rounded-2xl p-3 text-left ${i === sel ? "bg-overlay" : "bg-well hover:bg-raised"}`}>
+                        <CandleChart window={m.chart.window} future={m.chart.future} height={64} compact />
+                        <span className="mt-2 block text-[14px]">{day(m.end, locale)}</span>
+                        {fwd !== undefined && <span className={`text-[14px] ${fwd >= 0 ? "text-up" : "text-down"}`}>{fwd >= 0 ? L("sonra yükseldi", "then rose") : L("sonra düştü", "then fell")} {formatPercent(fwd, tr)}</span>}
+                      </button>
+                    );
+                  })}
                 </div>
-              </button>
-            ))}
+              </div>
+            )}
+          </Panel>
+          <div className="grid items-start gap-6 lg:grid-cols-2">
+            <Panel title={L("Benzer günlerden sonra ne oldu?", "What happened after similar days?")} note={L(`${data.matches?.length ?? 0} güne baktık. Beyaz çizgi, piyasanın her zamanki oranı.`, `Across ${data.matches?.length ?? 0} days. The white line is the market's usual rate.`)}>
+              <ul className="divide-y divide-line/[0.08] px-6 pb-3">
+                {bars.map((b) => data.horizons?.[String(b)] && <HorizonRow key={b} h={data.horizons[String(b)]} minutes={b * TF_MIN[tf]} />)}
+              </ul>
+            </Panel>
+            <Panel title={L("Buna ne kadar güvenmeli?", "How much should you trust this?")}><div className="px-6 pb-6 pt-2"><ReliabilityNote r={data.reliability} /></div></Panel>
           </div>
-
-          <div className="rounded-xl border border-white/5 bg-black/20 p-3">
-            <h3 className="mb-2 text-sm font-medium text-slate-200">Eşlerden sonra ne oldu? ({data.matches?.length} eş)</h3>
-            <HorizonTable horizons={data.horizons} bars={data.horizons_bars} tf={tf} price={data.price} />
-          </div>
-
-          <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-3">
-            <h3 className="mb-2 flex items-center gap-1.5 text-sm font-medium text-amber-200">
-              <AlertTriangle className="h-4 w-4" /> Bu ayarın geçmiş isabet karnesi
-            </h3>
-            <ReliabilityCard r={data.reliability} />
-            {data.note && <p className="mt-2 text-[11px] text-slate-400">{data.note}</p>}
-          </div>
-        </div>
+          <Details title={L("Benzerliği nasıl buluyoruz?", "How do we match?")}>
+            <p className="max-w-3xl text-[16px] leading-7 text-ink-2">
+              {L("Yalnız şekle bakıyoruz: her mumun gövdesi ve fitili grafikte nerede duruyorsa onu karşılaştırıyoruz. Fiyatın kaç olduğu ya da ne kadar oynadığı önemli değil.", "We only look at shape: where each candle's body and wick sit on the chart. The price level and the size of the move don't matter.")}
+              {data.library && L(` ${day(data.library.start, locale)} gününden bu yana ${formatNumber(data.library.candidates, 0)} pencere tarandı.`, ` ${formatNumber(data.library.candidates, 0)} windows since ${day(data.library.start, locale)} were searched.`)} {data.note}
+            </p>
+          </Details>
+        </>
       )}
-    </section>
+    </div>
   );
 }

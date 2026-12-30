@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuthStore, useIsAuthenticated } from "../lib/auth/store";
 import { isNativePlatform } from "../lib/mobile/nativeBridge";
-import { Activity, Loader2 } from "lucide-react";
+import { Mascot } from "./feedback/Mascot";
+import { useI18nStore } from "../lib/i18n/store";
 
 // Demo mode: only on localhost + env flag
 const isDemoMode = (): boolean => {
@@ -30,6 +31,7 @@ const waitForHydration = (): Promise<void> => {
 
 export default function AuthGuard({ children }: { children: React.ReactNode }) {
   const router = useRouter();
+  const tr = useI18nStore((s) => s.locale === "tr");
   const isAuthenticated = useIsAuthenticated();
   const { checkAuth } = useAuthStore();
   const [isChecking, setIsChecking] = useState(true);
@@ -80,18 +82,9 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
 
   if (isChecking) {
     return (
-      <div className="min-h-screen bg-gray-900 flex items-center justify-center">
-        <div className="flex flex-col items-center gap-4">
-          <div className="relative">
-            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#00E0C6] via-purple-500 to-cyan-500 flex items-center justify-center animate-pulse">
-              <Activity className="w-8 h-8 text-white" />
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <Loader2 className="w-5 h-5 animate-spin text-[#00E0C6]" />
-            <span className="text-gray-400">Yükleniyor...</span>
-          </div>
-        </div>
+      <div role="status" className="flex min-h-screen flex-col items-center justify-center gap-3 bg-canvas text-[15px] text-ink-2">
+        <Mascot size={72} />
+        {tr ? "Bir saniye, açılıyor" : "One moment, opening"}
       </div>
     );
   }

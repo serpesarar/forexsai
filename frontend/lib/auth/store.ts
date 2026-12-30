@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { replyCode } from "./replyCode";
 import { buildApiUrl } from "../api/base";
 
 // Track hydration state
@@ -77,7 +78,6 @@ export const useAuthStore = create<AuthState>()(
         
         set({ isLoading: true });
         try {
-          console.log("[Auth] Login request starting...");
           const controller = new AbortController();
           const timeoutId = setTimeout(() => controller.abort(), 20000);
           
@@ -89,20 +89,11 @@ export const useAuthStore = create<AuthState>()(
           });
           clearTimeout(timeoutId);
 
-          console.log("[Auth] Login response:", res.status);
           const data = await res.json();
 
           if (!res.ok) {
             set({ isLoading: false });
-            // Handle specific error codes
-            const errorCode = data.error_code;
-            let errorMessage = data.detail || data.error || "Giriş başarısız";
-            
-            if (errorCode === "EMAIL_NOT_VERIFIED") {
-              errorMessage = "Email adresiniz doğrulanmamış. Lütfen email kutunuzu kontrol edin.";
-            }
-            
-            return { success: false, error: errorMessage, error_code: errorCode };
+            return { success: false, error: data.detail || data.error, error_code: replyCode(res.status, data) };
           }
 
           const user: User = {
@@ -118,15 +109,11 @@ export const useAuthStore = create<AuthState>()(
             isLoading: false,
           });
 
-          console.log("[Auth] Login success, token set");
           return { success: true };
         } catch (error: any) {
           console.error("[Auth] Login error:", error?.name, error?.message);
           set({ isLoading: false });
-          if (error?.name === "AbortError") {
-            return { success: false, error: "Sunucu yanıt vermedi. Lütfen tekrar deneyin." };
-          }
-          return { success: false, error: "Bağlantı hatası. Lütfen internet bağlantınızı kontrol edin." };
+          return { success: false, error_code: "NETWORK" };
         }
       },
 
@@ -197,11 +184,11 @@ export const useAuthStore = create<AuthState>()(
       partialize: (state) => ({ token: state.token, user: state.user }),
       onRehydrateStorage: () => (state) => {
         if (state) {
-          state.setHasHydrated(true);
-          // If token and user exist after hydration, set authenticated
+          // setHasHydrated yeni bir durum nesnesi üretir; oturum bilgisi ondan önce yazılmalı
           if (state.token && state.user) {
             state.isAuthenticated = true;
           }
+          state.setHasHydrated(true);
         }
         hasHydrated = true;
       },

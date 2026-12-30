@@ -132,7 +132,7 @@ export function SortableCard({ card, children }: SortableCardProps) {
           </div>
 
           {/* Card Label */}
-          <div className="absolute -top-3 left-8 z-20 px-2 py-0.5 rounded-md bg-primary/90 text-white text-[10px] font-medium uppercase tracking-wider">
+          <div className="absolute -top-3 left-8 z-20 px-2 py-0.5 rounded-md bg-primary/90 text-white text-[12px] font-medium">
             {card.title}
           </div>
         </>
@@ -460,7 +460,7 @@ export function EditModeControls() {
               </div>
             ))}
           </div>
-          <div className="mt-3 pt-3 border-t border-white/10 flex items-center justify-center gap-4 text-[10px] text-textSecondary">
+          <div className="mt-3 pt-3 border-t border-white/10 flex items-center justify-center gap-4 text-[12px] text-textSecondary">
             <div className="flex items-center gap-1">
               <div className="w-2 h-2 rounded-full bg-blue-500" /> Sol
             </div>

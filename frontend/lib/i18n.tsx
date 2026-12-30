@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useState, useEffect, ReactNode } from "react";
-import { useI18nStore } from "./i18n/store";
+import { getStoredLocale, useI18nStore } from "./i18n/store";
 
 const translations = {
   en: () => import("@/messages/en.json").then((m) => m.default),
@@ -27,15 +27,11 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   const [messages, setMessages] = useState<any>({});
 
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem("locale");
-      if ((saved === "en" || saved === "tr") && saved !== useI18nStore.getState().locale) {
-        setStoreLocale(saved);
-      }
-    } catch {
-      // ignore restricted WebView storage errors
-    }
-  }, [setStoreLocale]);
+    const preferred = getStoredLocale();
+    if (preferred !== useI18nStore.getState().locale) useI18nStore.setState({ locale: preferred });
+    // Doğru dil çizildikten sonra app/layout.tsx'teki ilk boyama gizlemesini kaldır.
+    requestAnimationFrame(() => delete document.documentElement.dataset.localePending);
+  }, []);
 
   useEffect(() => {
     let active = true;

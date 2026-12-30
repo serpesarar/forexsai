@@ -7,104 +7,45 @@
  */
 
 import { useState } from "react";
-import { Activity, AlertTriangle, BellPlus, Hourglass, Loader2 } from "lucide-react";
+import { BellPlus } from "lucide-react";
+import Link from "next/link";
 
+import { type LFn, useNeuralLocale } from "@/components/neural/i18n";
+import { Choice, Details, LoadingRows, Panel, SECONDARY, StateMessage } from "@/components/ui/PageShell";
 import { useCreatePlanAlerts } from "@/lib/api/alerts";
-import {
-  type TimeMachineResult,
-  type TmTimeframe,
-  type TradeSide,
-  type VolRegime,
-  useTimeMachine,
-  useTimeMachineCalibration,
-} from "@/lib/api/timeMachine";
-import { useI18nStore } from "@/lib/i18n/store";
+import { type TimeMachineResult, type TmTimeframe, type TradeSide, type VolRegime, useTimeMachine, useTimeMachineCalibration } from "@/lib/api/timeMachine";
+import { formatNumber, formatQuote, wholePercent } from "@/lib/market/format";
+import { marketName } from "@/lib/market/names";
+import { spanLabel, TOOL_SYMBOLS } from "./CandleSimilarityPanel";
 
-const TM_UI = {
-  tr: {
-    regimePrefix: "Oynaklık Rejimi",
-    engineTag: "v3 · Log-HAR GK + Blok-3",
-    calibTitle: "Bu aracın geçmiş karnesi",
-    rangeReliable: "Fiyat aralığı kalibre (v3):",
-    rangeGain: "v1'e göre aralık keskinliği",
-    probHonest: "Olasılık kalibrasyonu (v3):",
-    probSummary: "ortalama kova sapması",
-    probCaveat: "Yön kehaneti vermez; hedef/stop oranlarını rejim-uyumlu dürüst olasılıkla verir.",
-    pointsUnit: "puan",
-    beatsBase: "tabanı geçti",
-    nearBase: "tabana yakın",
-  },
-  en: {
-    regimePrefix: "Volatility Regime",
-    engineTag: "v3 · Log-HAR GK + Block-3",
-    calibTitle: "Historical calibration scorecard",
-    rangeReliable: "Price range calibrated (v3):",
-    rangeGain: "interval sharpness gain vs v1",
-    probHonest: "Probability calibration (v3):",
-    probSummary: "mean bin error",
-    probCaveat: "Not a directional forecast; gives honest regime-adjusted hit probabilities.",
-    pointsUnit: "pt",
-    beatsBase: "beats baseline",
-    nearBase: "near baseline",
-  },
-} as const;
-
-const SYMBOLS = [
-  { key: "NDX", label: "NASDAQ 100" },
-  { key: "DAX", label: "DAX 40" },
-  { key: "XAUUSD", label: "Altın" },
-  { key: "USOIL", label: "Petrol" },
-];
 const STOP_ATRS = [0.5, 1, 1.5, 2, 3];
 const TARGET_RS = [1, 1.5, 2, 3];
-const TFS: { key: TmTimeframe; label: string }[] = [
-  { key: "5m", label: "5 dk" },
-  { key: "15m", label: "15 dk" },
-  { key: "1h", label: "1 saat" },
-];
 const TF_MINUTES: Record<TmTimeframe, number> = { "5m": 5, "15m": 15, "1h": 60 };
 /** Ufuk dakika cinsinden; bar sayısı seçilen zaman dilimine göre hesaplanır (API tavanı 287 bar). */
-const HORIZONS = [
-  { key: 60, label: "1 sa" },
-  { key: 120, label: "2 sa" },
-  { key: 240, label: "4 sa" },
-  { key: 480, label: "8 sa" },
-  { key: 1440, label: "1 gün" },
-];
+const HORIZONS = [60, 120, 240, 480, 1440];
 const MAX_BARS = 287;
 
-function fmtPrice(v: number): string {
-  return v >= 1000 ? v.toFixed(1) : v.toFixed(2);
-}
+const REGIME: Record<VolRegime["label"], [string, string]> = {
+  calm: ["Piyasa şu an sakin.", "The market is calm right now."], normal: ["Piyasa şu an olağan hızında.", "The market is moving at its usual pace."],
+  elevated: ["Piyasa şu an biraz hareketli.", "The market is a bit lively right now."], high: ["Piyasa şu an çok hareketli.", "The market is very lively right now."],
+};
 
-function Chips<T extends string | number>({ label, items, value, onChange }: {
-  label: string; items: { key: T; label: string }[]; value: T; onChange: (v: T) => void;
-}) {
+/** Üç sonuç: hedef, stop, ikisi de değil. Adı ve yüzdesi yazılı; yalnız renge güvenmez. */
+function Odds({ mc, L }: { mc: TimeMachineResult["mc"]; L: LFn }) {
+  const rows = [
+    { v: mc.p_target, bar: "bg-up", text: L("Önce hedefe varır", "Reaches the target first") },
+    { v: mc.p_stop, bar: "bg-down", text: L("Önce stopa takılır", "Hits the stop first") },
+    { v: mc.p_neither, bar: "bg-ink-4", text: L("İkisine de değmez", "Reaches neither") },
+  ];
   return (
-    <div className="flex flex-wrap items-center gap-1">
-      <span className="mr-1 text-[11px] text-slate-500">{label}</span>
-      {items.map((it) => (
-        <button
-          key={String(it.key)}
-          onClick={() => onChange(it.key)}
-          className={`rounded-md px-2.5 py-1 text-xs transition-colors ${value === it.key ? "bg-indigo-600 text-white" : "bg-white/5 text-slate-300 hover:bg-white/10"}`}
-        >
-          {it.label}
-        </button>
+    <ul className="space-y-4">
+      {rows.map((r) => (
+        <li key={r.bar}>
+          <p className="mb-1.5 flex items-baseline justify-between gap-3 text-[17px]"><span>{r.text}</span><span className="font-display text-[24px] font-bold">{wholePercent(r.v * 100)}</span></p>
+          <div className="h-3 overflow-hidden rounded-full bg-well"><div className={`h-full rounded-full ${r.bar}`} style={{ width: `${r.v * 100}%` }} /></div>
+        </li>
       ))}
-    </div>
-  );
-}
-
-function OddsBar({ target, stop, neither }: { target: number; stop: number; neither: number }) {
-  const seg = (v: number, cls: string, txt: string) =>
-    v > 0.005 ? <div className={`${cls} flex items-center justify-center text-[11px] font-semibold text-white`} style={{ width: `${v * 100}%` }}>{txt} %{(v * 100).toFixed(1)}</div> : null;
-  return (
-    <div className="flex h-8 w-full overflow-hidden rounded-lg bg-white/5">
-      {seg(target, "bg-green-600", "hedef")}
-      {seg(neither, "bg-slate-600", "hiçbiri")}
-      {seg(stop, "bg-red-600", "stop")}
-    </div>
+    </ul>
   );
 }
 
@@ -118,99 +59,52 @@ function FanChart({ bands, entry, stop, target }: { bands: number[][]; entry: nu
     bands.map((r, i) => `${x(i)},${y(r[a])}`).join(" ") + " " + bands.map((r, i) => `${x(i)},${y(r[b])}`).reverse().join(" ");
   const line = (v: number, color: string, dash = "") => <line x1={0} x2={W} y1={y(v)} y2={y(v)} stroke={color} strokeWidth={2} strokeDasharray={dash} vectorEffect="non-scaling-stroke" />;
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="w-full" style={{ height: H }}>
-      <polygon points={area(0, 4)} fill="rgba(99,102,241,0.18)" />
-      <polygon points={area(1, 3)} fill="rgba(99,102,241,0.35)" />
-      <polyline points={bands.map((r, i) => `${x(i)},${y(r[2])}`).join(" ")} fill="none" stroke="#a5b4fc" strokeWidth={2} vectorEffect="non-scaling-stroke" />
-      {line(target, "#22c55e", "8 6")}
-      {line(stop, "#ef4444", "8 6")}
-      {line(entry, "#B0B8C5")}
+    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden className="w-full" style={{ height: H }}>
+      <polygon points={area(0, 4)} fill="rgb(var(--fx-info) / 0.16)" />
+      <polygon points={area(1, 3)} fill="rgb(var(--fx-info) / 0.3)" />
+      <polyline points={bands.map((r, i) => `${x(i)},${y(r[2])}`).join(" ")} fill="none" stroke="rgb(var(--fx-info))" strokeWidth={2} vectorEffect="non-scaling-stroke" />
+      {line(target, "rgb(var(--fx-up))", "8 6")}
+      {line(stop, "rgb(var(--fx-down))", "8 6")}
+      {line(entry, "#D6C6CF")}
     </svg>
-  );
-}
-
-function VolRegimeBadge({ regime, lang }: { regime?: VolRegime | null; lang: "tr" | "en" }) {
-  if (!regime) return null;
-  const ui = TM_UI[lang];
-  const label = lang === "en" ? regime.label_en : regime.label_tr;
-  const tone =
-    regime.label === "calm"
-      ? "border-emerald-500/25 bg-emerald-500/10 text-emerald-300"
-      : regime.label === "normal"
-      ? "border-white/10 bg-white/[0.05] text-slate-200"
-      : regime.label === "elevated"
-      ? "border-amber-500/30 bg-amber-500/10 text-amber-300"
-      : "border-rose-500/30 bg-rose-500/10 text-rose-300";
-
-  return (
-    <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${tone}`}>
-      <Activity className="h-3 w-3" />
-      <span>{ui.regimePrefix}:</span>
-      <b className="font-mono tabular-nums">{regime.multiplier.toFixed(2)}×</b>
-      <span>{label}</span>
-    </span>
-  );
-}
-
-function CalibrationCard({ lang }: { lang: "tr" | "en" }) {
-  const { data } = useTimeMachineCalibration();
-  const ui = TM_UI[lang];
-  const p = data?.olasilik?.tum;
-  const r = data?.aralik?.tum;
-  const cmp = data?.v3_vs_v1?.tum_5m;
-  if (!p || !r) return null;
-  const beats = p.brier <= p.brier_iklim;
-  return (
-    <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-3 text-xs text-slate-300">
-      <div className="mb-1 flex items-center gap-1.5 font-medium text-amber-200">
-        <AlertTriangle className="h-4 w-4" /> {ui.calibTitle} ({data?._meta?.test})
-      </div>
-      <p>
-        <b className="text-emerald-300">{ui.rangeReliable}</b> %90 → %{r["kapsama90_%"].toFixed(1)}, %50 → %{r["kapsama50_%"].toFixed(1)} (n={r.n})
-        {cmp?.["is90_gain_%"] !== undefined && (
-          <span className="ml-1 text-emerald-300 font-medium">
-            · {ui.rangeGain}: +{cmp["is90_gain_%"].toFixed(1)}%
-          </span>
-        )}
-      </p>
-      <p className="mt-1">
-        <b className={beats ? "text-emerald-300" : "text-amber-300"}>{ui.probHonest}</b>{" "}
-        Brier {p.brier.toFixed(4)} vs {p.brier_iklim.toFixed(4)} ({beats ? ui.beatsBase : ui.nearBase})
-        {p.kova_sapma_puan !== undefined && (
-          <span> · {ui.probSummary}: {p.kova_sapma_puan.toFixed(2)} {ui.pointsUnit}</span>
-        )}
-        {cmp?.["ece_gain_%"] !== undefined && (
-          <span className="ml-1 text-emerald-300 font-medium">(+{cmp["ece_gain_%"].toFixed(0)}%)</span>
-        )}
-        . {ui.probCaveat}
-      </p>
-    </div>
   );
 }
 
 /** Planın stop + hedef + ufuk-sonu zaman alarmlarını kurar (repo trader-alerts `add --from-plan`). */
 function PlanAlertButton({ symbol, data, horizonMin }: { symbol: string; data: TimeMachineResult; horizonMin: number }) {
+  const { L } = useNeuralLocale();
   const create = useCreatePlanAlerts();
   const { side, entry, stop, target } = data.plan;
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <button
-        onClick={() => create.mutate({ symbol, side, entry, stop, target, horizon_min: horizonMin })}
-        disabled={create.isPending}
-        className="flex items-center gap-1.5 rounded-lg bg-white/5 px-3 py-1.5 text-xs text-slate-200 hover:bg-white/10 disabled:opacity-50"
-      >
-        <BellPlus className="h-4 w-4" /> {create.isPending ? "Kuruluyor…" : "Bu plan için alarm kur (stop · hedef · ufuk sonu)"}
+    <div className="mt-6">
+      <button type="button" onClick={() => create.mutate({ symbol, side, entry, stop, target, horizon_min: horizonMin })} disabled={create.isPending} className={SECONDARY}>
+        <BellPlus size={20} aria-hidden /> {create.isPending ? L("Kuruluyor…", "Saving…") : L("Bu fiyatlara alarm kur", "Set alerts for these prices")}
       </button>
-      {create.isSuccess && <span className="text-xs text-green-300">{create.data.created.length} alarm kuruldu — /alerts</span>}
-      {create.error && <span className="text-xs text-red-300">{(create.error as Error).message}</span>}
+      <p role="status" className="mt-2 text-[15px]">
+        {create.isSuccess && <Link href="/alerts" className="text-up underline underline-offset-4">{L(`${create.data.created.length} alarm kuruldu, gör`, `${create.data.created.length} alerts set, view them`)}</Link>}
+        {create.error && <span className="text-down">{L("Alarm kurulamadı:", "Couldn't set the alerts:")} {(create.error as Error).message}</span>}
+      </p>
     </div>
   );
 }
 
+function TrackRecord() {
+  const { L } = useNeuralLocale();
+  const { data } = useTimeMachineCalibration();
+  const p = data?.olasilik?.tum;
+  const r = data?.aralik?.tum;
+  if (!p || !r) return null;
+  const beats = p.brier <= p.brier_iklim;
+  return (
+    <>
+      <p>{L(`Fiyat aralığı: “%90 içinde kalır” dediğimizde gerçekte ${wholePercent(r["kapsama90_%"] ?? 0)} içinde kaldı (${formatNumber(r.n, 0)} deneme).`, `Price range: when we said 90% inside, it stayed inside ${wholePercent(r["kapsama90_%"] ?? 0)} of the time (${formatNumber(r.n, 0)} tests).`)}</p>
+      <p>{beats ? L("Hedef ve stop olasılıkları, geçmiş ortalamaya bakmaktan biraz daha iyi çıktı.", "The target and stop odds did slightly better than simply using the historical average.") : L("Hedef ve stop olasılıkları, geçmiş ortalamaya bakmaktan daha iyi çıkmadı.", "The target and stop odds did no better than simply using the historical average.")} {L("Yönü bilmez.", "It doesn't know the direction.")}</p>
+    </>
+  );
+}
+
 export default function TimeMachinePanel({ initialSymbol = "NDX" }: { initialSymbol?: string }) {
-  const locale = useI18nStore((s) => s.locale);
-  const lang: "tr" | "en" = locale === "en" ? "en" : "tr";
-  const ui = TM_UI[lang];
+  const { L, locale } = useNeuralLocale();
   const [symbol, setSymbol] = useState(initialSymbol);
   const [side, setSide] = useState<TradeSide>("buy");
   const [stopAtr, setStopAtr] = useState(1);
@@ -218,75 +112,52 @@ export default function TimeMachinePanel({ initialSymbol = "NDX" }: { initialSym
   const [horizonMin, setHorizonMin] = useState(240);
   const [tf, setTf] = useState<TmTimeframe>("5m");
   const bars = Math.min(MAX_BARS, Math.max(1, Math.round(horizonMin / TF_MINUTES[tf])));
-  const { data, isLoading, isFetching, error } = useTimeMachine({ symbol, side, stopAtr, targetR, bars, tf });
+  const { data, isLoading, error } = useTimeMachine({ symbol, side, stopAtr, targetR, bars, tf });
+  const span = spanLabel(horizonMin, L);
 
   return (
-    <section className="rounded-2xl border border-white/10 bg-slate-900/60 p-4 shadow-xl backdrop-blur sm:p-6">
-      <header className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-2">
-          <Hourglass className="h-5 w-5 text-indigo-400" />
-          <h2 className="text-lg font-semibold text-white">Zaman Makinesi — kaç pips gidebilir?</h2>
-          <VolRegimeBadge regime={data?.vol_regime} lang={lang} />
-          {isFetching && <Loader2 className="h-4 w-4 animate-spin text-slate-400" />}
-        </div>
-        <span className="text-[11px] text-slate-400">{ui.engineTag}</span>
-      </header>
-
-      <div className="mb-4 flex flex-col gap-2">
-        <Chips<string> label="Sembol" items={SYMBOLS} value={symbol} onChange={setSymbol} />
-        <Chips<TradeSide> label="Yön" items={[{ key: "buy" as TradeSide, label: "AL" }, { key: "sell" as TradeSide, label: "SAT" }]} value={side} onChange={setSide} />
-        <Chips<number> label="Stop (ATR)" items={STOP_ATRS.map((v) => ({ key: v, label: `${v}×` }))} value={stopAtr} onChange={setStopAtr} />
-        <Chips<number> label="Hedef" items={TARGET_RS.map((v) => ({ key: v, label: `${v}R` }))} value={targetR} onChange={setTargetR} />
-        <Chips<TmTimeframe> label="Zaman dilimi" items={TFS} value={tf} onChange={setTf} />
-        <Chips<number> label="Ufuk" items={HORIZONS} value={horizonMin} onChange={setHorizonMin} />
+    <section>
+      <h2 className="font-display !text-[30px] !font-bold !leading-tight md:!text-[38px]">{L("Aklında bir plan mı var?", "Got a plan in mind?")}</h2>
+      <p className="mb-6 mt-2 max-w-2xl text-[17px] leading-7 text-ink-2">{L("Yönü, hedefi ve süreyi seç; son 60 günün aynı saatlerine bakıp ne kadar olası olduğunu söyleyelim.", "Pick a direction, target and time. We'll check the same hours over the last 60 sessions and tell you how likely it is.")}</p>
+      <div className="mb-6 flex flex-wrap gap-x-6 gap-y-4">
+        <Choice<string> label={L("Piyasa", "Market")} value={symbol} onChange={setSymbol} options={Object.entries(TOOL_SYMBOLS).map(([k, code]) => ({ value: k, label: marketName(code, locale === "tr") }))} />
+        <Choice<TradeSide> label={L("Ne bekliyorsun?", "What do you expect?")} value={side} onChange={setSide} options={[{ value: "buy", label: L("Yükselir", "It rises") }, { value: "sell", label: L("Düşer", "It falls") }]} />
+        <Choice<number> label={L("Ne kadar sürede?", "Over how long?")} value={horizonMin} onChange={setHorizonMin} options={HORIZONS.map((m) => ({ value: m, label: spanLabel(m, L) }))} />
+        <Choice<number> label={L("Hedef, stopun kaç katı uzakta?", "Target, in multiples of the stop")} value={targetR} onChange={setTargetR} options={TARGET_RS.map((v) => ({ value: v, label: `${formatNumber(v, 1, 0)}×` }))} />
+        <Choice<number> label={L("Stop ne kadar uzakta? (ortalama mum boyu)", "Stop distance (average candle sizes)")} value={stopAtr} onChange={setStopAtr} options={STOP_ATRS.map((v) => ({ value: v, label: `${formatNumber(v, 1, 0)}×` }))} />
+        <Choice<TmTimeframe> label={L("Bir mum kaç dakika?", "One candle is")} value={tf} onChange={setTf} options={(Object.keys(TF_MINUTES) as TmTimeframe[]).map((k) => ({ value: k, label: spanLabel(TF_MINUTES[k], L) }))} />
       </div>
 
-      {isLoading && <div className="flex h-40 items-center justify-center text-slate-400"><Loader2 className="mr-2 h-5 w-5 animate-spin" /> Simülasyon koşuyor…</div>}
-      {error && !data && (
-        <div className="flex items-center gap-2 rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-300">
-          <AlertTriangle className="h-4 w-4" /> {(error as Error).message}
-        </div>
-      )}
-
+      {isLoading && <LoadingRows rows={3} />}
+      {error && !data && <StateMessage mood="worried">{L("Bunu şu an hesaplayamadık. Birazdan yeniden dener misin?", "We couldn't work this out right now. Try again in a moment?")}</StateMessage>}
       {data && (
-        <div className="space-y-4">
-          <div className="grid gap-2 text-xs sm:grid-cols-4">
-            <Box label="Giriş (son kapanmış 5 dk)" value={fmtPrice(data.plan.entry)} />
-            <Box label="Stop" value={`${fmtPrice(data.plan.stop)} (${fmtPrice(Math.abs(data.plan.entry - data.plan.stop))})`} tone="text-red-300" />
-            <Box label="Hedef" value={`${fmtPrice(data.plan.target)} (${fmtPrice(Math.abs(data.plan.target - data.plan.entry))})`} tone="text-green-300" />
-            <Box label={`%90 aralık · ${data.mc.bars_left} bar sonra`} value={`${fmtPrice(data.mc.p5_close)} – ${fmtPrice(data.mc.p95_close)}`} tone="text-indigo-200" />
+        <div className="space-y-6">
+          <div className="grid gap-6 lg:grid-cols-2">
+            <Panel title={L(`${span} içinde ne olur?`, `What happens within ${span}?`)}>
+              <div className="p-6 pt-4"><Odds mc={data.mc} L={L} /><PlanAlertButton symbol={symbol} data={data} horizonMin={horizonMin} /></div>
+            </Panel>
+            <Panel title={L("Fiyat nerelerde gezer?", "Where might the price roam?")} note={L(`10 seferin 9'unda ${formatQuote(data.mc.p5_close)} ile ${formatQuote(data.mc.p95_close)} arasında kalır.`, `9 times out of 10 it ends between ${formatQuote(data.mc.p5_close)} and ${formatQuote(data.mc.p95_close)}.`)}>
+              <div className="p-6 pt-4">
+                <FanChart bands={data.mc.bands} entry={data.plan.entry} stop={data.plan.stop} target={data.plan.target} />
+                <dl className="mt-4 grid grid-cols-3 gap-3 text-[15px]">
+                  <div><dt className="text-up">{L("Hedef", "Target")}</dt><dd className="text-[17px] font-semibold tabular-nums">{formatQuote(data.plan.target)}</dd></div>
+                  <div><dt className="text-ink-2">{L("Şimdi", "Now")}</dt><dd className="text-[17px] font-semibold tabular-nums">{formatQuote(data.plan.entry)}</dd></div>
+                  <div><dt className="text-down">Stop</dt><dd className="text-[17px] font-semibold tabular-nums">{formatQuote(data.plan.stop)}</dd></div>
+                </dl>
+                {data.vol_regime && <p className="mt-4 text-[15px] text-ink-2">{L(...REGIME[data.vol_regime.label])}</p>}
+              </div>
+            </Panel>
           </div>
-          <OddsBar target={data.mc.p_target} stop={data.mc.p_stop} neither={data.mc.p_neither} />
-          <div className="rounded-xl border border-white/5 bg-black/20 p-3">
-            <div className="mb-1 flex justify-between text-[11px] text-slate-400">
-              <span>{data.mc.replays.toLocaleString("tr-TR")} simülasyon · tohum {data.mc.seed} · havuz {data.plan.pool_sessions} seans ({data.plan.pool_from} → {data.plan.pool_to})</span>
-              <span>koyu: %25–75 · açık: %5–95 · yeşil hedef · kırmızı stop</span>
+          <Details title={L("Nasıl hesapladık, ne kadar tutuyor?", "How did we work it out, and how well does it hold up?")}>
+            <div className="max-w-3xl space-y-3 text-[16px] leading-7 text-ink-2">
+              <p>{L(`Son ${data.plan.pool_sessions} seansın aynı saatlerinden ${formatNumber(data.mc.replays, 0)} olası yol türettik.`, `We built ${formatNumber(data.mc.replays, 0)} possible paths from the same hours of the last ${data.plan.pool_sessions} sessions.`)}</p>
+              <p>{L(`Aynı planla geçmişte ${data.history.trades} kez girilseydi: ${data.history.target} kez hedef, ${data.history.stop} kez stop, ${data.history.close} kez ikisi de değil.`, `Entering the same plan ${data.history.trades} times in the past: ${data.history.target} targets, ${data.history.stop} stops, ${data.history.close} neither.`)}</p>
+              <TrackRecord />
+              {data.notes.map((n) => <p key={n}>{n}</p>)}
             </div>
-            <FanChart bands={data.mc.bands} entry={data.plan.entry} stop={data.plan.stop} target={data.plan.target} />
-          </div>
-          <div className="rounded-xl border border-white/5 bg-black/20 p-3 text-sm text-slate-200">
-            <p className="font-medium">{data.verdict}</p>
-            {data.notes.map((n) => <p key={n} className="text-xs text-slate-400">{n}</p>)}
-            <p className="mt-2 text-xs text-slate-400">
-              Geçmişte aynı saatte aynı planla girilseydi ({data.history.sessions} seans): {data.history.trades} işlem —
-              {" "}{data.history.target} hedef, {data.history.stop} stop, {data.history.close} hiçbiri; ortalama R {data.history.avg_R ?? "—"}.
-              Simülasyon ortalama R {data.mc.avg_R >= 0 ? "+" : ""}{data.mc.avg_R}.
-            </p>
-          </div>
-          <PlanAlertButton symbol={symbol} data={data} horizonMin={horizonMin} />
-          <CalibrationCard lang={lang} />
-          <p className="text-[11px] text-slate-500">{data.note}</p>
+          </Details>
         </div>
       )}
     </section>
-  );
-}
-
-function Box({ label, value, tone = "text-slate-100" }: { label: string; value: string; tone?: string }) {
-  return (
-    <div className="rounded-lg border border-white/5 bg-white/[0.03] p-2">
-      <div className="text-[10px] uppercase tracking-wide text-slate-500">{label}</div>
-      <div className={`mt-0.5 text-sm font-semibold ${tone}`}>{value}</div>
-    </div>
   );
 }

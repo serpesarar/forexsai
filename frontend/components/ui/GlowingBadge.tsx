@@ -40,7 +40,7 @@ const variants = {
 };
 
 const sizes = {
-  sm: "px-2 py-0.5 text-[10px]",
+  sm: "px-2 py-0.5 text-[12px]",
   md: "px-3 py-1 text-xs",
   lg: "px-4 py-1.5 text-sm",
 };

@@ -12,16 +12,17 @@ import { ChevronRight, MoveRight, TrendingDown, TrendingUp, Users, X } from "luc
 
 import type { BiasHorizonCell, BiasReport, BiasTimelineCell, DecisionTrace, FollowStat, Overview } from "@/lib/api/evolution";
 import ModelDetailDrawer from "./ModelDetailDrawer";
+import { Sheet } from "@/components/ui/Sheet";
 import { Badge, EmptyState, GlassCard, ProgressBar, Ring, Section, Skeleton, cx, modelColor, stagger } from "./ui";
 
 const MIN_RESOLVED = 10;
 
 function biasColor(pct: number | null): string {
-  if (pct === null) return "#8B93A3";
-  if (pct >= 65) return "#34D399";
-  if (pct >= 55) return "#FBBF24";
-  if (pct >= 45) return "#FB923C";
-  return "#FB7185";
+  if (pct === null) return "#B3A1AD";
+  if (pct >= 65) return "#7FDCA6";
+  if (pct >= 55) return "#FBC55F";
+  if (pct >= 45) return "#F2A277";
+  return "#FF9184";
 }
 
 // ── Zaman-duyarlı trend: son dönem vs önceki dönem ────────────────────────
@@ -54,9 +55,9 @@ function timelineTrend(timeline: BiasTimelineCell[] | undefined): TrendInfo {
 
 function TrendArrow({ delta }: { delta: number | null }) {
   if (delta === null) return null;
-  if (delta > 5) return <TrendingUp size={13} className="text-emerald-400" />;
-  if (delta < -5) return <TrendingDown size={13} className="text-rose-400" />;
-  return <MoveRight size={13} className="text-slate-500" />;
+  if (delta > 5) return <TrendingUp size={13} className="text-up" />;
+  if (delta < -5) return <TrendingDown size={13} className="text-down" />;
+  return <MoveRight size={13} className="text-ink-2" />;
 }
 
 // ── Karar dayanıklılık ısı haritası ──────────────────────────────────────
@@ -71,10 +72,10 @@ const HORIZON_LABELS: Record<string, string> = {
 };
 
 function heatCellStyle(pct: number | null, n: number): React.CSSProperties {
-  if (pct === null || n === 0) return { background: "rgba(148,163,184,0.06)", color: "#8B93A3" };
+  if (pct === null || n === 0) return { background: "rgba(148,163,184,0.06)", color: "#B3A1AD" };
   const c = biasColor(pct);
   const alpha = n < 3 ? "22" : "40"; // az veri → soluk
-  return { background: `${c}${alpha}`, color: c, boxShadow: `inset 0 0 0 1px ${c}33` };
+  return { background: `${c}${alpha}`, color: c };
 }
 
 function DurabilityHeatmap({
@@ -104,9 +105,9 @@ function DurabilityHeatmap({
       <table className="w-full border-separate" style={{ borderSpacing: "3px" }}>
         <thead>
           <tr>
-            <th className="w-16 text-left text-[9px] font-medium text-slate-600">karardan sonra →</th>
+            <th className="w-16 text-left text-[14px] font-medium text-ink-2">karardan sonra →</th>
             {HORIZON_ORDER.map((h) => (
-              <th key={h} className="min-w-[34px] text-center text-[9px] font-semibold text-slate-500">
+              <th key={h} className="min-w-[34px] text-center text-[14px] font-semibold text-ink-2">
                 +{HORIZON_LABELS[h]}
               </th>
             ))}
@@ -125,8 +126,8 @@ function DurabilityHeatmap({
                 onClick={row.clickable ? () => onSymbolClick(row.key) : undefined}
                 title={row.clickable ? "Detay panelini aç" : undefined}
                 className={cx(
-                  "pr-1 text-[11px] font-medium",
-                  row.key === "__all__" ? "font-bold text-slate-200" : "text-slate-300",
+                  "pr-1 text-[15px] font-medium",
+                  row.key === "__all__" ? "font-bold text-ink" : "text-ink-2",
                   row.clickable && "cursor-pointer hover:text-white"
                 )}
               >
@@ -149,7 +150,7 @@ function DurabilityHeatmap({
                       (pct !== null && early ? " · erken gözlem — kanıt değil" : "")
                     }
                     className={cx(
-                      "h-[30px] rounded-lg text-center align-middle text-[10px] font-bold tabular-nums transition-transform",
+                      "h-[30px] rounded-lg text-center align-middle text-[14px] font-bold tabular-nums transition-transform",
                       row.clickable && "cursor-pointer hover:scale-110"
                     )}
                     style={pct !== null && early ? { ...style, opacity: 0.45 } : style}
@@ -162,7 +163,7 @@ function DurabilityHeatmap({
           ))}
         </tbody>
       </table>
-      <p className="mt-1.5 text-[9px] text-slate-600">
+      <p className="mt-1.5 text-[14px] text-ink-2">
         Soluk hücre = n&lt;30 erken gözlem (kanıt değil). Üzerine gel: baseline-göreli beceri —
         pozitif değilse ham yüzde dönem driftidir, öngörü değil.
       </p>
@@ -189,19 +190,19 @@ function DecisionLifespan({ bias }: { bias: BiasReport }) {
   );
 
   return (
-    <div className="mt-4 rounded-xl border border-white/5 bg-black/20 p-3">
-      <h4 className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-        Karar ömrü — yön ne kadar süre lehte kalıyor?
+    <div className="mt-4 rounded-xl border border-line/10 bg-well p-3">
+      <h4 className="text-[14px] font-semibold text-ink-2">
+        Bir karar ne kadar süre doğru kalıyor?
       </h4>
 
-      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[10px] text-slate-400">
+      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[14px] text-ink-2">
         <span>
-          medyan yaşam <b className="text-slate-200">{d.median_alive_min ?? "—"} dk</b>
+          medyan yaşam <b className="text-ink">{d.median_alive_min ?? "—"} dk</b>
         </span>
         {d.dead_within_10min_pct !== null && (
           <span>
             ilk 10 dk&apos;da bozulan{" "}
-            <b className={d.dead_within_10min_pct > 50 ? "text-rose-300" : "text-slate-200"}>
+            <b className={d.dead_within_10min_pct > 50 ? "text-down" : "text-ink"}>
               %{d.dead_within_10min_pct}
             </b>
           </span>
@@ -209,12 +210,12 @@ function DecisionLifespan({ bias }: { bias: BiasReport }) {
         {d.median_minutes_to_target !== null && (
           <span>
             kendi hedefine ulaşan {d.reached_own_target_n}/{d.n} · medyan{" "}
-            <b className="text-slate-200">{d.median_minutes_to_target} dk</b>
+            <b className="text-ink">{d.median_minutes_to_target} dk</b>
           </span>
         )}
         {d.levels_prebreached_pct !== null && d.levels_prebreached_pct > 0 && (
           <span title="Seviye karar anında zaten fiyatın yanlış tarafındaydı — bayat fiyat izi">
-            geçersiz seviye <b className="text-amber-300">%{d.levels_prebreached_pct}</b>
+            geçersiz seviye <b className="text-warn">%{d.levels_prebreached_pct}</b>
           </span>
         )}
       </div>
@@ -227,8 +228,8 @@ function DecisionLifespan({ bias }: { bias: BiasReport }) {
               title={`${label}: ${n} karar`}
               style={{ width: `${(n / d.n) * 100}%` }}
               className={cx(
-                "flex items-center justify-center text-[8px] font-semibold text-black/70",
-                BUCKET_TONE[label] ?? "bg-slate-600"
+                "flex items-center justify-center text-[14px] font-semibold text-black/70",
+                BUCKET_TONE[label] ?? "bg-ink-4"
               )}
             >
               {n / d.n > 0.12 ? n : ""}
@@ -238,7 +239,7 @@ function DecisionLifespan({ bias }: { bias: BiasReport }) {
       )}
 
       {d.follow_summary && (
-        <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 rounded-lg bg-black/25 p-2 text-[10px] sm:grid-cols-4">
+        <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 rounded-lg bg-well p-2 text-[14px] sm:grid-cols-4">
           {[
             ["hemen takip", d.follow_summary.immediate_follow_min, "dk", "Karardan sonra kesintisiz doğru tarafta kalınan süre"],
             ["en uzun seri", d.follow_summary.longest_run_min, "dk", "Seans içindeki en uzun kesintisiz doğru-taraf serisi"],
@@ -248,12 +249,12 @@ function DecisionLifespan({ bias }: { bias: BiasReport }) {
             const s = stat as FollowStat;
             return (
               <div key={label as string} title={tip as string}>
-                <div className="text-[8px] uppercase tracking-wide text-slate-600">{label as string}</div>
-                <div className="tabular-nums text-slate-200">
+                <div className="text-[14px] text-ink-2">{label as string}</div>
+                <div className="tabular-nums text-ink">
                   medyan <b>{s?.median ?? "—"}</b>
                   {unit as string}
                 </div>
-                <div className="text-[9px] tabular-nums text-slate-600">ort {s?.avg ?? "—"}{unit as string}</div>
+                <div className="text-[14px] tabular-nums text-ink-2">ort {s?.avg ?? "—"}{unit as string}</div>
               </div>
             );
           })}
@@ -262,7 +263,7 @@ function DecisionLifespan({ bias }: { bias: BiasReport }) {
 
       {clock.length > 0 && (
         <>
-          <p className="mt-3 text-[9px] font-medium uppercase tracking-wider text-slate-500">
+          <p className="mt-3 text-[14px] font-medium text-ink-2">
             Seans saatine göre isabet (sembolün kendi saati)
           </p>
           <div className="mt-1 flex items-end gap-[3px]">
@@ -275,14 +276,14 @@ function DecisionLifespan({ bias }: { bias: BiasReport }) {
                   style={{ height: `${Math.max(3, c.accuracy_pct * 0.44)}px`, opacity: c.early_observation ? 0.45 : 1 }}
                   className={cx(
                     "w-full rounded-t",
-                    c.accuracy_pct >= 55 ? "bg-emerald-500" : c.accuracy_pct >= 45 ? "bg-amber-500" : "bg-rose-500"
+                    c.accuracy_pct >= 55 ? "bg-up" : c.accuracy_pct >= 45 ? "bg-warn" : "bg-down"
                   )}
                 />
-                <span className="text-[7px] tabular-nums text-slate-600">{hh.slice(0, 2)}</span>
+                <span className="text-[14px] tabular-nums text-ink-2">{hh.slice(0, 2)}</span>
               </div>
             ))}
           </div>
-          <p className="mt-1 text-[9px] text-slate-600">
+          <p className="mt-1 text-[14px] text-ink-2">
             %50 çizgisinin altı = yön çağrısı yazı-turadan kötü. Soluk çubuk = n&lt;30.
           </p>
         </>
@@ -308,13 +309,13 @@ function DecisionTraceTable({ traces }: { traces: DecisionTrace[] }) {
   return (
     <div className="mt-4">
       <div className="flex items-center justify-between">
-        <h4 className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-          Karar izleri — karar fiyatına göre saat saat
+        <h4 className="text-[14px] font-semibold text-ink-2">
+          Karardan sonra saat saat ne oldu?
         </h4>
         {traces.length > 8 && (
           <button
             onClick={() => setOpen((o) => !o)}
-            className="text-[9px] text-slate-500 underline-offset-2 hover:text-slate-300 hover:underline"
+            className="text-[14px] text-ink-2 underline-offset-2 hover:text-ink-2 hover:underline"
           >
             {open ? "daralt" : `tümü (${traces.length})`}
           </button>
@@ -322,9 +323,9 @@ function DecisionTraceTable({ traces }: { traces: DecisionTrace[] }) {
       </div>
 
       <div className="mt-2 w-full overflow-x-auto">
-        <table className="w-full text-[10px]">
+        <table className="w-full text-[14px]">
           <thead>
-            <tr className="text-[9px] text-slate-600">
+            <tr className="text-[14px] text-ink-2">
               <th className="pb-1 text-left font-medium">tarih · sembol</th>
               <th className="pb-1 text-left font-medium">yön · karar fiyatı</th>
               <th className="pb-1 text-center font-medium" title="Karardan sonra kesintisiz doğru tarafta kalınan süre">
@@ -344,27 +345,27 @@ function DecisionTraceTable({ traces }: { traces: DecisionTrace[] }) {
             {shown.map((t, i) => {
               const hours = Object.entries(t.clock);
               return (
-                <tr key={`${t.ny_date}-${t.symbol}-${t.utc_time}-${i}`} className="border-t border-white/5">
-                  <td className="py-1 pr-2 whitespace-nowrap text-slate-400">
-                    {t.ny_date.slice(5)} · <span className="text-slate-300">{t.symbol.replace(".INDX", "").replace(".FOREX", "")}</span>
-                    <span className="ml-1 text-slate-600">{t.utc_time}</span>
+                <tr key={`${t.ny_date}-${t.symbol}-${t.utc_time}-${i}`} className="border-t border-line/10">
+                  <td className="py-1 pr-2 whitespace-nowrap text-ink-2">
+                    {t.ny_date.slice(5)} · <span className="text-ink-2">{t.symbol.replace(".INDX", "").replace(".FOREX", "")}</span>
+                    <span className="ml-1 text-ink-2">{t.utc_time}</span>
                   </td>
                   <td className="py-1 pr-2 whitespace-nowrap">
-                    <span className={t.bias === "bullish" ? "text-emerald-400" : "text-rose-400"}>
+                    <span className={t.bias === "bullish" ? "text-up" : "text-down"}>
                       {t.bias === "bullish" ? "▲" : "▼"}
                     </span>{" "}
-                    <span className="tabular-nums text-slate-300">
+                    <span className="tabular-nums text-ink-2">
                       {t.anchor_price?.toLocaleString("tr-TR", { maximumFractionDigits: 2 })}
                     </span>
                   </td>
-                  <td className={cx("py-1 text-center tabular-nums", (t.follow_min ?? 0) > 0 ? "text-slate-300" : "text-rose-400")}>
+                  <td className={cx("py-1 text-center tabular-nums", (t.follow_min ?? 0) > 0 ? "text-ink-2" : "text-down")}>
                     {t.follow_min ?? "—"}dk
                   </td>
-                  <td className="py-1 text-center tabular-nums text-slate-400">{t.max_run_min ?? "—"}dk</td>
+                  <td className="py-1 text-center tabular-nums text-ink-2">{t.max_run_min ?? "—"}dk</td>
                   <td
                     className={cx(
                       "py-1 text-center tabular-nums",
-                      (t.time_on_side_pct ?? 0) >= 50 ? "text-emerald-400" : "text-slate-500"
+                      (t.time_on_side_pct ?? 0) >= 50 ? "text-up" : "text-ink-2"
                     )}
                   >
                     %{t.time_on_side_pct ?? "—"}
@@ -376,8 +377,8 @@ function DecisionTraceTable({ traces }: { traces: DecisionTrace[] }) {
                           key={hh}
                           title={`${hh} · ${v > 0 ? "kararın yönünde" : "ters"} %${v.toFixed(2)}`}
                           className={cx(
-                            "h-3.5 w-[13px] shrink-0 rounded-[2px] text-center text-[7px] leading-[14px] text-black/60",
-                            v > 0 ? "bg-emerald-500/80" : "bg-rose-500/70"
+                            "h-3.5 w-[13px] shrink-0 rounded-[2px] text-center text-[14px] leading-[14px] text-black/60",
+                            v > 0 ? "bg-up/80" : "bg-down/70"
                           )}
                         >
                           {hh.slice(0, 2)}
@@ -388,7 +389,7 @@ function DecisionTraceTable({ traces }: { traces: DecisionTrace[] }) {
                   <td
                     className={cx(
                       "py-1 text-right tabular-nums",
-                      t.session_close?.ok ? "text-emerald-400" : "text-rose-400"
+                      t.session_close?.ok ? "text-up" : "text-down"
                     )}
                   >
                     {t.session_close ? `${t.session_close.pct > 0 ? "+" : ""}${t.session_close.pct.toFixed(2)}%` : "—"}
@@ -399,7 +400,7 @@ function DecisionTraceTable({ traces }: { traces: DecisionTrace[] }) {
           </tbody>
         </table>
       </div>
-      <p className="mt-1.5 text-[9px] leading-relaxed text-slate-600">
+      <p className="mt-1.5 text-[14px] leading-relaxed text-ink-2">
         <b>hemen</b> = karardan sonra kesintisiz doğru tarafta kalınan süre (tek bir 5dk barın teğet geçmesi
         sıfırlar) · <b>en uzun</b> = seans içindeki en uzun kesintisiz seri · <b>tarafta</b> = seansın yüzde kaçında
         fiyat karar fiyatının doğru tarafındaydı. Üçü birlikte okunur.
@@ -410,23 +411,23 @@ function DecisionTraceTable({ traces }: { traces: DecisionTrace[] }) {
 
 const BUCKET_ORDER = ["hiç tutmadı", "≤30dk", "≤120dk", "≤240dk", "6 saat+"];
 const BUCKET_TONE: Record<string, string> = {
-  "hiç tutmadı": "bg-rose-600",
-  "≤30dk": "bg-orange-500",
-  "≤120dk": "bg-amber-400",
-  "≤240dk": "bg-lime-400",
-  "6 saat+": "bg-emerald-400",
+  "hiç tutmadı": "bg-down",
+  "≤30dk": "bg-warn",
+  "≤120dk": "bg-warn",
+  "≤240dk": "bg-up",
+  "6 saat+": "bg-up",
 };
 
 /** Isı şeridi — kronolojik kararlar (eski→yeni): yeşil isabet, kırmızı ıska, gri çekimser. */
 function HeatStrip({ timeline, tall = false }: { timeline: BiasTimelineCell[] | undefined; tall?: boolean }) {
   const cells = timeline ?? [];
   if (cells.length === 0)
-    return <span className="text-[10px] text-slate-600">veri yok</span>;
+    return <span className="text-[14px] text-ink-2">veri yok</span>;
   return (
     <div className="flex items-end gap-[3px]" aria-label="Kronolojik karar şeridi (eski→yeni)">
       {cells.map((c, i) => {
         const isLast = i === cells.length - 1;
-        const color = c.ok === null ? "#475569" : c.ok ? "#34D399" : "#FB7185";
+        const color = c.ok === null ? "#475569" : c.ok ? "#7FDCA6" : "#FF9184";
         const title = `${c.d} · ${c.label ?? ""} · ${c.bias}${c.ok === null ? " (çekimser)" : c.ok ? " ✓ isabet" : " ✗ ıska"}`;
         return (
           <motion.span
@@ -456,43 +457,21 @@ function BiasDetailSheet({ bias, symbol, onClose }: { bias: BiasReport; symbol: 
   const symRate = bias.by_symbol?.[symbol];
   const primaryStat = bias.primary_intraday?.per_symbol?.[symbol];
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-3 backdrop-blur-sm sm:items-center sm:p-6"
-      onClick={onClose}
-    >
-      <motion.div
-        initial={{ y: 40, opacity: 0, scale: 0.98 }}
-        animate={{ y: 0, opacity: 1, scale: 1 }}
-        exit={{ y: 40, opacity: 0, scale: 0.98 }}
-        transition={{ type: "spring", damping: 28, stiffness: 320 }}
-        className="w-full max-w-lg overflow-hidden rounded-3xl border border-white/10 bg-canvas shadow-2xl"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="flex items-center justify-between border-b border-white/[0.07] px-5 py-3.5">
-          <span className="flex items-center gap-2 text-sm font-semibold text-slate-100">
-            <Users size={15} className="text-violet-300" /> {symbol} — ajan karnesi
-          </span>
-          <button onClick={onClose} className="rounded-lg p-1.5 text-slate-500 transition hover:bg-white/5 hover:text-white">
-            <X size={18} />
-          </button>
-        </div>
+    <Sheet onClose={onClose} title={`${symbol}: tartışma ne kadar tuttu?`}>
         <div className="max-h-[70vh] overflow-y-auto px-5 py-4">
           {primaryStat ? (
-            <p className="mb-4 text-center text-sm text-slate-300">
+            <p className="mb-4 text-center text-[16px] text-ink-2">
               <span className="text-2xl font-bold" style={{ color: biasColor(primaryStat.accuracy_pct) }}>
                 {primaryStat.accuracy_pct !== null ? `%${primaryStat.accuracy_pct}` : "—"}
               </span>{" "}
               isabet · {primaryStat.correct}/{primaryStat.n} yönlü çağrı ({primaryStat.horizon_min}dk ufuk)
               {symRate && (
-                <span className="mt-0.5 block text-[10px] text-slate-600">
+                <span className="mt-0.5 block text-[14px] text-ink-2">
                   gün-kapanışı (eski metrik): %{symRate.accuracy_pct ?? "—"} · {symRate.n} tahmin
                 </span>
               )}
               {primaryStat.skill_vs_baseline_pp !== null && primaryStat.skill_vs_baseline_pp !== undefined && (
-                <span className="mt-0.5 block text-[10px] text-slate-600">
+                <span className="mt-0.5 block text-[14px] text-ink-2">
                   baseline %{primaryStat.baseline_acc_pct ?? "—"} → beceri{" "}
                   {primaryStat.skill_vs_baseline_pp > 0 ? "+" : ""}
                   {primaryStat.skill_vs_baseline_pp}pp
@@ -501,7 +480,7 @@ function BiasDetailSheet({ bias, symbol, onClose }: { bias: BiasReport; symbol: 
               )}
             </p>
           ) : symRate ? (
-            <p className="mb-4 text-center text-sm text-slate-300">
+            <p className="mb-4 text-center text-[16px] text-ink-2">
               <span className="text-2xl font-bold" style={{ color: biasColor(symRate.accuracy_pct) }}>
                 {symRate.accuracy_pct !== null ? `%${symRate.accuracy_pct}` : "—"}
               </span>{" "}
@@ -510,30 +489,30 @@ function BiasDetailSheet({ bias, symbol, onClose }: { bias: BiasReport; symbol: 
           ) : null}
           {bias.primary_intraday?.per_symbol?.[symbol]?.timeline && (
             <>
-              <h4 className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+              <h4 className="mb-2 text-[15px] font-semibold text-ink-2">
                 Zaman çizgisi — eski → yeni ({symbol})
               </h4>
               <div className="mb-1.5 overflow-x-auto pb-1">
                 <HeatStrip timeline={bias.primary_intraday.per_symbol[symbol].timeline} tall />
               </div>
-              <p className="mb-4 text-[9px] text-slate-600">
+              <p className="mb-4 text-[14px] text-ink-2">
                 Her sütun bir karar günü — üzerine gel: tarih, saat etiketi ve sonuç.
               </p>
             </>
           )}
           {bias.by_symbol_horizon?.[symbol] && (
             <>
-              <h4 className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+              <h4 className="mb-2 text-[15px] font-semibold text-ink-2">
                 Ufka göre isabet ({symbol})
               </h4>
               <div className="mb-4 space-y-2">
                 {Object.entries(bias.by_symbol_horizon[symbol]).map(([h, r]) => (
-                  <div key={h} className="flex items-center gap-2.5 text-xs">
-                    <span className="w-32 shrink-0 truncate font-medium text-slate-300">+{h.replace("m", " dk")}</span>
+                  <div key={h} className="flex items-center gap-2.5 text-[14px]">
+                    <span className="w-32 shrink-0 truncate font-medium text-ink-2">+{h.replace("m", " dk")}</span>
                     <div className="flex-1">
                       <ProgressBar pct={r.accuracy_pct ?? 0} color={biasColor(r.accuracy_pct)} />
                     </div>
-                    <span className="w-20 shrink-0 text-right tabular-nums text-slate-500">
+                    <span className="w-20 shrink-0 text-right tabular-nums text-ink-2">
                       {r.accuracy_pct !== null ? `%${r.accuracy_pct}` : "—"} · {r.n}
                     </span>
                   </div>
@@ -541,44 +520,43 @@ function BiasDetailSheet({ bias, symbol, onClose }: { bias: BiasReport; symbol: 
               </div>
             </>
           )}
-          <h4 className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+          <h4 className="mb-2 text-[15px] font-semibold text-ink-2">
             Çalıştırma etiketine göre (tüm semboller)
           </h4>
           <div className="mb-4 space-y-2">
             {Object.entries(bias.by_run_label ?? {}).map(([label, r]) => (
-              <div key={label} className="flex items-center gap-2.5 text-xs">
-                <span className="w-32 shrink-0 truncate font-medium text-slate-300">{label}</span>
+              <div key={label} className="flex items-center gap-2.5 text-[14px]">
+                <span className="w-32 shrink-0 truncate font-medium text-ink-2">{label}</span>
                 <div className="flex-1">
                   <ProgressBar pct={r.accuracy_pct ?? 0} color={biasColor(r.accuracy_pct)} />
                 </div>
-                <span className="w-20 shrink-0 text-right tabular-nums text-slate-500">
+                <span className="w-20 shrink-0 text-right tabular-nums text-ink-2">
                   {r.accuracy_pct !== null ? `%${r.accuracy_pct}` : "—"} · {r.n}
                 </span>
               </div>
             ))}
           </div>
-          <h4 className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+          <h4 className="mb-2 text-[15px] font-semibold text-ink-2">
             Güven kovasına göre (tüm semboller)
           </h4>
           <div className="space-y-2">
             {Object.entries(bias.by_confidence_bucket ?? {}).map(([bucket, r]) => (
-              <div key={bucket} className="flex items-center gap-2.5 text-xs">
-                <span className="w-32 shrink-0 truncate font-medium text-slate-300">{bucket}</span>
+              <div key={bucket} className="flex items-center gap-2.5 text-[14px]">
+                <span className="w-32 shrink-0 truncate font-medium text-ink-2">{bucket}</span>
                 <div className="flex-1">
                   <ProgressBar pct={r.accuracy_pct ?? 0} color={biasColor(r.accuracy_pct)} />
                 </div>
-                <span className="w-20 shrink-0 text-right tabular-nums text-slate-500">
+                <span className="w-20 shrink-0 text-right tabular-nums text-ink-2">
                   {r.accuracy_pct !== null ? `%${r.accuracy_pct}` : "—"} · {r.n}
                 </span>
               </div>
             ))}
           </div>
-          <p className="mt-4 text-center text-[10px] text-slate-600">
+          <p className="mt-4 text-center text-[14px] text-ink-2">
             Etiket ve güven kırılımları tüm sembollerin toplamıdır — hangi saat/etiket en isabetli görülür.
           </p>
         </div>
-      </motion.div>
-    </motion.div>
+    </Sheet>
   );
 }
 
@@ -616,15 +594,13 @@ export default function PerformanceBoard({ overview }: { overview: Overview | un
   return (
     <Section
       id="performans"
-      title="Model & Ajan Performansı"
-      subtitle={`Son ${overview?.days ?? 30} gün — dürüst lifecycle sonuçları`}
-      accent="#5EEAD4"
-      icon={<TrendingUp size={22} />}
+      title="Kim ne kadar tutturdu?"
+      subtitle={`Son ${overview?.days ?? 30} günde sonuçlanan görüşler.`}
     >
       <div className="grid gap-5 lg:grid-cols-5">
         {/* Model çubukları */}
         <GlassCard className="lg:col-span-3">
-          <h3 className="mb-4 text-sm font-semibold text-slate-300">Model Kazanma Oranları</h3>
+          <h3 className="mb-4 text-[16px] font-semibold text-ink-2">Modeller</h3>
           {(!overview || (models.length === 0 && overview.models_warming)) && (
             <div className="space-y-4">
               <Skeleton className="h-8 w-full" />
@@ -632,14 +608,14 @@ export default function PerformanceBoard({ overview }: { overview: Overview | un
               <Skeleton className="h-8 w-4/5" />
               <Skeleton className="h-8 w-3/4" />
               {overview?.models_warming && (
-                <p className="text-center text-[11px] text-slate-500">
-                  Veriler ısınıyor — birazdan otomatik gelecek…
+                <p className="text-center text-[15px] text-ink-2">
+                  Sonuçlar hazırlanıyor, birazdan gelir.
                 </p>
               )}
             </div>
           )}
           {overview && !overview.models_warming && models.length === 0 && (
-            <EmptyState text="Yeterli çözülmüş sinyal yok — veritabanı erişimini kontrol et." />
+            <EmptyState text="Bu dönemde yeterince sonuç yok." />
           )}
           <div className="space-y-1.5">
             {models.map((m, i) => {
@@ -650,15 +626,15 @@ export default function PerformanceBoard({ overview }: { overview: Overview | un
                   key={m.strategy}
                   {...stagger(i)}
                   onClick={() => setOpenModel(m.strategy)}
-                  className="group/row block w-full rounded-xl px-2 py-2 text-left transition hover:bg-white/[0.04]"
+                  className="group/row block w-full rounded-xl px-2 py-2 text-left transition hover:bg-raised"
                   title="Sembol bazlı detayı aç"
                 >
-                  <div className="mb-1.5 flex items-baseline justify-between">
-                    <span className="flex items-center gap-1 text-[13px] font-medium text-slate-200">
+                  <div className="mb-1.5 flex items-baseline justify-between gap-3">
+                    <span className="flex min-w-0 items-center gap-1 break-all text-[15px] font-medium text-ink">
                       {m.strategy}
-                      <ChevronRight size={12} className="text-slate-600 opacity-0 transition group-hover/row:translate-x-0.5 group-hover/row:opacity-100" />
+                      <ChevronRight size={12} className="text-ink-2 " />
                     </span>
-                    <span className="text-xs tabular-nums text-slate-500">
+                    <span className="shrink-0 text-[14px] tabular-nums text-ink-2">
                       <span className="text-base font-bold" style={{ color }}>
                         %{pct}
                       </span>{" "}
@@ -671,14 +647,14 @@ export default function PerformanceBoard({ overview }: { overview: Overview | un
             })}
           </div>
           {models.length > 0 && (
-            <p className="mt-3 text-center text-[10px] text-slate-600">Bir modele tıkla → sembol & yön kırılımı</p>
+            <p className="mt-3 text-center text-[14px] text-ink-2">Bir modele dokun, piyasalara göre dağılımını gör.</p>
           )}
         </GlassCard>
 
         {/* Ajan bias karnesi */}
-        <GlassCard className="lg:col-span-2" glow={biasColor(overallPct)}>
-          <h3 className="mb-4 flex items-center gap-2 text-sm font-semibold text-slate-300">
-            <Users size={15} /> Ajan Tartışması Karnesi
+        <GlassCard className="lg:col-span-2">
+          <h3 className="mb-4 flex items-center gap-2 text-[16px] font-semibold text-ink-2">
+            <Users size={15} /> Modellerin tartışması
           </h3>
           {!overview || (bias === null && overview.bias_warming) ? (
             <div className="space-y-4">
@@ -688,13 +664,13 @@ export default function PerformanceBoard({ overview }: { overview: Overview | un
               <Skeleton className="h-5 w-full" />
               <Skeleton className="h-5 w-4/5" />
               {overview?.bias_warming && (
-                <p className="text-center text-[11px] text-slate-500">
-                  Veriler ısınıyor — birazdan otomatik gelecek…
+                <p className="text-center text-[15px] text-ink-2">
+                  Sonuçlar hazırlanıyor, birazdan gelir.
                 </p>
               )}
             </div>
           ) : !bias ? (
-            <EmptyState text="Henüz notlanmış tahmin yok." />
+            <EmptyState text="Henüz sonuçlanan tartışma yok." />
           ) : (
             <div className="flex flex-col items-center">
               {/* Gösterge rengi SON DÖNEM isabetinden gelir — başarı zamanla
@@ -704,44 +680,42 @@ export default function PerformanceBoard({ overview }: { overview: Overview | un
                 color={biasColor(overallTrend.recentPct ?? overallPct)}
                 size={150}
               >
-                <span className="text-4xl font-bold tabular-nums text-white">
+                <span className="text-4xl font-bold tabular-nums text-ink">
                   {overallPct !== null ? `%${overallPct}` : "—"}
                 </span>
-                <span className="mt-1 text-[11px] text-slate-500">
-                  ham isabet · {overallN} çağrı
-                </span>
               </Ring>
+              <p className="mt-2 text-[15px] text-ink-2">{overallN} çağrıda doğru çıkma oranı</p>
 
               {/* BECERİ çipi — asıl bakılacak sayı: baseline'ı geçiyor mu? */}
               {overallSkill !== null && (
                 <div
-                  className="mt-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[11px]"
+                  className="mt-2 rounded-full border border-line/10 bg-raised px-3 py-1 text-[15px]"
                   title="Beceri = ham isabet − en iyi sabit yön (baseline). Pozitif değilse sistemin yön öngörüsü ölçülemedi demektir."
                 >
-                  <span className="text-slate-500">beceri </span>
+                  <span className="text-ink-2">beceri </span>
                   <span
                     className="font-bold tabular-nums"
-                    style={{ color: overallSkill > 5 ? "#34D399" : overallSkill < -5 ? "#FB7185" : "#FBBF24" }}
+                    style={{ color: overallSkill > 5 ? "#7FDCA6" : overallSkill < -5 ? "#FF9184" : "#FBC55F" }}
                   >
                     {overallSkill > 0 ? "+" : ""}{overallSkill}pp
                   </span>
-                  <span className="text-slate-600"> · baseline %{overallBase ?? "—"}</span>
+                  <span className="text-ink-2"> · baseline %{overallBase ?? "—"}</span>
                 </div>
               )}
 
               {/* Trend çipi: son dönem vs önceki dönem */}
               {overallTrend.delta !== null && (
-                <div className="mt-2 flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[11px]">
+                <div className="mt-2 flex items-center gap-1.5 rounded-full border border-line/10 bg-raised px-3 py-1 text-[15px]">
                   <TrendArrow delta={overallTrend.delta} />
-                  <span className="text-slate-300">
+                  <span className="text-ink-2">
                     son dönem <span className="font-bold" style={{ color: biasColor(overallTrend.recentPct) }}>%{overallTrend.recentPct}</span>
                   </span>
-                  <span className="text-slate-600">·</span>
-                  <span className="text-slate-500">önceki %{overallTrend.olderPct}</span>
+                  <span className="text-ink-2">·</span>
+                  <span className="text-ink-2">önceki %{overallTrend.olderPct}</span>
                 </div>
               )}
               {primary && (
-                <p className="mt-1.5 text-center text-[10px] text-slate-500">
+                <p className="mt-1.5 text-center text-[14px] text-ink-2">
                   birincil ufukta yönlü isabet — çekimserler (nötr) hariç
                 </p>
               )}
@@ -757,18 +731,18 @@ export default function PerformanceBoard({ overview }: { overview: Overview | un
 
               {/* Yön dengesi: tek yöne kilitlenme (≥%70) o sembolün çağrısını güvenilmez yapar */}
               {bias.direction_balance && Object.keys(bias.direction_balance).length > 0 && (
-                <div className="mt-3 w-full rounded-xl border border-white/[0.06] bg-white/[0.03] px-3 py-2">
-                  <p className="mb-1 text-center text-[9px] font-semibold uppercase tracking-wide text-slate-500">
+                <div className="mt-3 w-full rounded-xl bg-raised px-3 py-2">
+                  <p className="mb-1 text-center text-[14px] font-semibold text-ink-2">
                     Yön dengesi — ayı/boğa çağrı dağılımı
                   </p>
-                  <div className="flex flex-wrap justify-center gap-x-3 gap-y-1 text-[10px]">
+                  <div className="flex flex-wrap justify-center gap-x-3 gap-y-1 text-[14px]">
                     {Object.entries(bias.direction_balance).map(([sym, d]) => {
                       const share = d.bearish_share_pct ?? 50;
                       const tilted = share >= 70 || share <= 30;
                       return (
                         <span
                           key={sym}
-                          className={tilted ? "text-rose-300" : "text-slate-400"}
+                          className={tilted ? "text-down" : "text-ink-2"}
                           title={`${sym}: ${d.bearish.n} ayı / ${d.bullish.n} boğa · ayı isabet %${d.bearish.accuracy_pct ?? "—"} · boğa isabet %${d.bullish.accuracy_pct ?? "—"}${tilted ? " · TEK YÖNE YANLILIK — bu sembolün yön çağrılarına güvenme" : ""}`}
                         >
                           {sym.replace(".INDX", "").replace(".FOREX", "")} {d.bearish.n}A/{d.bullish.n}B{tilted ? " ⚠" : ""}
@@ -781,19 +755,19 @@ export default function PerformanceBoard({ overview }: { overview: Overview | un
 
               {/* Karar dayanıklılık ısı haritası: karardan +10dk → +6s isabet seyri */}
               <div className="mt-5 w-full">
-                <h4 className="mb-2 text-[10px] font-semibold uppercase tracking-wide text-slate-500">
+                <h4 className="mb-2 text-[14px] font-semibold text-ink-2">
                   Karar dayanıklılığı — karardan sonra isabet nasıl seyrediyor?
                 </h4>
                 <DurabilityHeatmap bias={bias} onSymbolClick={setOpenBiasSymbol} />
                 <DecisionLifespan bias={bias} />
               </div>
-              <p className="mt-3 text-center text-[10px] text-slate-600">
-                hücre = o ufuktaki yönlü isabet %&apos;si · <span className="text-emerald-400">yeşil</span> tutuyor ·{" "}
-                <span className="text-amber-400">sarı</span> zayıflıyor · <span className="text-rose-400">kırmızı</span> bozuluyor
-                · soluk = n&lt;30 erken gözlem · satıra tıkla → detay
+              <p className="mt-3 text-center text-[14px] text-ink-2">
+                hücre = o ufuktaki yönlü isabet %&apos;si · <span className="text-up">yeşil</span> tutuyor ·{" "}
+                <span className="text-warn">sarı</span> zayıflıyor · <span className="text-down">kırmızı</span> bozuluyor
+                · soluk = n&lt;30 erken gözlem · ayrıntı için piyasaya dokun
               </p>
-              <p className="mt-2 max-w-[300px] text-center text-[10px] leading-relaxed text-slate-500">
-                <span className="font-semibold text-slate-300">Nasıl okunur:</span> ① n≥30 değilse yüzde kanıt değildir
+              <p className="mt-2 max-w-[300px] text-center text-[14px] leading-relaxed text-ink-2">
+                <span className="font-semibold text-ink-2">Nasıl okunur:</span> ① n≥30 değilse yüzde kanıt değildir
                 ② beceri pozitif değilse ham yüzde dönem driftidir, öngörü değil
                 ③ ⚠ tek-yön yanlılığı olan sembolün çağrısına güvenme — sistemi yön sinyali değil;
                 çekimserlik filtresi + seviye + veto olarak kullan

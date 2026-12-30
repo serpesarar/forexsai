@@ -46,15 +46,15 @@ const MODEL_CONFIG: Record<string, {
   label: string; labelEn: string; color: string; barColor: string; textColor: string;
   timeframes: string[];
 }> = {
-  ml: { label: "ML Model", labelEn: "ML Model", color: "#6EA0FF", barColor: "bg-blue-500", textColor: "text-blue-400", timeframes: ["1h"] },
-  pulse1: { label: "Pulse 1 — Algo", labelEn: "Pulse 1 — Algo", color: "#22D3EE", barColor: "bg-cyan-500", textColor: "text-cyan-400", timeframes: ["15m", "30m", "1h", "4h", "1d"] },
-  pulse2: { label: "Pulse 2 — ML", labelEn: "Pulse 2 — ML", color: "#A78BFA", barColor: "bg-purple-500", textColor: "text-purple-400", timeframes: ["15m", "30m", "1h", "4h", "1d"] },
+  ml: { label: "ML Model", labelEn: "ML Model", color: "#A6C1FF", barColor: "bg-blue-500", textColor: "text-blue-400", timeframes: ["1h"] },
+  pulse1: { label: "Pulse 1 — Algo", labelEn: "Pulse 1 — Algo", color: "#8FD3D6", barColor: "bg-cyan-500", textColor: "text-cyan-400", timeframes: ["15m", "30m", "1h", "4h", "1d"] },
+  pulse2: { label: "Pulse 2 — ML", labelEn: "Pulse 2 — ML", color: "#CBA8F2", barColor: "bg-purple-500", textColor: "text-purple-400", timeframes: ["15m", "30m", "1h", "4h", "1d"] },
   pulse3: { label: "Pulse 3 — Scalp", labelEn: "Pulse 3 — Scalp", color: "#10B981", barColor: "bg-green-500", textColor: "text-green-400", timeframes: ["15m", "30m", "1h", "4h", "1d"] },
   emel: { label: "EMEL 9-Check", labelEn: "EMEL 9-Check", color: "#F59E0B", barColor: "bg-amber-500", textColor: "text-amber-400", timeframes: ["15m", "30m", "1h", "4h", "1d"] },
   emel_inverse: { label: "EMEL Ters", labelEn: "EMEL Inverse", color: "#D946EF", barColor: "bg-fuchsia-500", textColor: "text-fuchsia-400", timeframes: ["15m", "30m", "1h", "4h", "1d"] },
   EMEL: { label: "EMEL 9-Check", labelEn: "EMEL 9-Check", color: "#F59E0B", barColor: "bg-amber-500", textColor: "text-amber-400", timeframes: ["15m", "30m", "1h", "4h", "1d"] },
-  PULSE: { label: "Pulse 1 — Algo", labelEn: "Pulse 1 — Algo", color: "#22D3EE", barColor: "bg-cyan-500", textColor: "text-cyan-400", timeframes: ["15m", "30m", "1h", "4h", "1d"] },
-  PULSE_ML: { label: "Pulse 2 — ML", labelEn: "Pulse 2 — ML", color: "#A78BFA", barColor: "bg-purple-500", textColor: "text-purple-400", timeframes: ["15m", "30m", "1h", "4h", "1d"] },
+  PULSE: { label: "Pulse 1 — Algo", labelEn: "Pulse 1 — Algo", color: "#8FD3D6", barColor: "bg-cyan-500", textColor: "text-cyan-400", timeframes: ["15m", "30m", "1h", "4h", "1d"] },
+  PULSE_ML: { label: "Pulse 2 — ML", labelEn: "Pulse 2 — ML", color: "#CBA8F2", barColor: "bg-purple-500", textColor: "text-purple-400", timeframes: ["15m", "30m", "1h", "4h", "1d"] },
   PULSE_V3: { label: "Pulse 3 — Scalp", labelEn: "Pulse 3 — Scalp", color: "#10B981", barColor: "bg-green-500", textColor: "text-green-400", timeframes: ["15m", "30m", "1h", "4h", "1d"] },
 };
 
@@ -326,7 +326,7 @@ export default function LearningDashboardPanel({ symbol }: LearningDashboardPane
                           <p className={`text-sm font-semibold ${config.textColor}`}>
                             {locale === "tr" ? config.label : config.labelEn}
                           </p>
-                          <p className="text-[10px] text-zinc-500">
+                          <p className="text-[12px] text-zinc-500">
                             {model.total_predictions} {t("learningDashboard.predictions")} · {config.timeframes.join(", ")}
                           </p>
                         </div>
@@ -481,7 +481,7 @@ function ExpandedModelContent({ modelKey, config, model, days, locale, t, onSele
       {/* Overall accuracy bars */}
       <div className="grid grid-cols-2 gap-2 pt-3">
         <div className="bg-zinc-800 rounded-lg p-2.5">
-          <div className="flex justify-between text-[10px] mb-1">
+          <div className="flex justify-between text-[12px] mb-1">
             <span className="text-zinc-400">ML {locale === "tr" ? "Doğruluk" : "Accuracy"}</span>
             <span className={model.ml_accuracy !== null ? getAccuracyColor(model.ml_accuracy) : "text-zinc-500"}>
               {model.ml_accuracy !== null ? `${(model.ml_accuracy * 100).toFixed(1)}%` : "—"}
@@ -494,7 +494,7 @@ function ExpandedModelContent({ modelKey, config, model, days, locale, t, onSele
         </div>
         {model.target_hit_rate !== null && (
           <div className="bg-zinc-800 rounded-lg p-2.5">
-            <div className="flex justify-between text-[10px] mb-1">
+            <div className="flex justify-between text-[12px] mb-1">
               <span className="text-zinc-400">{t("learningDashboard.targetHit")}</span>
               <span className={getAccuracyColor(model.target_hit_rate || 0)}>
                 {(model.target_hit_rate * 100).toFixed(1)}% ({model.target_hits}/{model.with_outcome})
@@ -509,7 +509,7 @@ function ExpandedModelContent({ modelKey, config, model, days, locale, t, onSele
 
       {/* Per-Symbol Cards */}
       <div className="space-y-2">
-        <p className="text-[10px] text-zinc-500 font-semibold uppercase tracking-wider">
+        <p className="text-[12px] text-zinc-500 font-semibold">
           {locale === "tr" ? "Varlık Bazlı Performans" : "Per Asset Performance"} — {locale === "tr" ? "Tıkla → Detaylı Analiz" : "Click → Detail"}
         </p>
         <div className="grid grid-cols-2 gap-2">
@@ -527,7 +527,7 @@ function ExpandedModelContent({ modelKey, config, model, days, locale, t, onSele
                 {isLoading ? (
                   <div className="flex items-center gap-2 py-2">
                     <RefreshCw className="w-3 h-3 animate-spin text-zinc-500" />
-                    <span className="text-[10px] text-zinc-500">Loading...</span>
+                    <span className="text-[12px] text-zinc-500">Loading...</span>
                   </div>
                 ) : !hasData ? (
                   <div className="py-1">
@@ -535,7 +535,7 @@ function ExpandedModelContent({ modelKey, config, model, days, locale, t, onSele
                       <span className="text-sm">{sym.icon}</span>
                       <span className="text-xs font-semibold text-zinc-400">{sym.label}</span>
                     </div>
-                    <p className="text-[10px] text-zinc-600">{locale === "tr" ? "Veri yok" : "No data"}</p>
+                    <p className="text-[12px] text-zinc-600">{locale === "tr" ? "Veri yok" : "No data"}</p>
                   </div>
                 ) : (
                   <>
@@ -556,7 +556,7 @@ function ExpandedModelContent({ modelKey, config, model, days, locale, t, onSele
                     </div>
 
                     {/* Mini stats */}
-                    <div className="flex gap-2 text-[10px] mb-2">
+                    <div className="flex gap-2 text-[12px] mb-2">
                       <span className="text-green-400">{ov.completed}W</span>
                       <span className="text-red-400">{ov.stopped}L</span>
                       <span className="text-zinc-500">{ov.total_signals} {locale === "tr" ? "sinyal" : "signals"}</span>
@@ -566,7 +566,7 @@ function ExpandedModelContent({ modelKey, config, model, days, locale, t, onSele
                     {tfData.length > 0 && (
                       <div className="flex gap-1 flex-wrap">
                         {tfData.map((tf: any) => (
-                          <span key={tf.tf} className={`text-[9px] font-semibold px-1.5 py-0.5 rounded ${wrBgClass(tf.win_rate)} border`}>
+                          <span key={tf.tf} className={`text-[12px] font-semibold px-1.5 py-0.5 rounded ${wrBgClass(tf.win_rate)} border`}>
                             <span className="text-zinc-400">{tf.tf}</span>{" "}
                             <span className={wrColor(tf.win_rate)}>{tf.win_rate}%</span>
                           </span>

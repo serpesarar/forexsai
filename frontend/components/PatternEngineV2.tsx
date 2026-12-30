@@ -239,7 +239,7 @@ function PatternCard({
             />
           </svg>
           <div className="absolute inset-0 flex items-center justify-center">
-            <span className="text-[11px] font-bold">{pattern.completion}%</span>
+            <span className="text-[13px] font-bold">{pattern.completion}%</span>
           </div>
         </div>
 
@@ -247,11 +247,11 @@ function PatternCard({
         <div className="flex-1 min-w-0 overflow-hidden">
           <div className="flex items-center gap-2">
             <h4 className="font-semibold text-white text-sm truncate">{patternName}</h4>
-            <span className={`flex-shrink-0 rounded-full px-1.5 py-0.5 text-[9px] font-medium uppercase ${getStageColor(pattern.stage)}`}>
+            <span className={`flex-shrink-0 rounded-full px-1.5 py-0.5 text-[12px] font-medium ${getStageColor(pattern.stage)}`}>
               {stageName}
             </span>
           </div>
-          <div className="mt-0.5 flex items-center gap-1.5 text-[11px]">
+          <div className="mt-0.5 flex items-center gap-1.5 text-[13px]">
             <span className={`flex items-center gap-0.5 ${getSignalColor(pattern.signal)}`}>
               {pattern.signal === "bullish" ? <ArrowUpRight className="h-3 w-3" /> : pattern.signal === "bearish" ? <ArrowDownRight className="h-3 w-3" /> : <Minus className="h-3 w-3" />}
               {t(`common.${pattern.signal}`)}
@@ -263,13 +263,13 @@ function PatternCard({
       </div>
 
       {/* Compact Stats Row */}
-      <div className="mt-2.5 flex items-center justify-between gap-2 text-[10px]">
+      <div className="mt-2.5 flex items-center justify-between gap-2 text-[12px]">
         <div className="flex items-center gap-1 text-gray-400">
-          <span className="uppercase">{t("patternEngine.success")}</span>
+          <span className="">{t("patternEngine.success")}</span>
           <span className="font-mono font-semibold text-white">{pattern.successRate}%</span>
         </div>
         <div className="flex items-center gap-1">
-          <span className="uppercase text-gray-400">{t("patternEngine.move")}</span>
+          <span className="text-gray-400">{t("patternEngine.move")}</span>
           <span className={`font-mono font-semibold ${pattern.expectedMove >= 0 ? "text-emerald-400" : "text-red-400"}`}>
             {pattern.expectedMove >= 0 ? "+" : ""}{pattern.expectedMove}%
           </span>
@@ -366,26 +366,26 @@ function PatternDetailModal({
           {/* Levels */}
           <div className="grid grid-cols-3 gap-2">
             <div className="rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-2 text-center">
-              <p className="text-[10px] uppercase text-gray-500">{t("patternEngine.entryZone")}</p>
+              <p className="text-[12px] text-gray-500">{t("patternEngine.entryZone")}</p>
               <p className="mt-1 font-mono text-sm font-bold text-emerald-400">{pattern.entry.toLocaleString()}</p>
             </div>
             <div className="rounded-lg border border-blue-500/20 bg-blue-500/5 p-2 text-center">
-              <p className="text-[10px] uppercase text-gray-500">{t("patternEngine.targetZone")}</p>
+              <p className="text-[12px] text-gray-500">{t("patternEngine.targetZone")}</p>
               <p className="mt-1 font-mono text-sm font-bold text-blue-400">{pattern.target.toLocaleString()}</p>
             </div>
             <div className="rounded-lg border border-red-500/20 bg-red-500/5 p-2 text-center">
-              <p className="text-[10px] uppercase text-gray-500">{t("patternEngine.stopLoss")}</p>
+              <p className="text-[12px] text-gray-500">{t("patternEngine.stopLoss")}</p>
               <p className="mt-1 font-mono text-sm font-bold text-red-400">{pattern.stopLoss.toLocaleString()}</p>
             </div>
           </div>
           {/* Stats */}
           <div className="grid grid-cols-2 gap-2">
             <div className="rounded-lg border border-white/10 bg-white/5 p-2">
-              <div className="flex items-center gap-1.5 text-[10px] uppercase text-gray-500"><BarChart3 className="h-3 w-3" />{t("patternEngine.successRate")}</div>
+              <div className="flex items-center gap-1.5 text-[12px] text-gray-500"><BarChart3 className="h-3 w-3" />{t("patternEngine.successRate")}</div>
               <p className="mt-1 text-lg font-bold text-white">{pattern.successRate}%</p>
             </div>
             <div className="rounded-lg border border-white/10 bg-white/5 p-2">
-              <div className="flex items-center gap-1.5 text-[10px] uppercase text-gray-500"><Target className="h-3 w-3" />{t("patternEngine.riskReward")}</div>
+              <div className="flex items-center gap-1.5 text-[12px] text-gray-500"><Target className="h-3 w-3" />{t("patternEngine.riskReward")}</div>
               <p className="mt-1 text-lg font-bold text-white">1:{riskReward}</p>
             </div>
           </div>
@@ -393,10 +393,10 @@ function PatternDetailModal({
           <div className="rounded-lg border border-white/10 bg-white/5 p-3">
             <h3 className="flex items-center gap-2 text-xs font-semibold text-white"><Calendar className="h-3.5 w-3.5 text-purple-400" />{t("patternEngine.detectionDate")}</h3>
             <div className="mt-2 grid grid-cols-2 gap-2 text-xs">
-              <div><p className="text-[10px] uppercase text-gray-500">{t("patternEngine.detected")}</p><p className="mt-0.5 font-mono text-white">{formatDate(pattern.detectedAt)}</p></div>
-              <div><p className="text-[10px] uppercase text-gray-500">{t("patternEngine.candleInfo")}</p><p className="mt-0.5 font-mono text-white">#{pattern.detectedCandle} ({pattern.timeframe})</p></div>
-              <div><p className="text-[10px] uppercase text-gray-500">{t("patternEngine.timeframe")}</p><p className="mt-0.5 font-mono text-white">{pattern.timeframe}</p></div>
-              <div><p className="text-[10px] uppercase text-gray-500">{t("patternEngine.currentStage")}</p><p className="mt-0.5 font-mono text-white">{stageName}</p></div>
+              <div><p className="text-[12px] text-gray-500">{t("patternEngine.detected")}</p><p className="mt-0.5 font-mono text-white">{formatDate(pattern.detectedAt)}</p></div>
+              <div><p className="text-[12px] text-gray-500">{t("patternEngine.candleInfo")}</p><p className="mt-0.5 font-mono text-white">#{pattern.detectedCandle} ({pattern.timeframe})</p></div>
+              <div><p className="text-[12px] text-gray-500">{t("patternEngine.timeframe")}</p><p className="mt-0.5 font-mono text-white">{pattern.timeframe}</p></div>
+              <div><p className="text-[12px] text-gray-500">{t("patternEngine.currentStage")}</p><p className="mt-0.5 font-mono text-white">{stageName}</p></div>
             </div>
           </div>
         </div>
@@ -486,7 +486,7 @@ function FullscreenPatternModal({
           {/* Filter */}
           <div className="flex rounded-lg border border-white/10 bg-white/5 p-1">
             {(["ALL", "NASDAQ", "XAUUSD"] as const).map(sym => (
-              <button key={sym} onClick={() => setFilter(sym)} className={`rounded-md px-3 py-1.5 text-xs font-medium transition-all ${filter === sym ? "bg-action text-white" : "text-gray-400 hover:text-white"}`}>
+              <button key={sym} onClick={() => setFilter(sym)} className={`rounded-md px-3 py-1.5 text-xs font-medium transition-all ${filter === sym ? "bg-warn text-canvas" : "text-gray-400 hover:text-canvas"}`}>
                 {sym}
               </button>
             ))}
@@ -502,11 +502,11 @@ function FullscreenPatternModal({
       <div className="flex h-[calc(100vh-73px)]">
         {/* Stats Sidebar */}
         <div className="w-72 flex-shrink-0 border-r border-white/10 bg-slate-900/50 p-4 space-y-4">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-gray-500">{t("patternEngine.overview")}</h3>
+          <h3 className="text-xs font-semibold text-gray-500">{t("patternEngine.overview")}</h3>
 
           {/* Signal Distribution */}
           <div className="rounded-xl border border-white/10 bg-white/5 p-4">
-            <p className="text-xs text-gray-500 uppercase mb-3">{t("patternEngine.signalDistribution")}</p>
+            <p className="text-xs text-gray-500 mb-3">{t("patternEngine.signalDistribution")}</p>
             <div className="flex items-center gap-3">
               <div className="flex-1">
                 <div className="flex items-center justify-between mb-1">
@@ -532,26 +532,26 @@ function FullscreenPatternModal({
           {/* Key Metrics */}
           <div className="grid grid-cols-2 gap-3">
             <div className="rounded-xl border border-white/10 bg-white/5 p-3 text-center">
-              <p className="text-[10px] uppercase text-gray-500">{t("patternEngine.avgCompletion")}</p>
+              <p className="text-[12px] text-gray-500">{t("patternEngine.avgCompletion")}</p>
               <p className="mt-1 text-2xl font-bold text-white">{stats.avgCompletion}%</p>
             </div>
             <div className="rounded-xl border border-white/10 bg-white/5 p-3 text-center">
-              <p className="text-[10px] uppercase text-gray-500">{t("patternEngine.avgSuccess")}</p>
+              <p className="text-[12px] text-gray-500">{t("patternEngine.avgSuccess")}</p>
               <p className="mt-1 text-2xl font-bold text-white">{stats.avgSuccess}%</p>
             </div>
             <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-3 text-center">
-              <p className="text-[10px] uppercase text-gray-500">{t("patternEngine.confirmed")}</p>
+              <p className="text-[12px] text-gray-500">{t("patternEngine.confirmed")}</p>
               <p className="mt-1 text-2xl font-bold text-emerald-400">{stats.confirmed}</p>
             </div>
             <div className="rounded-xl border border-accent/20 bg-accent/5 p-3 text-center">
-              <p className="text-[10px] uppercase text-gray-500">{t("patternEngine.totalActive")}</p>
+              <p className="text-[12px] text-gray-500">{t("patternEngine.totalActive")}</p>
               <p className="mt-1 text-2xl font-bold text-accent">{stats.total}</p>
             </div>
           </div>
 
           {/* Legend */}
           <div className="rounded-xl border border-white/10 bg-white/5 p-4">
-            <p className="text-xs text-gray-500 uppercase mb-3">{t("patternEngine.stageLegend")}</p>
+            <p className="text-xs text-gray-500 mb-3">{t("patternEngine.stageLegend")}</p>
             <div className="space-y-2 text-xs">
               <div className="flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-blue-500" /><span className="text-gray-400">{t("patternEngine.detectedForming")}</span></div>
               <div className="flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-amber-500" /><span className="text-gray-400">{t("patternEngine.stages.confirming")}</span></div>
@@ -591,7 +591,7 @@ function FullscreenPatternModal({
                       <div>
                         <h2 className="text-2xl font-bold text-white">{t(`patternEngine.patterns.${selectedPattern.patternKey}.name`)}</h2>
                         <p className="mt-1 text-gray-400">{selectedPattern.symbol} • {selectedPattern.timeframe}</p>
-                        <span className={`mt-2 inline-block rounded-full px-3 py-1 text-xs font-medium uppercase ${getStageColor(selectedPattern.stage)}`}>
+                        <span className={`mt-2 inline-block rounded-full px-3 py-1 text-xs font-medium ${getStageColor(selectedPattern.stage)}`}>
                           {t(`patternEngine.stages.${selectedPattern.stage}`)}
                         </span>
                       </div>
@@ -641,24 +641,24 @@ function FullscreenPatternModal({
                   {/* Metrics */}
                   <div className="grid grid-cols-2 gap-4">
                     <div className="rounded-xl border border-white/10 bg-gradient-to-br from-white/5 to-white/0 p-5">
-                      <div className="flex items-center gap-2 text-xs uppercase text-gray-500"><BarChart3 className="h-4 w-4" />{t("patternEngine.successRate")}</div>
+                      <div className="flex items-center gap-2 text-xs text-gray-500"><BarChart3 className="h-4 w-4" />{t("patternEngine.successRate")}</div>
                       <p className="mt-2 text-3xl font-bold text-white">{selectedPattern.successRate}%</p>
                       <p className="mt-1 text-xs text-gray-500">{t("patternEngine.historicalAccuracy")}</p>
                     </div>
                     <div className="rounded-xl border border-white/10 bg-gradient-to-br from-white/5 to-white/0 p-5">
-                      <div className="flex items-center gap-2 text-xs uppercase text-gray-500"><Target className="h-4 w-4" />{t("patternEngine.riskReward")}</div>
+                      <div className="flex items-center gap-2 text-xs text-gray-500"><Target className="h-4 w-4" />{t("patternEngine.riskReward")}</div>
                       <p className="mt-2 text-3xl font-bold text-white">1:{Math.abs((selectedPattern.target - selectedPattern.entry) / (selectedPattern.entry - selectedPattern.stopLoss)).toFixed(1)}</p>
                       <p className="mt-1 text-xs text-gray-500">{t("patternEngine.riskToRewardRatio")}</p>
                     </div>
                     <div className="rounded-xl border border-white/10 bg-gradient-to-br from-white/5 to-white/0 p-5">
-                      <div className="flex items-center gap-2 text-xs uppercase text-gray-500"><TrendUp className="h-4 w-4" />{t("patternEngine.expectedMove")}</div>
+                      <div className="flex items-center gap-2 text-xs text-gray-500"><TrendUp className="h-4 w-4" />{t("patternEngine.expectedMove")}</div>
                       <p className={`mt-2 text-3xl font-bold ${selectedPattern.expectedMove >= 0 ? "text-emerald-400" : "text-red-400"}`}>
                         {selectedPattern.expectedMove >= 0 ? "+" : ""}{selectedPattern.expectedMove}%
                       </p>
                       <p className="mt-1 text-xs text-gray-500">{t("patternEngine.projectedPriceChange")}</p>
                     </div>
                     <div className="rounded-xl border border-white/10 bg-gradient-to-br from-white/5 to-white/0 p-5">
-                      <div className="flex items-center gap-2 text-xs uppercase text-gray-500"><Timer className="h-4 w-4" />{t("patternEngine.detected")}</div>
+                      <div className="flex items-center gap-2 text-xs text-gray-500"><Timer className="h-4 w-4" />{t("patternEngine.detected")}</div>
                       <p className="mt-2 text-xl font-bold text-white">{new Date(selectedPattern.detectedAt).toLocaleDateString()}</p>
                       <p className="mt-1 text-xs text-gray-500">Candle #{selectedPattern.detectedCandle}</p>
                     </div>
@@ -701,23 +701,23 @@ function FullscreenPatternModal({
                           <span className="text-gray-400">{pattern.timeframe}</span>
                         </div>
                       </div>
-                      <span className={`flex-shrink-0 rounded-full px-2 py-1 text-[10px] font-medium uppercase ${getStageColor(pattern.stage)}`}>
+                      <span className={`flex-shrink-0 rounded-full px-2 py-1 text-[12px] font-medium ${getStageColor(pattern.stage)}`}>
                         {t(`patternEngine.stages.${pattern.stage}`)}
                       </span>
                     </div>
-                    <div className="mt-3 grid grid-cols-3 gap-2 text-center text-[10px]">
+                    <div className="mt-3 grid grid-cols-3 gap-2 text-center text-[12px]">
                       <div className="rounded-lg bg-white/5 py-1.5">
-                        <p className="text-gray-500 uppercase">{t("patternEngine.success")}</p>
+                        <p className="text-gray-500">{t("patternEngine.success")}</p>
                         <p className="font-mono font-semibold text-white">{pattern.successRate}%</p>
                       </div>
                       <div className="rounded-lg bg-white/5 py-1.5">
-                        <p className="text-gray-500 uppercase">{t("patternEngine.move")}</p>
+                        <p className="text-gray-500">{t("patternEngine.move")}</p>
                         <p className={`font-mono font-semibold ${pattern.expectedMove >= 0 ? "text-emerald-400" : "text-red-400"}`}>
                           {pattern.expectedMove >= 0 ? "+" : ""}{pattern.expectedMove}%
                         </p>
                       </div>
                       <div className="rounded-lg bg-white/5 py-1.5">
-                        <p className="text-gray-500 uppercase">Symbol</p>
+                        <p className="text-gray-500">Symbol</p>
                         <p className="font-mono font-semibold text-white">{pattern.symbol}</p>
                       </div>
                     </div>
@@ -772,7 +772,7 @@ export default function PatternEngineV2({ symbol }: PatternEngineV2Props) {
       {/* Header */}
       <div className="flex items-center justify-between gap-2">
         <div className="min-w-0">
-          <p className="text-[10px] uppercase tracking-[0.2em] text-textSecondary">{t("patternEngine.title")}</p>
+          <p className="text-[12px] text-textSecondary">{t("patternEngine.title")}</p>
           <h3 className="mt-1 text-sm font-semibold truncate">{t("patternEngine.subtitle")}</h3>
         </div>
 
@@ -783,7 +783,7 @@ export default function PatternEngineV2({ symbol }: PatternEngineV2Props) {
               <button
                 key={sym}
                 onClick={() => !isSymbolLocked && setSelectedSymbol(sym)}
-                className={`rounded px-2 py-1 text-[10px] font-medium transition-all ${selectedSymbol === sym ? "bg-action text-white" : "text-gray-400 hover:text-white"
+                className={`rounded px-2 py-1 text-[12px] font-medium transition-all ${selectedSymbol === sym ? "bg-warn text-canvas" : "text-gray-400 hover:text-white"
                   }`}
               >
                 {sym}
@@ -807,10 +807,10 @@ export default function PatternEngineV2({ symbol }: PatternEngineV2Props) {
         {/* NASDAQ Section */}
         {(selectedSymbol === "ALL" || selectedSymbol === "NASDAQ") && nasdaqPatterns.length > 0 && (
           <div>
-            <h4 className="mb-2 flex items-center gap-2 text-[11px] font-medium text-gray-500">
+            <h4 className="mb-2 flex items-center gap-2 text-[13px] font-medium text-gray-500">
               <Layers className="h-3 w-3" />
               {t("patternEngine.nasdaqPatterns")}
-              <span className="rounded-full bg-white/10 px-1.5 py-0.5 text-[10px]">{nasdaqPatterns.length}</span>
+              <span className="rounded-full bg-white/10 px-1.5 py-0.5 text-[12px]">{nasdaqPatterns.length}</span>
             </h4>
             <div className="space-y-2">
               {nasdaqPatterns.map((pattern) => (
@@ -828,10 +828,10 @@ export default function PatternEngineV2({ symbol }: PatternEngineV2Props) {
         {/* XAUUSD Section */}
         {(selectedSymbol === "ALL" || selectedSymbol === "XAUUSD") && xauusdPatterns.length > 0 && (
           <div>
-            <h4 className="mb-2 flex items-center gap-2 text-[11px] font-medium text-gray-500">
+            <h4 className="mb-2 flex items-center gap-2 text-[13px] font-medium text-gray-500">
               <Layers className="h-3 w-3" />
               {t("patternEngine.xauusdPatterns")}
-              <span className="rounded-full bg-white/10 px-1.5 py-0.5 text-[10px]">{xauusdPatterns.length}</span>
+              <span className="rounded-full bg-white/10 px-1.5 py-0.5 text-[12px]">{xauusdPatterns.length}</span>
             </h4>
             <div className="space-y-2">
               {xauusdPatterns.map((pattern) => (

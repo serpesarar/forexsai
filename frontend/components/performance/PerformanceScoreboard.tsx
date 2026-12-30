@@ -83,8 +83,8 @@ export function PerformanceScoreboard({ symbol, days = 30 }: Props) {
       <div className="mb-3 flex items-center gap-2">
         <Trophy className="h-4 w-4 text-amber-400" />
         <h3 className="text-sm font-bold text-slate-100">Model Performance · {days}d</h3>
-        {loading && <span className="text-[11px] text-slate-500">loading…</span>}
-        {err && <span className="text-[11px] text-rose-400">{err}</span>}
+        {loading && <span className="text-[13px] text-slate-500">loading…</span>}
+        {err && <span className="text-[13px] text-rose-400">{err}</span>}
       </div>
       <div className="flex gap-3 overflow-x-auto pb-1">
         {aggregated.map((m) => {
@@ -102,7 +102,7 @@ export function PerformanceScoreboard({ symbol, days = 30 }: Props) {
               <div className={`mt-2 font-mono text-2xl font-black ${winRateColor(m.win_rate)}`}>
                 {m.total === 0 ? "—" : `${wrPct}%`}
               </div>
-              <div className="mt-1 flex items-center justify-between text-[11px] text-slate-500">
+              <div className="mt-1 flex items-center justify-between text-[13px] text-slate-500">
                 <span>{m.total} signals</span>
                 <span>
                   <span className="text-emerald-400">{m.wins}W</span> ·{" "}

@@ -55,7 +55,7 @@ const rowStagger = {
 
 function SignalCard({ s }: { s: DemoSignal }) {
   const buy = s.dir === "BUY";
-  const stroke = buy ? "#34d399" : "#f87171";
+  const stroke = buy ? "#7FDCA6" : "#FF9184";
   return (
     <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-canvas/90 backdrop-blur-xl p-6 md:p-7 shadow-[0_30px_60px_-20px_rgba(0,0,0,0.8)]">
       {/* sweep shine */}
@@ -71,23 +71,23 @@ function SignalCard({ s }: { s: DemoSignal }) {
       <div className="flex items-start justify-between mb-5">
         <div>
           <div className="flex items-center gap-2.5">
-            <span className="font-mono text-lg md:text-xl font-bold text-white tracking-wide">{s.symbol}</span>
+            <span className="font-mono text-lg md:text-xl font-bold text-white">{s.symbol}</span>
             <motion.span
               initial={{ scale: 0, rotate: -12 }}
               animate={{ scale: 1, rotate: 0 }}
               transition={{ type: "spring", stiffness: 320, damping: 14, delay: 0.15 }}
-              className={`px-2.5 py-1 rounded-md text-[11px] font-bold tracking-[0.2em] font-mono ${
+              className={`px-2.5 py-1 rounded-md text-[13px] font-bold font-mono ${
                 buy ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/40" : "bg-red-500/15 text-red-400 border border-red-500/40"
               }`}
             >
               {buy ? "▲ BUY" : "▼ SELL"}
             </motion.span>
           </div>
-          <p className="text-[10px] uppercase tracking-[0.3em] text-gray-600 mt-1.5">{s.name} · {s.models}</p>
+          <p className="text-[12px] text-gray-600 mt-1.5">{s.name} · {s.models}</p>
         </div>
         <div className="text-right">
           <div className="font-mono text-base md:text-lg text-gray-200">{s.price}</div>
-          <div className="text-[10px] uppercase tracking-[0.25em] text-gray-600 mt-0.5">entry</div>
+          <div className="text-[12px] text-gray-600 mt-0.5">entry</div>
         </div>
       </div>
 
@@ -110,7 +110,7 @@ function SignalCard({ s }: { s: DemoSignal }) {
       {/* confidence */}
       <div className="mb-5">
         <div className="flex justify-between items-baseline mb-2">
-          <span className="text-[10px] uppercase tracking-[0.3em] text-gray-500">confidence</span>
+          <span className="text-[12px] text-gray-500">confidence</span>
           <span className={`font-mono text-sm font-bold ${buy ? "text-emerald-400" : "text-red-400"}`}>{s.conf}%</span>
         </div>
         <div className="h-1.5 rounded-full bg-white/[0.06] overflow-hidden">
@@ -127,12 +127,12 @@ function SignalCard({ s }: { s: DemoSignal }) {
       <div className="grid grid-cols-4 gap-2.5">
         {s.tps.map((tp, i) => (
           <motion.div key={tp} custom={i} variants={rowStagger} initial="hidden" animate="show" className="rounded-lg bg-white/[0.03] border border-white/[0.07] px-2.5 py-2 text-center">
-            <div className="text-[9px] uppercase tracking-[0.2em] text-gray-600 mb-0.5">TP{i + 1}</div>
+            <div className="text-[12px] text-gray-600 mb-0.5">TP{i + 1}</div>
             <div className={`font-mono text-xs ${buy ? "text-emerald-300" : "text-red-300"}`}>{tp}</div>
           </motion.div>
         ))}
         <motion.div custom={3} variants={rowStagger} initial="hidden" animate="show" className="rounded-lg bg-red-500/[0.06] border border-red-500/20 px-2.5 py-2 text-center">
-          <div className="text-[9px] uppercase tracking-[0.2em] text-red-500/70 mb-0.5">SL</div>
+          <div className="text-[12px] text-red-500/70 mb-0.5">SL</div>
           <div className="font-mono text-xs text-red-300">{s.sl}</div>
         </motion.div>
       </div>
@@ -159,7 +159,7 @@ export default function SignalSimulator() {
           animate={{ opacity: [1, 0.2, 1], scale: [1, 1.4, 1] }}
           transition={{ repeat: Infinity, duration: 1.6 }}
         />
-        <span className="text-[9px] uppercase tracking-[0.35em] text-gray-400 font-mono">demo feed</span>
+        <span className="text-[12px] text-gray-400 font-mono">demo feed</span>
       </div>
 
       <AnimatePresence mode="wait">
@@ -186,7 +186,7 @@ export default function SignalSimulator() {
           >
             <span
               className="block h-1.5 rounded-full transition-all duration-500"
-              style={{ width: i === idx ? 24 : 6, background: i === idx ? "rgba(34,211,238,0.8)" : "rgba(255,255,255,0.15)" }}
+              style={{ width: i === idx ? 24 : 6, background: i === idx ? "rgba(143,211,214,0.8)" : "rgba(255,255,255,0.15)" }}
             />
           </button>
         ))}

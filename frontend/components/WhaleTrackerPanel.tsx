@@ -99,7 +99,7 @@ function signalBadge(signal: string) {
   };
   const s = map[signal] || map.NEUTRAL;
   return (
-    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase ${s.bg} ${s.text}`}>
+    <span className={`text-[12px] font-bold px-2 py-0.5 rounded-full ${s.bg} ${s.text}`}>
       {signal.replace("_", " ")}
     </span>
   );
@@ -155,7 +155,7 @@ function PressureGauge({ pressure, label }: { pressure: number; label: string })
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between">
-        <span className="text-[10px] text-gray-500 uppercase tracking-wider font-medium">Whale Pressure</span>
+        <span className="text-[12px] text-gray-500 font-medium">Whale Pressure</span>
         <span className={`text-sm font-bold ${pressureColor(pressure)}`}>
           {pressure >= 0 ? "+" : ""}{pressure.toFixed(2)} — {label}
         </span>
@@ -170,7 +170,7 @@ function PressureGauge({ pressure, label }: { pressure: number; label: string })
         {/* Center line */}
         <div className="absolute top-0 bottom-0 left-1/2 w-px bg-white/20" />
       </div>
-      <div className="flex justify-between text-[9px] text-gray-600">
+      <div className="flex justify-between text-[12px] text-gray-600">
         <span>Bearish</span>
         <span>Neutral</span>
         <span>Bullish</span>
@@ -227,14 +227,14 @@ function SymbolCard({ snap }: { snap: SymbolSnapshot }) {
               <span className={`text-xs font-mono font-bold ${pressureColor(snap.whale_pressure)}`}>
                 {snap.whale_pressure >= 0 ? "+" : ""}{snap.whale_pressure.toFixed(2)}
               </span>
-              <span className="text-[10px] text-gray-500">{snap.pressure_label}</span>
+              <span className="text-[12px] text-gray-500">{snap.pressure_label}</span>
               {snap.crowded_trade_risk && (
-                <span className="text-[9px] bg-red-500/20 text-red-400 px-1.5 py-0.5 rounded-full font-bold">
+                <span className="text-[12px] bg-red-500/20 text-red-400 px-1.5 py-0.5 rounded-full font-bold">
                   CROWDED
                 </span>
               )}
               {snap.whale_accumulation && (
-                <span className="text-[9px] bg-green-500/20 text-green-400 px-1.5 py-0.5 rounded-full font-bold">
+                <span className="text-[12px] bg-green-500/20 text-green-400 px-1.5 py-0.5 rounded-full font-bold">
                   ACCUMULATING
                 </span>
               )}
@@ -256,7 +256,7 @@ function SymbolCard({ snap }: { snap: SymbolSnapshot }) {
             <div className="bg-slate-800/60 rounded-lg p-2.5 border border-white/5">
               <div className="flex items-center gap-1.5 mb-1.5">
                 <Shield className="w-3.5 h-3.5 text-blue-400" />
-                <span className="text-[10px] text-gray-400 font-medium">Commercials</span>
+                <span className="text-[12px] text-gray-400 font-medium">Commercials</span>
               </div>
               <div className={`text-base font-bold font-mono ${snap.commercials_net > 0 ? "text-green-400" : "text-red-400"}`}>
                 {formatNet(snap.commercials_net)}
@@ -266,7 +266,7 @@ function SymbolCard({ snap }: { snap: SymbolSnapshot }) {
                   {snap.commercials_net_change > 0
                     ? <ArrowUpRight className="w-3 h-3 text-green-400" />
                     : <ArrowDownRight className="w-3 h-3 text-red-400" />}
-                  <span className={`text-[10px] font-mono ${snap.commercials_net_change > 0 ? "text-green-400" : "text-red-400"}`}>
+                  <span className={`text-[12px] font-mono ${snap.commercials_net_change > 0 ? "text-green-400" : "text-red-400"}`}>
                     {formatNet(snap.commercials_net_change)} WoW
                   </span>
                 </div>
@@ -277,7 +277,7 @@ function SymbolCard({ snap }: { snap: SymbolSnapshot }) {
             <div className="bg-slate-800/60 rounded-lg p-2.5 border border-white/5">
               <div className="flex items-center gap-1.5 mb-1.5">
                 <Users className="w-3.5 h-3.5 text-purple-400" />
-                <span className="text-[10px] text-gray-400 font-medium">Speculators</span>
+                <span className="text-[12px] text-gray-400 font-medium">Speculators</span>
               </div>
               <div className={`text-base font-bold font-mono ${snap.speculators_net > 0 ? "text-green-400" : "text-red-400"}`}>
                 {formatNet(snap.speculators_net)}
@@ -287,7 +287,7 @@ function SymbolCard({ snap }: { snap: SymbolSnapshot }) {
                   {snap.speculators_net_change > 0
                     ? <ArrowUpRight className="w-3 h-3 text-green-400" />
                     : <ArrowDownRight className="w-3 h-3 text-red-400" />}
-                  <span className={`text-[10px] font-mono ${snap.speculators_net_change > 0 ? "text-green-400" : "text-red-400"}`}>
+                  <span className={`text-[12px] font-mono ${snap.speculators_net_change > 0 ? "text-green-400" : "text-red-400"}`}>
                     {formatNet(snap.speculators_net_change)} WoW
                   </span>
                 </div>
@@ -298,19 +298,19 @@ function SymbolCard({ snap }: { snap: SymbolSnapshot }) {
           {/* Stats Row */}
           <div className="grid grid-cols-3 gap-2 text-center">
             <div className="bg-slate-800/40 rounded-lg p-2 border border-white/5">
-              <div className="text-[10px] text-gray-500">Spec Long</div>
+              <div className="text-[12px] text-gray-500">Spec Long</div>
               <div className="text-sm font-bold text-white">{snap.spec_long_percent.toFixed(0)}%</div>
-              <div className="text-[9px] text-gray-600">P{snap.spec_positioning_percentile.toFixed(0)}</div>
+              <div className="text-[12px] text-gray-600">P{snap.spec_positioning_percentile.toFixed(0)}</div>
             </div>
             <div className="bg-slate-800/40 rounded-lg p-2 border border-white/5">
-              <div className="text-[10px] text-gray-500">Open Interest</div>
+              <div className="text-[12px] text-gray-500">Open Interest</div>
               <div className="text-sm font-bold text-white">{(snap.total_open_interest / 1000).toFixed(0)}K</div>
-              <div className={`text-[9px] font-mono ${snap.oi_change_pct > 0 ? "text-green-400" : snap.oi_change_pct < 0 ? "text-red-400" : "text-gray-600"}`}>
+              <div className={`text-[12px] font-mono ${snap.oi_change_pct > 0 ? "text-green-400" : snap.oi_change_pct < 0 ? "text-red-400" : "text-gray-600"}`}>
                 {snap.oi_change_pct > 0 ? "+" : ""}{snap.oi_change_pct.toFixed(1)}%
               </div>
             </div>
             <div className="bg-slate-800/40 rounded-lg p-2 border border-white/5">
-              <div className="text-[10px] text-gray-500">Smart Money</div>
+              <div className="text-[12px] text-gray-500">Smart Money</div>
               <div className="flex items-center justify-center gap-1">
                 {snap.smart_money_direction === "buying" && <ArrowUpRight className="w-3.5 h-3.5 text-green-400" />}
                 {snap.smart_money_direction === "selling" && <ArrowDownRight className="w-3.5 h-3.5 text-red-400" />}
@@ -325,7 +325,7 @@ function SymbolCard({ snap }: { snap: SymbolSnapshot }) {
           </div>
 
           {/* COT Reason */}
-          <div className="text-[11px] text-gray-400 bg-slate-800/30 rounded-lg p-2 border border-white/5">
+          <div className="text-[13px] text-gray-400 bg-slate-800/30 rounded-lg p-2 border border-white/5">
             <span className="text-gray-500 font-medium">Analysis: </span>
             {snap.cot_reason}
           </div>
@@ -336,14 +336,14 @@ function SymbolCard({ snap }: { snap: SymbolSnapshot }) {
               {snap.active_alerts.map((alert, i) => (
                 <div key={i} className={`flex items-start gap-2 p-2 rounded-lg border ${alertSeverityColor(alert.severity)}`}>
                   {alertIcon(alert.alert_type)}
-                  <span className="text-[11px] text-gray-300 leading-tight">{alert.message}</span>
+                  <span className="text-[13px] text-gray-300 leading-tight">{alert.message}</span>
                 </div>
               ))}
             </div>
           )}
 
           {/* Meta */}
-          <div className="flex items-center justify-between text-[9px] text-gray-600 pt-1 border-t border-white/5">
+          <div className="flex items-center justify-between text-[12px] text-gray-600 pt-1 border-t border-white/5">
             <span>Report: {snap.report_date}</span>
             <span className={snap.data_source === "live" ? "text-green-500" : "text-yellow-500"}>
               {snap.data_source === "live" ? "● Live CFTC" : "● Fallback"}
@@ -435,16 +435,16 @@ export default function WhaleTrackerPanel({ className = "", symbol }: WhaleTrack
               <span className="text-xl">🐋</span>
               {alerts.length > 0 && (
                 <span className="absolute -top-1 -right-1 h-3 w-3 bg-red-500 rounded-full border border-gray-900 flex items-center justify-center">
-                  <span className="text-[7px] font-bold text-white">{alerts.length}</span>
+                  <span className="text-[12px] font-bold text-white">{alerts.length}</span>
                 </span>
               )}
             </div>
             <div>
               <span className="font-semibold text-white text-sm">{t("whale.title")}</span>
               <div className="flex items-center gap-2 mt-0.5">
-                <span className="text-[10px] text-gray-400">COT + Whale Pressure</span>
+                <span className="text-[12px] text-gray-400">COT + Whale Pressure</span>
                 {data?.last_updated && (
-                  <span className="text-[9px] text-gray-600">
+                  <span className="text-[12px] text-gray-600">
                     {new Date(data.last_updated).toLocaleTimeString()}
                   </span>
                 )}
@@ -470,24 +470,24 @@ export default function WhaleTrackerPanel({ className = "", symbol }: WhaleTrack
           <div className="space-y-1.5">
             <div className="flex items-center gap-1.5 mb-1">
               <Zap className="w-3.5 h-3.5 text-yellow-400" />
-              <span className="text-[10px] text-gray-400 uppercase tracking-wider font-medium">{t("whale.activeAlerts")}</span>
+              <span className="text-[12px] text-gray-400 font-medium">{t("whale.activeAlerts")}</span>
             </div>
             {alerts.slice(0, 3).map((alert, i) => (
               <div key={i} className={`flex items-start gap-2 p-2 rounded-lg border ${alertSeverityColor(alert.severity)}`}>
                 {alertIcon(alert.alert_type)}
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-1.5">
-                    <span className="text-[10px] font-bold text-white">{alert.symbol}</span>
-                    <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-full ${alert.direction === "bullish" ? "bg-green-500/20 text-green-400" : "bg-red-500/20 text-red-400"
+                    <span className="text-[12px] font-bold text-white">{alert.symbol}</span>
+                    <span className={`text-[12px] font-bold px-1.5 py-0.5 rounded-full ${alert.direction === "bullish" ? "bg-green-500/20 text-green-400" : "bg-red-500/20 text-red-400"
                       }`}>
                       {alert.direction.toUpperCase()}
                     </span>
                   </div>
-                  <p className="text-[10px] text-gray-400 leading-tight mt-0.5">{alert.message}</p>
+                  <p className="text-[12px] text-gray-400 leading-tight mt-0.5">{alert.message}</p>
                 </div>
                 <div className="flex-shrink-0">
                   <div className="h-5 w-5 rounded-full bg-gray-700/50 flex items-center justify-center">
-                    <span className="text-[9px] font-bold text-white">{alert.impact_score}</span>
+                    <span className="text-[12px] font-bold text-white">{alert.impact_score}</span>
                   </div>
                 </div>
               </div>
@@ -508,7 +508,7 @@ export default function WhaleTrackerPanel({ className = "", symbol }: WhaleTrack
         )}
 
         {/* Legend */}
-        <div className="text-[9px] text-gray-600 text-center pt-2 border-t border-gray-700/30">
+        <div className="text-[12px] text-gray-600 text-center pt-2 border-t border-gray-700/30">
           <div className="flex items-center justify-center gap-3 flex-wrap">
             <span>📊 CFTC Weekly (Free)</span>
             <span>|</span>

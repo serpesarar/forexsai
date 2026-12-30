@@ -28,8 +28,8 @@ interface NewsCorrelationChartProps {
 // Chart colors - dark theme
 const chartColors = {
   background: "#0a0a0f",
-  grid: "#1D2129",
-  text: "#B0B8C5",
+  grid: "#382A3B",
+  text: "#D6C6CF",
   border: "#334155",
   upColor: "#22c55e",
   downColor: "#ef4444",
@@ -348,7 +348,7 @@ export const NewsCorrelationChart = memo(function NewsCorrelationChart({
             <p className="text-xs text-slate-300 whitespace-pre-line">
               {tooltip.content}
             </p>
-            <div className="mt-1 text-[10px] text-slate-500">
+            <div className="mt-1 text-[12px] text-slate-500">
               Click to see details
             </div>
           </div>
@@ -378,15 +378,15 @@ export const NewsCorrelationChart = memo(function NewsCorrelationChart({
         <div className="bg-slate-900/80 backdrop-blur-sm rounded-lg px-3 py-2 border border-slate-800 flex items-center gap-3">
           <div className="flex items-center gap-1.5">
             <div className="w-2.5 h-2.5 rounded-full bg-green-500" />
-            <span className="text-[10px] text-slate-400">Bullish</span>
+            <span className="text-[12px] text-slate-400">Bullish</span>
           </div>
           <div className="flex items-center gap-1.5">
             <div className="w-2.5 h-2.5 rounded-full bg-red-500" />
-            <span className="text-[10px] text-slate-400">Bearish</span>
+            <span className="text-[12px] text-slate-400">Bearish</span>
           </div>
           <div className="flex items-center gap-1.5">
             <div className="w-2.5 h-2.5 rounded-full bg-yellow-500" />
-            <span className="text-[10px] text-slate-400">Mixed</span>
+            <span className="text-[12px] text-slate-400">Mixed</span>
           </div>
         </div>
       </div>

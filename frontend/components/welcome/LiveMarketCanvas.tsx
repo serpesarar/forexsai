@@ -18,7 +18,7 @@ type Candle = { o: number; h: number; l: number; c: number };
 
 const GREEN = "22, 199, 132";
 const RED = "234, 57, 67";
-const CYAN = "34, 211, 238";
+const CYAN = "143, 211, 214";
 
 function makeSeed(n: number): Candle[] {
   const out: Candle[] = [];
@@ -246,11 +246,11 @@ export default function LiveMarketCanvas({ className = "" }: { className?: strin
       scan = (scan + 0.0012) % 1.25;
       const x = scan * W;
       const g = ctx.createLinearGradient(x - 70, 0, x + 2, 0);
-      g.addColorStop(0, "rgba(34, 211, 238, 0)");
-      g.addColorStop(1, "rgba(34, 211, 238, 0.07)");
+      g.addColorStop(0, "rgba(143, 211, 214, 0)");
+      g.addColorStop(1, "rgba(143, 211, 214, 0.07)");
       ctx.fillStyle = g;
       ctx.fillRect(x - 70, 0, 72, H);
-      ctx.fillStyle = "rgba(34, 211, 238, 0.25)";
+      ctx.fillStyle = "rgba(143, 211, 214, 0.25)";
       ctx.fillRect(x, 0, 1, H);
     };
 

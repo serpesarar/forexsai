@@ -1,276 +1,215 @@
 "use client";
 
 import { memo, useState } from "react";
-import { AlertTriangle, Info, Loader2 } from "lucide-react";
 
-import {
-  NOM_GEOMETRIES,
-  NOM_HORIZONS,
-  type NomCalSide,
-  type NomContext,
-  type NomHorizon,
-  type NomSide,
-  useNomCalibration,
-  useNomProbability,
-} from "@/lib/api/nom";
+import { type LFn, useNeuralLocale } from "@/components/neural/i18n";
+import { Details, FIELD, LoadingRows, Panel, Pills, StateMessage } from "@/components/ui/PageShell";
+import { NOM_GEOMETRIES, NOM_HORIZONS, type NomCalSide, type NomContext, type NomHorizon, type NomSide, useNomCalibration, useNomProbability } from "@/lib/api/nom";
+import { formatNumber, formatQuote } from "@/lib/market/format";
 
-const pct = (x: number | null | undefined, d = 1) => (x == null ? "—" : `%${(100 * x).toFixed(d)}`);
-const num = (x: number | null | undefined, d = 2) => (x == null ? "—" : x.toFixed(d));
-const LADDER_H = 260;
 const LADDER_SPAN_ATR = 3;
+const HORIZON: Record<NomHorizon, [string, string]> = { "15m": ["15 dakika", "15 minutes"], "1h": ["1 saat", "1 hour"], "4h": ["4 saat", "4 hours"], session: ["Gün sonuna kadar", "Until the close"] };
+const TF: Record<string, [string, string]> = { M5: ["5 dakika", "5 minutes"], M15: ["15 dakika", "15 minutes"], H1: ["1 saat", "1 hour"], H4: ["4 saat", "4 hours"], D1: ["1 gün", "1 day"] };
 
-function DirectionWarning() {
-  return (
-    <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-xs text-amber-100">
-      <div className="mb-1 text-sm font-semibold text-amber-200">LONG − SHORT farkı yön sinyali değildir</div>
-      Yön Laboratuvarı (2026-11-14, 8.680 deneme, dört şans tabanı): destek/direnç, EMA, VWAP, bant, pivot, Fibonacci, Ichimoku
-      seviyelerinin hiçbiri aynı uzaklıktaki hayalet seviyeden ayrılmıyor — fiyat yakın seviyeye geometri yüzünden önce değer
-      (kumarbazın iflası D/(U+D)). Bu motorun ±1 ATR yarışında yön isabeti %49,8–50,3. Tek kalıcı iz 15 dakikalık aşırı uzama dönüşü
-      (≈ +2 puan isabet), işlem maliyetinin onda biri. Olasılıkları oynaklık/menzil bilgisi olarak okuyun.
-    </div>
-  );
+function usePct() {
+  const { locale } = useNeuralLocale();
+  return (x: number | null | undefined, d = 1) => (x == null ? "—" : locale === "tr" ? `%${formatNumber(100 * x, d)}` : `${formatNumber(100 * x, d)}%`);
 }
 
-function StatusBanner({ durum, neden }: { durum: string; neden?: string }) {
-  const tone =
-    durum === "LONG" ? "border-green-500/50 bg-green-500/10 text-green-300"
-    : durum === "SHORT" ? "border-red-500/50 bg-red-500/10 text-red-300"
-    : "border-slate-600 bg-slate-800/60 text-slate-300";
-  return (
-    <div className={`rounded-lg border px-4 py-3 ${tone}`}>
-      <div className="text-lg font-semibold">{durum}</div>
-      {neden && <div className="text-xs opacity-80">{neden}</div>}
-    </div>
-  );
+function headline(durum: string, L: LFn): string {
+  if (durum === "LONG") return L("Model yukarı planı daha olası buluyor", "The model finds the upward plan more likely");
+  if (durum === "SHORT") return L("Model aşağı planı daha olası buluyor", "The model finds the downward plan more likely");
+  return L("Öne çıkan bir taraf yok", "Neither side stands out");
 }
 
 const SideCard = memo(function SideCard({ side, s }: { side: "long" | "short"; s: NomSide }) {
-  const color = side === "long" ? "text-green-400" : "text-red-400";
-  const seg = [
-    { k: "TP önce", v: s.p_tp_once, c: "bg-green-500" },
-    { k: "SL önce", v: s.p_sl_once, c: "bg-red-500" },
-    { k: "Zaman aşımı", v: s.p_zaman_asimi, c: "bg-slate-500" },
+  const { L } = useNeuralLocale();
+  const pct = usePct();
+  const rows = [
+    { v: s.p_tp_once, bar: "bg-up", text: L("Önce hedefe varır", "Reaches the target first") },
+    { v: s.p_sl_once, bar: "bg-down", text: L("Önce stopa takılır", "Hits the stop first") },
+    { v: s.p_zaman_asimi, bar: "bg-ink-4", text: L("Süre dolar, ikisi de olmaz", "Time runs out first") },
   ];
   const b = s.p_tp_bandi;
   return (
-    <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
-      <div className="mb-2 flex items-center justify-between">
-        <span className={`text-base font-semibold ${color}`}>{side === "long" ? "LONG" : "SHORT"}</span>
-        <span className={`rounded px-2 py-0.5 text-[11px] ${s.kanitli ? "bg-emerald-500/20 text-emerald-300" : "bg-slate-700 text-slate-300"}`}>
-          {s.kanitli ? "kanıtlı hedef" : "kanıtsız — yalnız bilgi"}
-        </span>
-      </div>
-      <div className="flex h-5 w-full overflow-hidden rounded">
-        {seg.map((x) => (
-          <div key={x.k} className={`${x.c} h-full`} style={{ width: `${Math.max(0, x.v) * 100}%` }} title={`${x.k} ${pct(x.v)}`} />
-        ))}
-      </div>
-      <div className="mt-2 grid grid-cols-3 gap-2 text-xs text-slate-300">
-        {seg.map((x) => (
-          <div key={x.k}>
-            <div className="text-slate-500">{x.k}</div>
-            <div className="text-sm font-medium text-slate-100">{pct(x.v)}</div>
-          </div>
-        ))}
-      </div>
-      <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
-        <div>
-          <div className="text-slate-500">Beklenen R (sürtünmeli)</div>
-          <div className={`text-sm font-semibold ${s.beklenen_r > 0 ? "text-green-400" : "text-red-400"}`}>{num(s.beklenen_r, 3)}</div>
-          <div className="text-slate-500">taban {num(s.taban.beklenen_r, 3)}</div>
-        </div>
-        <div>
-          <div className="text-slate-500">Bu kovada geçmişte gerçekleşen TP</div>
-          <div className="text-sm text-slate-100">{b ? `${pct(b.obs)} (%95: ${pct(b.ci_lo)}–${pct(b.ci_hi)})` : "—"}</div>
-          <div className="text-slate-500">taban P(TP) {pct(s.taban.p_tp)}</div>
-        </div>
-      </div>
-      <div className="mt-3">
-        <div className="mb-1 text-xs font-medium text-slate-400">Neden? (P(TP)'yi en çok etkileyen 5 faktör)</div>
-        <ul className="space-y-1 text-xs">
-          {s.neden.map((r) => (
-            <li key={r.ozellik} className="flex items-start gap-2">
-              <span className={`mt-1 inline-block h-2 w-2 shrink-0 rounded-full ${r.katki > 0 ? "bg-green-500" : "bg-red-500"}`} />
-              <span className="text-slate-300">{r.metin}</span>
+    <Panel title={side === "long" ? L("Yukarı planı", "The upward plan") : L("Aşağı planı", "The downward plan")}>
+      <div className="p-6 pt-4">
+        <ul className="space-y-4">
+          {rows.map((r) => (
+            <li key={r.bar}>
+              <p className="mb-1.5 flex items-baseline justify-between gap-3 text-[17px]"><span>{r.text}</span><span className="font-display text-[24px] font-bold">{pct(r.v)}</span></p>
+              <div className="h-3 overflow-hidden rounded-full bg-well"><div className={`h-full rounded-full ${r.bar}`} style={{ width: `${Math.max(0, r.v) * 100}%` }} /></div>
             </li>
           ))}
         </ul>
-      </div>
-    </div>
-  );
-});
-
-const LevelLadder = memo(function LevelLadder({ c }: { c: NomContext }) {
-  const y = (d: number) => LADDER_H / 2 - (d / LADDER_SPAN_ATR) * (LADDER_H / 2);
-  const lv = [...c.direncler.map((l) => ({ ...l, t: "R" })), ...c.destekler.map((l) => ({ ...l, t: "S" }))]
-    .filter((l) => Math.abs(l.dist_atr) <= LADDER_SPAN_ATR);
-  return (
-    <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
-      <div className="mb-2 text-sm font-medium text-slate-300">Destek / direnç haritası (±{LADDER_SPAN_ATR} ATR H1)</div>
-      <svg viewBox={`0 0 320 ${LADDER_H}`} className="w-full" role="img" aria-label="Destek direnç merdiveni">
-        <line x1="10" x2="310" y1={LADDER_H / 2} y2={LADDER_H / 2} stroke="#e2e8f0" strokeWidth="2" />
-        <text x="12" y={LADDER_H / 2 - 4} fill="#e2e8f0" fontSize="11">fiyat {c.fiyat.toFixed(1)}</text>
-        {lv.map((l, i) => (
-          <g key={`${l.t}${i}`}>
-            <line x1="10" x2="310" y1={y(l.dist_atr)} y2={y(l.dist_atr)} stroke={l.t === "R" ? "#ef4444" : "#22c55e"}
-              strokeDasharray="4 3" strokeWidth={Math.min(1 + l.tests * 0.4, 4)} />
-            <text x="308" y={y(l.dist_atr) - 3} textAnchor="end" fill={l.t === "R" ? "#fca5a5" : "#86efac"} fontSize="10">
-              {l.price.toFixed(1)} · {l.dist_atr > 0 ? "+" : ""}{l.dist_atr.toFixed(2)} ATR · {l.tests} test · {l.kind}
-            </text>
-          </g>
-        ))}
-      </svg>
-      {lv.length === 0 && <div className="text-xs text-slate-500">±{LADDER_SPAN_ATR} ATR içinde seviye yok.</div>}
-    </div>
-  );
-});
-
-const ContextCard = memo(function ContextCard({ c }: { c: NomContext }) {
-  return (
-    <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 text-xs text-slate-300">
-      <div className="mb-2 text-sm font-medium text-slate-300">RSI ve rejim</div>
-      <div className="space-y-1.5">
-        {Object.entries(c.rsi).map(([tf, r]) => (
-          <div key={tf} className="flex items-center gap-2">
-            <span className="w-8 text-slate-500">{tf}</span>
-            <div className="relative h-2 flex-1 rounded bg-slate-800">
-              <div className="absolute inset-y-0 left-[30%] w-px bg-slate-500" />
-              <div className="absolute inset-y-0 left-[70%] w-px bg-slate-500" />
-              <div className={`absolute top-[-3px] h-3.5 w-1.5 rounded ${r.bolge === "nötr" ? "bg-sky-400" : r.bolge === "aşırı alım" ? "bg-red-400" : "bg-green-400"}`}
-                style={{ left: `calc(${r.rsi14}% - 3px)` }} />
-            </div>
-            <span className="w-28 text-right">{r.rsi14.toFixed(1)} · {r.bolge}</span>
-          </div>
-        ))}
-      </div>
-      <div className="mt-3 grid grid-cols-2 gap-2">
-        <div>Rejim: <b className="text-slate-100">{c.rejim}</b> (ADX H1 {num(c.trend.h1_adx, 1)})</div>
-        <div>ATR rejimi H1: <b className="text-slate-100">{num(c.atr_rejim_h1)}</b>×</div>
-        <div>EMA dizilimi H1: <b className="text-slate-100">{num(c.trend.h1_ema_dizilim, 0)}</b></div>
-        <div>HH/HL yapısı: <b className="text-slate-100">{num(c.trend.h1_yapi_hh_hl, 0)}</b></div>
-        <div>Seans: <b className="text-slate-100">{c.seans}</b></div>
-        <div>VIX: <b className="text-slate-100">{c.vix ? `${c.vix.deger} · ${c.vix.rejim}` : "—"}</b></div>
-        <div className="col-span-2">
-          Yaklaşan olay: <b className="text-slate-100">{c.yaklasan_olay ? `${c.yaklasan_olay.olay} · ${Math.round(c.yaklasan_olay.dakika / 60)} s sonra` : "—"}</b>
+        <div className="mt-5 space-y-1.5 text-[15px] leading-6 text-ink-2">
+          {b && <p>{L(`Model geçmişte buna yakın bir sayı verdiğinde hedefe ${pct(b.obs)} varıldı`, `When the model gave a similar number before, the target was reached ${pct(b.obs)} of the time`)} ({L("olası aralık", "likely range")} {pct(b.ci_lo)}–{pct(b.ci_hi)}).</p>}
+          <p>{s.beklenen_r > 0
+            ? L("Alış satış farkı düşülünce ortalama küçük bir artı bekleniyor.", "After costs, the average outcome is slightly positive.")
+            : L("Alış satış farkı düşülünce ortalama sonuç ekside.", "After costs, the average outcome is negative.")}</p>
+          {!s.kanitli && <p className="text-warn">{L("Bu hedefin işe yaradığını kanıtlayamadık; yalnız bilgi için.", "We haven't been able to show this target works; for information only.")}</p>}
         </div>
+        <details className="mt-3 text-[15px]">
+          <summary className="flex min-h-[44px] cursor-pointer items-center font-semibold text-warn">{L("En çok etkileyen 5 şey", "The 5 biggest influences")}</summary>
+          <ul className="space-y-2 text-ink-2">
+            {s.neden.map((r) => <li key={r.ozellik}><span className="text-ink">{r.ad}</span>: {r.katki > 0 ? L("hedefi daha olası yapıyor", "makes the target more likely") : L("hedefi daha az olası yapıyor", "makes the target less likely")}</li>)}
+          </ul>
+        </details>
       </div>
-    </div>
+    </Panel>
+  );
+});
+
+/** Yakındaki fiyat seviyeleri, yukarıdan aşağıya sıralı. */
+const Levels = memo(function Levels({ c }: { c: NomContext }) {
+  const { L } = useNeuralLocale();
+  const near = [...c.direncler.map((l) => ({ ...l, up: true })), ...c.destekler.map((l) => ({ ...l, up: false }))]
+    .filter((l) => Math.abs(l.dist_atr) <= LADDER_SPAN_ATR).sort((a, b) => b.price - a.price);
+  const row = (l: (typeof near)[number]) => (
+    <li key={`${l.up}${l.price}`} className="flex items-baseline justify-between gap-4 py-2.5">
+      <span className="text-[17px] font-semibold tabular-nums">{formatQuote(l.price)}</span>
+      <span className="text-right text-[15px] text-ink-2">
+        <span className={l.up ? "text-down" : "text-up"}>{L(`${formatNumber(Math.abs(l.price - c.fiyat), 0)} puan ${l.up ? "yukarıda" : "aşağıda"}`, `${formatNumber(Math.abs(l.price - c.fiyat), 0)} points ${l.up ? "above" : "below"}`)}</span>
+        {L(`, ${l.tests} kez dönmüş`, `, turned here ${l.tests}×`)}
+      </span>
+    </li>
+  );
+  return (
+    <Panel title={L("Yakındaki dönüş noktaları", "Nearby turning points")} note={L("Fiyatın daha önce durduğu ya da döndüğü yerler.", "Places where the price stopped or turned before.")}>
+      <ul className="px-6 pb-6 pt-2">
+        {near.filter((l) => l.up).map(row)}
+        <li className="my-1 flex items-baseline justify-between rounded-2xl bg-raised px-4 py-3 -mx-4"><span className="text-[17px] font-bold tabular-nums">{formatQuote(c.fiyat)}</span><span className="text-[15px]">{L("fiyat şu an burada", "the price is here now")}</span></li>
+        {near.filter((l) => !l.up).map(row)}
+      </ul>
+    </Panel>
+  );
+});
+
+const RSI_ZONE: Record<string, [string, string]> = { "nötr": ["dengeli", "balanced"], "aşırı alım": ["çok yükselmiş", "stretched up"], "aşırı satım": ["çok düşmüş", "stretched down"] };
+
+const Context = memo(function Context({ c }: { c: NomContext }) {
+  const { L } = useNeuralLocale();
+  const hours = c.yaklasan_olay ? Math.round(c.yaklasan_olay.dakika / 60) : 0;
+  return (
+    <Panel title={L("Piyasanın hâli", "The market's mood")} note={L("RSI, fiyatın son dönemde ne kadar hızlı yükselip düştüğünü 0–100 arasında gösterir.", "RSI shows how fast the price has been rising or falling, from 0 to 100.")}>
+      <div className="px-6 pb-6 pt-3">
+        <ul className="space-y-3">
+          {Object.entries(c.rsi).map(([tf, r]) => (
+            <li key={tf} className="grid grid-cols-[76px_1fr_auto] items-center gap-3 text-[15px]">
+              <span className="text-ink-2">{TF[tf] ? L(...TF[tf]) : tf}</span>
+              <span className="relative h-2.5 rounded-full bg-well" aria-hidden>
+                <span className="absolute inset-y-0 left-[30%] right-[30%] bg-raised" />
+                <span className="absolute -top-[3px] h-4 w-4 -translate-x-1/2 rounded-full bg-warn" style={{ left: `${r.rsi14}%` }} />
+              </span>
+              <span className="w-36 text-right">{formatNumber(r.rsi14, 0)}, {RSI_ZONE[r.bolge] ? L(...RSI_ZONE[r.bolge]) : r.bolge}</span>
+            </li>
+          ))}
+        </ul>
+        <dl className="mt-5 space-y-2 border-t border-line/[0.08] pt-4 text-[15px]">
+          <div className="flex justify-between gap-4"><dt className="text-ink-2">{L("Gidişat", "Pattern")}</dt><dd>{c.rejim}</dd></div>
+          <div className="flex justify-between gap-4"><dt className="text-ink-2">{L("Hareket, her zamankine göre", "Movement vs. usual")}</dt><dd>{c.atr_rejim_h1 == null ? "—" : `${formatNumber(c.atr_rejim_h1, 1)}×`}</dd></div>
+          <div className="flex justify-between gap-4"><dt className="text-ink-2">{L("Tedirginlik (VIX)", "Nerves (VIX)")}</dt><dd>{c.vix ? `${c.vix.deger} · ${c.vix.rejim}` : "—"}</dd></div>
+          <div className="flex justify-between gap-4"><dt className="text-ink-2">{L("Yaklaşan olay", "Coming up")}</dt><dd>{c.yaklasan_olay ? L(`${c.yaklasan_olay.olay}, ${hours} saat sonra`, `${c.yaklasan_olay.olay}, in ${hours} hours`) : "—"}</dd></div>
+        </dl>
+      </div>
+    </Panel>
   );
 });
 
 function ReliabilityChart({ side, s }: { side: string; s: NomCalSide }) {
-  const W = 240, Hh = 200, pad = 28;
+  const { L } = useNeuralLocale();
+  const pct = usePct();
+  const W = 260, H = 210, pad = 34;
   const ref = s.wf_referans ?? [];
   const maxP = Math.max(0.05, ...ref.map((r) => Math.max(r.hi, r.ci_hi)), ...(s.kovalar ?? []).map((k) => k.gerceklesen));
-  const sx = (v: number) => pad + (v / maxP) * (W - pad - 6);
-  const sy = (v: number) => Hh - pad - (v / maxP) * (Hh - pad - 6);
+  const sx = (v: number) => pad + (v / maxP) * (W - pad - 8);
+  const sy = (v: number) => H - pad - (v / maxP) * (H - pad - 8);
   return (
-    <div>
-      <div className="mb-1 text-xs text-slate-400">{side} · gri = WF bandı (%95), mavi = canlı</div>
-      <svg viewBox={`0 0 ${W} ${Hh}`} className="h-auto w-full max-w-xs" role="img" aria-label={`${side} kalibrasyon grafiği`}>
-        <line x1={sx(0)} y1={sy(0)} x2={sx(maxP)} y2={sy(maxP)} stroke="#475569" strokeDasharray="3 3" />
-        {ref.map((r, i) => (
-          <line key={i} x1={sx(r.pred)} x2={sx(r.pred)} y1={sy(r.ci_lo)} y2={sy(r.ci_hi)} stroke="#8B93A3" strokeWidth="4" strokeLinecap="round" />
-        ))}
-        {(s.kovalar ?? []).map((k, i) => (
-          <circle key={i} cx={sx(k.beklenen)} cy={sy(k.gerceklesen)} r={Math.min(2 + Math.sqrt(k.n) / 3, 7)}
-            fill={k.bant_icinde ? "#38bdf8" : "#f97316"} />
-        ))}
-        <text x={pad} y={Hh - 6} fill="#B0B8C5" fontSize="8">tahmin P(TP)</text>
-        <text x="2" y="10" fill="#B0B8C5" fontSize="8">gerçekleşen</text>
+    <figure>
+      <figcaption className="mb-2 text-[17px] font-semibold text-ink">{side}</figcaption>
+      <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full max-w-sm" role="img" aria-label={L(`${side}: modelin söylediği ile gerçekte olan`, `${side}: what the model said and what happened`)}>
+        <line x1={sx(0)} y1={sy(0)} x2={sx(maxP)} y2={sy(maxP)} stroke="rgb(var(--fx-line) / 0.35)" strokeDasharray="3 4" />
+        {ref.map((r, i) => <line key={i} x1={sx(r.pred)} x2={sx(r.pred)} y1={sy(r.ci_lo)} y2={sy(r.ci_hi)} stroke="rgb(var(--fx-line) / 0.35)" strokeWidth="6" strokeLinecap="round" />)}
+        {(s.kovalar ?? []).map((k, i) => <circle key={i} cx={sx(k.beklenen)} cy={sy(k.gerceklesen)} r={Math.min(3 + Math.sqrt(k.n) / 3, 8)} fill={k.bant_icinde ? "rgb(var(--fx-info))" : "rgb(var(--fx-warn))"} />)}
+        <text x={W - 8} y={H - 10} textAnchor="end" className="fill-ink-2" fontSize="12">{L("modelin söylediği", "what the model said")} ({pct(maxP, 0)})</text>
+        <text x="4" y="14" className="fill-ink-2" fontSize="12">{L("gerçekte olan", "what happened")}</text>
       </svg>
-      <div className="text-[11px] text-slate-400">
-        n={s.n} · Brier becerisi {num(s.brier_beceri ?? null, 3)} · ort R {num(s.ort_R ?? null, 3)}
-        {s.mezuniyet && <> · {s.mezuniyet.mezun ? "mezun ✓" : `mezun değil (${s.mezuniyet.gun} gün, ${s.mezuniyet.bagimsiz_n} bağımsız)`}</>}
-        {s.drift_uyarisi && <span className="ml-1 text-orange-400">· drift uyarısı</span>}
-      </div>
-    </div>
+      <p className="text-[15px] leading-6 text-ink-2">
+        {L(`${formatNumber(s.n, 0)} canlı deneme.`, `${formatNumber(s.n, 0)} live tests.`)}{" "}
+        {s.mezuniyet && (s.mezuniyet.mezun ? L("Sınavı geçti.", "It passed the test.") : L(`Henüz sınavı geçmedi: ${s.mezuniyet.gun} gün, ${s.mezuniyet.bagimsiz_n} bağımsız örnek.`, `Hasn't passed the test yet: ${s.mezuniyet.gun} days, ${s.mezuniyet.bagimsiz_n} independent samples.`))}
+        {s.drift_uyarisi && <span className="text-warn"> {L("Son dönemde isabeti kayıyor.", "Its accuracy has been slipping lately.")}</span>}
+      </p>
+    </figure>
   );
 }
 
-function CalibrationCard({ h, g }: { h: NomHorizon; g: string }) {
+function Calibration({ h, g }: { h: NomHorizon; g: string }) {
+  const { L } = useNeuralLocale();
   const q = useNomCalibration(h, g);
   return (
-    <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
-      <div className="mb-2 text-sm font-medium text-slate-300">Canlı kalibrasyon (gölge kayıtları, son 56 gün)</div>
-      {q.isLoading && <div className="flex items-center gap-2 text-xs text-slate-400"><Loader2 className="h-4 w-4 animate-spin" /> yükleniyor</div>}
-      {q.error && <div className="text-xs text-red-400">Kalibrasyon alınamadı: {(q.error as Error).message}</div>}
-      {q.data && q.data.n_satir === 0 && (
-        <div className="text-xs text-slate-400">Henüz çözülmüş gölge tahmini yok — gölge modu (NOM_SHADOW_ENABLED=1) veri biriktirdikçe dolacak.
-          Mezuniyet ölçütü: {q.data.mezuniyet_olcutu}.</div>
-      )}
+    <Details title={L("Model ne kadar tutarlı?", "How consistent is the model?")}>
+      {q.isLoading && <LoadingRows rows={2} />}
+      {q.error && <p className="text-[16px] text-ink-2">{L("Karneyi şu an alamadık.", "We couldn't load the track record.")}</p>}
+      {q.data && q.data.n_satir === 0 && <p className="text-[16px] text-ink-2">{L("Bu ayar için henüz sonuçlanmış canlı deneme yok.", "No finished live tests for this setting yet.")}</p>}
       {q.data && q.data.n_satir > 0 && (
-        <div className="grid gap-4 sm:grid-cols-2">
-          <ReliabilityChart side="LONG" s={q.data.long} />
-          <ReliabilityChart side="SHORT" s={q.data.short} />
-        </div>
+        <>
+          <p className="mb-5 max-w-3xl text-[16px] leading-7 text-ink-2">{L("Her nokta canlı denemelerden bir grup. Kesik çizginin üstündeyse söylediği kadar olmuş demek. Açık çubuklar geçmiş testte görülen aralık; sarı noktalar o aralığın dışında kalanlar.", "Each dot is a group of live tests. On the dashed line means things happened as often as the model said. Pale bars show the range from past testing; yellow dots fell outside it.")}</p>
+          <div className="grid gap-8 sm:grid-cols-2"><ReliabilityChart side={L("Yukarı planı", "The upward plan")} s={q.data.long} /><ReliabilityChart side={L("Aşağı planı", "The downward plan")} s={q.data.short} /></div>
+        </>
       )}
-    </div>
+    </Details>
   );
 }
 
 export default function ProbabilityEnginePanel({ asof }: { asof?: string | null }) {
+  const { L, locale } = useNeuralLocale();
   const [h, setH] = useState<NomHorizon>("1h");
   const [g, setG] = useState("1.5x1.0");
   const q = useNomProbability(h, g, asof);
   const d = q.data;
+  const atr = d?.atr_ufuk?.deger;
+  const date = (iso: string) => new Date(iso).toLocaleString(locale === "tr" ? "tr-TR" : "en-GB", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+  const geometry = (key: string) => {
+    const [tp, sl] = key.split("x").map(Number);
+    return atr
+      ? L(`Hedef ${formatNumber(tp * atr, 0)}, stop ${formatNumber(sl * atr, 0)} puan uzakta`, `Target ${formatNumber(tp * atr, 0)}, stop ${formatNumber(sl * atr, 0)} points away`)
+      : L(`Hedef ${formatNumber(tp, 1)}, stop ${formatNumber(sl, 1)} mum boyu uzakta`, `Target ${formatNumber(tp, 1)}, stop ${formatNumber(sl, 1)} candle sizes away`);
+  };
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="flex overflow-hidden rounded-lg border border-slate-700">
-          {NOM_HORIZONS.map((x) => (
-            <button key={x.key} type="button" onClick={() => setH(x.key)}
-              className={`px-3 py-1.5 text-sm ${h === x.key ? "bg-orange-500 text-white" : "bg-slate-900 text-slate-300 hover:bg-slate-800"}`}>
-              {x.label}
-            </button>
-          ))}
-        </div>
-        <select value={g} onChange={(e) => setG(e.target.value)} aria-label="Geometri (TP x SL, ATR)"
-          className="rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-sm text-slate-200">
-          {NOM_GEOMETRIES.map((x) => <option key={x} value={x}>TP/SL {x} ATR</option>)}
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center gap-3">
+        <Pills<NomHorizon> label={L("Ne kadar sürede?", "Over how long?")} value={h} onChange={setH} options={NOM_HORIZONS.map((x) => ({ value: x.key, label: L(...HORIZON[x.key]) }))} />
+        <select value={g} onChange={(e) => setG(e.target.value)} aria-label={L("Hedef ve stop ne kadar uzakta?", "How far are the target and stop?")} className={`${FIELD} !w-auto max-w-full`}>
+          {NOM_GEOMETRIES.map((x) => <option key={x} value={x}>{geometry(x)}</option>)}
         </select>
-        {d?.atr_ufuk && <span className="text-xs text-slate-400">ATR birimi: {d.atr_ufuk.tf} = {d.atr_ufuk.deger.toFixed(1)} puan</span>}
-        {q.isFetching && <Loader2 className="h-4 w-4 animate-spin text-slate-500" />}
-        {d?.yeniden_oynatma && (
-          <span className="rounded bg-amber-500/20 px-2 py-0.5 text-xs text-amber-300">yeniden oynatma: {new Date(d.yeniden_oynatma).toLocaleString("tr-TR")}</span>
-        )}
       </div>
+      {d?.yeniden_oynatma && <p className="text-[16px] text-warn">{L(`Geçmişten bir an: ${date(d.yeniden_oynatma)}`, `A moment from the past: ${date(d.yeniden_oynatma)}`)}</p>}
 
-      {q.isLoading && <div className="flex items-center gap-2 text-sm text-slate-400"><Loader2 className="h-4 w-4 animate-spin" /> Olasılıklar hesaplanıyor…</div>}
-      {q.error && (
-        <div className="flex items-center gap-2 rounded-lg border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-300">
-          <AlertTriangle className="h-4 w-4" /> Motor yanıt vermedi: {(q.error as Error).message}
-        </div>
-      )}
+      {q.isLoading && <LoadingRows rows={4} />}
+      {q.error && <StateMessage mood="worried">{L("Olasılıkları şu an alamadık. Birazdan yeniden deneyeceğiz.", "We couldn't load the odds. We'll try again shortly.")}</StateMessage>}
       {d && !d.tahmin && (
-        <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-200">
-          <b>{d.durum}</b> {d.aciklama ?? ""} {d.veri && <>· son bar {new Date(d.veri.son_bar_kapanis_utc).toLocaleString("tr-TR")}</>}
-        </div>
+        <StateMessage>
+          {L("Fiyat verisi taze değil, o yüzden sayı vermiyoruz.", "The price data isn't fresh, so we're not giving numbers.")} {d.aciklama} {d.veri && L(`Son fiyat ${date(d.veri.son_bar_kapanis_utc)}.`, `Last price ${date(d.veri.son_bar_kapanis_utc)}.`)}
+        </StateMessage>
       )}
       {d?.tahmin && d.baglam && (
         <>
-          <StatusBanner durum={d.durum} neden={d.durum_nedeni} />
-          <DirectionWarning />
-          <div className="grid gap-4 lg:grid-cols-2">
-            <SideCard side="long" s={d.tahmin.long} />
-            <SideCard side="short" s={d.tahmin.short} />
+          <div>
+            <h2 className="font-display !text-[26px] !font-bold md:!text-[32px]">{headline(d.durum, L)}</h2>
+            <p className="mt-2 max-w-3xl text-[17px] leading-7 text-ink-2">
+              {L("İki plan arasındaki fark yön sinyali değildir. Bunu 8.680 kez denedik: yön isabeti yazı turadan farksız çıktı. Sayıları “fiyat ne kadar gezer?” diye oku.", "The gap between the two plans is not a direction signal. We tested it 8,680 times and it was no better than a coin flip. Read the numbers as “how far might the price roam?”")}
+            </p>
           </div>
-          <div className="grid gap-4 lg:grid-cols-2">
-            <LevelLadder c={d.baglam} />
-            <ContextCard c={d.baglam} />
-          </div>
+          <div className="grid items-start gap-6 lg:grid-cols-2"><SideCard side="long" s={d.tahmin.long} /><SideCard side="short" s={d.tahmin.short} /></div>
+          <div className="grid items-start gap-6 lg:grid-cols-2"><Levels c={d.baglam} /><Context c={d.baglam} /></div>
         </>
       )}
-      <CalibrationCard h={h} g={g} />
+      <Calibration h={h} g={g} />
       {d && (
-        <div className="flex items-start gap-2 text-[11px] text-slate-500">
-          <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-          <span>
-            Model {d.model.surum} (eğitim sonu {d.model.egitim_sonu ?? "?"}; {d.model.veri_surumu}) · veri: {d.veri?.kaynak} ·
-            gecikme {d.veri ? Math.round(d.veri.gecikme_sn) : "?"} sn. {d.not} Olasılıklar sürtünme (spread + kayma) dahil
-            ATR-ölçekli bariyerler içindir; "kanıtsız" hedeflerde yön önerisi verilmez.
-          </span>
-        </div>
+        <p className="text-[14px] leading-6 text-ink-2">
+          Model {d.model.surum}{d.model.egitim_sonu && L(`, ${d.model.egitim_sonu} tarihine kadar öğrendi`, `, trained up to ${d.model.egitim_sonu}`)}
+          {d.veri && L(`. Veri ${Math.round(d.veri.gecikme_sn)} saniye önceki`, `. Data is ${Math.round(d.veri.gecikme_sn)} seconds old`)}. {L("Karar vermene yardım eder, işlem açmaz.", "It helps you decide; it doesn't place trades.")}
+        </p>
       )}
     </div>
   );

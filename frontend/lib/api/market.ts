@@ -10,6 +10,7 @@ const REFRESH_MS = 30_000;
 const SLOW_REFRESH_MS = 5 * 60_000;
 /** İki broker gününü tatil sonrası da kapsayacak saatlik mum sayısı. */
 const QUOTE_BARS = 60;
+const SPARK_BARS = 48;
 
 async function getJson<T>(path: string): Promise<T> {
   const res = await fetch(buildApiUrl(path));
@@ -33,6 +34,8 @@ export interface MarketQuote {
   dayHigh: number | null;
   dayLow: number | null;
   lastBarTs: number | null;
+  /** Son iki günün saatlik kapanışları, küçük çizgi için. */
+  spark: number[];
 }
 
 function toBars(raw: any): Bar[] {
@@ -53,6 +56,7 @@ export function buildQuote(code: string, price: number, bars: Bar[]): MarketQuot
     dayHigh: today ? Math.max(today.high, price) : null,
     dayLow: today ? Math.min(today.low, price) : null,
     lastBarTs: bars.at(-1)?.ts ?? null,
+    spark: bars.slice(-SPARK_BARS).map((b) => b.c),
   };
 }
 

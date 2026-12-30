@@ -109,7 +109,7 @@ export default function ReplayCorrectionPanel() {
       <div className="flex items-start justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <span className="rounded-full bg-cyan-500/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-cyan-300">
+            <span className="rounded-full bg-cyan-500/20 px-2 py-0.5 text-[12px] font-bold text-cyan-300">
               GROUND TRUTH
             </span>
             <h3 className="text-base font-bold text-white">Düzeltilmiş Performans</h3>
@@ -133,14 +133,14 @@ export default function ReplayCorrectionPanel() {
                 {a.symbol}
               </div>
               <div className="mt-1.5 flex items-baseline gap-1.5">
-                <span className="text-[11px] text-ink-3 line-through">{fmtPct(owr)}</span>
+                <span className="text-[13px] text-ink-3 line-through">{fmtPct(owr)}</span>
                 <span className="text-ink-3">→</span>
                 <span className={`text-lg font-bold ${wrColor(cwr)}`}>{fmtPct(cwr)}</span>
               </div>
-              <div className="mt-0.5 text-[10px] text-red-400/80">
+              <div className="mt-0.5 text-[12px] text-red-400/80">
                 {drop > 0 ? `−${drop.toFixed(1)} puan şişirme` : "doğru"}
               </div>
-              <div className="mt-1 text-[10px] text-ink-3">
+              <div className="mt-1 text-[12px] text-ink-3">
                 {a.n.toLocaleString()} sinyal · {a.flipped.toLocaleString()} verdict değişti
               </div>
             </div>
@@ -149,7 +149,7 @@ export default function ReplayCorrectionPanel() {
       </div>
 
       {/* Sort control */}
-      <div className="flex items-center gap-2 text-[11px]">
+      <div className="flex items-center gap-2 text-[13px]">
         <span className="text-ink-3">Sırala:</span>
         {([
           ["impact", "Etki (pip)"],
@@ -172,7 +172,7 @@ export default function ReplayCorrectionPanel() {
 
       {/* Scope table */}
       <div className="overflow-x-auto">
-        <table className="w-full text-[11px]">
+        <table className="w-full text-[13px]">
           <thead>
             <tr className="text-left text-ink-3 border-b border-white/5">
               <th className="py-1.5 pr-2 font-medium">Sembol</th>
@@ -219,7 +219,7 @@ export default function ReplayCorrectionPanel() {
           </tbody>
         </table>
         {scopes.length > 40 && (
-          <div className="mt-2 text-[10px] text-ink-3">
+          <div className="mt-2 text-[12px] text-ink-3">
             İlk 40 scope gösteriliyor ({scopes.length} toplam).
           </div>
         )}

@@ -80,7 +80,7 @@ const getThemeColors = (direction: string) => {
   const isDown = direction === "down";
   return {
     accent: isUp ? "var(--accent-positive)" : isDown ? "var(--accent-negative)" : "var(--accent-warning)",
-    glow: isUp ? "rgba(46,212,154,0.08)" : isDown ? "rgba(255, 107, 122,0.08)" : "rgba(240,180,76,0.08)",
+    glow: isUp ? "rgba(127,220,166,0.08)" : isDown ? "rgba(255, 145, 132,0.08)" : "rgba(251,197,95,0.08)",
     bg: isUp ? "var(--success-bg)" : isDown ? "var(--danger-bg)" : "var(--warning-bg)",
   };
 };
@@ -233,7 +233,7 @@ export default function PulsePanel({ symbol: initialSymbol = "NDX.INDX", onSwitc
           <div className="col-span-12 md:col-span-4 p-5 flex flex-col gap-6" style={{ background: "var(--bg-primary)" }}>
             {/* Macro Trend */}
             <div>
-              <div className="text-[11px] font-bold uppercase tracking-widest mb-3" style={{ color: "var(--text-muted)" }}>System Trend Bias</div>
+              <div className="text-[13px] font-bold mb-3" style={{ color: "var(--text-muted)" }}>System Trend Bias</div>
               <div className="flex items-end gap-3 mb-2">
                 <span className="text-2xl font-bold tracking-tight" style={{ color: getDirColor(data.trend.direction) }}>
                   {data.trend.label.toUpperCase()}
@@ -246,7 +246,7 @@ export default function PulsePanel({ symbol: initialSymbol = "NDX.INDX", onSwitc
                 <div className="h-full rounded-full transition-all duration-1000" style={{ width: `${data.trend.strength_pct}%`, background: getDirColor(data.trend.direction) }} />
               </div>
               <div className="flex items-center justify-between mt-3">
-                <span className="text-[11px]" style={{ color: "var(--text-muted)" }}>Last 5 Candles (5m)</span>
+                <span className="text-[13px]" style={{ color: "var(--text-muted)" }}>Last 5 Candles (5m)</span>
                 <div className="flex gap-1.5">
                   {data.trend.last_5_candles.map((c, i) => (
                     <div key={i} className="w-2.5 h-2.5 rounded-sm" style={{ background: c === "up" ? "var(--accent-positive)" : c === "down" ? "var(--accent-negative)" : "var(--accent-warning)", opacity: 0.8 }} />
@@ -257,7 +257,7 @@ export default function PulsePanel({ symbol: initialSymbol = "NDX.INDX", onSwitc
 
             {/* Momentum Oscillators */}
             <div>
-              <div className="text-[11px] font-bold uppercase tracking-widest mb-3" style={{ color: "var(--text-muted)" }}>Momentum (5m)</div>
+              <div className="text-[13px] font-bold mb-3" style={{ color: "var(--text-muted)" }}>Momentum (5m)</div>
               <div className="space-y-0.5">
                 {[
                   { label: "RSI (14)", val: data?.momentum?.rsi?.value?.toFixed?.(1) ?? '--', t: data?.momentum?.rsi?.trend },
@@ -268,7 +268,7 @@ export default function PulsePanel({ symbol: initialSymbol = "NDX.INDX", onSwitc
                     <span className="text-[12px] font-medium" style={{ color: "var(--text-muted)" }}>{item.label}</span>
                     <div className="flex items-center gap-2">
                       <span className="text-[13px] font-semibold" style={{ color: "var(--text-primary)", fontFamily: "var(--font-jetbrains-mono), monospace" }}>{item.val}</span>
-                      <span className="text-[10px]" style={{ color: getDirColor(item.t) }}>{item.t === "up" ? "▲" : "▼"}</span>
+                      <span className="text-[12px]" style={{ color: getDirColor(item.t) }}>{item.t === "up" ? "▲" : "▼"}</span>
                     </div>
                   </div>
                 ))}
@@ -280,7 +280,7 @@ export default function PulsePanel({ symbol: initialSymbol = "NDX.INDX", onSwitc
           <div className="col-span-12 md:col-span-4 p-5 flex flex-col gap-6" style={{ background: "var(--bg-primary)" }}>
             {/* Key Price Levels */}
             <div>
-              <div className="text-[11px] font-bold uppercase tracking-widest mb-3" style={{ color: "var(--text-muted)" }}>Key Price Levels</div>
+              <div className="text-[13px] font-bold mb-3" style={{ color: "var(--text-muted)" }}>Key Price Levels</div>
               <div className="space-y-1">
                 {[
                   { lbl: "R2", val: data?.levels?.r2, type: "res" },
@@ -295,8 +295,8 @@ export default function PulsePanel({ symbol: initialSymbol = "NDX.INDX", onSwitc
                       borderColor: lvl.type === "curr" ? "var(--border-default)" : lvl.alert ? "var(--info-border)" : "transparent",
                     }}>
                     <div className="flex items-center gap-2">
-                      <span className="text-[11px] font-bold w-4" style={{ color: lvl.type === "res" ? "var(--accent-negative)" : lvl.type === "sup" ? "var(--accent-positive)" : "var(--text-primary)" }}>{lvl.lbl}</span>
-                      {lvl.alert && <span className="text-[10px]" style={{ color: "var(--accent-info)" }}>⚡ Near</span>}
+                      <span className="text-[13px] font-bold w-4" style={{ color: lvl.type === "res" ? "var(--accent-negative)" : lvl.type === "sup" ? "var(--accent-positive)" : "var(--text-primary)" }}>{lvl.lbl}</span>
+                      {lvl.alert && <span className="text-[12px]" style={{ color: "var(--accent-info)" }}>⚡ Near</span>}
                     </div>
                     <span className={`text-[13px] ${lvl.type === "curr" ? "font-bold" : "font-medium"}`}
                       style={{ color: lvl.type === "curr" ? "var(--text-primary)" : "var(--text-muted)", fontFamily: "var(--font-jetbrains-mono), monospace" }}>
@@ -309,7 +309,7 @@ export default function PulsePanel({ symbol: initialSymbol = "NDX.INDX", onSwitc
 
             {/* Tick Volume */}
             <div>
-              <div className="text-[11px] font-bold uppercase tracking-widest mb-3" style={{ color: "var(--text-muted)" }}>Tick Volume Profile</div>
+              <div className="text-[13px] font-bold mb-3" style={{ color: "var(--text-muted)" }}>Tick Volume Profile</div>
               <div className="p-3 rounded border flex justify-between items-center" style={{ background: "var(--bg-surface)", borderColor: "var(--border-subtle)" }}>
                 <span className="text-[13px] font-bold" style={{ color: data.volume.status === "high" ? "var(--accent-positive)" : "var(--text-muted)" }}>
                   {data.volume.label.toUpperCase()}
@@ -325,23 +325,23 @@ export default function PulsePanel({ symbol: initialSymbol = "NDX.INDX", onSwitc
 
           {/* COLUMN 3: AI SETUP (4/12) */}
           <div className="col-span-12 md:col-span-4 p-5 flex flex-col h-full" style={{ background: "var(--bg-primary)" }}>
-            <div className="text-[11px] font-bold uppercase tracking-widest mb-3 flex items-center justify-between" style={{ color: "var(--text-muted)" }}>
+            <div className="text-[13px] font-bold mb-3 flex items-center justify-between" style={{ color: "var(--text-muted)" }}>
               <span>Algorithmic Setup</span>
-              <span className="text-[9px] px-1.5 py-0.5 rounded" style={{ background: "var(--info-bg)", color: "var(--accent-info)" }}>AI OPTIMIZED</span>
+              <span className="text-[12px] px-1.5 py-0.5 rounded" style={{ background: "var(--info-bg)", color: "var(--accent-info)" }}>AI OPTIMIZED</span>
             </div>
 
             <div className="grid grid-cols-2 gap-3 mb-4">
               {/* Target */}
               <div className="p-3 rounded border" style={{ background: "var(--bg-surface)", borderColor: "var(--border-subtle)" }}>
-                <div className="text-[10px] uppercase font-semibold mb-1" style={{ color: "var(--text-muted)" }}>Take Profit (TP)</div>
+                <div className="text-[12px] font-semibold mb-1" style={{ color: "var(--text-muted)" }}>Take Profit (TP)</div>
                 <div className="text-[18px] font-bold tracking-tight mb-0.5" style={{ color: "var(--accent-positive)", fontFamily: "var(--font-jetbrains-mono), monospace" }}>{data?.suggestion?.target?.toFixed?.(1) ?? '--'}</div>
-                <div className="text-[11px] font-medium" style={{ color: "var(--text-muted)" }}>+{data?.suggestion?.target_distance?.toFixed?.(1) ?? '--'} pts</div>
+                <div className="text-[13px] font-medium" style={{ color: "var(--text-muted)" }}>+{data?.suggestion?.target_distance?.toFixed?.(1) ?? '--'} pts</div>
               </div>
               {/* Stop Loss */}
               <div className="p-3 rounded border" style={{ background: "var(--bg-surface)", borderColor: "var(--border-subtle)" }}>
-                <div className="text-[10px] uppercase font-semibold mb-1" style={{ color: "var(--text-muted)" }}>Stop Loss (SL)</div>
+                <div className="text-[12px] font-semibold mb-1" style={{ color: "var(--text-muted)" }}>Stop Loss (SL)</div>
                 <div className="text-[18px] font-bold tracking-tight mb-0.5" style={{ color: "var(--accent-negative)", fontFamily: "var(--font-jetbrains-mono), monospace" }}>{data?.suggestion?.stop?.toFixed?.(1) ?? '--'}</div>
-                <div className="text-[11px] font-medium" style={{ color: "var(--text-muted)" }}>-{data?.suggestion?.stop_distance?.toFixed?.(1) ?? '--'} pts</div>
+                <div className="text-[13px] font-medium" style={{ color: "var(--text-muted)" }}>-{data?.suggestion?.stop_distance?.toFixed?.(1) ?? '--'} pts</div>
               </div>
             </div>
 
@@ -358,7 +358,7 @@ export default function PulsePanel({ symbol: initialSymbol = "NDX.INDX", onSwitc
 
             {/* AI Log */}
             <div className="mt-auto p-3 rounded border flex-1" style={{ background: "var(--info-bg)", borderColor: "var(--info-border)" }}>
-              <div className="text-[10px] uppercase tracking-widest font-bold mb-1.5" style={{ color: "var(--accent-info)" }}>SYSTEM LOG _</div>
+              <div className="text-[12px] font-bold mb-1.5" style={{ color: "var(--accent-info)" }}>SYSTEM LOG _</div>
               <p className="text-[12px] leading-relaxed" style={{ color: "var(--text-primary)", opacity: 0.85 }}>
                 {data.suggestion.text}
               </p>

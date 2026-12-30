@@ -17,8 +17,8 @@ const base: LivePatternRaw = {
 describe("mapLivePatterns", () => {
   it("kırılmamış formasyonu tamamlandı göstermez, uyumu ayrı taşır", () => {
     const [p] = mapLivePatterns([base], candles, 100);
-    expect(p.status(tr)).toBe("KIRILIM BEKLENİYOR");
-    expect([p.fit, p.priceLabel(tr), p.targetPrice, p.isProjection]).toEqual([72, "KIRILIM SEVİYESİ", "97.00", false]);
+    expect(p.status(tr)).toBe("Kırılım bekliyor");
+    expect([p.fit, p.priceLabel(tr), p.targetPrice, p.isProjection]).toEqual([72, "Kırılım fiyatı", "97.00", false]);
     expect(p.pivots.map((v) => v.i)).toEqual([3, 18]); // zamana göre hizalandı
   });
 

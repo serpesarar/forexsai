@@ -51,8 +51,7 @@ export function MetalButton({
 }: MetalButtonProps) {
     const baseClasses = `
     relative overflow-hidden
-    text-white font-light tracking-widest uppercase
-    rounded-sm transition-all duration-300
+    text-white font-light     rounded-sm transition-all duration-300
     flex items-center justify-center gap-2
     disabled:opacity-50 disabled:cursor-not-allowed
     active:scale-95

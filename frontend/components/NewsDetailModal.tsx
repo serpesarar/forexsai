@@ -274,7 +274,7 @@ export default function NewsDetailModal({ news, isOpen, onClose, locale = "en" }
             <span className="text-sm text-gray-500">
               {formatRelativeTime(news.timestamp, locale)}
             </span>
-            <span className={cn("text-xs font-bold uppercase tracking-wider ml-2", getUrgencyColor(news.urgency))}>
+            <span className={cn("text-xs font-bold ml-2", getUrgencyColor(news.urgency))}>
               {getUrgencyLabel(news.urgency)}
             </span>
           </div>
@@ -295,7 +295,7 @@ export default function NewsDetailModal({ news, isOpen, onClose, locale = "en" }
 
             <div className="space-y-4 mb-4">
               <div>
-                <span className="text-[11px] text-purple-300 uppercase tracking-wider block mb-2">
+                <span className="text-[13px] text-purple-300 block mb-2">
                   {isTurkish ? "Özet" : "Summary"}
                 </span>
                 <p className="text-gray-200 text-sm leading-relaxed">
@@ -304,7 +304,7 @@ export default function NewsDetailModal({ news, isOpen, onClose, locale = "en" }
               </div>
 
               <div>
-                <span className="text-[11px] text-blue-300 uppercase tracking-wider block mb-2">
+                <span className="text-[13px] text-blue-300 block mb-2">
                   {isTurkish ? "Analiz" : "Analysis"}
                 </span>
                 <p className="text-gray-300 text-sm leading-relaxed">
@@ -315,7 +315,7 @@ export default function NewsDetailModal({ news, isOpen, onClose, locale = "en" }
 
             {/* Affected Assets */}
             <div className="mb-4">
-              <span className="text-xs text-gray-500 uppercase tracking-wider mb-2 block">{t.affectedAssets}</span>
+              <span className="text-xs text-gray-500 mb-2 block">{t.affectedAssets}</span>
               <div className="flex flex-wrap gap-2">
                 {news.impacts?.map((impact, idx) => (
                   <span
@@ -373,7 +373,7 @@ export default function NewsDetailModal({ news, isOpen, onClose, locale = "en" }
           {/* Impact Details */}
           {news.impacts && news.impacts.length > 0 && (
             <div className="mb-5">
-              <span className="text-xs text-gray-500 uppercase tracking-wider mb-3 block">{t.marketImpact}</span>
+              <span className="text-xs text-gray-500 mb-3 block">{t.marketImpact}</span>
               <div className="space-y-2">
                 {news.impacts.map((impact, idx) => {
                   const impactConfidence = normalizeImpactConfidence(impact.confidence);

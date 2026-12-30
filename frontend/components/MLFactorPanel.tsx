@@ -274,7 +274,7 @@ export default function MLFactorPanel({ baseConfidence, symbol = "NDX.INDX", app
           </div>
           <div className="flex items-center gap-2">
             <div
-              className="flex items-center gap-2 rounded-xl border px-3 py-1.5 text-[11px] font-mono font-bold tracking-wide"
+              className="flex items-center gap-2 rounded-xl border px-3 py-1.5 text-[13px] font-mono font-bold"
               style={{
                 background: "color-mix(in srgb, var(--accent-info) 12%, rgba(255,255,255,0.04))",
                 borderColor: "color-mix(in srgb, var(--accent-info) 35%, rgba(255,255,255,0.08))",
@@ -370,7 +370,7 @@ export default function MLFactorPanel({ baseConfidence, symbol = "NDX.INDX", app
                 </motion.div>
                 <div>
                   <p className="text-xs font-medium">{locale === "en" ? strategy.nameEn : strategy.name}</p>
-                  <p className="text-[10px] opacity-70">{strategy.description}</p>
+                  <p className="text-[12px] opacity-70">{strategy.description}</p>
                 </div>
               </motion.button>
             ))}
@@ -416,7 +416,7 @@ export default function MLFactorPanel({ baseConfidence, symbol = "NDX.INDX", app
               <p className="text-xs opacity-70 ml-6">{layer.description}</p>
               <div className="flex gap-1 mt-2 ml-6">
                 {layer.factors.map(f => (
-                  <span key={f} className="text-[10px] px-1.5 py-0.5 bg-white/10 rounded">
+                  <span key={f} className="text-[12px] px-1.5 py-0.5 bg-white/10 rounded">
                     {f}
                   </span>
                 ))}
@@ -427,7 +427,7 @@ export default function MLFactorPanel({ baseConfidence, symbol = "NDX.INDX", app
 
         {/* Footer */}
         <div className="absolute bottom-0 left-0 right-0 p-3 border-t border-white/10 bg-background/95">
-          <p className="text-[10px] text-textSecondary text-center">
+          <p className="text-[12px] text-textSecondary text-center">
             {t("mlStrategy.footerTip")}
           </p>
         </div>

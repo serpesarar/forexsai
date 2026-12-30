@@ -290,7 +290,7 @@ export function Marquee({
 export function AuroraBlobs({ className = "" }: { className?: string }) {
   const reduced = useReducedMotion();
   const blobs = [
-    { c: "rgba(34,211,238,0.10)", s: 480, x: "8%", y: "12%", d: 22 },
+    { c: "rgba(143,211,214,0.10)", s: 480, x: "8%", y: "12%", d: 22 },
     { c: "rgba(168,85,247,0.09)", s: 560, x: "70%", y: "30%", d: 28 },
     { c: "rgba(16,185,129,0.07)", s: 500, x: "35%", y: "70%", d: 25 },
   ];

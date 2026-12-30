@@ -371,20 +371,20 @@ function GaugeCard({ gauge }: { gauge: MacroGauge }) {
                 />
                 <circle cx={CX} cy={CY - R + 8} r="1.8" fill="#fff" opacity="0.85" />
               </g>
-              <circle cx={CX} cy={CY} r="7" fill="#0E1015" stroke={isLoading || isError ? "#30353F" : gauge.color} strokeWidth="2" />
+              <circle cx={CX} cy={CY} r="7" fill="#231925" stroke={isLoading || isError ? "#30353F" : gauge.color} strokeWidth="2" />
               <circle cx={CX} cy={CY} r="2.5" fill={isLoading || isError ? "#30353F" : gauge.color} />
             </svg>
           </div>
 
           {/* Right text */}
           <div className="min-w-0">
-            <div className="text-[8px] font-bold uppercase tracking-[0.16em] text-gray-400 leading-tight">
+            <div className="text-[12px] font-bold text-gray-400 leading-tight">
               {labelText}
             </div>
-            <div className="text-[15px] font-extrabold tabular-nums leading-tight" style={{ color: isLoading || isError ? "#B0B8C5" : gauge.color }}>
+            <div className="text-[15px] font-extrabold tabular-nums leading-tight" style={{ color: isLoading || isError ? "#D6C6CF" : gauge.color }}>
               {display}
             </div>
-            <div className="text-[9px] text-gray-500 leading-tight uppercase tracking-wider">
+            <div className="text-[12px] text-gray-500 leading-tight">
               {levelText}
             </div>
           </div>
@@ -471,7 +471,7 @@ function PortalTooltip({ anchor, gauge, locale }: PortalTooltipProps) {
             {title}
           </div>
           <span
-            className="shrink-0 text-[10px] font-extrabold px-2 py-0.5 rounded-md uppercase tracking-wider"
+            className="shrink-0 text-[12px] font-extrabold px-2 py-0.5 rounded-md"
             style={{ background: `${gauge.color}1f`, color: gauge.color, border: `1px solid ${gauge.color}55` }}
           >
             {localizeLevel(gauge.level, locale)}
@@ -479,7 +479,7 @@ function PortalTooltip({ anchor, gauge, locale }: PortalTooltipProps) {
         </div>
 
         {/* Summary */}
-        <div className="text-[11.5px] text-gray-300 leading-relaxed mb-3">
+        <div className="text-[13px] text-gray-300 leading-relaxed mb-3">
           {summary}
         </div>
 
@@ -488,13 +488,13 @@ function PortalTooltip({ anchor, gauge, locale }: PortalTooltipProps) {
           <div className="flex gap-2 mb-3">
             {gauge.value != null && (
               <div className="flex-1 rounded-lg bg-white/5 border border-white/5 px-2.5 py-1.5">
-                <div className="text-[9px] uppercase tracking-wider text-gray-500 font-bold">{valueLabel}</div>
+                <div className="text-[12px] text-gray-500 font-bold">{valueLabel}</div>
                 <div className="text-[14px] font-bold text-white tabular-nums leading-none mt-0.5">{formatValue(gauge)}</div>
               </div>
             )}
             {gauge.z_score != null && (
               <div className="flex-1 rounded-lg bg-white/5 border border-white/5 px-2.5 py-1.5">
-                <div className="text-[9px] uppercase tracking-wider text-gray-500 font-bold">{zLabel}</div>
+                <div className="text-[12px] text-gray-500 font-bold">{zLabel}</div>
                 <div className="text-[14px] font-bold text-white tabular-nums leading-none mt-0.5">
                   {gauge.z_score > 0 ? "+" : ""}{gauge.z_score.toFixed(2)}σ
                 </div>
@@ -510,7 +510,7 @@ function PortalTooltip({ anchor, gauge, locale }: PortalTooltipProps) {
             style={{ borderColor: gauge.color, background: `${gauge.color}10` }}
           >
             <div
-              className="text-[9.5px] font-extrabold uppercase tracking-[0.14em] mb-1"
+              className="text-[12px] font-extrabold mb-1"
               style={{ color: gauge.color }}
             >
               {biasHeader}
@@ -524,14 +524,14 @@ function PortalTooltip({ anchor, gauge, locale }: PortalTooltipProps) {
         {/* Thresholds */}
         {thresholds.length > 0 && (
           <div>
-            <div className="text-[9.5px] uppercase tracking-[0.14em] text-gray-500 mb-1.5 font-extrabold">
+            <div className="text-[12px] text-gray-500 mb-1.5 font-extrabold">
               {tableHead}
             </div>
             <div className="rounded-md overflow-hidden border border-white/5">
               {thresholds.map((t, i) => (
                 <div
                   key={i}
-                  className="flex items-baseline gap-2 px-2 py-1.5 text-[10.5px] leading-snug"
+                  className="flex items-baseline gap-2 px-2 py-1.5 text-[12.5px] leading-snug"
                   style={{ background: i % 2 === 0 ? "rgba(255,255,255,0.025)" : "transparent" }}
                 >
                   <span className="text-gray-500 tabular-nums shrink-0 font-mono w-[88px]">{t.range}</span>

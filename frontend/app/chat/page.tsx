@@ -1,6 +1,6 @@
 "use client";
 
-import { MessageSquare, Send } from "lucide-react";
+import { ArrowUp } from "lucide-react";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { Mascot } from "@/components/feedback/Mascot";
 import { useNeuralLocale } from "@/components/neural/i18n";
@@ -12,7 +12,7 @@ interface Message { id: number; role: "user" | "assistant"; content: string }
 
 const SUGGESTIONS: [string, string][] = [
   ["Altın ne durumda?", "How is gold doing?"],
-  ["NASDAQ ne durumda?", "How is NASDAQ doing?"],
+  ["Nasdaq ne durumda?", "How is the Nasdaq doing?"],
   ["DAX ne durumda?", "How is DAX doing?"],
   ["Petrol ne durumda?", "How is oil doing?"],
 ];
@@ -38,7 +38,7 @@ export default function ChatPage() {
     setInput("");
     const symbol = detectSymbol(question);
     if (!symbol) {
-      push("assistant", L("Altın, NASDAQ, DAX ve petrol için sistemdeki güncel veriyi özetleyebilirim. Hangisine bakayım?", "I can summarize the system's current data for gold, NASDAQ, DAX and oil. Which one?"));
+      push("assistant", L("Altın, Nasdaq, DAX ve petrolü biliyorum. Hangisine bakayım?", "I know gold, the Nasdaq, DAX and oil. Which one shall I look at?"));
       return;
     }
     setBusy(true);
@@ -48,7 +48,7 @@ export default function ChatPage() {
     } catch (err) {
       console.error("Piyasa özeti alınamadı", err);
       feedback.emit("warning");
-      push("assistant", L("Sunucuya ulaşılamadı. Biraz sonra tekrar deneyin.", "The server couldn't be reached. Try again in a moment."));
+      push("assistant", L("Şu an veriye ulaşamıyorum. Birazdan yine sorar mısın?", "I can't reach the data right now. Could you ask again in a moment?"));
     } finally {
       setBusy(false);
     }
@@ -60,47 +60,43 @@ export default function ChatPage() {
   };
 
   return (
-    <div className="flex h-[calc(100dvh-55px-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex-col bg-canvas text-ink">
-      <header className="border-b border-white/[0.08] px-4 py-3 md:px-6">
-        <h1 className="flex items-center gap-2 font-semibold">
-          <MessageSquare className="h-5 w-5 text-ink-3" aria-hidden />
-          {L("Piyasa Asistanı", "Market Assistant")}
-        </h1>
-        <p className="mt-0.5 text-sm text-ink-3">{L("Sistemdeki güncel veriyi özetler. Yorum veya tavsiye üretmez.", "Summarizes the system's current data. It doesn't give opinions or advice.")}</p>
-      </header>
-
+    <div className="flex h-[calc(100dvh-124px-env(safe-area-inset-top)-env(safe-area-inset-bottom))] md:h-[calc(100dvh-65px)] flex-col bg-canvas text-ink">
       <div className="flex-1 space-y-4 overflow-y-auto p-4 md:p-6" aria-live="polite">
         {messages.length === 0 && (
-          <div className="mx-auto flex max-w-2xl flex-wrap justify-center gap-2 pt-10">
-            <div className="mb-4 flex w-full justify-center"><Mascot size={104} label={L("Fitil'e dokun", "Tap Fitil")} /></div>
-            {SUGGESTIONS.map((s) => (
-              <button key={s[0]} type="button" onClick={() => void ask(L(...s))} className="min-h-[44px] rounded-full border border-white/[0.08] bg-panel px-5 text-sm text-ink-2 hover:text-ink">
-                {L(...s)}
-              </button>
-            ))}
+          <div className="mx-auto flex max-w-2xl flex-col items-center pt-[8vh] text-center">
+            <Mascot size={128} mood="curious" label={L("Fitil'e dokun", "Tap Fitil")} />
+            <h1 className="mt-4 font-display !text-[36px] !font-bold !leading-tight md:!text-[48px]">{L("Neyi merak ediyorsun?", "What are you wondering?")}</h1>
+            <p className="mt-2 max-w-md text-[17px] leading-7 text-ink-2">{L("Dört piyasada şu an ne olduğunu düz cümleyle anlatırım. Al ya da sat demem.", "I'll tell you what's going on in four markets in plain words. I won't tell you to buy or sell.")}</p>
+            <div className="mt-8 grid w-full gap-3 sm:grid-cols-2">
+              {SUGGESTIONS.map((s) => (
+                <button key={s[0]} type="button" onClick={() => void ask(L(...s))} className="min-h-[60px] rounded-3xl bg-panel px-6 text-left text-[17px] font-medium hover:bg-raised">
+                  {L(...s)}
+                </button>
+              ))}
+            </div>
           </div>
         )}
         {messages.map((m) => (
-          <div key={m.id} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
-            <p className={`max-w-2xl whitespace-pre-line rounded-2xl px-4 py-3 text-sm leading-relaxed ${m.role === "user" ? "bg-raised" : "border border-white/[0.08] bg-panel"}`}>
+          <div key={m.id} className={`mx-auto flex max-w-3xl ${m.role === "user" ? "justify-end" : "justify-start"}`}>
+            <p className={`max-w-2xl whitespace-pre-line rounded-3xl px-5 py-3.5 text-[17px] leading-7 ${m.role === "user" ? "bg-overlay" : "bg-panel"}`}>
               {m.content}
             </p>
           </div>
         ))}
-        {busy && <p className="flex items-end gap-3 text-sm text-ink-3"><Mascot mood="curious" size={40} />{L("Güncel veri alınıyor…", "Fetching current data…")}</p>}
+        {busy && <p className="mx-auto flex max-w-3xl items-end gap-3 text-[16px] text-ink-2"><Mascot mood="curious" size={40} />{L("Bakıyorum…", "Let me look…")}</p>}
         <div ref={endRef} />
       </div>
 
-      <form onSubmit={onSubmit} className="flex gap-2 border-t border-white/[0.08] p-4">
+      <form onSubmit={onSubmit} className="mx-auto flex w-full max-w-3xl gap-2 p-4 md:pb-8">
         <input
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder={L("Örneğin: altın ne durumda?", "For example: how is gold doing?")}
-          aria-label={L("Sorunuz", "Your question")}
-          className="min-h-[44px] min-w-0 flex-1 rounded-xl border border-white/[0.08] bg-panel px-4 text-ink placeholder:text-ink-3"
+          placeholder={L("Altın ne durumda?", "How is gold doing?")}
+          aria-label={L("Sorun", "Your question")}
+          className="min-h-[56px] min-w-0 flex-1 rounded-full border border-line/[0.14] bg-well px-6 text-[17px] text-ink placeholder:text-ink-2"
         />
-        <button type="submit" disabled={busy || !input.trim()} aria-label={L("Gönder", "Send")} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-action text-white disabled:opacity-40">
-          <Send className="h-4 w-4" aria-hidden />
+        <button type="submit" disabled={busy || !input.trim()} aria-label={L("Gönder", "Send")} className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-warn text-canvas disabled:opacity-40">
+          <ArrowUp size={22} aria-hidden />
         </button>
       </form>
     </div>

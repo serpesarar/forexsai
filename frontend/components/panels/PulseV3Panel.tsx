@@ -233,7 +233,7 @@ export default function PulseV3Panel({ symbol: initialSymbol = "NDX.INDX" }: Pul
           </div>
           <div>
             <h2 className="text-sm font-bold text-white/90 font-mono">{t("pulseV3.title")}</h2>
-            <p className="text-[10px]" style={{ color: P.muted }}>{t("pulseV3.subtitle")}</p>
+            <p className="text-[12px]" style={{ color: P.muted }}>{t("pulseV3.subtitle")}</p>
           </div>
         </div>
         <div className="p-8 text-center">
@@ -335,7 +335,7 @@ export default function PulseV3Panel({ symbol: initialSymbol = "NDX.INDX" }: Pul
         {data.regime && (
           <div className="flex items-center justify-center gap-2 mt-3 flex-wrap">
             {/* Regime Type */}
-            <div className="flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold font-mono"
+            <div className="flex items-center gap-1.5 px-3 py-1 rounded-full text-[12px] font-bold font-mono"
               style={{
                 background: data.regime.type.includes("TREND_UP") ? `${P.green}10` :
                   data.regime.type.includes("TREND_DOWN") ? `${P.red}10` :
@@ -351,18 +351,18 @@ export default function PulseV3Panel({ symbol: initialSymbol = "NDX.INDX" }: Pul
               {data.regime.type.replace(/_/g, " ")}
             </div>
             {/* ADX */}
-            <div className="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold"
+            <div className="px-2.5 py-1 rounded-full text-[12px] font-mono font-bold"
               style={{ background: "rgba(255,255,255,0.05)", color: "rgba(255,255,255,0.5)", border: "1px solid rgba(255,255,255,0.08)" }}>
               ADX {data?.regime?.adx ?? '--'}
             </div>
             {/* Session */}
-            <div className="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold"
+            <div className="px-2.5 py-1 rounded-full text-[12px] font-mono font-bold"
               style={{ background: "var(--accent-info-08)", color: P.accent, border: "1px solid var(--accent-info-15)" }}>
               {data.regime.session}
             </div>
             {/* ATH */}
             {data.regime.is_ath && (
-              <div className="flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-mono font-bold"
+              <div className="flex items-center gap-1 px-2.5 py-1 rounded-full text-[12px] font-mono font-bold"
                 style={{ background: "var(--accent-warning-12)", color: P.warn, border: "1px solid var(--accent-warning-25)" }}>
                 <Mountain className="w-3 h-3" /> ATH
               </div>
@@ -375,8 +375,8 @@ export default function PulseV3Panel({ symbol: initialSymbol = "NDX.INDX" }: Pul
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 mt-3 px-2">
           <div className="rounded-xl p-3" style={{ background: "var(--bg-hover)", border: "1px solid var(--border-subtle)" }}>
             <div className="flex items-center justify-between mb-2">
-              <span className="text-[10px] uppercase tracking-widest font-mono" style={{ color: P.muted }}>Rebound Entry</span>
-              <span className="px-2 py-1 rounded-full text-[10px] font-mono font-bold" style={{
+              <span className="text-[12px] font-mono" style={{ color: P.muted }}>Rebound Entry</span>
+              <span className="px-2 py-1 rounded-full text-[12px] font-mono font-bold" style={{
                 background: reboundLong?.is_high_probability ? `${P.green}15` : `${P.warn}15`,
                 color: reboundLong?.is_high_probability ? P.green : P.warn,
                 border: `1px solid ${reboundLong?.is_high_probability ? `${P.green}25` : `${P.warn}25`}`,
@@ -386,17 +386,17 @@ export default function PulseV3Panel({ symbol: initialSymbol = "NDX.INDX" }: Pul
             </div>
             <div className="flex items-end justify-between mb-2">
               <div>
-                <div className="text-[10px] font-mono" style={{ color: P.muted }}>Score</div>
+                <div className="text-[12px] font-mono" style={{ color: P.muted }}>Score</div>
                 <div className="text-[24px] font-bold font-mono" style={{ color: reboundLong?.is_high_probability ? P.green : P.warn }}>
                   {typeof reboundLong?.score === "number" ? reboundLong.score.toFixed(0) : "--"}
                 </div>
               </div>
-              <div className="text-right text-[10px] font-mono" style={{ color: P.muted }}>
+              <div className="text-right text-[12px] font-mono" style={{ color: P.muted }}>
                 <div>Threshold</div>
                 <div style={{ color: P.text }}>{typeof reboundLong?.threshold === "number" ? reboundLong.threshold.toFixed(0) : "--"}</div>
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-2 text-[10px] font-mono">
+            <div className="grid grid-cols-2 gap-2 text-[12px] font-mono">
               <div className="rounded-lg px-2 py-2" style={{ background: `${P.green}08`, border: `1px solid ${P.green}15` }}>
                 <div style={{ color: P.muted }}>Bounce</div>
                 <div style={{ color: P.green }}>{typeof reboundLong?.expected_bounce_to === "number" ? reboundLong.expected_bounce_to.toFixed(2) : "--"}</div>
@@ -409,8 +409,8 @@ export default function PulseV3Panel({ symbol: initialSymbol = "NDX.INDX" }: Pul
           </div>
           <div className="rounded-xl p-3" style={{ background: "var(--bg-hover)", border: "1px solid var(--border-subtle)" }}>
             <div className="flex items-center justify-between mb-2">
-              <span className="text-[10px] uppercase tracking-widest font-mono" style={{ color: P.muted }}>Rebound Exit</span>
-              <span className="px-2 py-1 rounded-full text-[10px] font-mono font-bold" style={{
+              <span className="text-[12px] font-mono" style={{ color: P.muted }}>Rebound Exit</span>
+              <span className="px-2 py-1 rounded-full text-[12px] font-mono font-bold" style={{
                 background: reboundExit?.is_exit_trigger ? `${P.red}15` : `${P.warn}15`,
                 color: reboundExit?.is_exit_trigger ? P.red : P.warn,
                 border: `1px solid ${reboundExit?.is_exit_trigger ? `${P.red}25` : `${P.warn}25`}`,
@@ -420,17 +420,17 @@ export default function PulseV3Panel({ symbol: initialSymbol = "NDX.INDX" }: Pul
             </div>
             <div className="flex items-end justify-between mb-2">
               <div>
-                <div className="text-[10px] font-mono" style={{ color: P.muted }}>Score</div>
+                <div className="text-[12px] font-mono" style={{ color: P.muted }}>Score</div>
                 <div className="text-[24px] font-bold font-mono" style={{ color: reboundExit?.is_exit_trigger ? P.red : P.warn }}>
                   {typeof reboundExit?.score === "number" ? reboundExit.score.toFixed(0) : "--"}
                 </div>
               </div>
-              <div className="text-right text-[10px] font-mono" style={{ color: P.muted }}>
+              <div className="text-right text-[12px] font-mono" style={{ color: P.muted }}>
                 <div>Threshold</div>
                 <div style={{ color: P.text }}>{typeof reboundExit?.threshold === "number" ? reboundExit.threshold.toFixed(0) : "--"}</div>
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-2 text-[10px] font-mono">
+            <div className="grid grid-cols-2 gap-2 text-[12px] font-mono">
               <div className="rounded-lg px-2 py-2" style={{ background: `${P.red}08`, border: `1px solid ${P.red}15` }}>
                 <div style={{ color: P.muted }}>Take Profit</div>
                 <div style={{ color: P.red }}>{typeof reboundExit?.take_profit_zone === "number" ? reboundExit.take_profit_zone.toFixed(2) : "--"}</div>
@@ -450,15 +450,15 @@ export default function PulseV3Panel({ symbol: initialSymbol = "NDX.INDX" }: Pul
           const trendC = info.trend === "up" ? P.green : info.trend === "down" ? P.red : P.warn;
           return (
             <div key={tf} className="rounded-xl p-3 text-center" style={{ background: "var(--bg-hover)", border: "1px solid var(--border-subtle)" }}>
-              <div className="text-[10px] uppercase tracking-widest font-mono mb-1.5" style={{ color: P.muted }}>{tf}</div>
+              <div className="text-[12px] font-mono mb-1.5" style={{ color: P.muted }}>{tf}</div>
               <div className="flex items-center justify-center gap-1 mb-1">
                 {info.trend === "up" ? <ArrowUp className="w-3.5 h-3.5" style={{ color: trendC }} /> :
                   info.trend === "down" ? <ArrowDown className="w-3.5 h-3.5" style={{ color: trendC }} /> :
                     <Activity className="w-3.5 h-3.5" style={{ color: trendC }} />}
                 <span className="text-lg font-bold font-mono text-white/90">{info.raw_score}</span>
-                <span className="text-[10px] font-mono" style={{ color: P.muted }}>/{info.max}</span>
+                <span className="text-[12px] font-mono" style={{ color: P.muted }}>/{info.max}</span>
               </div>
-              <div className="text-[10px] font-mono" style={{ color: trendC }}>
+              <div className="text-[12px] font-mono" style={{ color: trendC }}>
                 {info.trend === "up" ? t("pulseV3.up") : info.trend === "down" ? t("pulseV3.down") : t("pulseV3.neutral")}
               </div>
               <div className="rounded-full mt-2 overflow-hidden" style={{ height: 4, background: P.border }}>
@@ -472,7 +472,7 @@ export default function PulseV3Panel({ symbol: initialSymbol = "NDX.INDX" }: Pul
       {/* ── Levels + R/R ── */}
       <div className="grid grid-cols-2 gap-2.5 px-3 pb-3">
         <div className="rounded-xl p-3" style={{ background: "var(--bg-hover)", border: "1px solid var(--border-subtle)" }}>
-          <h3 className="text-[10px] uppercase tracking-widest font-mono mb-2.5 flex items-center gap-1.5" style={{ color: P.muted }}>
+          <h3 className="text-[12px] font-mono mb-2.5 flex items-center gap-1.5" style={{ color: P.muted }}>
             <Target className="w-3 h-3" style={{ color: P.accent }} /> {t("pulseV3.levels")}
           </h3>
           <div className="space-y-1.5 text-sm font-mono">
@@ -500,7 +500,7 @@ export default function PulseV3Panel({ symbol: initialSymbol = "NDX.INDX" }: Pul
         </div>
 
         <div className="rounded-xl p-3" style={{ background: "var(--bg-hover)", border: "1px solid var(--border-subtle)" }}>
-          <h3 className="text-[10px] uppercase tracking-widest font-mono mb-2.5 flex items-center gap-1.5" style={{ color: P.muted }}>
+          <h3 className="text-[12px] font-mono mb-2.5 flex items-center gap-1.5" style={{ color: P.muted }}>
             <Brain className="w-3 h-3" style={{ color: P.accent }} /> {t("pulseV3.targetStop")}
           </h3>
           <div className="space-y-1.5 text-sm font-mono">
@@ -537,13 +537,13 @@ export default function PulseV3Panel({ symbol: initialSymbol = "NDX.INDX" }: Pul
       {/* ── Entry Zones ── */}
       {data.entry_zones && data.entry_zones.length > 0 && (
         <div className="px-3 pb-3">
-          <h4 className="text-[10px] uppercase tracking-widest font-mono mb-2 px-1" style={{ color: P.muted }}>{t("pulseV3.entryZones")}</h4>
+          <h4 className="text-[12px] font-mono mb-2 px-1" style={{ color: P.muted }}>{t("pulseV3.entryZones")}</h4>
           <div className="grid grid-cols-3 gap-2">
             {data.entry_zones.map((zone, idx) => (
               <div key={idx} className="rounded-xl p-2.5 text-center font-mono" style={{ background: "var(--bg-hover)", border: "1px solid var(--border-subtle)" }}>
-                <p className="text-[9px]" style={{ color: P.muted }}>{zone.label}</p>
+                <p className="text-[12px]" style={{ color: P.muted }}>{zone.label}</p>
                 <span className="font-bold">{zone.price?.toFixed?.(0) ?? zone.price ?? '--'}</span>
-                <p className="text-[10px]" style={{ color: P.accent }}>%{zone.share}</p>
+                <p className="text-[12px]" style={{ color: P.accent }}>%{zone.share}</p>
               </div>
             ))}
           </div>
@@ -553,12 +553,12 @@ export default function PulseV3Panel({ symbol: initialSymbol = "NDX.INDX" }: Pul
       {/* ── Order Blocks ── */}
       {data.order_blocks && data.order_blocks.length > 0 && (
         <div className="px-3 pb-3">
-          <h4 className="text-[10px] uppercase tracking-widest font-mono mb-2 px-1 flex items-center gap-1.5" style={{ color: P.muted }}>
+          <h4 className="text-[12px] font-mono mb-2 px-1 flex items-center gap-1.5" style={{ color: P.muted }}>
             <Crosshair className="w-3 h-3" style={{ color: P.accent }} /> Order Blocks (4H)
           </h4>
           <div className="flex gap-2 flex-wrap">
             {data.order_blocks.filter(ob => ob.is_nearby).map((ob, idx) => (
-              <div key={idx} className="rounded-lg px-3 py-1.5 font-mono text-[10px]" style={{
+              <div key={idx} className="rounded-lg px-3 py-1.5 font-mono text-[12px]" style={{
                 background: ob.type === "bullish" ? `${P.green}06` : `${P.red}06`,
                 border: `1px solid ${ob.type === "bullish" ? `${P.green}15` : `${P.red}15`}`,
                 color: ob.type === "bullish" ? P.green : P.red,
@@ -568,7 +568,7 @@ export default function PulseV3Panel({ symbol: initialSymbol = "NDX.INDX" }: Pul
               </div>
             ))}
             {data.order_blocks.filter(ob => ob.is_nearby).length === 0 && (
-              <span className="text-[10px] font-mono" style={{ color: "rgba(255,255,255,0.2)" }}>No nearby OBs</span>
+              <span className="text-[12px] font-mono" style={{ color: "rgba(255,255,255,0.2)" }}>No nearby OBs</span>
             )}
           </div>
         </div>
@@ -578,7 +578,7 @@ export default function PulseV3Panel({ symbol: initialSymbol = "NDX.INDX" }: Pul
       {data.notes && data.notes.length > 0 && (
         <div className="px-3 pb-3 space-y-1">
           {data.notes.map((note, i) => (
-            <div key={i} className="flex items-center gap-1.5 text-[10px] font-mono" style={{ color: P.warn }}>
+            <div key={i} className="flex items-center gap-1.5 text-[12px] font-mono" style={{ color: P.warn }}>
               <AlertTriangle className="w-3 h-3 shrink-0" /> {note}
             </div>
           ))}
@@ -587,7 +587,7 @@ export default function PulseV3Panel({ symbol: initialSymbol = "NDX.INDX" }: Pul
 
       {/* ── Footer ── */}
       <div className="px-2 py-2 text-center bg-transparent">
-        <p className="text-[10px] font-mono" style={{ color: P.muted }}>
+        <p className="text-[12px] font-mono" style={{ color: P.muted }}>
           {t("pulseV3.validity")} {(data?.valid_for_seconds / 60)?.toFixed?.(0) ?? '--'} {t("pulseV3.min")}
         </p>
       </div>

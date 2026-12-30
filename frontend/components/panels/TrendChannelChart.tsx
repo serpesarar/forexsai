@@ -322,12 +322,12 @@ export default function TrendChannelChart({
         {scrollOffset > 0 && (
           <button
             onClick={(e) => { e.stopPropagation(); setScrollOffset(0); }}
-            className="h-7 px-2 rounded-md flex items-center justify-center text-[10px] font-bold font-mono transition-all hover:brightness-150"
+            className="h-7 px-2 rounded-md flex items-center justify-center text-[12px] font-bold font-mono transition-all hover:brightness-150"
             style={{ background: "rgba(255,255,255,0.06)", color: "rgba(255,255,255,0.5)", border: "1px solid rgba(255,255,255,0.1)" }}
           >↻ Son</button>
         )}
         {scrollOffset > 0 && (
-          <span className="text-[9px] font-mono ml-1" style={{ color: "rgba(255,255,255,0.35)" }}>
+          <span className="text-[12px] font-mono ml-1" style={{ color: "rgba(255,255,255,0.35)" }}>
             -{scrollOffset} bar
           </span>
         )}
@@ -409,7 +409,7 @@ export default function TrendChannelChart({
             <line
               x1={l.x} y1={PAD.top}
               x2={l.x} y2={BASE_H - PAD.bottom}
-              stroke="#22d3ee"
+              stroke="#8FD3D6"
               strokeWidth={4}
               filter="url(#tcBeamGlow)"
               opacity={0.6}

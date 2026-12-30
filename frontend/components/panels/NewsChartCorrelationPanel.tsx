@@ -152,7 +152,7 @@ export default function NewsChartCorrelationPanel() {
         <div className="flex items-center gap-6">
           {/* Symbol Selector */}
           <div className="flex items-center gap-2">
-            <span className="text-xs text-slate-500 uppercase font-semibold">Symbol</span>
+            <span className="text-xs text-slate-500 font-semibold">Symbol</span>
             <select
               value={selectedSymbol}
               onChange={(e) => setSelectedSymbol(e.target.value)}
@@ -305,7 +305,7 @@ function ChartView({ chartData, events, symbol, newsSymbol, timeframe, loading, 
       height: 500,
       layout: {
         background: { color: "transparent" },
-        textColor: "#B0B8C5",
+        textColor: "#D6C6CF",
       },
       grid: {
         vertLines: { color: "rgba(51, 65, 85, 0.3)" },
@@ -662,7 +662,7 @@ function NewsCard({ event, isExpanded, onToggle }: NewsCardProps) {
               event.urgency === "low" && "bg-slate-500"
             )}
           />
-          <span className="text-xs uppercase font-bold opacity-70">
+          <span className="text-xs font-bold opacity-70">
             {event.urgency}
           </span>
         </div>

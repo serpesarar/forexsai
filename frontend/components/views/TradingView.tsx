@@ -93,7 +93,7 @@ export default function TradingView() {
           <SymbolIcon className={`h-3.5 w-3.5 md:h-5 md:w-5 ${currentSymbol.accent}`} />
         </div>
         <div className="text-left">
-          <p className="text-[9px] md:text-[10px] text-textSecondary font-medium">{t("tradingPage.activeSymbol")}</p>
+          <p className="text-[12px] md:text-[12px] text-textSecondary font-medium">{t("tradingPage.activeSymbol")}</p>
           <p className="text-xs md:text-sm font-bold">{currentSymbol.shortLabel}</p>
         </div>
         <ChevronDown className={`h-3.5 w-3.5 md:h-4 md:w-4 transition-transform duration-300 ${dropdownOpen ? "rotate-180" : ""}`} />
@@ -157,7 +157,7 @@ export default function TradingView() {
             <section>
               <div className="mb-3 flex items-center gap-2">
                 <EmelIcon size={20} className="text-accent" />
-                <h2 className="text-sm font-semibold uppercase tracking-wider text-textSecondary">
+                <h2 className="text-sm font-semibold text-textSecondary">
                   {t("tradingPage.mlModelPrediction")}
                 </h2>
               </div>
@@ -172,7 +172,7 @@ export default function TradingView() {
             <section>
               <div className="mb-3 flex items-center gap-2">
                 <PulseIcon size={20} className="text-purple-400" />
-                <h2 className="text-sm font-semibold uppercase tracking-wider text-textSecondary">
+                <h2 className="text-sm font-semibold text-textSecondary">
                   {t("tradingPage.claudeAIAnalysis")}
                 </h2>
               </div>
@@ -201,7 +201,7 @@ export default function TradingView() {
             <section>
               <div className="mb-3 flex items-center gap-2">
                 <AdvancedAnalysisIcon size={20} className="text-sky-400" />
-                <h2 className="text-sm font-semibold uppercase tracking-wider text-textSecondary">
+                <h2 className="text-sm font-semibold text-textSecondary">
                   {t("tradingPage.detailedAnalysis")}
                 </h2>
               </div>
@@ -216,7 +216,7 @@ export default function TradingView() {
             <section>
               <div className="mb-3 flex items-center gap-2">
                 <ChartsIcon size={20} className="text-orange-400" />
-                <h2 className="text-sm font-semibold uppercase tracking-wider text-textSecondary">
+                <h2 className="text-sm font-semibold text-textSecondary">
                   Order Block Chart
                 </h2>
               </div>
@@ -231,7 +231,7 @@ export default function TradingView() {
             <section>
               <div className="mb-3 flex items-center gap-2">
                 <SignalsIcon size={20} className="text-cyan-400" />
-                <h2 className="text-sm font-semibold uppercase tracking-wider text-textSecondary">
+                <h2 className="text-sm font-semibold text-textSecondary">
                   Smart Money Zones
                 </h2>
               </div>
@@ -246,7 +246,7 @@ export default function TradingView() {
             <section>
               <div className="mb-3 flex items-center gap-2">
                 <PulseIcon size={20} className="text-pink-400" />
-                <h2 className="text-sm font-semibold uppercase tracking-wider text-textSecondary">
+                <h2 className="text-sm font-semibold text-textSecondary">
                   {t("tradingPage.rhythmDetector")}
                 </h2>
               </div>
@@ -261,7 +261,7 @@ export default function TradingView() {
             <section>
               <div className="mb-3 flex items-center gap-2">
                 <LearningIcon size={20} className="text-purple-400" />
-                <h2 className="text-sm font-semibold uppercase tracking-wider text-textSecondary">
+                <h2 className="text-sm font-semibold text-textSecondary">
                   {t("tradingPage.learningSystem")}
                 </h2>
               </div>
@@ -276,7 +276,7 @@ export default function TradingView() {
             <section>
               <div className="mb-3 flex items-center gap-2">
                 <ChartsIcon size={20} className="text-indigo-400" />
-                <h2 className="text-sm font-semibold uppercase tracking-wider text-textSecondary">
+                <h2 className="text-sm font-semibold text-textSecondary">
                   {t("tradingPage.predictionHistory")}
                 </h2>
               </div>

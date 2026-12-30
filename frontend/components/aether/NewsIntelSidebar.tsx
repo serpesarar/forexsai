@@ -1,30 +1,14 @@
 "use client";
 
 import React, { useEffect, useId, useMemo, useRef, useState } from "react";
-import {
-  Activity,
-  Bookmark,
-  Clock3,
-  ListOrdered,
-  Landmark,
-  Search,
-  Sparkles,
-  Zap,
-  X,
-  ChevronUp,
-  ArrowUpRight,
-  ChevronRight,
-  Crosshair,
-  Orbit as OrbitIcon,
-  PanelRight,
-  Radio,
-  SlidersHorizontal,
-} from "lucide-react";
+import { Activity, Bookmark, ListOrdered, Search, Sparkles, X, ChevronUp, ArrowUpRight, ChevronRight, Crosshair } from "lucide-react";
 import { AETHER_I18N, type AetherLang } from "./i18n";
 import { formatPrice, formatTimestamp, resolveSymbolDisplay, type ComputedChartModel } from "./chartMath";
 import type { LayerKey, LayerState, NewsMarkerItem, SymbolRegistryItem } from "./types";
 import ui from "./orbit.module.css";
-import { drawOrbit, orbitPoint, linkedIndex, newsWindow } from "./orbit";
+import { linkedIndex, newsWindow } from "./orbit";
+import { Mascot } from "@/components/feedback/Mascot";
+import { formatPercent, marketName } from "@/lib/market/names";
 import styles from "./studio.module.css";
 
 interface NewsIntelSidebarProps {
@@ -82,8 +66,8 @@ function PriceRange({ model, lang }: Pick<NewsIntelSidebarProps, "model" | "lang
         <Activity size={15} />
         {model.label} · {bars.length} {lang === "tr" ? "mum" : "bars"} · {model.timeframe}
         <b style={{ color }}>
-          {change >= 0 ? "+" : ""}
-          {change.toFixed(2)}%
+          {change >= 0 ? "+" : "−"}
+          {formatPercent(change, lang === "tr")}
         </b>
       </div>
       <svg viewBox="0 0 280 66" preserveAspectRatio="none" style={{ color }} aria-hidden>
@@ -138,9 +122,9 @@ function Levels({
       "channel",
       ch && ch.upperNow != null && ch.lowerNow != null
         ? [
-            [lang === "tr" ? "Üst Ray" : "Upper Rail", fmt(ch.upperNow)],
-            [lang === "tr" ? "Orta Eksen" : "Midline", fmt(ch.midNow ?? (ch.upperNow + ch.lowerNow) / 2)],
-            [lang === "tr" ? "Alt Ray" : "Lower Rail", fmt(ch.lowerNow)],
+            [lang === "tr" ? "Üst sınır" : "Upper edge", fmt(ch.upperNow)],
+            [lang === "tr" ? "Orta" : "Middle", fmt(ch.midNow ?? (ch.upperNow + ch.lowerNow) / 2)],
+            [lang === "tr" ? "Alt sınır" : "Lower edge", fmt(ch.lowerNow)],
             ...(ch.positionPct != null
               ? [[lang === "tr" ? "Konum · R²" : "Position · R²", `${Math.round(ch.positionPct)}% · ${ch.r2.toFixed(2)}`] as [string, string]]
               : []),
@@ -150,7 +134,7 @@ function Levels({
     [
       "smc_ob",
       model.orderBlocks.slice(0, 4).map((ob) => [
-        ob.type === "bull" ? (lang === "tr" ? "Talep OB" : "Demand OB") : lang === "tr" ? "Arz OB" : "Supply OB",
+        ob.type === "bull" ? (lang === "tr" ? "Alıcı bölgesi" : "Buyer zone") : lang === "tr" ? "Satıcı bölgesi" : "Seller zone",
         `${fmt(ob.bottom)}–${fmt(ob.top)}`,
       ]),
     ],
@@ -184,7 +168,7 @@ function Levels({
     [
       "hist_sr",
       model.historicalSr.map((z) => [
-        `${z.type === "support" ? (lang === "tr" ? "Makro Destek" : "Macro Support") : lang === "tr" ? "Makro Direnç" : "Macro Resistance"}${z.ageBars ? ` · ${z.ageBars}B` : ""}`,
+        `${z.type === "support" ? (lang === "tr" ? "Eski destek" : "Older support") : lang === "tr" ? "Eski direnç" : "Older resistance"}${z.ageBars ? ` · ${z.ageBars}B` : ""}`,
         fmt(z.price),
       ]),
     ],
@@ -223,10 +207,10 @@ function Levels({
 
 const statusLabel = (item: NewsMarkerItem, tr: boolean) =>
   ({
-    permanent: tr ? "Makro" : "Macro",
-    confirmed: tr ? "Onaylı" : "Verified",
-    pending: tr ? "Bekliyor" : "Pending",
-    info: tr ? "Piyasa" : "Market",
+    permanent: tr ? "Kalıcı etki" : "Lasting effect",
+    confirmed: tr ? "Fiyatı oynattı" : "Moved the price",
+    pending: tr ? "İzleniyor" : "Watching",
+    info: tr ? "Haber" : "News",
   })[item.status];
 
 const headline = (n: NewsMarkerItem, tr: boolean) =>
@@ -241,124 +225,15 @@ function toneLabel(item: NewsMarkerItem, tr: boolean) {
   const tone = toneOf(item);
   return tone === "positive"
     ? tr
-      ? "↑ Pozitif"
-      : "↑ Positive"
+      ? "↑ Olumlu"
+      : "↑ Good"
     : tone === "negative"
       ? tr
-        ? "↓ Negatif"
-        : "↓ Negative"
+        ? "↓ Olumsuz"
+        : "↓ Bad"
       : tr
         ? "– Nötr"
         : "– Neutral";
-}
-
-function Orbit({
-  newsColors,
-  balance,
-  items,
-  lang,
-  model,
-  theme,
-  active,
-  hover,
-  choose,
-}: {
-  newsColors: boolean;
-  balance: NewsMarkerItem["news_tone"];
-  items: NewsMarkerItem[];
-  lang: AetherLang;
-  model: ComputedChartModel;
-  theme: "dark" | "light";
-  active: string | null;
-  hover: (id: string | null) => void;
-  choose: (n: NewsMarkerItem) => void;
-}) {
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const tr = lang === "tr";
-  useEffect(() => {
-    const ctx = canvas.current?.getContext("2d");
-    if (ctx) {
-      ctx.setTransform(3, 0, 0, 3, 0, 0);
-      drawOrbit(ctx, theme === "light", newsColors ? balance : undefined);
-    }
-  }, [theme, newsColors, balance]);
-  const nodes = items.slice(0, 8);
-  const [previewId, setPreviewId] = useState<string | null>(null);
-  const preview = nodes.find((n) => n.id === previewId);
-  const inspect = (id: string | null) => {
-    setPreviewId(id);
-    hover(id);
-  };
-  const linked = items.filter((n) => linkedIndex(n, model.candles) !== null).length;
-  const macro = items.filter((n) => n.status === "permanent").length;
-  return (
-    <div className={ui.hero}>
-      <div className={ui.summary} data-preview={!!preview}>
-        <div className={ui.station}>
-          <Radio size={14} />
-          {tr ? "HABER RADARI" : "NEWS ORBIT"}
-        </div>
-        <div className={ui.total}>
-          <strong key={items.length}>{String(items.length).padStart(2, "0")}</strong>
-          <span>{tr ? "haber" : items.length === 1 ? "story" : "stories"}</span>
-        </div>
-        <span>
-          <Crosshair size={13} />
-          {linked} {tr ? "eşleşen" : "linked"}
-        </span>
-        <span>
-          <Landmark size={13} />
-          {macro} {tr ? "makro" : "macro"}
-        </span>
-      </div>
-      {preview && (
-        <div
-          className={ui.readout}
-          key={preview.id}
-          data-kind={preview.status}
-          data-tone={newsColors ? toneOf(preview) : undefined}
-          aria-hidden="true"
-        >
-          <b>{statusLabel(preview, tr)}</b>
-          <strong>{headline(preview, tr)}</strong>
-          <span>
-            {preview.timestamp_ms
-              ? formatTimestamp(preview.timestamp_ms, model.timeframe) + (model.timeframe === "1d" ? "" : " UTC")
-              : preview.source}
-          </span>
-        </div>
-      )}
-      <div className={ui.sphere} role="group" aria-label={tr ? "En yeni sekiz haber" : "Latest eight stories"}>
-        <canvas ref={canvas} aria-hidden width={588} height={492} />
-        <div className={ui.sweep} />
-        {nodes.map((n, i) => {
-          const { x, y } = orbitPoint(i, nodes.length);
-          const name = headline(n, tr);
-          return (
-            <button
-              key={n.id}
-              className={ui.node}
-              data-kind={n.status}
-              data-tone={newsColors ? toneOf(n) : undefined}
-              aria-label={newsColors ? name + " · " + toneLabel(n, tr) : name}
-              style={{ left: (x / 196) * 100 + "%", top: (y / 164) * 100 + "%" }}
-              data-active={active === n.id}
-              onMouseEnter={() => inspect(n.id)}
-              onMouseLeave={() => inspect(null)}
-              onFocus={() => inspect(n.id)}
-              onBlur={() => inspect(null)}
-              onClick={() => {
-                inspect(null);
-                choose(n);
-              }}
-            >
-              <i />
-            </button>
-          );
-        })}
-      </div>
-    </div>
-  );
 }
 
 function CandleWindow({ model, item, tr }: { model: ComputedChartModel; item: NewsMarkerItem; tr: boolean }) {
@@ -376,12 +251,11 @@ function CandleWindow({ model, item, tr }: { model: ComputedChartModel; item: Ne
     <div className={ui.window}>
       <div>
         <span>
-          <Crosshair size={12} />
           {title} · {model.timeframe}
         </span>
         <b style={{ color: change >= 0 ? "var(--up)" : "var(--down)" }}>
-          {change >= 0 ? "+" : ""}
-          {change.toFixed(2)}%
+          {change >= 0 ? "+" : "−"}
+          {formatPercent(change, tr)}
         </b>
       </div>
       <svg
@@ -536,10 +410,10 @@ export function NewsIntelSidebar(props: NewsIntelSidebarProps) {
       : counts.positive > counts.negative
         ? "positive"
         : "negative";
-  const colorLabel = tr ? "Haber tonuna göre renklendir" : "Color by news tone";
+  const colorLabel = tr ? "Olumlu ve olumsuz haberleri renklendir" : "Color good and bad news";
   const searchLabel = tr ? "Başlık, kaynak veya sembol ara" : "Search headlines, sources or symbols";
   const starLabel = tr ? "Yıldızlı haberler" : "Starred news";
-  const sortLabel = tr ? "Etki skoruna göre sırala" : "Sort by impact score";
+  const sortLabel = tr ? "Önce en etkili haberler" : "Highest impact first";
   return (
     <aside
       data-testid="aether-news-sidebar"
@@ -549,7 +423,6 @@ export function NewsIntelSidebar(props: NewsIntelSidebarProps) {
     >
       <div className={styles.tabs}>
         <button aria-pressed={!levels} onClick={() => setLevels(false)}>
-          <OrbitIcon size={17} />
           {dict.newsBtn}
         </button>
         <button
@@ -559,12 +432,11 @@ export function NewsIntelSidebar(props: NewsIntelSidebarProps) {
             onHoverNews(null);
           }}
         >
-          <SlidersHorizontal size={15} />
           {tr ? "Seviyeler" : "Levels"}
         </button>
-        {!model.isLive && <span className={ui.demo}>DEMO</span>}
-        <button className={styles.tool} title={dict.closeSheet} onClick={onClose}>
-          <X size={16} />
+        {!model.isLive && <span className={ui.demo}>{dict.demoFallback}</span>}
+        <button type="button" className={styles.tool} aria-label={dict.closeSheet} title={dict.closeSheet} onClick={onClose}>
+          <X size={20} aria-hidden />
         </button>
       </div>
       <div
@@ -580,40 +452,7 @@ export function NewsIntelSidebar(props: NewsIntelSidebarProps) {
           </>
         ) : (
           <>
-            <Orbit
-              newsColors={newsColors}
-              balance={balance}
-              items={filtered}
-              lang={lang}
-              model={model}
-              theme={theme}
-              active={hoveredNewsId ?? lead?.id ?? null}
-              hover={onHoverNews}
-              choose={choose}
-            />
             <div className={ui.controls}>
-              <button
-                className={ui.toneToggle}
-                role="switch"
-                aria-checked={newsColors}
-                aria-label={colorLabel}
-                title={
-                  tr
-                    ? "Görünen haberlerin tonu. Yönü belirsiz haberler nötr kalır."
-                    : "Tone of visible stories. Unclear headlines stay neutral."
-                }
-                onClick={toggleColors}
-              >
-                <span>{colorLabel}</span>
-                {newsColors && (
-                  <span className={ui.counts} aria-hidden>
-                    <b>↑ {counts.positive}</b>
-                    <b>↓ {counts.negative}</b>
-                    <b>– {counts.neutral}</b>
-                  </span>
-                )}
-                <i aria-hidden />
-              </button>
               <div className={ui.tools}>
                 <div className={ui.scope}>
                   <button
@@ -623,7 +462,7 @@ export function NewsIntelSidebar(props: NewsIntelSidebarProps) {
                       onChangeScope("relevant");
                     }}
                   >
-                    {model.label}
+                    {marketName(model.symbol, tr, model.label)}
                   </button>
                   <button
                     aria-pressed={scope === "all"}
@@ -704,9 +543,9 @@ export function NewsIntelSidebar(props: NewsIntelSidebarProps) {
                 {(
                   [
                     ["all", dict.filterAll],
-                    ["matched", tr ? "Eşleşen" : "Linked"],
-                    ["permanent", tr ? "Makro" : "Macro"],
-                    ["confirmed", tr ? "Onaylı" : "Verified"],
+                    ["matched", tr ? "Grafikte olanlar" : "On the chart"],
+                    ["permanent", tr ? "Kalıcı etki" : "Lasting effect"],
+                    ["confirmed", tr ? "Fiyatı oynatanlar" : "Moved the price"],
                   ] as const
                 ).map(([key, label]) => (
                   <button
@@ -721,11 +560,33 @@ export function NewsIntelSidebar(props: NewsIntelSidebarProps) {
                   </button>
                 ))}
               </div>
+              <button
+                className={ui.toneToggle}
+                role="switch"
+                aria-checked={newsColors}
+                aria-label={colorLabel}
+                title={
+                  tr
+                    ? "Görünen haberlerin tonu. Yönü belirsiz haberler nötr kalır."
+                    : "Tone of visible stories. Unclear headlines stay neutral."
+                }
+                onClick={toggleColors}
+              >
+                <span>{colorLabel}</span>
+                {newsColors && (
+                  <span className={ui.counts} aria-hidden>
+                    <b>↑ {counts.positive}</b>
+                    <b>↓ {counts.negative}</b>
+                    <b>– {counts.neutral}</b>
+                  </span>
+                )}
+                <i aria-hidden />
+              </button>
             </div>
             {ranked && <div className={ui.order}>{sortLabel} ↓</div>}
             {!feed.length && (
               <div className={styles.empty}>
-                <Radio size={26} />
+                <Mascot size={64} mood="sleepy" />
                 <p>{dict.noNewsFound}</p>
                 {items.length ? (
                   <button onClick={reset}>
@@ -747,12 +608,10 @@ export function NewsIntelSidebar(props: NewsIntelSidebarProps) {
                 const open = selectedNewsId === n.id;
                 const featured = n === lead;
                 const reason = tr ? n.reasoning_tr || n.reasoning_en : n.reasoning_en || n.reasoning_tr;
-                const Icon =
-                  { permanent: Landmark, confirmed: Zap, pending: Clock3, info: Radio }[n.status] ?? Radio;
                 const bookmark = saved.includes(n.id);
                 const name = headline(n, tr);
                 const score = Math.min(100, Math.max(0, Math.round(n.score || 0)));
-                const scoreText = (tr ? "Etki skoru" : "Impact score") + " " + score + "/100";
+                const scoreText = (tr ? "Etki " : "Impact ") + score + "/100";
                 return (
                   <article
                     key={n.id}
@@ -766,9 +625,6 @@ export function NewsIntelSidebar(props: NewsIntelSidebarProps) {
                     onFocus={() => onHoverNews(n.id)}
                     onBlur={() => onHoverNews(null)}
                   >
-                    <span className={ui.icon}>
-                      <Icon size={13} />
-                    </span>
                     <button
                       className={ui.mark}
                       title={bookmark ? (tr ? "İşareti kaldır" : "Unsave") : tr ? "Kaydet" : "Save"}
@@ -793,16 +649,11 @@ export function NewsIntelSidebar(props: NewsIntelSidebarProps) {
                       </span>
                       <strong>{name}</strong>
                       <span className={ui.metrics}>
-                        <span aria-label={scoreText} title={scoreText} className={ui.score}>
-                          {Array.from({ length: 10 }, (_, i) => (
-                            <i key={i} data-lit={i < Math.round(score / 10)} />
-                          ))}
-                          <b>{score}</b>
-                        </span>
+                        <span title={scoreText}>{scoreText}</span>
                         <span>
                           {n.symbols
                             .slice(0, 2)
-                            .map((s) => resolveSymbolDisplay(s, props.registry).label)
+                            .map((s) => marketName(resolveSymbolDisplay(s, props.registry).symbol, tr, s))
                             .join(" · ")}
                         </span>
                         {n.affects_current && n.move_pct !== 0 && (
@@ -810,8 +661,8 @@ export function NewsIntelSidebar(props: NewsIntelSidebarProps) {
                             title={tr ? "Haber kaydındaki hareket" : "Move reported by the feed"}
                             style={{ color: n.move_pct > 0 ? "var(--up)" : "var(--down)" }}
                           >
-                            {n.move_pct > 0 ? "+" : ""}
-                            {n.move_pct.toFixed(2)}%
+                            {n.move_pct > 0 ? "+" : "−"}
+                            {formatPercent(n.move_pct, tr)}
                           </b>
                         )}
                         {open ? (
@@ -852,7 +703,7 @@ export function NewsIntelSidebar(props: NewsIntelSidebarProps) {
                         {open && linked && model.isLive && n.source !== "Demo" && (
                           <button disabled={props.busy} onClick={props.ask}>
                             <Sparkles size={13} />
-                            {props.busy ? "…" : tr ? "AI analizi" : "AI analysis"}
+                            {props.busy ? "…" : tr ? "Açıkla" : "Explain"}
                           </button>
                         )}
                         {open && (
@@ -871,14 +722,9 @@ export function NewsIntelSidebar(props: NewsIntelSidebarProps) {
       </div>
       <div className={ui.footer}>
         <span>
-          <Clock3 size={12} />
-          UTC
-        </span>
-        <span>
           {dict.engineLabel}
-          <b>
-            {model.label} ≥ {model.thresholdPct.toFixed(2)}%
-          </b>
+          {" "}
+          <b>{formatPercent(model.thresholdPct, tr)}</b>
         </span>
       </div>
     </aside>

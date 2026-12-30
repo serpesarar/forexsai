@@ -1,7 +1,7 @@
-import AIOpsProposalsPanel from "../../../components/panels/AIOpsProposalsPanel";
+import ProposalsPage from "@/components/ai-ops/ProposalsPage";
 
-export const metadata = { title: "AI-Ops · ForexSAI" };
+export const metadata = { title: "Yapay zekâ önerileri" };
 
 export default function AIOpsPage() {
-  return <AIOpsProposalsPanel />;
+  return <ProposalsPage />;
 }

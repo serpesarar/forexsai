@@ -1,38 +1,27 @@
 "use client";
 
-import Link from "next/link";
+import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
-import { ArrowLeft } from "lucide-react";
+import { useNeuralLocale } from "@/components/neural/i18n";
+import { PageShell } from "@/components/ui/PageShell";
 
-import CandleSimilarityPanel from "@/components/CandleSimilarityPanel";
-import TimeMachinePanel from "@/components/TimeMachinePanel";
+// Sayı biçimi cihazın diline bağlı; sunucuda üretilirse tarayıcıyla uyuşmaz
+const CandleSimilarityPanel = dynamic(() => import("@/components/CandleSimilarityPanel"), { ssr: false });
+const TimeMachinePanel = dynamic(() => import("@/components/TimeMachinePanel"), { ssr: false });
 
 function Inner() {
-  const sp = useSearchParams();
-  const symbol = (sp.get("symbol") ?? "NDX").toUpperCase();
+  const { L } = useNeuralLocale();
+  const symbol = (useSearchParams().get("symbol") ?? "NDX").toUpperCase();
   return (
-    <main className="min-h-screen bg-slate-950 px-4 py-6 text-slate-100 sm:px-8">
-      <div className="mx-auto max-w-7xl space-y-4">
-        <Link href="/" className="inline-flex items-center gap-1 text-sm text-slate-400 hover:text-white">
-          <ArrowLeft className="h-4 w-4" /> Ana sayfa
-        </Link>
-        <p className="max-w-3xl text-sm text-slate-400">
-          Son N mum, geçmişteki tüm N mumluk pencerelerle <b className="text-slate-200">grafikte göründüğü gibi</b> karşılaştırılır:
-          her pencere kendi en düşük–en yüksek aralığına sığdırılır, her mumun gövde ve fitil konumu tek tek eşlenir.
-          Fiyat düzeyi ve hareketin büyüklüğü fark etmez; yalnız şekil önemlidir.
-        </p>
-        <CandleSimilarityPanel initialSymbol={symbol} />
-        <TimeMachinePanel initialSymbol={symbol} />
-      </div>
-    </main>
+    <PageShell title={L("Bu grafiği daha önce gördük mü?", "Have we seen this chart before?")}
+      subtitle={L("Bugünkü şekle en çok benzeyen eski günleri buluyor, sonrasında ne olduğunu gösteriyoruz. Geçmiş kendini birebir tekrar etmez.", "We find past days that look most like today and show what came next. History never repeats exactly.")}>
+      <CandleSimilarityPanel initialSymbol={symbol} />
+      <div className="mt-16"><TimeMachinePanel initialSymbol={symbol} /></div>
+    </PageShell>
   );
 }
 
 export default function CandleSimilarityPage() {
-  return (
-    <Suspense fallback={null}>
-      <Inner />
-    </Suspense>
-  );
+  return <Suspense fallback={null}><Inner /></Suspense>;
 }

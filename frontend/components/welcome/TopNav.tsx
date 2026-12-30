@@ -54,8 +54,8 @@ export function TopNav() {
                 <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} className="relative w-8 h-8">
                   <Image src="/logo.png" alt="ForexsAi logo" width={32} height={32} className="w-full h-full object-contain" priority />
                 </motion.div>
-                <span className="text-lg font-bold tracking-[0.1em] bg-gradient-to-br from-gray-100 to-gray-400 bg-clip-text text-transparent">FOREXS</span>
-                <span className="text-lg font-light tracking-[0.08em] text-ink-2 -ml-1">AI</span>
+                <span className="text-lg font-bold bg-gradient-to-br from-gray-100 to-gray-400 bg-clip-text text-transparent">FOREXS</span>
+                <span className="text-lg font-light text-ink-2 -ml-1">AI</span>
               </Link>
 
               {/* Desktop Nav */}
@@ -64,7 +64,7 @@ export function TopNav() {
                   <Link
                     key={link.href}
                     href={link.href}
-                    className={`relative px-4 py-2 text-xs uppercase tracking-[0.2em] font-light transition-colors duration-200 rounded-lg ${isActive(link.href) ? "text-white bg-white/[0.06] border border-white/[0.08]" : "text-gray-500 hover:text-gray-200 hover:bg-white/[0.04]"
+                    className={`relative px-4 py-2 text-xs font-light transition-colors duration-200 rounded-lg ${isActive(link.href) ? "text-white bg-white/[0.06] border border-white/[0.08]" : "text-gray-500 hover:text-gray-200 hover:bg-white/[0.04]"
                       }`}
                   >
                     {link.label}
@@ -80,13 +80,13 @@ export function TopNav() {
                   title="Report Issue"
                 >
                   <MessageSquareWarning className="w-4 h-4" />
-                  <span className="text-xs font-light tracking-widest uppercase hidden lg:block">Report</span>
+                  <span className="text-xs font-light hidden lg:block">Report</span>
                 </button>
 
                 <div className="w-px h-5 bg-white/[0.08]" />
                 <div className="hidden md:block"><LanguageSwitcher /></div>
 
-                <Link href="/login" className="px-4 py-2 text-xs text-gray-500 hover:text-white transition-colors font-light tracking-widest uppercase">
+                <Link href="/login" className="px-4 py-2 text-xs text-gray-500 hover:text-white transition-colors font-light">
                   {t("nav.login") || "Login"}
                 </Link>
 
@@ -94,7 +94,7 @@ export function TopNav() {
                 <motion.div whileHover={{ y: -1, scale: 1.02 }} whileTap={{ scale: 0.97 }}>
                   <Link
                     href="/signup"
-                    className="group flex items-center gap-2 px-5 py-2 text-xs font-light text-white bg-gradient-to-r from-gray-700 via-gray-500 to-gray-700 border border-gray-500/40 rounded-sm hover:shadow-[0_0_20px_rgba(200,200,200,0.15)] hover:from-gray-600 hover:via-gray-400 hover:to-gray-600 transition-all duration-300 uppercase tracking-widest"
+                    className="group flex items-center gap-2 px-5 py-2 text-xs font-light text-white bg-gradient-to-r from-gray-700 via-gray-500 to-gray-700 border border-gray-500/40 rounded-sm hover:shadow-[0_0_20px_rgba(200,200,200,0.15)] hover:from-gray-600 hover:via-gray-400 hover:to-gray-600 transition-all duration-300"
                   >
                     {t("nav.startFree") || "Start Free"}
                     <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
@@ -128,7 +128,7 @@ export function TopNav() {
                 className="w-full flex items-center gap-3 px-4 py-3 text-gray-400 hover:text-white hover:bg-white/5 rounded-lg transition-colors font-light border border-red-500/10 bg-red-500/[0.03] mb-2"
               >
                 <MessageSquareWarning className="w-4 h-4 text-red-400/60" />
-                <span className="uppercase tracking-widest text-xs">Report Issue</span>
+                <span className="text-xs">Report Issue</span>
               </button>
 
               {navLinks.map((link, i) => (
@@ -140,7 +140,7 @@ export function TopNav() {
                 >
                   <Link
                     href={link.href}
-                    className="block px-4 py-3 text-gray-400 hover:text-white hover:bg-white/5 rounded-lg transition-colors font-light text-xs uppercase tracking-widest"
+                    className="block px-4 py-3 text-gray-400 hover:text-white hover:bg-white/5 rounded-lg transition-colors font-light text-xs"
                     onClick={() => setMobileMenuOpen(false)}
                   >
                     {link.label}
@@ -154,14 +154,14 @@ export function TopNav() {
                     <button
                       key={lang}
                       onClick={() => setLocale(lang)}
-                      className={`px-3 py-1 text-xs font-light rounded-full transition-all uppercase tracking-wider ${locale === lang ? "text-white bg-white/10" : "text-gray-600"
+                      className={`px-3 py-1 text-xs font-light rounded-full transition-all ${locale === lang ? "text-white bg-white/10" : "text-gray-600"
                         }`}
                     >
                       {lang}
                     </button>
                   ))}
                 </div>
-                <Link href="/login" className="px-4 py-2 text-xs text-gray-500 hover:text-white font-light uppercase tracking-widest" onClick={() => setMobileMenuOpen(false)}>
+                <Link href="/login" className="px-4 py-2 text-xs text-gray-500 hover:text-white font-light" onClick={() => setMobileMenuOpen(false)}>
                   {t("nav.login")}
                 </Link>
               </div>
@@ -173,7 +173,7 @@ export function TopNav() {
               >
                 <Link
                   href="/signup"
-                  className="block w-full px-4 py-3 text-center font-light text-white bg-gradient-to-r from-gray-700 via-gray-500 to-gray-700 border border-gray-500/30 rounded-sm uppercase tracking-widest text-xs"
+                  className="block w-full px-4 py-3 text-center font-light text-white bg-gradient-to-r from-gray-700 via-gray-500 to-gray-700 border border-gray-500/30 rounded-sm text-xs"
                   onClick={() => setMobileMenuOpen(false)}
                 >
                   {t("nav.startFree") || "Start Free"}

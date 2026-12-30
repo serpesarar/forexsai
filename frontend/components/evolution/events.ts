@@ -16,3 +16,18 @@ export function onOpenRun(listener: RunListener): () => void {
     runListeners.delete(listener);
   };
 }
+
+type SectionListener = (id: string) => void;
+const sectionListeners = new Set<SectionListener>();
+
+/** Bölüm başka sekmedeyse sayfa önce o sekmeyi açar, sonra bölüme iner. */
+export function goToSection(id: string): void {
+  sectionListeners.forEach((l) => l(id));
+}
+
+export function onGoToSection(listener: SectionListener): () => void {
+  sectionListeners.add(listener);
+  return () => {
+    sectionListeners.delete(listener);
+  };
+}

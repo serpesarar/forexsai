@@ -26,10 +26,14 @@ import {
 } from "@/lib/mobile/nativeBridge";
 import { useMobileStore } from "@/lib/mobile/mobileStore";
 import { registerMobilePushToken } from "@/lib/mobile/pushApi";
+import NeuralNav from "@/components/neural/NeuralNav";
 import { MobileBottomNav } from "./MobileBottomNav";
 import { BiometricLockOverlay } from "./BiometricLockOverlay";
 import { MobileOfflineBanner } from "./MobileOfflineBanner";
 import { MOBILE_I18N } from "./i18n";
+
+/** Tanıtım ve giriş sayfalarının kendi başlığı var; ana ekran menüye görünüm düğmesini ekler, grafik stüdyosu tam ekrandır. */
+const OWN_HEADER = ["/welcome", "/about", "/blog", "/careers", "/demo", "/features", "/pricing", "/privacy", "/risk", "/terms", "/login", "/signup", "/forgot-password", "/reset-password", "/verify-email", "/aether-studio"];
 
 export function MobileAppShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
@@ -63,6 +67,7 @@ export function MobileAppShell({ children }: { children: React.ReactNode }) {
   const pullReadyRef = useRef(false);
 
   const isCanvasRoute = pathname.startsWith("/aether-studio");
+  const showNav = pathname !== "/" && !OWN_HEADER.some((p) => pathname.startsWith(p));
 
   // 1) Bootstrap native chrome, splash, network, haptics, wake lock
   useEffect(() => {
@@ -249,7 +254,7 @@ export function MobileAppShell({ children }: { children: React.ReactNode }) {
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
-      className={showBottomPadding ? "pb-[55px] md:pb-0" : ""}
+      className={showBottomPadding ? "pb-[68px] md:pb-0" : ""}
     >
       {/* Tactile Pull-to-Refresh Pill */}
       {(pullDistance > 6 || refreshing) && !isCanvasRoute && (
@@ -259,7 +264,7 @@ export function MobileAppShell({ children }: { children: React.ReactNode }) {
           }}
           className="md:hidden fixed inset-x-0 top-[env(safe-area-inset-top)] z-[70] flex justify-center pointer-events-none transition-transform duration-150"
         >
-          <div className="rounded-full border border-white/[0.1] bg-panel/95 backdrop-blur-xl px-3.5 py-1.5 shadow-xl flex items-center gap-2 text-[11.5px] font-medium text-ink">
+          <div className="rounded-full border border-white/[0.1] bg-panel/95 backdrop-blur-xl px-3.5 py-1.5 shadow-xl flex items-center gap-2 text-[13px] font-medium text-ink">
             <RefreshCw
               className={`w-3.5 h-3.5 text-info ${refreshing ? "animate-spin" : ""}`}
             />
@@ -280,7 +285,8 @@ export function MobileAppShell({ children }: { children: React.ReactNode }) {
       {/* Face ID / Biometric Lock Screen */}
       <BiometricLockOverlay />
 
-      {children}
+      {showNav && <NeuralNav />}
+      {showNav ? <div id="icerik" tabIndex={-1} className="outline-none">{children}</div> : children}
 
       {/* Institutional Mobile Bottom Navigation */}
       <MobileBottomNav />

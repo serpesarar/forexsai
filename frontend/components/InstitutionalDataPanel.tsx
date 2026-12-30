@@ -131,7 +131,7 @@ function COTCard({ data, symbolInfo }: { data: COTData; symbolInfo: typeof SYMBO
           <div className="bg-slate-800/60 rounded-lg p-2.5 border border-white/5 cursor-help hover:bg-slate-700/60 transition-colors">
             <div className="flex items-center gap-1.5 mb-1.5">
               <Shield className="w-3.5 h-3.5 text-blue-400" />
-              <span className="text-[10px] text-gray-400 font-medium">{t("cot.commercials")}</span>
+              <span className="text-[12px] text-gray-400 font-medium">{t("cot.commercials")}</span>
             </div>
             <div className={`text-base font-bold font-mono ${data.commercials_net > 0 ? "text-green-400" : "text-red-400"}`}>
               {formatNet(data.commercials_net)}
@@ -141,7 +141,7 @@ function COTCard({ data, symbolInfo }: { data: COTData; symbolInfo: typeof SYMBO
                 {data.commercials_net_change > 0
                   ? <ArrowUpRight className="w-3 h-3 text-green-400" />
                   : <ArrowDownRight className="w-3 h-3 text-red-400" />}
-                <span className={`text-[10px] font-mono ${data.commercials_net_change > 0 ? "text-green-400" : "text-red-400"}`}>
+                <span className={`text-[12px] font-mono ${data.commercials_net_change > 0 ? "text-green-400" : "text-red-400"}`}>
                   {formatNet(data.commercials_net_change)} WoW
                 </span>
               </div>
@@ -154,7 +154,7 @@ function COTCard({ data, symbolInfo }: { data: COTData; symbolInfo: typeof SYMBO
           <div className="bg-slate-800/60 rounded-lg p-2.5 border border-white/5 cursor-help hover:bg-slate-700/60 transition-colors">
             <div className="flex items-center gap-1.5 mb-1.5">
               <Users className="w-3.5 h-3.5 text-purple-400" />
-              <span className="text-[10px] text-gray-400 font-medium">{t("cot.speculators")}</span>
+              <span className="text-[12px] text-gray-400 font-medium">{t("cot.speculators")}</span>
             </div>
             <div className={`text-base font-bold font-mono ${data.speculators_net > 0 ? "text-green-400" : "text-red-400"}`}>
               {formatNet(data.speculators_net)}
@@ -164,7 +164,7 @@ function COTCard({ data, symbolInfo }: { data: COTData; symbolInfo: typeof SYMBO
                 {data.speculators_net_change > 0
                   ? <ArrowUpRight className="w-3 h-3 text-green-400" />
                   : <ArrowDownRight className="w-3 h-3 text-red-400" />}
-                <span className={`text-[10px] font-mono ${data.speculators_net_change > 0 ? "text-green-400" : "text-red-400"}`}>
+                <span className={`text-[12px] font-mono ${data.speculators_net_change > 0 ? "text-green-400" : "text-red-400"}`}>
                   {formatNet(data.speculators_net_change)} WoW
                 </span>
               </div>
@@ -176,19 +176,19 @@ function COTCard({ data, symbolInfo }: { data: COTData; symbolInfo: typeof SYMBO
       {/* Stats Row */}
       <div className="grid grid-cols-3 gap-2 text-center">
         <div className="bg-slate-800/40 rounded-lg p-2 border border-white/5">
-          <div className="text-[10px] text-gray-500">{t("cot.specLong")}</div>
+          <div className="text-[12px] text-gray-500">{t("cot.specLong")}</div>
           <div className="text-sm font-bold text-white">{data.spec_long_percent.toFixed(0)}%</div>
-          <div className="text-[9px] text-gray-600">P{data.spec_positioning_percentile.toFixed(0)}</div>
+          <div className="text-[12px] text-gray-600">P{data.spec_positioning_percentile.toFixed(0)}</div>
         </div>
         <div className="bg-slate-800/40 rounded-lg p-2 border border-white/5">
-          <div className="text-[10px] text-gray-500">{t("cot.openInterest")}</div>
+          <div className="text-[12px] text-gray-500">{t("cot.openInterest")}</div>
           <div className="text-sm font-bold text-white">{(data.total_open_interest / 1000).toFixed(0)}K</div>
-          <div className={`text-[9px] font-mono ${data.oi_change_pct > 0 ? "text-green-400" : data.oi_change_pct < 0 ? "text-red-400" : "text-gray-600"}`}>
+          <div className={`text-[12px] font-mono ${data.oi_change_pct > 0 ? "text-green-400" : data.oi_change_pct < 0 ? "text-red-400" : "text-gray-600"}`}>
             {data.oi_change_pct > 0 ? "+" : ""}{data.oi_change_pct.toFixed(1)}%
           </div>
         </div>
         <div className="bg-slate-800/40 rounded-lg p-2 border border-white/5">
-          <div className="text-[10px] text-gray-500">{t("cot.adjustment")}</div>
+          <div className="text-[12px] text-gray-500">{t("cot.adjustment")}</div>
           <div className={`text-sm font-bold ${data.confidence_adjustment > 0 ? "text-green-400" : data.confidence_adjustment < 0 ? "text-red-400" : "text-gray-400"}`}>
             {data.confidence_adjustment > 0 ? "+" : ""}{(data.confidence_adjustment * 100).toFixed(0)}%
           </div>
@@ -204,7 +204,7 @@ function COTCard({ data, symbolInfo }: { data: COTData; symbolInfo: typeof SYMBO
       )}
 
       {/* Data Source */}
-      <div className="flex items-center justify-between text-[9px] text-gray-600 mt-2 pt-2 border-t border-white/5">
+      <div className="flex items-center justify-between text-[12px] text-gray-600 mt-2 pt-2 border-t border-white/5">
         <span>{data.report_date}</span>
         <span className={data.data_source === "live" ? "text-green-500" : "text-yellow-500"}>
           {data.data_source === "live" ? "● Live CFTC" : "● Fallback"}

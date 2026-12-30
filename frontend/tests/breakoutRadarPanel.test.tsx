@@ -26,12 +26,12 @@ it("dedektörün kendi yarış seviyelerini çizer, ölçülmemiş isabet ve ge�
     ok: true, json: async () => (String(url).includes("/fakeout/assess") ? assessed : {}),
   })));
   const { container } = render(<I18nProvider><BreakoutRadarPanel symbol="XAUUSD" /></I18nProvider>);
-  expect(await screen.findByText(/\+0\.75 \/ −1 ATR/)).toBeTruthy();
+  expect(await screen.findByText(/Price broke upwards|Fiyat yukarı kırdı/)).toBeTruthy();
   const text = container.textContent ?? "";
   expect(text).toMatch(/3[.,]605/);
   expect(text).toMatch(/3[.,]598|3[.,]599/);
-  expect(text).toMatch(/zaten geçti|already beyond/);
-  expect(text).toMatch(/Zayıf kanıt|Weak evidence/);
-  expect(text).not.toMatch(/OOS %(70|83)|(70|83)% OOS/);
+  expect(text).toMatch(/çoktan geçti|already past/);
+  expect(text).toMatch(/temkinli oku|with caution/);
+  expect(text).not.toMatch(/%(70|83) tuttu|right (70|83)%/);
   expect(text).not.toContain("NaN");
 });

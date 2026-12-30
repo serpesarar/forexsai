@@ -92,7 +92,7 @@ function useGaze(active: boolean) {
   const x = useSpring(useMotionValue(0), SPRING.gentle);
   const y = useSpring(useMotionValue(0), SPRING.gentle);
   useEffect(() => {
-    if (!active || !matchMedia("(pointer: fine)").matches) return;
+    if (!active || !window.matchMedia?.("(pointer: fine)").matches) return;
     const onMove = (e: PointerEvent) => {
       const box = ref.current?.getBoundingClientRect();
       if (!box) return;

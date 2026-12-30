@@ -132,14 +132,14 @@ function SymbolTab({
         </div>
 
         <span
-          className={`text-sm font-bold tracking-wide transition-colors duration-200 ${
+          className={`text-sm font-bold transition-colors duration-200 ${
             isActive ? "text-white" : "text-slate-400"
           }`}
         >
           {symbol.label}
         </span>
 
-        <div className="flex items-center gap-1 text-[10px] font-medium tabular-nums max-w-full">
+        <div className="flex items-center gap-1 text-[12px] font-medium tabular-nums max-w-full">
           <span className={`${isPriceReady ? "text-slate-300" : "text-slate-500"} truncate`}>
             {formattedPrice}
           </span>

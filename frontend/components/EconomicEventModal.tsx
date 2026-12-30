@@ -92,7 +92,7 @@ export default function EconomicEventModal({ event, isOpen, onClose }: EconomicE
               <Calendar className={`w-5 h-5 ${impact.color}`} />
             </div>
             <div>
-              <span className={`text-[10px] font-bold uppercase tracking-wider ${impact.color}`}>
+              <span className={`text-[12px] font-bold ${impact.color}`}>
                 {impact.label[locale]}
               </span>
               <h2 className="text-lg font-bold text-white">
@@ -125,7 +125,7 @@ export default function EconomicEventModal({ event, isOpen, onClose }: EconomicE
             <div className="flex items-center gap-3">
               <DirectionIcon className={`w-6 h-6 ${direction.color}`} />
               <div>
-                <p className="text-xs text-textSecondary uppercase">
+                <p className="text-xs text-textSecondary">
                   {locale === "en" ? "AI Predicted Market Direction" : "AI Tahmini Piyasa Yönü"}
                 </p>
                 <p className={`text-lg font-bold ${direction.color}`}>
@@ -142,7 +142,7 @@ export default function EconomicEventModal({ event, isOpen, onClose }: EconomicE
           <section className="space-y-2">
             <div className="flex items-center gap-2 text-emerald-400">
               <BookOpen className="w-4 h-4" />
-              <h3 className="text-sm font-semibold uppercase">
+              <h3 className="text-sm font-semibold">
                 {locale === "en" ? "What is this data?" : "Bu veri nedir?"}
               </h3>
             </div>
@@ -155,7 +155,7 @@ export default function EconomicEventModal({ event, isOpen, onClose }: EconomicE
           <section className="space-y-2">
             <div className="flex items-center gap-2 text-amber-400">
               <Target className="w-4 h-4" />
-              <h3 className="text-sm font-semibold uppercase">
+              <h3 className="text-sm font-semibold">
                 {locale === "en" ? "Why does it matter?" : "Neden önemli?"}
               </h3>
             </div>
@@ -168,7 +168,7 @@ export default function EconomicEventModal({ event, isOpen, onClose }: EconomicE
           <section className="space-y-2">
             <div className="flex items-center gap-2 text-blue-400">
               <Zap className="w-4 h-4" />
-              <h3 className="text-sm font-semibold uppercase">
+              <h3 className="text-sm font-semibold">
                 {locale === "en" ? "How do markets typically react?" : "Piyasalar genellikle nasıl tepki verir?"}
               </h3>
             </div>
@@ -183,7 +183,7 @@ export default function EconomicEventModal({ event, isOpen, onClose }: EconomicE
           <section className="space-y-2">
             <div className="flex items-center gap-2 text-purple-400">
               <Info className="w-4 h-4" />
-              <h3 className="text-sm font-semibold uppercase">
+              <h3 className="text-sm font-semibold">
                 {locale === "en" ? "AI Impact Analysis" : "AI Etki Analizi"}
               </h3>
             </div>
@@ -194,7 +194,7 @@ export default function EconomicEventModal({ event, isOpen, onClose }: EconomicE
 
           {/* Affected Symbols */}
           <section className="space-y-2">
-            <h3 className="text-sm font-semibold text-white uppercase">
+            <h3 className="text-sm font-semibold text-white">
               {locale === "en" ? "Affected Markets" : "Etkilenen Piyasalar"}
             </h3>
             <div className="flex flex-wrap gap-2">
@@ -212,24 +212,24 @@ export default function EconomicEventModal({ event, isOpen, onClose }: EconomicE
           {/* Data Table */}
           {event.is_upcoming && (
             <section className="space-y-2">
-              <h3 className="text-sm font-semibold text-white uppercase">
+              <h3 className="text-sm font-semibold text-white">
                 {locale === "en" ? "Expected Data" : "Beklenen Veriler"}
               </h3>
               <div className="grid grid-cols-3 gap-3">
                 <div className="p-3 rounded-xl bg-white/5 text-center">
-                  <p className="text-[10px] text-textSecondary uppercase mb-1">
+                  <p className="text-[12px] text-textSecondary mb-1">
                     {locale === "en" ? "Previous" : "Önceki"}
                   </p>
                   <p className="text-lg font-bold text-white">{event.previous || "--"}</p>
                 </div>
                 <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-center">
-                  <p className="text-[10px] text-emerald-400 uppercase mb-1">
+                  <p className="text-[12px] text-emerald-400 mb-1">
                     {locale === "en" ? "Forecast" : "Tahmin"}
                   </p>
                   <p className="text-lg font-bold text-emerald-400">{event.forecast || "--"}</p>
                 </div>
                 <div className="p-3 rounded-xl bg-blue-500/10 border border-blue-500/20 text-center">
-                  <p className="text-[10px] text-blue-400 uppercase mb-1">
+                  <p className="text-[12px] text-blue-400 mb-1">
                     {locale === "en" ? "Actual" : "Gerçekleşen"}
                   </p>
                   <p className="text-lg font-bold text-blue-400">{event.actual || "--"}</p>

@@ -318,7 +318,7 @@ export async function configureNativeChrome(theme: "dark" | "light" = "dark"): P
   try {
     await StatusBar.setStyle({ style: theme === "light" ? Style.Light : Style.Dark });
     if (getMobilePlatform() === "android") {
-      await StatusBar.setBackgroundColor({ color: theme === "light" ? "#F7F7F9" : "#0E1015" });
+      await StatusBar.setBackgroundColor({ color: theme === "light" ? "#F7F7F9" : "#231925" });
       await StatusBar.setOverlaysWebView({ overlay: true });
     }
   } catch {

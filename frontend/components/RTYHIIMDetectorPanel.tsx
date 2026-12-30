@@ -111,22 +111,22 @@ export default function RTYHIIMDetectorPanel({ symbol = "NDX.INDX", symbolLabel 
             </div>
             <div className="grid grid-cols-3 gap-2 text-xs">
               <div className="bg-white/5 rounded-lg p-2 text-center">
-                <p className="text-textSecondary text-[10px]">Regularity</p>
+                <p className="text-textSecondary text-[12px]">Regularity</p>
                 <p className="font-semibold">{Math.round(state.regularity * 100)}%</p>
               </div>
               <div className="bg-white/5 rounded-lg p-2 text-center">
-                <p className="text-textSecondary text-[10px]">Amplitude</p>
+                <p className="text-textSecondary text-[12px]">Amplitude</p>
                 <p className="font-semibold">{state.amplitude.toFixed(2)}</p>
               </div>
               <div className="bg-white/5 rounded-lg p-2 text-center">
-                <p className="text-textSecondary text-[10px]">Signal</p>
+                <p className="text-textSecondary text-[12px]">Signal</p>
                 <p className={`font-semibold ${state.direction === "BUY" ? "text-success" : state.direction === "SELL" ? "text-danger" : ""}`}>
                   {state.direction}
                 </p>
               </div>
             </div>
-            <div className="text-[10px] text-textSecondary">
-              <span className="uppercase tracking-wider">Predictions:</span>
+            <div className="text-[12px] text-textSecondary">
+              <span className="">Predictions:</span>
               <div className="flex flex-wrap gap-2 mt-1">
                 {state.predictions.map((p: any) => (
                   <span key={p.horizon} className="px-2 py-0.5 bg-white/5 rounded font-mono">
@@ -149,25 +149,25 @@ export default function RTYHIIMDetectorPanel({ symbol = "NDX.INDX", symbolLabel 
                   }`}>
                     {rz.next_type === "support" ? "Sıradaki Destek (Dip)" : "Sıradaki Direnç (Tepe)"}
                   </span>
-                  <span className="px-2 py-0.5 rounded bg-white/10 text-[10px] text-textSecondary">
+                  <span className="px-2 py-0.5 rounded bg-white/10 text-[12px] text-textSecondary">
                     {rz.eta_label}
                   </span>
                 </div>
                 <div className="flex items-baseline gap-2">
                   <span className="text-lg font-mono font-bold text-white">{rz.price.toFixed(2)}</span>
-                  <span className="text-[10px] text-textSecondary">± {rz.band.toFixed(2)}</span>
+                  <span className="text-[12px] text-textSecondary">± {rz.band.toFixed(2)}</span>
                 </div>
-                <div className="text-[10px] text-textSecondary mt-1">
+                <div className="text-[12px] text-textSecondary mt-1">
                   Bant: <span className="text-white font-mono">{rz.lower.toFixed(2)}</span> – <span className="text-white font-mono">{rz.upper.toFixed(2)}</span>
                 </div>
                 <div className="flex items-center justify-between mt-2">
-                  <span className={`px-2 py-0.5 rounded text-[10px] font-semibold ${
+                  <span className={`px-2 py-0.5 rounded text-[12px] font-semibold ${
                     rz.expected_direction === "BUY" ? "bg-success/20 text-success" : "bg-danger/20 text-danger"
                   }`}>
                     {rz.expected_direction}
                   </span>
                   {state.touches_confirmed && (
-                    <span className="text-[10px] text-emerald-400">
+                    <span className="text-[12px] text-emerald-400">
                       ✓ Dokunuş onaylı ({state.upper_touches}↑ / {state.lower_touches}↓)
                     </span>
                   )}
@@ -247,7 +247,7 @@ export default function RTYHIIMDetectorPanel({ symbol = "NDX.INDX", symbolLabel 
                   />
                 </div>
                 
-                <div className="flex justify-between text-[10px] text-textSecondary mt-1">
+                <div className="flex justify-between text-[12px] text-textSecondary mt-1">
                   <span>Range: {consolidation.range_size.toFixed(2)} ({consolidation.range_percent.toFixed(2)}%)</span>
                   <span>Pos: {consolidation.position_in_range.toFixed(0)}%</span>
                 </div>
@@ -256,18 +256,18 @@ export default function RTYHIIMDetectorPanel({ symbol = "NDX.INDX", symbolLabel 
               {/* Current Price & Midpoint */}
               <div className="grid grid-cols-2 gap-2 text-xs">
                 <div className="bg-white/5 rounded p-2 text-center">
-                  <p className="text-[10px] text-textSecondary">Current</p>
+                  <p className="text-[12px] text-textSecondary">Current</p>
                   <p className="font-mono font-semibold">{consolidation.current_price.toFixed(2)}</p>
                 </div>
                 <div className="bg-white/5 rounded p-2 text-center">
-                  <p className="text-[10px] text-textSecondary">Midpoint</p>
+                  <p className="text-[12px] text-textSecondary">Midpoint</p>
                   <p className="font-mono font-semibold">{consolidation.midpoint.toFixed(2)}</p>
                 </div>
               </div>
 
               {/* Swing Points Info */}
               <div className="bg-white/5 rounded-lg p-3 mt-2">
-                <div className="flex items-center justify-between text-[10px] mb-2">
+                <div className="flex items-center justify-between text-[12px] mb-2">
                   <span className="text-textSecondary">Swing Noktaları</span>
                   <span className="text-white">{consolidation.swing_count} swing (min 4)</span>
                 </div>
@@ -277,9 +277,9 @@ export default function RTYHIIMDetectorPanel({ symbol = "NDX.INDX", symbolLabel 
                       <span className={consolidation.swing_high_consistency ? "text-emerald-400" : "text-zinc-500"}>
                         {consolidation.swing_high_consistency ? "✓" : "✗"}
                       </span>
-                      <span className="text-[10px] text-textSecondary">Tepeler ({consolidation.swing_highs?.length || 0})</span>
+                      <span className="text-[12px] text-textSecondary">Tepeler ({consolidation.swing_highs?.length || 0})</span>
                     </div>
-                    <div className="text-[10px] text-textSecondary">
+                    <div className="text-[12px] text-textSecondary">
                       Sapma: <span className="text-white">{consolidation.high_deviation?.toFixed(2) || 0}</span>
                     </div>
                   </div>
@@ -288,9 +288,9 @@ export default function RTYHIIMDetectorPanel({ symbol = "NDX.INDX", symbolLabel 
                       <span className={consolidation.swing_low_consistency ? "text-emerald-400" : "text-zinc-500"}>
                         {consolidation.swing_low_consistency ? "✓" : "✗"}
                       </span>
-                      <span className="text-[10px] text-textSecondary">Dipler ({consolidation.swing_lows?.length || 0})</span>
+                      <span className="text-[12px] text-textSecondary">Dipler ({consolidation.swing_lows?.length || 0})</span>
                     </div>
-                    <div className="text-[10px] text-textSecondary">
+                    <div className="text-[12px] text-textSecondary">
                       Sapma: <span className="text-white">{consolidation.low_deviation?.toFixed(2) || 0}</span>
                     </div>
                   </div>

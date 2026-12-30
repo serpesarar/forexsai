@@ -8,6 +8,8 @@
  */
 
 import { useRangeBand } from "@/lib/api/timeMachine";
+import { formatQuote } from "@/lib/market/format";
+import { useNeuralLocale } from "./i18n";
 
 interface ActiveSignal {
   dir: string;
@@ -16,11 +18,10 @@ interface ActiveSignal {
   sl: number;
 }
 
-const fmt = (v: number) => (v >= 1000 ? v.toFixed(1) : v.toFixed(2));
-
 export default function RangeBandRow({ symbol, active }: { symbol: string; active?: ActiveSignal | null }) {
+  const { L } = useNeuralLocale();
   const { data, isLoading, error } = useRangeBand(symbol, "5m", 60);
-  if (isLoading) return <div className="mb-3 h-10 animate-pulse rounded-xl bg-white/[0.03]" />;
+  if (isLoading) return <div className="mb-5 h-16 animate-pulse rounded-2xl bg-raised" />;
   if (error || !data) return null;
 
   const long = active?.dir === "BUY";
@@ -34,26 +35,20 @@ export default function RangeBandRow({ symbol, active }: { symbol: string; activ
   const slInside = active && active.sl ? active.sl >= p25 && active.sl <= p75 : null;
 
   return (
-    <div className="mb-3 rounded-xl border border-indigo-500/15 bg-indigo-500/[0.04] px-4 py-3">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-indigo-300">60 dk %90 fiyat bandı</span>
-        <span className="font-mono text-xs text-slate-200">
-          {fmt(data.p5)} – {fmt(data.p95)} <span className="text-slate-500">(±%{(data.width_pct / 2).toFixed(2)})</span>
-        </span>
-      </div>
+    <div className="mb-5 rounded-2xl bg-raised p-4">
+      <p className="text-[15px] text-ink-2">{L("Önümüzdeki bir saatte büyük olasılıkla bu aralıkta kalır", "Over the next hour it will most likely stay between")}</p>
+      <p className="mt-1 text-lg font-semibold tabular-nums">
+        {formatQuote(data.p5)} – {formatQuote(data.p95)}
+      </p>
       {active && tp1 ? (
-        <div className="mt-1.5 flex flex-wrap gap-3 text-[11px]">
-          <span className={tpOutside ? "text-amber-300" : "text-emerald-300"}>
-            TP1 {tpOutside ? "bandın dışında — 60 dk içinde nadir" : "bandın içinde"}
-          </span>
-          {slInside !== null && (
-            <span className={slInside ? "text-amber-300" : "text-slate-400"}>
-              SL {slInside ? "%50 gürültü bandında" : "gürültü bandının dışında"}
-            </span>
-          )}
-        </div>
+        <p className="mt-2 text-[15px]">
+          <span className={tpOutside ? "text-warn" : "text-up"}>
+            {tpOutside ? L("Açık sinyalin hedefi bu aralığın dışında; bir saatte nadir görülür.", "The open signal's target is outside this range, which is rare within an hour.") : L("Açık sinyalin hedefi bu aralığın içinde.", "The open signal's target is inside this range.")}
+          </span>{" "}
+          {slInside && <span className="text-warn">{L("Stop seviyesi olağan dalgalanmaya yakın.", "The stop is within normal back-and-forth.")}</span>}
+        </p>
       ) : null}
-      <p className="mt-1 text-[10px] text-slate-500">Son 60 seansın aynı saatinden; yön söylemez. {data.calibration}</p>
+      <p className="mt-2 text-sm text-ink-2">{L("Son 60 işlem gününün aynı saatine bakar, 10 seferin 9'unu kapsar. Yön söylemez.", "Based on the same hour over the last 60 sessions; it covers 9 times out of 10. It doesn't tell direction.")}</p>
     </div>
   );
 }

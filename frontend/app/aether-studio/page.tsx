@@ -1,9 +1,12 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
-import { AetherChartStudio } from "@/components/aether/AetherChartStudio";
 import type { AetherTimeframe, CanonicalSymbol } from "@/components/aether/types";
+
+// Sayılar cihazın diline göre yazıldığı için grafik yalnız tarayıcıda çizilir.
+const AetherChartStudio = dynamic(() => import("@/components/aether/AetherChartStudio").then((m) => m.AetherChartStudio), { ssr: false });
 
 const VALID_TF: AetherTimeframe[] = ["5m", "15m", "30m", "1h", "4h", "1d"];
 

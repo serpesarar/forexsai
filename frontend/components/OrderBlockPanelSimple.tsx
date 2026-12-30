@@ -140,7 +140,7 @@ export default function OrderBlockPanelSimple({ symbol = "NDX.INDX", symbolLabel
             onClick={() => setTimeframe(tf)}
             className={`flex-1 py-1.5 rounded-lg text-xs font-medium transition ${
               timeframe === tf
-                ? "bg-action text-white"
+                ? "bg-warn text-canvas"
                 : "bg-white/5 text-textSecondary hover:bg-white/10"
             }`}
           >
@@ -190,7 +190,7 @@ export default function OrderBlockPanelSimple({ symbol = "NDX.INDX", symbolLabel
               <p className="text-sm font-mono font-bold text-white">
                 {Number(nearestBullish.zone_low).toFixed(2)}
               </p>
-              <p className="text-[10px] text-textSecondary mt-1">
+              <p className="text-[12px] text-textSecondary mt-1">
                 {t("orderBlock.strength")}: {Math.round(nearestBullish.score)}/100
               </p>
             </>
@@ -210,7 +210,7 @@ export default function OrderBlockPanelSimple({ symbol = "NDX.INDX", symbolLabel
               <p className="text-sm font-mono font-bold text-white">
                 {Number(nearestBearish.zone_high).toFixed(2)}
               </p>
-              <p className="text-[10px] text-textSecondary mt-1">
+              <p className="text-[12px] text-textSecondary mt-1">
                 {t("orderBlock.strength")}: {Math.round(nearestBearish.score)}/100
               </p>
             </>
@@ -225,7 +225,7 @@ export default function OrderBlockPanelSimple({ symbol = "NDX.INDX", symbolLabel
         <div className="bg-cyan-500/10 border border-cyan-500/20 rounded-xl p-3">
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-medium text-cyan-400">{t("orderBlock.fvgTitle")}</span>
-            <span className="text-[10px] text-textSecondary">
+            <span className="text-[12px] text-textSecondary">
               {fvgData.unfilled_count || 0} {t("orderBlock.open")}
             </span>
           </div>

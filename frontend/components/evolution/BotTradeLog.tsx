@@ -22,10 +22,10 @@ import type { BotTradeRow } from "@/lib/api/evolution";
 import { Badge, cx } from "./ui";
 
 function netColor(v: number | null | undefined): string {
-  if (v === null || v === undefined) return "#8B93A3";
-  if (v > 0) return "#34D399";
-  if (v < 0) return "#FB7185";
-  return "#B0B8C5";
+  if (v === null || v === undefined) return "#B3A1AD";
+  if (v > 0) return "#7FDCA6";
+  if (v < 0) return "#FF9184";
+  return "#D6C6CF";
 }
 
 function fmtNet(v: number): string {
@@ -68,21 +68,21 @@ function GeometryBar({ t }: { t: BotTradeRow }) {
   const rr = slDist > 0 ? tpDist / slDist : null;
   return (
     <div className="mt-2">
-      <div className="flex h-1.5 overflow-hidden rounded-full bg-white/[0.06]">
+      <div className="flex h-1.5 overflow-hidden rounded-full bg-raised">
         <div
           className={cx("transition-opacity", lost ? "opacity-100" : "opacity-40")}
-          style={{ width: `${100 - tpPct}%`, background: "#FB7185" }}
+          style={{ width: `${100 - tpPct}%`, background: "#FF9184" }}
           title={`SL mesafesi ${slDist.toFixed(2)} puan`}
         />
         <div
           className={cx("transition-opacity", won ? "opacity-100" : "opacity-40")}
-          style={{ width: `${tpPct}%`, background: "#34D399" }}
+          style={{ width: `${tpPct}%`, background: "#7FDCA6" }}
           title={`TP mesafesi ${tpDist.toFixed(2)} puan`}
         />
       </div>
-      <div className="mt-0.5 flex justify-between text-[9.5px] tabular-nums text-slate-600">
+      <div className="mt-0.5 flex justify-between text-[14px] tabular-nums text-ink-2">
         <span>SL {slDist.toFixed(2)} puan</span>
-        <span className={cx(rr && rr < 1 ? "text-amber-500/80" : "text-slate-600")}>
+        <span className={cx(rr && rr < 1 ? "text-warn" : "text-ink-2")}>
           {rr !== null ? `planlı RR ${rr.toFixed(2)}` : ""}
         </span>
         <span>TP {tpDist.toFixed(2)} puan</span>
@@ -98,12 +98,12 @@ function Field({
 }) {
   return (
     <div>
-      <div className="text-[9.5px] text-slate-600">{label}</div>
+      <div className="text-[14px] text-ink-2">{label}</div>
       <div
         className={cx(
-          strong ? "font-semibold text-slate-200" : "text-slate-300",
-          tone === "green" && "text-emerald-300",
-          tone === "red" && "text-rose-300",
+          strong ? "font-semibold text-ink" : "text-ink-2",
+          tone === "green" && "text-up",
+          tone === "red" && "text-down",
         )}
       >
         {value}
@@ -121,23 +121,23 @@ function Field({
 function RuleCard({ t }: { t: BotTradeRow }) {
   const fp = t.fingerprint;
   return (
-    <div className="mt-2 rounded-xl border border-orange-400/15 bg-orange-400/[0.04] px-3 py-2.5">
+    <div className="mt-2 rounded-xl bg-warn/[0.04] px-3 py-2.5">
       <div className="flex items-start gap-2">
-        <Gavel size={13} className="mt-0.5 shrink-0 text-orange-300" />
+        <Gavel size={13} className="mt-0.5 shrink-0 text-warn" />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-[11.5px] font-semibold text-orange-200">{t.strategy.label}</span>
+            <span className="text-[15px] font-semibold text-warn">{t.strategy.label}</span>
             <Badge tone="slate">{t.strategy.code}</Badge>
           </div>
-          <p className="mt-1 text-[10.5px] leading-snug text-slate-400">{t.strategy.note}</p>
+          <p className="mt-1 text-[14px] leading-snug text-ink-2">{t.strategy.note}</p>
         </div>
       </div>
 
       {fp ? (
-        <div className="mt-2.5 grid grid-cols-2 gap-x-4 gap-y-1 border-t border-white/[0.06] pt-2 text-[10.5px] tabular-nums sm:grid-cols-3">
+        <div className="mt-2.5 grid grid-cols-2 gap-x-4 gap-y-1 border-t border-line/10 pt-2 text-[14px] tabular-nums sm:grid-cols-3">
           {fp.voters.length > 0 && (
             <div className="col-span-2 sm:col-span-3">
-              <div className="text-[9.5px] text-slate-600">oy veren modeller</div>
+              <div className="text-[14px] text-ink-2">oy veren modeller</div>
               <div className="mt-0.5 flex flex-wrap gap-1">
                 {fp.voters.map((v) => (
                   <Badge key={v} tone="blue">{v}</Badge>
@@ -162,7 +162,7 @@ function RuleCard({ t }: { t: BotTradeRow }) {
           {fp.lot_mult !== null && <Field label="lot çarpanı" value={`×${fp.lot_mult.toFixed(2)}`} />}
         </div>
       ) : (
-        <p className="mt-2 border-t border-white/[0.06] pt-2 text-[10px] leading-snug text-slate-500">
+        <p className="mt-2 border-t border-line/10 pt-2 text-[14px] leading-snug text-ink-2">
           Bu strateji için detaylı giriş kaydı (oy/eşik) tutulmuyor — bot yalnız
           Momentum/Destek-Direnç girişlerinde "parmak izi" yazıyor. Strateji
           ailesi (yukarıda) yine de kesin: magic numarasından geliyor.
@@ -178,35 +178,35 @@ function TradeRow({ t }: { t: BotTradeRow }) {
   const hasGeometry = t.entry !== null;
 
   return (
-    <div className="rounded-xl odd:bg-white/[0.02]">
+    <div className="rounded-xl odd:bg-raised">
       <button
         onClick={() => setOpen((v) => !v)}
-        className="flex w-full items-center gap-2 px-2.5 py-1.5 text-left text-[11px] transition hover:bg-white/[0.03]"
+        className="flex min-h-[44px] w-full flex-wrap items-center gap-x-2 gap-y-1 px-2.5 py-2 text-left text-[15px] transition hover:bg-raised"
       >
-        <span className="w-[38px] shrink-0 tabular-nums text-slate-500">{hhmm(t.ts)}</span>
+        <span className="w-[44px] shrink-0 tabular-nums text-ink-2">{hhmm(t.ts)}</span>
         <span
           className={cx(
-            "w-[38px] shrink-0 font-semibold",
-            t.direction === "BUY" ? "text-emerald-300"
-              : t.direction === "SELL" ? "text-rose-300" : "text-slate-500",
+            "w-[44px] shrink-0 font-semibold",
+            t.direction === "BUY" ? "text-up"
+              : t.direction === "SELL" ? "text-down" : "text-ink-2",
           )}
         >
           {t.direction ?? "?"}
         </span>
         {hasGeometry ? (
-          <span className="shrink-0 tabular-nums text-slate-500">
+          <span className="shrink-0 tabular-nums text-ink-2">
             {fmtPrice(t.entry)}
-            <span className="mx-1 text-slate-700">→</span>
-            <span className={t.win ? "text-emerald-300/80" : "text-rose-300/80"}>
+            <span className="mx-1 text-ink-2">→</span>
+            <span className={t.win ? "text-up" : "text-down"}>
               {fmtPrice(t.exit)}
             </span>
           </span>
         ) : (
-          <span className="shrink-0 tabular-nums text-slate-500">{fmtPrice(t.exit)}</span>
+          <span className="shrink-0 tabular-nums text-ink-2">{fmtPrice(t.exit)}</span>
         )}
         <span className="ml-auto flex shrink-0 items-center gap-2">
           {t.r !== null && (
-            <span className="tabular-nums text-slate-500">{fmtR(t.r)}</span>
+            <span className="tabular-nums text-ink-2">{fmtR(t.r)}</span>
           )}
           <span className="font-semibold tabular-nums" style={{ color: netColor(t.net) }}>
             {fmtNet(t.net)}
@@ -216,7 +216,7 @@ function TradeRow({ t }: { t: BotTradeRow }) {
           </Badge>
           <ChevronDown
             size={12}
-            className={cx("text-slate-600 transition-transform", open && "rotate-180")}
+            className={cx("text-ink-2 transition-transform", open && "rotate-180")}
           />
         </span>
       </button>
@@ -231,7 +231,7 @@ function TradeRow({ t }: { t: BotTradeRow }) {
             className="overflow-hidden"
           >
             <div className="px-2.5 pb-2.5 pt-0.5">
-              <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-[10.5px] tabular-nums sm:grid-cols-4">
+              <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-[14px] tabular-nums sm:grid-cols-4">
                 <Field label="giriş" value={fmtPrice(t.entry)} />
                 <Field label="hedef (TP)" value={fmtPrice(t.tp)} tone="green" />
                 <Field label="stop (SL)" value={fmtPrice(t.sl)} tone="red" />
@@ -252,13 +252,13 @@ function TradeRow({ t }: { t: BotTradeRow }) {
               </div>
               <GeometryBar t={t} />
               {!hasGeometry && (
-                <p className="mt-2 text-[10px] leading-snug text-slate-600">
+                <p className="mt-2 text-[14px] leading-snug text-ink-2">
                   Bu işlem 2026-08-27 zenginleştirmesinden ÖNCE kaydedilmiş — giriş/SL/TP/R yok.
                 </p>
               )}
               {t.comment && (
-                <p className="mt-2 text-[10px] leading-snug text-slate-600">
-                  <span className="text-slate-700">MT5 · </span>{t.comment}
+                <p className="mt-2 text-[14px] leading-snug text-ink-2">
+                  <span className="text-ink-2">MT5 · </span>{t.comment}
                 </p>
               )}
 
@@ -266,7 +266,7 @@ function TradeRow({ t }: { t: BotTradeRow }) {
                   açıldığı çıkar (magic→strateji + varsa momentum/SR parmak izi). */}
               <button
                 onClick={(e) => { e.stopPropagation(); setShowRule((v) => !v); }}
-                className="mt-2.5 flex items-center gap-1.5 text-[10.5px] font-medium text-orange-300/80 transition hover:text-orange-200"
+                className="mt-2.5 flex items-center gap-1.5 text-[14px] font-medium text-warn transition hover:text-warn"
               >
                 <Gavel size={11} />
                 Hangi kurala göre açıldı?
@@ -305,20 +305,20 @@ function DayHeader({
   return (
     <button
       onClick={onToggle}
-      className="sticky top-0 z-10 flex w-full items-center gap-2 rounded-lg bg-canvas/95 px-2.5 py-1.5 text-left backdrop-blur transition hover:bg-white/[0.04]"
+      className="sticky top-0 z-10 flex min-h-[44px] w-full items-center gap-2 rounded-lg bg-raised px-2.5 py-1.5 text-left backdrop-blur transition hover:bg-raised"
     >
       <ChevronDown
         size={13}
-        className={cx("shrink-0 text-slate-600 transition-transform", !expanded && "-rotate-90")}
+        className={cx("shrink-0 text-ink-2 transition-transform", !expanded && "-rotate-90")}
       />
-      <span className="text-[11.5px] font-semibold text-slate-300">{dayLabel(day)}</span>
-      <span className="text-[10.5px] text-slate-600">{rows.length} işlem</span>
-      <span className="ml-auto flex items-center gap-2 text-[10.5px] tabular-nums">
+      <span className="text-[15px] font-semibold text-ink-2">{dayLabel(day)}</span>
+      <span className="text-[14px] text-ink-2">{rows.length} işlem</span>
+      <span className="ml-auto flex items-center gap-2 text-[14px] tabular-nums">
         {(tp > 0 || sl > 0) && (
           <span>
-            <span className="text-emerald-400">{tp} TP</span>
-            <span className="mx-1 text-slate-700">/</span>
-            <span className="text-rose-400">{sl} SL</span>
+            <span className="text-up">{tp} TP</span>
+            <span className="mx-1 text-ink-2">/</span>
+            <span className="text-down">{sl} SL</span>
           </span>
         )}
         <span className="font-semibold" style={{ color: netColor(net) }}>
@@ -354,28 +354,28 @@ export default function BotTradeLog({ decisions }: { decisions: BotTradeRow[] })
 
   return (
     <div>
-      <div className="mb-2 flex items-center gap-1.5">
-        {([["all", "hepsi"], ["BUY", "BUY"], ["SELL", "SELL"]] as const).map(([k, label]) => (
+      <div className="mb-2 flex flex-wrap items-center gap-1.5">
+        {([["all", "Hepsi"], ["BUY", "Alış"], ["SELL", "Satış"]] as const).map(([k, label]) => (
           <button
             key={k}
             onClick={() => setOnly(k)}
             className={cx(
-              "rounded-full px-2.5 py-0.5 text-[11px] transition",
+              "min-h-[44px] rounded-full px-4 text-[15px] transition",
               only === k
-                ? "bg-white/10 text-slate-200 ring-1 ring-white/20"
-                : "text-slate-500 hover:text-slate-300",
+                ? "bg-overlay font-semibold text-ink"
+                : "text-ink-2 hover:text-ink-2",
             )}
           >
             {label}
           </button>
         ))}
-        <span className="ml-auto text-[10px] text-slate-600">
-          satıra tıkla → giriş / TP / SL
+        <span className="ml-auto text-[14px] text-ink-2">
+          Ayrıntı için satıra dokun
         </span>
       </div>
 
       {byDay.length === 0 && (
-        <p className="py-6 text-center text-[12px] text-slate-500">Bu filtrede işlem yok.</p>
+        <p className="py-6 text-center text-[14px] text-ink-2">Bu filtrede işlem yok.</p>
       )}
 
       <div className="space-y-2">

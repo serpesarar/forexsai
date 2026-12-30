@@ -55,6 +55,12 @@ export interface PlanAlertInput {
   horizon_min?: number;
 }
 
+export class AlertsError extends Error {
+  constructor(readonly status: number, message: string) {
+    super(message);
+  }
+}
+
 async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
   const res = await authenticatedFetch(`${API}${path}`, {
     ...init,
@@ -63,7 +69,7 @@ async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
   if (!res.ok) {
     const detail = await res.json().catch(() => ({}));
     const msg = typeof detail?.detail === "string" ? detail.detail : `HTTP ${res.status}`;
-    throw new Error(msg);
+    throw new AlertsError(res.status, msg);
   }
   return res.json();
 }

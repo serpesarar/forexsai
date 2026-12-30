@@ -2,8 +2,10 @@
 
 import { useOverlayFeedback } from "@/lib/feedback";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ChevronDown, Search, Star, X } from "lucide-react";
+import { Search, Star, X } from "lucide-react";
 import { AETHER_I18N, type AetherLang } from "./i18n";
+import { Change } from "@/components/ui/Change";
+import { marketName } from "@/lib/market/names";
 import { formatPrice } from "./chartMath";
 import type { CanonicalSymbol, SymbolRegistryItem } from "./types";
 
@@ -89,310 +91,139 @@ export function matchSymbolCategory(item: SymbolRegistryItem, cat: SymbolCategor
   return true;
 }
 
-export function getAssetAccent(assetClass: string): string {
-  switch (assetClass) {
-    case "index":
-      return "#6EA0FF";
-    case "metal":
-      return "#F0B44C";
-    case "energy":
-      return "#2ED49A";
-    case "crypto":
-      return "#9E86F0";
-    case "fx":
-    case "jpy_fx":
-      return "#38BDF8";
-    default:
-      return "#B0B8C5";
-  }
-}
-
 export interface SymbolPickerPopoverProps {
   registry: SymbolRegistryItem[];
   activeSymbol: CanonicalSymbol;
   onSelect: (symbol: CanonicalSymbol) => void;
   quotes?: Record<string, LiveQuoteEntry>;
   lang: AetherLang;
-  isLight?: boolean;
-  compactTrigger?: boolean;
   enableShortcut?: boolean;
-  renderTrigger?: (openPicker: () => void) => React.ReactNode;
+  renderTrigger: (openPicker: () => void) => React.ReactNode;
 }
 
-export function SymbolPickerPopover({
-  registry,
-  activeSymbol,
-  onSelect,
-  quotes = {},
-  lang,
-  isLight = false,
-  compactTrigger = false,
-  enableShortcut = true,
-  renderTrigger,
-}: SymbolPickerPopoverProps) {
-  const dict = AETHER_I18N[lang];
-  const { favorites, toggleFavorite, isFavorite } = useFavoriteSymbols();
+const CATEGORIES: { key: SymbolCategoryKey; label: "catAll" | "catFavorites" | "catIndices" | "catFx" | "catCrypto" | "catCommodities" }[] = [
+  { key: "all", label: "catAll" },
+  { key: "favorites", label: "catFavorites" },
+  { key: "index", label: "catIndices" },
+  { key: "commodity", label: "catCommodities" },
+  { key: "fx", label: "catFx" },
+  { key: "crypto", label: "catCrypto" },
+];
 
+export function SymbolPickerPopover({ registry, activeSymbol, onSelect, quotes = {}, lang, enableShortcut = true, renderTrigger }: SymbolPickerPopoverProps) {
+  const dict = AETHER_I18N[lang];
+  const tr = lang === "tr";
+  const { favorites, toggleFavorite } = useFavoriteSymbols();
   const [open, setOpen] = useState(false);
   useOverlayFeedback(open);
   const [category, setCategory] = useState<SymbolCategoryKey>("all");
   const [query, setQuery] = useState("");
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const returnFocus = useRef<HTMLElement | null>(null);
+
+  const show = useCallback(() => {
+    returnFocus.current = document.activeElement as HTMLElement | null;
+    setOpen(true);
+  }, []);
+  const hide = useCallback(() => {
+    setOpen(false);
+    setQuery("");
+    returnFocus.current?.focus?.();
+  }, []);
 
   useEffect(() => {
     if (!enableShortcut) return;
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        setOpen((v) => !v);
+        if (open) hide();
+        else show();
       } else if (e.key === "Escape" && open) {
-        setOpen(false);
+        hide();
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [enableShortcut, open]);
+  }, [enableShortcut, open, show, hide]);
 
   useEffect(() => {
-    if (open) {
-      setTimeout(() => inputRef.current?.focus(), 40);
-    } else {
-      setQuery("");
-    }
+    if (open) inputRef.current?.focus();
   }, [open]);
 
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
+  const found = useMemo(() => {
+    const q = query.trim().toLocaleLowerCase(lang);
     return registry.filter((item) => {
       if (!matchSymbolCategory(item, category, favorites)) return false;
-      if (!q) return true;
-      const haystack = [
-        item.symbol,
-        item.label,
-        item.full_name,
-        item.asset_class,
-        ...(item.news_aliases ?? []),
-      ]
-        .join(" ")
-        .toLowerCase();
-      return haystack.includes(q);
+      return !q || [marketName(item.symbol, true), marketName(item.symbol, false), item.symbol, item.label, item.full_name, ...(item.news_aliases ?? [])].join(" ").toLocaleLowerCase(lang).includes(q);
     });
-  }, [registry, category, favorites, query]);
+  }, [registry, category, favorites, query, lang]);
 
-  const categories: { key: SymbolCategoryKey; label: string }[] = [
-    { key: "all", label: `${dict.catAll} (${registry.length})` },
-    { key: "favorites", label: `★ ${dict.catFavorites}` },
-    { key: "index", label: dict.catIndices },
-    { key: "fx", label: dict.catFx },
-    { key: "crypto", label: dict.catCrypto },
-    { key: "commodity", label: dict.catCommodities },
-  ];
+  const pick = (symbol: CanonicalSymbol) => {
+    onSelect(symbol);
+    hide();
+  };
 
   return (
     <>
-      {renderTrigger ? (
-        renderTrigger(() => setOpen(true))
-      ) : (
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          title={`${dict.allMarketsBtn} (${registry.length}) ⌘K`}
-          className={`flex shrink-0 items-center gap-1.5 rounded-[7px] border px-2.5 transition cursor-pointer ${
-            compactTrigger ? "h-7 text-[11px]" : "h-7.5 text-[11.5px]"
-          } font-medium ${
-            isLight
-              ? "border-black/[0.12] bg-black/[0.04] text-[#111113] hover:bg-black/[0.08]"
-              : "border-white/[0.1] bg-raised text-ink hover:border-white/[0.2] hover:bg-raised"
-          }`}
-        >
-          <Search className="h-3 w-3 opacity-80" />
-          <span>{dict.allMarketsBtn}</span>
-          <span
-            className={`rounded-[4px] px-1.5 py-0.5 font-mono text-[9.5px] ${
-              isLight ? "bg-black/[0.08] text-[#6E6E73]" : "bg-white/[0.08] text-ink-2"
-            }`}
-          >
-            {registry.length}
-          </span>
-          <ChevronDown className="h-3 w-3 opacity-60" />
-        </button>
-      )}
-
+      {renderTrigger(show)}
       {open && (
-        <div
-          className="fixed inset-0 z-[100] flex items-start justify-center bg-black/70 px-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md sm:pt-12"
-          onClick={() => setOpen(false)}
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label={dict.allMarketsBtn}
-            onClick={(e) => e.stopPropagation()}
-            className={`w-full max-w-[640px] overflow-hidden rounded-[14px] border shadow-2xl ${
-              isLight
-                ? "border-black/[0.12] bg-[#FFFFFF] text-[#111113]"
-                : "border-white/[0.12] bg-panel/[0.96] text-ink backdrop-blur-2xl"
-            }`}
-          >
-            {/* Search Header */}
-            <div
-              className={`flex items-center gap-2.5 border-b px-3.5 py-2.5 ${
-                isLight ? "border-black/[0.08]" : "border-white/[0.08]"
-              }`}
-            >
-              <Search className="h-3.5 w-3.5 shrink-0 text-ink-2" />
-              <input
-                ref={inputRef}
-                type="text"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && filtered.length > 0) {
-                    e.preventDefault();
-                    onSelect(filtered[0].symbol);
-                    setOpen(false);
-                  }
-                }}
-                placeholder={dict.searchInstruments}
-                className="w-full bg-transparent text-[13px] outline-none placeholder:text-ink-3"
-              />
-              <button
-                type="button"
-                onClick={() => setOpen(false)}
-                className="rounded-md p-1 text-ink-2 transition hover:bg-white/[0.08] hover:text-current cursor-pointer"
-              >
-                <X className="h-3.5 w-3.5" />
+        <div className="fixed inset-0 z-[100] flex items-start justify-center bg-[#1B131D]/75 p-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:pt-20" onClick={hide}>
+          <div role="dialog" aria-modal="true" aria-label={dict.allMarketsBtn} onClick={(e) => e.stopPropagation()} className="flex max-h-[min(80dvh,720px)] w-full max-w-[560px] flex-col overflow-hidden rounded-3xl bg-panel text-ink shadow-elev-3">
+            <div className="flex items-center gap-2 p-3">
+              <label className="flex h-12 flex-1 items-center gap-3 rounded-full bg-well px-5">
+                <Search size={18} className="shrink-0 text-ink-2" aria-hidden />
+                <input
+                  ref={inputRef}
+                  value={query}
+                  aria-label={dict.allMarketsBtn}
+                  onChange={(e) => setQuery(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && found[0]) {
+                      e.preventDefault();
+                      pick(found[0].symbol);
+                    }
+                  }}
+                  placeholder={dict.searchInstruments}
+                  className="w-full bg-transparent text-base outline-none placeholder:text-ink-3"
+                />
+              </label>
+              <button type="button" onClick={hide} aria-label={dict.closeSheet} className="flex h-11 w-11 items-center justify-center rounded-full text-ink-2 hover:bg-raised hover:text-ink">
+                <X size={20} aria-hidden />
               </button>
             </div>
 
-            {/* Category Tabs */}
-            <div
-              className={`flex items-center gap-1 overflow-x-auto border-b px-3.5 py-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
-                isLight ? "border-black/[0.07] bg-[#F5F5F7]" : "border-white/[0.07] bg-canvas"
-              }`}
-            >
-              {categories.map((c) => {
-                const active = category === c.key;
+            <div className="flex shrink-0 gap-2 overflow-x-auto px-4 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              {CATEGORIES.map((c) => (
+                <button key={c.key} type="button" aria-pressed={category === c.key} onClick={() => setCategory(c.key)} className={`h-10 shrink-0 rounded-full px-4 text-[15px] ${category === c.key ? "bg-ink font-semibold text-canvas" : "bg-raised"}`}>
+                  {dict[c.label]}
+                </button>
+              ))}
+            </div>
+
+            <ul className="min-h-0 overflow-y-auto px-2 pb-3">
+              {found.length === 0 && <li className="py-10 text-center text-[15px] text-ink-2">{dict.noInstrumentMatch}</li>}
+              {found.map((item) => {
+                const fav = favorites.includes(item.symbol);
+                const q = quotes[item.symbol];
+                const name = marketName(item.symbol, tr, item.full_name);
                 return (
-                  <button
-                    key={c.key}
-                    type="button"
-                    onClick={() => setCategory(c.key)}
-                    className={`shrink-0 rounded-[7px] px-2.5 py-1 text-[10.5px] font-medium transition cursor-pointer ${
-                      active
-                        ? isLight
-                          ? "bg-[#14161C] text-white font-semibold"
-                          : "border border-[#F0B44C]/45 bg-gradient-to-b from-[#2B303E] to-[#1E222D] text-[#F0B44C] font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]"
-                        : isLight
-                        ? "text-[#606675] hover:bg-black/[0.05]"
-                        : "text-ink-2 hover:bg-white/[0.07] hover:text-ink"
-                    }`}
-                  >
-                    {c.label}
-                  </button>
+                  <li key={item.symbol} className={`flex items-center rounded-2xl ${item.symbol === activeSymbol ? "bg-raised" : "hover:bg-raised"}`}>
+                    <button type="button" aria-pressed={fav} aria-label={`${fav ? dict.unpinFavorite : dict.pinFavorite} · ${name}`} title={fav ? dict.unpinFavorite : dict.pinFavorite} onClick={() => toggleFavorite(item.symbol)} className={`flex h-12 w-11 shrink-0 items-center justify-center ${fav ? "text-warn" : "text-ink-3 hover:text-ink"}`}>
+                      <Star size={19} fill={fav ? "currentColor" : "none"} aria-hidden />
+                    </button>
+                    <button type="button" aria-current={item.symbol === activeSymbol || undefined} onClick={() => pick(item.symbol)} className="flex min-h-[56px] min-w-0 flex-1 items-center gap-3 pr-4 text-left">
+                      <span className="min-w-0 flex-1 truncate text-base font-medium">{name}</span>
+                      {q?.price ? (
+                        <span className="shrink-0 text-right">
+                          <span className="block text-[15px] font-semibold tabular-nums">{formatPrice(q.price, item.decimals)}</span>
+                          {typeof q.change_pct === "number" && <Change value={q.change_pct} className="text-[13px]" />}
+                        </span>
+                      ) : null}
+                    </button>
+                  </li>
                 );
               })}
-            </div>
-
-            {/* Instrument List */}
-            <div className="max-h-[min(60dvh,calc(100dvh-130px))] overflow-y-auto p-2">
-              {filtered.length === 0 ? (
-                <div className="py-10 text-center text-xs text-ink-3">{dict.noInstrumentMatch}</div>
-              ) : (
-                <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
-                  {filtered.map((item) => {
-                    const isSelected = item.symbol === activeSymbol;
-                    const fav = isFavorite(item.symbol);
-                    const q = quotes[item.symbol];
-                    const accent = getAssetAccent(item.asset_class);
-                    return (
-                      <div
-                        key={item.symbol}
-                        className={`flex items-center justify-between gap-2 rounded-[9px] border px-2.5 py-1.5 transition ${
-                          isSelected
-                            ? isLight
-                              ? "border-black/25 bg-black/[0.06]"
-                              : "border-white/25 bg-[#2C2C2E]"
-                            : isLight
-                            ? "border-transparent hover:border-black/[0.08] hover:bg-black/[0.03]"
-                            : "border-transparent hover:border-white/[0.08] hover:bg-raised"
-                        }`}
-                      >
-                        <button
-                          type="button"
-                          onClick={() => {
-                            onSelect(item.symbol);
-                            setOpen(false);
-                          }}
-                          className="flex flex-1 items-center gap-2.5 text-left min-w-0 cursor-pointer"
-                        >
-                          <span
-                            className="h-2 w-2 shrink-0 rounded-full"
-                            style={{ background: accent }}
-                          />
-                          <div className="min-w-0 flex-1">
-                            <div className="flex items-center gap-1.5">
-                              <span className="truncate text-[12.5px] font-semibold">
-                                {item.label}
-                              </span>
-                              <span className="font-mono text-[9.5px] tracking-wide text-ink-3">
-                                {(() => {
-                                  const map: Record<string, [string, string]> = {
-                                    index: ["ENDEKS", "INDEX"],
-                                    metal: ["METAL", "METAL"],
-                                    energy: ["ENERJİ", "ENERGY"],
-                                    fx: ["FX", "FX"],
-                                    jpy_fx: ["JPY FX", "JPY FX"],
-                                    crypto: ["KRİPTO", "CRYPTO"],
-                                    equity: ["HİSSE", "EQUITY"],
-                                    custom: ["ÖZEL", "CUSTOM"],
-                                  };
-                                  const pair = map[item.asset_class?.toLowerCase()];
-                                  return pair ? (lang === "tr" ? pair[0] : pair[1]) : item.asset_class.toUpperCase();
-                                })()}
-                              </span>
-                            </div>
-                            <div className="truncate text-[10.5px] text-ink-2">
-                              {item.full_name}
-                            </div>
-                          </div>
-                          {q && typeof q.price === "number" && q.price > 0 && (
-                            <div className="text-right shrink-0">
-                              <div className="font-mono text-[11.5px] font-semibold tabular-nums">
-                                {formatPrice(q.price, item.decimals)}
-                              </div>
-                              {typeof q.change_pct === "number" && (
-                                <div
-                                  className={`font-mono text-[10px] font-medium tabular-nums ${
-                                    q.change_pct >= 0 ? "text-up" : "text-down"
-                                  }`}
-                                >
-                                  {q.change_pct >= 0 ? "▲+" : "▼"}
-                                  {Math.abs(q.change_pct).toFixed(2)}%
-                                </div>
-                              )}
-                            </div>
-                          )}
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => toggleFavorite(item.symbol)}
-                          title={fav ? dict.unpinFavorite : dict.pinFavorite}
-                          className={`shrink-0 rounded-md p-1 transition cursor-pointer ${
-                            fav
-                              ? "text-warn hover:bg-warn/10"
-                              : "text-ink-3 hover:bg-white/[0.06] hover:text-ink"
-                          }`}
-                        >
-                          <Star className="h-3.5 w-3.5" fill={fav ? "currentColor" : "none"} />
-                        </button>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
+            </ul>
           </div>
         </div>
       )}

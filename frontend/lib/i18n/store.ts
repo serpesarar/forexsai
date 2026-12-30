@@ -18,8 +18,13 @@ interface I18nState {
 // Simple localStorage persistence
 export const getStoredLocale = (): Locale => {
   if (typeof window === "undefined") return "en";
-  const stored = localStorage.getItem("locale");
-  return (stored === "en" || stored === "tr") ? stored : "en";
+  try {
+    const stored = localStorage.getItem("locale");
+    if (stored === "en" || stored === "tr") return stored;
+  } catch {
+    // kısıtlı WebView deposu: tarayıcı diline düş
+  }
+  return navigator.language?.toLowerCase().startsWith("tr") ? "tr" : "en";
 };
 
 const setStoredLocale = (locale: Locale) => {

@@ -93,7 +93,7 @@ export default function RhythmDetectorSimple({ symbol = "NDX.INDX", symbolLabel 
           <p className="text-xs text-textSecondary">
             {symbolLabel} • {t("rhythmPanel.subtitle")}
             {state?.timeframe_used && state.timeframe_used !== "none" && (
-              <span className="ml-1 px-1.5 py-0.5 rounded bg-white/10 text-[10px] font-mono">{state.timeframe_used}</span>
+              <span className="ml-1 px-1.5 py-0.5 rounded bg-white/10 text-[12px] font-mono">{state.timeframe_used}</span>
             )}
           </p>
         </div>
@@ -177,7 +177,7 @@ export default function RhythmDetectorSimple({ symbol = "NDX.INDX", symbolLabel 
                 <div className="absolute w-0.5 h-full bg-white/30 left-1/2" />
               </div>
               
-              <div className="flex justify-between text-[10px] text-textSecondary mt-2">
+              <div className="flex justify-between text-[12px] text-textSecondary mt-2">
                 <span>{t("rhythmPanel.currentPrice")}: {consolidation.current_price.toFixed(2)}</span>
                 <span>{t("rhythmPanel.position")}: %{consolidation.position_in_range.toFixed(0)}</span>
               </div>
@@ -186,15 +186,15 @@ export default function RhythmDetectorSimple({ symbol = "NDX.INDX", symbolLabel 
             {/* Özet Bilgiler */}
             <div className="grid grid-cols-3 gap-2 text-center text-xs">
               <div className="bg-black/20 rounded-lg p-2">
-                <p className="text-textSecondary text-[10px]">{t("rhythmPanel.range")}</p>
+                <p className="text-textSecondary text-[12px]">{t("rhythmPanel.range")}</p>
                 <p className="font-semibold">{consolidation.range_percent.toFixed(2)}%</p>
               </div>
               <div className="bg-black/20 rounded-lg p-2">
-                <p className="text-textSecondary text-[10px]">{t("rhythmPanel.score")}</p>
+                <p className="text-textSecondary text-[12px]">{t("rhythmPanel.score")}</p>
                 <p className="font-semibold">{consolidation.consolidation_score}/100</p>
               </div>
               <div className="bg-black/20 rounded-lg p-2">
-                <p className="text-textSecondary text-[10px]">{t("rhythmPanel.midpoint")}</p>
+                <p className="text-textSecondary text-[12px]">{t("rhythmPanel.midpoint")}</p>
                 <p className="font-semibold font-mono">{consolidation.midpoint.toFixed(0)}</p>
               </div>
             </div>
@@ -206,15 +206,15 @@ export default function RhythmDetectorSimple({ symbol = "NDX.INDX", symbolLabel 
       {state && (
         <div className="grid grid-cols-3 gap-2">
           <div className="bg-white/5 rounded-xl p-3 text-center">
-            <p className="text-[10px] text-textSecondary mb-1">{t("rhythmPanel.period")}</p>
+            <p className="text-[12px] text-textSecondary mb-1">{t("rhythmPanel.period")}</p>
             <p className="text-sm font-bold">{formatPeriod(state.dominant_period_s)}</p>
           </div>
           <div className="bg-white/5 rounded-xl p-3 text-center">
-            <p className="text-[10px] text-textSecondary mb-1">{t("rhythmPanel.regularity")}</p>
+            <p className="text-[12px] text-textSecondary mb-1">{t("rhythmPanel.regularity")}</p>
             <p className="text-sm font-bold">{Math.round(state.regularity * 100)}%</p>
           </div>
           <div className="bg-white/5 rounded-xl p-3 text-center">
-            <p className="text-[10px] text-textSecondary mb-1">{t("rhythmPanel.amplitude")}</p>
+            <p className="text-[12px] text-textSecondary mb-1">{t("rhythmPanel.amplitude")}</p>
             <p className="text-sm font-bold">{state.amplitude.toFixed(2)}</p>
           </div>
         </div>
@@ -227,7 +227,7 @@ export default function RhythmDetectorSimple({ symbol = "NDX.INDX", symbolLabel 
           <div className="flex flex-wrap gap-2">
             {state.predictions.map((p: any) => (
               <div key={p.horizon} className="bg-black/20 rounded-lg px-3 py-1.5">
-                <span className="text-[10px] text-textSecondary">{p.horizon}: </span>
+                <span className="text-[12px] text-textSecondary">{p.horizon}: </span>
                 <span className="text-xs font-mono font-semibold">{p.value.toFixed(0)}</span>
               </div>
             ))}
@@ -251,22 +251,22 @@ export default function RhythmDetectorSimple({ symbol = "NDX.INDX", symbolLabel 
                   : (rz.next_type === "support" ? "Sıradaki tepki: Destek" : "Sıradaki tepki: Direnç")}
               </span>
             </div>
-            <span className="text-[10px] px-2 py-0.5 rounded-full bg-black/30 font-mono">
+            <span className="text-[12px] px-2 py-0.5 rounded-full bg-black/30 font-mono">
               ~{rz.eta_label}
             </span>
           </div>
           <div className="flex items-end justify-between">
             <div>
-              <p className="text-[10px] text-textSecondary">{locale === "en" ? "Expected zone (price ± band)" : "Beklenen bölge (fiyat ± sapma)"}</p>
+              <p className="text-[12px] text-textSecondary">{locale === "en" ? "Expected zone (price ± band)" : "Beklenen bölge (fiyat ± sapma)"}</p>
               <p className="text-lg font-bold font-mono">{rz.price.toFixed(2)}</p>
-              <p className="text-[11px] text-textSecondary font-mono">{rz.lower.toFixed(2)} – {rz.upper.toFixed(2)}</p>
+              <p className="text-[13px] text-textSecondary font-mono">{rz.lower.toFixed(2)} – {rz.upper.toFixed(2)}</p>
             </div>
             <div className="text-right">
               <span className={`text-xs font-bold px-2 py-1 rounded ${rz.expected_direction === "BUY" ? "bg-emerald-500/20 text-emerald-400" : "bg-red-500/20 text-red-400"}`}>
                 {rz.expected_direction}
               </span>
               {state?.touches_confirmed && (
-                <p className="text-[10px] text-textSecondary mt-1">
+                <p className="text-[12px] text-textSecondary mt-1">
                   {locale === "en" ? "confirmed" : "onaylı"} ✓ ({state.upper_touches}/{state.lower_touches})
                 </p>
               )}

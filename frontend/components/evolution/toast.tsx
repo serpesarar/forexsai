@@ -33,9 +33,9 @@ function emit(kind: ToastKind, text: string) {
 }
 
 const STYLE: Record<ToastKind, { icon: ReactNode; ring: string }> = {
-  success: { icon: <CheckCircle2 size={16} className="text-emerald-400" />, ring: "ring-emerald-400/30" },
-  error: { icon: <XCircle size={16} className="text-rose-400" />, ring: "ring-rose-400/30" },
-  info: { icon: <Info size={16} className="text-sky-400" />, ring: "ring-sky-400/30" },
+  success: { icon: <CheckCircle2 size={16} className="text-up" />, ring: "ring-up/30" },
+  error: { icon: <XCircle size={16} className="text-down" />, ring: "ring-down/30" },
+  info: { icon: <Info size={16} className="text-info" />, ring: "ring-info/30" },
 };
 
 export function Toaster() {
@@ -53,7 +53,7 @@ export function Toaster() {
   }, []);
 
   return (
-    <div className="pointer-events-none fixed bottom-5 right-5 z-[70] flex flex-col gap-2">
+    <div role="status" className="pointer-events-none fixed bottom-24 md:bottom-5 right-5 z-[70] flex flex-col gap-2">
       <AnimatePresence>
         {toasts.map((t) => {
           const s = STYLE[t.kind];
@@ -64,10 +64,10 @@ export function Toaster() {
               animate={{ opacity: 1, x: 0, scale: 1 }}
               exit={{ opacity: 0, x: 40, scale: 0.95 }}
               transition={{ type: "spring", damping: 24, stiffness: 300 }}
-              className={`pointer-events-auto flex max-w-sm items-center gap-2.5 rounded-2xl border border-white/10 bg-canvas/95 px-4 py-3 shadow-2xl ring-1 backdrop-blur-sm ${s.ring}`}
+              className={`pointer-events-auto flex max-w-sm items-center gap-2.5 rounded-2xl border border-line/10 bg-raised px-4 py-3 ${s.ring}`}
             >
               {s.icon}
-              <span className="text-[12px] leading-snug text-slate-200">{t.text}</span>
+              <span className="text-[14px] leading-snug text-ink">{t.text}</span>
             </motion.div>
           );
         })}

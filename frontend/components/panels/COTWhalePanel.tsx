@@ -191,7 +191,7 @@ export default function COTWhalePanel({ symbol: lockedSymbol }: COTWhalePanelPro
           {/* Percentile Gauge */}
           <div className="px-4 py-3 flex items-center gap-4" style={{ background: `${percentileColor(cot.percentile_52w)}06`, borderBottom: "1px solid rgba(255,255,255,0.04)" }}>
             <div className="flex-1">
-              <div className="text-[9px] uppercase tracking-widest font-mono mb-1.5" style={{ color: P.muted }}>
+              <div className="text-[12px] font-mono mb-1.5" style={{ color: P.muted }}>
                 Net Non-Commercial (52W Percentile)
               </div>
               <div className="h-3 rounded-full overflow-hidden relative" style={{ background: P.border }}>
@@ -209,16 +209,16 @@ export default function COTWhalePanel({ symbol: lockedSymbol }: COTWhalePanelPro
                 }} />
               </div>
               <div className="flex justify-between mt-1">
-                <span className="text-[8px] font-mono" style={{ color: P.green }}>Ext. Short</span>
-                <span className="text-[8px] font-mono" style={{ color: P.muted }}>Neutral</span>
-                <span className="text-[8px] font-mono" style={{ color: P.red }}>Ext. Long</span>
+                <span className="text-[12px] font-mono" style={{ color: P.green }}>Ext. Short</span>
+                <span className="text-[12px] font-mono" style={{ color: P.muted }}>Neutral</span>
+                <span className="text-[12px] font-mono" style={{ color: P.red }}>Ext. Long</span>
               </div>
             </div>
             <div className="text-center px-3">
               <div className="text-xl font-bold font-mono" style={{ color: percentileColor(cot.percentile_52w), textShadow: `0 0 10px ${percentileColor(cot.percentile_52w)}40` }}>
                 {cot.percentile_52w?.toFixed(0) || "—"}
               </div>
-              <div className="text-[8px] font-mono" style={{ color: P.muted }}>PERCENTILE</div>
+              <div className="text-[12px] font-mono" style={{ color: P.muted }}>PERCENTILE</div>
             </div>
           </div>
 
@@ -227,7 +227,7 @@ export default function COTWhalePanel({ symbol: lockedSymbol }: COTWhalePanelPro
             <div className="px-4 py-2">
               <div className="rounded-lg p-2 flex items-center gap-2" style={{ background: "rgba(255,51,102,0.08)", border: "1px solid rgba(255,51,102,0.15)" }}>
                 <AlertTriangle className="w-4 h-4 shrink-0" style={{ color: P.red }} />
-                <p className="text-[10px] font-mono" style={{ color: P.red }}>
+                <p className="text-[12px] font-mono" style={{ color: P.red }}>
                   Extreme Positioning! Reversal riski yüksek.
                 </p>
               </div>
@@ -240,14 +240,14 @@ export default function COTWhalePanel({ symbol: lockedSymbol }: COTWhalePanelPro
             <div className="rounded-xl p-3" style={{ background: P.border, border: "1px solid var(--border)" }}>
               <div className="flex items-center gap-1 mb-1.5">
                 <Building className="w-3 h-3" style={{ color: P.purple }} />
-                <span className="text-[9px] font-mono" style={{ color: P.muted }}>Non-Comm.</span>
+                <span className="text-[12px] font-mono" style={{ color: P.muted }}>Non-Comm.</span>
               </div>
               <div className="text-sm font-bold font-mono" style={{ color: netColor(cot.net_non_commercial) }}>
                 {cot.net_non_commercial?.toLocaleString() || "—"}
               </div>
               <div className="flex items-center gap-1 mt-1">
                 {changeArrow(cot.change_non_commercial)}
-                <span className="text-[9px] font-mono" style={{ color: netColor(cot.change_non_commercial) }}>
+                <span className="text-[12px] font-mono" style={{ color: netColor(cot.change_non_commercial) }}>
                   {cot.change_non_commercial?.toLocaleString() || "0"}
                 </span>
               </div>
@@ -257,14 +257,14 @@ export default function COTWhalePanel({ symbol: lockedSymbol }: COTWhalePanelPro
             <div className="rounded-xl p-3" style={{ background: P.border, border: "1px solid var(--border)" }}>
               <div className="flex items-center gap-1 mb-1.5">
                 <Users className="w-3 h-3" style={{ color: P.accent }} />
-                <span className="text-[9px] font-mono" style={{ color: P.muted }}>Commercial</span>
+                <span className="text-[12px] font-mono" style={{ color: P.muted }}>Commercial</span>
               </div>
               <div className="text-sm font-bold font-mono" style={{ color: netColor(cot.net_commercial) }}>
                 {cot.net_commercial?.toLocaleString() || "—"}
               </div>
               <div className="flex items-center gap-1 mt-1">
                 {changeArrow(cot.change_commercial)}
-                <span className="text-[9px] font-mono" style={{ color: netColor(cot.change_commercial) }}>
+                <span className="text-[12px] font-mono" style={{ color: netColor(cot.change_commercial) }}>
                   {cot.change_commercial?.toLocaleString() || "0"}
                 </span>
               </div>
@@ -274,14 +274,14 @@ export default function COTWhalePanel({ symbol: lockedSymbol }: COTWhalePanelPro
             <div className="rounded-xl p-3" style={{ background: P.border, border: "1px solid var(--border)" }}>
               <div className="flex items-center gap-1 mb-1.5">
                 <User className="w-3 h-3" style={{ color: P.warn }} />
-                <span className="text-[9px] font-mono" style={{ color: P.muted }}>Small Spec</span>
+                <span className="text-[12px] font-mono" style={{ color: P.muted }}>Small Spec</span>
               </div>
               <div className="text-sm font-bold font-mono" style={{ color: netColor(cot.net_small_spec) }}>
                 {cot.net_small_spec?.toLocaleString() || "—"}
               </div>
               <div className="flex items-center gap-1 mt-1">
                 {changeArrow(cot.change_small_spec)}
-                <span className="text-[9px] font-mono" style={{ color: netColor(cot.change_small_spec) }}>
+                <span className="text-[12px] font-mono" style={{ color: netColor(cot.change_small_spec) }}>
                   {cot.change_small_spec?.toLocaleString() || "0"}
                 </span>
               </div>
@@ -291,21 +291,21 @@ export default function COTWhalePanel({ symbol: lockedSymbol }: COTWhalePanelPro
       ) : (
         <div className="px-4 py-4 text-center" style={{ borderBottom: "1px solid var(--border)" }}>
           <BarChart2 className="w-8 h-8 mx-auto mb-2 opacity-30" style={{ color: P.accent }} />
-          <p className="text-[10px] font-mono" style={{ color: P.muted }}>COT verisi yükleniyor...</p>
+          <p className="text-[12px] font-mono" style={{ color: P.muted }}>COT verisi yükleniyor...</p>
         </div>
       )}
 
       {/* Whale Intelligence Section */}
       {whale ? (
         <div className="px-4 py-3">
-          <div className="text-[9px] uppercase tracking-widest font-mono mb-2" style={{ color: P.muted }}>
+          <div className="text-[12px] font-mono mb-2" style={{ color: P.muted }}>
             <Fish className="w-3 h-3 inline mr-1" style={{ color: P.accent }} /> Whale Intelligence
           </div>
 
           <div className="grid grid-cols-2 gap-2">
             {/* Smart Money Direction */}
             <div className="rounded-xl p-3" style={{ background: `${dirColor(whale.smart_money_direction)}06`, border: `1px solid ${dirColor(whale.smart_money_direction)}12` }}>
-              <div className="text-[9px] font-mono mb-1" style={{ color: P.muted }}>Smart Money</div>
+              <div className="text-[12px] font-mono mb-1" style={{ color: P.muted }}>Smart Money</div>
               <div className="text-sm font-bold font-mono" style={{ color: dirColor(whale.smart_money_direction) }}>
                 {whale.smart_money_direction?.toUpperCase() || "N/A"}
               </div>
@@ -318,23 +318,23 @@ export default function COTWhalePanel({ symbol: lockedSymbol }: COTWhalePanelPro
                       boxShadow: `0 0 4px ${dirColor(whale.smart_money_direction)}`,
                     }} />
                   </div>
-                  <span className="text-[8px] font-mono" style={{ color: P.muted }}>{whale.confidence}%</span>
+                  <span className="text-[12px] font-mono" style={{ color: P.muted }}>{whale.confidence}%</span>
                 </div>
               )}
             </div>
 
             {/* Institutional Bias */}
             <div className="rounded-xl p-3" style={{ background: `${dirColor(whale.institutional_bias)}06`, border: `1px solid ${dirColor(whale.institutional_bias)}12` }}>
-              <div className="text-[9px] font-mono mb-1" style={{ color: P.muted }}>Institutional</div>
+              <div className="text-[12px] font-mono mb-1" style={{ color: P.muted }}>Institutional</div>
               <div className="text-sm font-bold font-mono" style={{ color: dirColor(whale.institutional_bias) }}>
                 {whale.institutional_bias?.toUpperCase() || "N/A"}
               </div>
               <div className="flex gap-2 mt-1.5">
                 {whale.whale_accumulation && (
-                  <span className="text-[8px] font-mono px-1.5 py-0.5 rounded" style={{ background: "var(--success-background)", color: "var(--success-text)" }}>ACCUMULATION</span>
+                  <span className="text-[12px] font-mono px-1.5 py-0.5 rounded" style={{ background: "var(--success-background)", color: "var(--success-text)" }}>ACCUMULATION</span>
                 )}
                 {whale.whale_distribution && (
-                  <span className="text-[8px] font-mono px-1.5 py-0.5 rounded" style={{ background: "var(--error-background)", color: "var(--error-text)" }}>DISTRIBUTION</span>
+                  <span className="text-[12px] font-mono px-1.5 py-0.5 rounded" style={{ background: "var(--error-background)", color: "var(--error-text)" }}>DISTRIBUTION</span>
                 )}
               </div>
             </div>
@@ -344,16 +344,16 @@ export default function COTWhalePanel({ symbol: lockedSymbol }: COTWhalePanelPro
           <div className="flex gap-2 mt-2">
             {whale.large_order_flow && (
               <div className="flex-1 rounded-lg px-3 py-2 flex items-center justify-between" style={{ background: P.border, border: "1px solid var(--border)" }}>
-                <span className="text-[9px] font-mono" style={{ color: P.muted }}>Order Flow</span>
-                <span className="text-[10px] font-bold font-mono" style={{ color: dirColor(whale.large_order_flow) }}>
+                <span className="text-[12px] font-mono" style={{ color: P.muted }}>Order Flow</span>
+                <span className="text-[12px] font-bold font-mono" style={{ color: dirColor(whale.large_order_flow) }}>
                   {whale.large_order_flow?.toUpperCase()}
                 </span>
               </div>
             )}
             {whale.dark_pool_activity && (
               <div className="flex-1 rounded-lg px-3 py-2 flex items-center justify-between" style={{ background: P.border, border: "1px solid var(--border)" }}>
-                <span className="text-[9px] font-mono" style={{ color: P.muted }}>Dark Pool</span>
-                <span className="text-[10px] font-bold font-mono" style={{ color: dirColor(whale.dark_pool_activity) }}>
+                <span className="text-[12px] font-mono" style={{ color: P.muted }}>Dark Pool</span>
+                <span className="text-[12px] font-bold font-mono" style={{ color: dirColor(whale.dark_pool_activity) }}>
                   {whale.dark_pool_activity?.toUpperCase()}
                 </span>
               </div>
@@ -363,13 +363,13 @@ export default function COTWhalePanel({ symbol: lockedSymbol }: COTWhalePanelPro
       ) : (
         <div className="px-4 py-4 text-center">
           <Fish className="w-8 h-8 mx-auto mb-2 opacity-30" style={{ color: P.accent }} />
-          <p className="text-[10px] font-mono" style={{ color: P.muted }}>Whale verisi yükleniyor...</p>
+          <p className="text-[12px] font-mono" style={{ color: P.muted }}>Whale verisi yükleniyor...</p>
         </div>
       )}
 
       {/* Footer */}
       <div className="px-4 py-2 text-center" style={{ background: "rgba(0,0,0,0.2)", borderTop: "1px solid rgba(255,255,255,0.04)" }}>
-        <p className="text-[10px] font-mono" style={{ color: P.muted }}>
+        <p className="text-[12px] font-mono" style={{ color: P.muted }}>
           {lastUpdate ? `Son güncelleme: ${lastUpdate.toLocaleTimeString()}` : "Yükleniyor..."}{" "}
           {cot?.report_date ? `| COT: ${cot.report_date}` : ""}
         </p>

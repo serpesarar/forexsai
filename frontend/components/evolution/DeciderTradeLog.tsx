@@ -22,10 +22,10 @@ import type { DeciderDecision } from "@/lib/api/evolution";
 import { Badge, cx } from "./ui";
 
 function rColor(v: number | null | undefined): string {
-  if (v === null || v === undefined) return "#8B93A3";
-  if (v > 0.05) return "#34D399";
-  if (v < -0.05) return "#FB7185";
-  return "#B0B8C5";
+  if (v === null || v === undefined) return "#B3A1AD";
+  if (v > 0.05) return "#7FDCA6";
+  if (v < -0.05) return "#FF9184";
+  return "#D6C6CF";
 }
 
 function fmtR(v: number | null | undefined, digits = 2): string {
@@ -62,21 +62,21 @@ function GeometryBar({ d }: { d: DeciderDecision }) {
   const lost = d.outcome === "LOSS";
   return (
     <div className="mt-2">
-      <div className="flex h-1.5 overflow-hidden rounded-full bg-white/[0.06]">
+      <div className="flex h-1.5 overflow-hidden rounded-full bg-raised">
         <div
           className={cx("transition-opacity", lost ? "opacity-100" : "opacity-40")}
-          style={{ width: `${100 - tpPct}%`, background: "#FB7185" }}
+          style={{ width: `${100 - tpPct}%`, background: "#FF9184" }}
           title={`SL mesafesi ${sl} puan`}
         />
         <div
           className={cx("transition-opacity", won ? "opacity-100" : "opacity-40")}
-          style={{ width: `${tpPct}%`, background: "#34D399" }}
+          style={{ width: `${tpPct}%`, background: "#7FDCA6" }}
           title={`TP mesafesi ${tp} puan`}
         />
       </div>
-      <div className="mt-0.5 flex justify-between text-[9.5px] tabular-nums text-slate-600">
+      <div className="mt-0.5 flex justify-between text-[14px] tabular-nums text-ink-2">
         <span>SL {sl} puan</span>
-        <span className={cx(d.rr && d.rr < 1 ? "text-amber-500/80" : "text-slate-600")}>
+        <span className={cx(d.rr && d.rr < 1 ? "text-warn" : "text-ink-2")}>
           RR {d.rr?.toFixed(2) ?? "—"}
         </span>
         <span>TP {tp} puan</span>
@@ -95,22 +95,22 @@ function PathTrace({ d }: { d: DeciderDecision }) {
         ? "Hedefin yarısını geçmişti, sonra dönüp stop oldu — kaçırılmış kâr."
         : null;
   return (
-    <div className="mt-2 rounded-lg bg-white/[0.03] px-2 py-1.5">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10.5px] tabular-nums">
-        <span className="flex items-center gap-1 text-emerald-300/90">
+    <div className="mt-2 rounded-lg bg-raised px-2 py-1.5">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] tabular-nums">
+        <span className="flex items-center gap-1 text-up">
           <TrendingUp size={11} /> en iyi {fmtR(d.mfe_r, 2)}
         </span>
-        <span className="flex items-center gap-1 text-rose-300/90">
+        <span className="flex items-center gap-1 text-down">
           <TrendingDown size={11} /> en kötü −{Math.abs(d.mae_r ?? 0).toFixed(2)}R
         </span>
         {d.tp_progress !== null && (
-          <span className="text-slate-500">hedefe %{Math.round(d.tp_progress * 100)}</span>
+          <span className="text-ink-2">hedefe %{Math.round(d.tp_progress * 100)}</span>
         )}
         {d.bars_to_outcome !== null && (
-          <span className="text-slate-500">{d.bars_to_outcome} barda bitti</span>
+          <span className="text-ink-2">{d.bars_to_outcome} barda bitti</span>
         )}
       </div>
-      {note && <p className="mt-1 leading-snug text-[10.5px] text-amber-200/70">{note}</p>}
+      {note && <p className="mt-1 leading-snug text-[14px] text-warn">{note}</p>}
     </div>
   );
 }
@@ -121,35 +121,35 @@ function TradeRow({ d }: { d: DeciderDecision }) {
   const shownR = d.r_net ?? d.r;
 
   return (
-    <div className="rounded-xl odd:bg-white/[0.02]">
+    <div className="rounded-xl odd:bg-raised">
       <button
         onClick={() => setOpen((v) => !v)}
-        className="flex w-full items-center gap-2 px-2.5 py-1.5 text-left text-[11px] transition hover:bg-white/[0.03]"
+        className="flex min-h-[44px] w-full flex-wrap items-center gap-x-2 gap-y-1 px-2.5 py-2 text-left text-[15px] transition hover:bg-raised"
       >
-        <span className="w-[38px] shrink-0 tabular-nums text-slate-500">{hhmm(d.ts)}</span>
+        <span className="w-[44px] shrink-0 tabular-nums text-ink-2">{hhmm(d.ts)}</span>
         <span
           className={cx(
-            "w-[38px] shrink-0 font-semibold",
-            d.direction === "BUY" ? "text-emerald-300"
-              : d.direction === "SELL" ? "text-rose-300" : "text-slate-500",
+            "w-[44px] shrink-0 font-semibold",
+            d.direction === "BUY" ? "text-up"
+              : d.direction === "SELL" ? "text-down" : "text-ink-2",
           )}
         >
           {d.direction ?? "bekle"}
         </span>
         {isOpen && d.entry !== null ? (
-          <span className="shrink-0 tabular-nums text-slate-500">
+          <span className="shrink-0 tabular-nums text-ink-2">
             {fmtPrice(d.entry)}
             {d.exit_price !== null && (
               <>
-                <span className="mx-1 text-slate-700">→</span>
-                <span className={d.outcome === "WIN" ? "text-emerald-300/80" : "text-rose-300/80"}>
+                <span className="mx-1 text-ink-2">→</span>
+                <span className={d.outcome === "WIN" ? "text-up" : "text-down"}>
                   {fmtPrice(d.exit_price)}
                 </span>
               </>
             )}
           </span>
         ) : (
-          <span className="truncate text-slate-600">{d.session}</span>
+          <span className="truncate text-ink-2">{d.session}</span>
         )}
         <span className="ml-auto flex shrink-0 items-center gap-2">
           {shownR !== null && (
@@ -165,7 +165,7 @@ function TradeRow({ d }: { d: DeciderDecision }) {
             <Badge tone="blue">açık</Badge>
           ) : d.cf_r !== null ? (
             <span
-              className="tabular-nums text-slate-600"
+              className="tabular-nums text-ink-2"
               title="beklemenin karşı-olgusu: açsaydı ne olurdu"
             >
               cf {fmtR(d.cf_r, 1)}
@@ -173,7 +173,7 @@ function TradeRow({ d }: { d: DeciderDecision }) {
           ) : null}
           <ChevronDown
             size={12}
-            className={cx("text-slate-600 transition-transform", open && "rotate-180")}
+            className={cx("text-ink-2 transition-transform", open && "rotate-180")}
           />
         </span>
       </button>
@@ -190,7 +190,7 @@ function TradeRow({ d }: { d: DeciderDecision }) {
             <div className="px-2.5 pb-2.5 pt-0.5">
               {isOpen && (
                 <>
-                  <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-[10.5px] tabular-nums sm:grid-cols-4">
+                  <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-[14px] tabular-nums sm:grid-cols-4">
                     <Field label="giriş" value={fmtPrice(d.entry)} />
                     <Field label="hedef (TP)" value={fmtPrice(d.tp)} tone="green" />
                     <Field label="stop (SL)" value={fmtPrice(d.sl)} tone="red" />
@@ -216,14 +216,14 @@ function TradeRow({ d }: { d: DeciderDecision }) {
                 </>
               )}
               {d.reason && (
-                <p className="mt-2 leading-snug text-[10.5px] text-slate-400">
-                  <span className="text-slate-600">gerekçe · </span>
+                <p className="mt-2 leading-snug text-[14px] text-ink-2">
+                  <span className="text-ink-2">gerekçe · </span>
                   {d.reason}
                 </p>
               )}
               {d.management && (
-                <p className="mt-1.5 leading-snug text-[10.5px] text-slate-500">
-                  <span className="text-slate-600">yönetim planı · </span>
+                <p className="mt-1.5 leading-snug text-[14px] text-ink-2">
+                  <span className="text-ink-2">yönetim planı · </span>
                   {d.management}
                 </p>
               )}
@@ -242,12 +242,12 @@ function Field({
 }) {
   return (
     <div>
-      <div className="text-[9.5px] text-slate-600">{label}</div>
+      <div className="text-[14px] text-ink-2">{label}</div>
       <div
         className={cx(
-          strong ? "font-semibold text-slate-200" : "text-slate-300",
-          tone === "green" && "text-emerald-300",
-          tone === "red" && "text-rose-300",
+          strong ? "font-semibold text-ink" : "text-ink-2",
+          tone === "green" && "text-up",
+          tone === "red" && "text-down",
         )}
       >
         {value}
@@ -271,22 +271,22 @@ function DayHeader({
   return (
     <button
       onClick={onToggle}
-      className="sticky top-0 z-10 flex w-full items-center gap-2 rounded-lg bg-canvas/95 px-2.5 py-1.5 text-left backdrop-blur transition hover:bg-white/[0.04]"
+      className="sticky top-0 z-10 flex min-h-[44px] w-full items-center gap-2 rounded-lg bg-raised px-2.5 py-1.5 text-left backdrop-blur transition hover:bg-raised"
     >
       <ChevronDown
         size={13}
-        className={cx("shrink-0 text-slate-600 transition-transform", !expanded && "-rotate-90")}
+        className={cx("shrink-0 text-ink-2 transition-transform", !expanded && "-rotate-90")}
       />
-      <span className="text-[11.5px] font-semibold text-slate-300">{dayLabel(day)}</span>
-      <span className="text-[10.5px] text-slate-600">
+      <span className="text-[15px] font-semibold text-ink-2">{dayLabel(day)}</span>
+      <span className="text-[14px] text-ink-2">
         {opens.length} işlem{waits > 0 && ` · ${waits} bekle`}
       </span>
-      <span className="ml-auto flex items-center gap-2 text-[10.5px] tabular-nums">
+      <span className="ml-auto flex items-center gap-2 text-[14px] tabular-nums">
         {(wins > 0 || losses > 0) && (
           <span>
-            <span className="text-emerald-400">{wins} TP</span>
-            <span className="mx-1 text-slate-700">/</span>
-            <span className="text-rose-400">{losses} SL</span>
+            <span className="text-up">{wins} TP</span>
+            <span className="mx-1 text-ink-2">/</span>
+            <span className="text-down">{losses} SL</span>
           </span>
         )}
         <span className="font-semibold" style={{ color: rColor(netR) }}>
@@ -323,28 +323,28 @@ export default function DeciderTradeLog({ decisions }: { decisions: DeciderDecis
 
   return (
     <div>
-      <div className="mb-2 flex items-center gap-1.5">
-        {([["OPEN", "işlemler"], ["WAIT", "bekle"], ["all", "hepsi"]] as const).map(([k, label]) => (
+      <div className="mb-2 flex flex-wrap items-center gap-1.5">
+        {([["OPEN", "işlemler"], ["WAIT", "bekle"], ["all", "Hepsi"]] as const).map(([k, label]) => (
           <button
             key={k}
             onClick={() => setOnly(k)}
             className={cx(
-              "rounded-full px-2.5 py-0.5 text-[11px] transition",
+              "min-h-[44px] rounded-full px-4 text-[15px] transition",
               only === k
-                ? "bg-white/10 text-slate-200 ring-1 ring-white/20"
-                : "text-slate-500 hover:text-slate-300",
+                ? "bg-overlay font-semibold text-ink"
+                : "text-ink-2 hover:text-ink-2",
             )}
           >
             {label}
           </button>
         ))}
-        <span className="ml-auto text-[10px] text-slate-600">
-          satıra tıkla → giriş / TP / SL / yol izi
+        <span className="ml-auto text-[14px] text-ink-2">
+          Ayrıntı için satıra dokun
         </span>
       </div>
 
       {byDay.length === 0 && (
-        <p className="py-6 text-center text-[12px] text-slate-500">Bu filtrede karar yok.</p>
+        <p className="py-6 text-center text-[14px] text-ink-2">Bu filtrede karar yok.</p>
       )}
 
       <div className="space-y-2">

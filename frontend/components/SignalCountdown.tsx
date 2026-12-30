@@ -23,7 +23,7 @@ interface SignalCountdownProps {
 
 const sizeConfig = {
   sm: {
-    container: "px-2 py-1 text-[10px]",
+    container: "px-2 py-1 text-[12px]",
     ring: 24,
     stroke: 2,
     fontSize: "9px",
@@ -113,7 +113,7 @@ export function SignalCountdown({
 
   return (
     <motion.div
-      className={`flex items-center gap-2 rounded-xl font-mono font-bold tracking-wide ${config.container}`}
+      className={`flex items-center gap-2 rounded-xl font-mono font-bold ${config.container}`}
       style={{
         background: colors.bg,
         border: `1px solid ${colors.border}`,
@@ -187,7 +187,7 @@ export function SignalCountdown({
       {/* Text Content */}
       <div className="flex flex-col items-start">
         {label && (
-          <span className="text-[9px] uppercase tracking-wider opacity-60">
+          <span className="text-[12px] opacity-60">
             {label}
           </span>
         )}
@@ -253,7 +253,7 @@ export function SignalCountdownBadge({
       return {
         background: "color-mix(in srgb, #ef4444 20%, var(--bg-input))",
         border: "1px solid color-mix(in srgb, #ef4444 60%, var(--border-subtle))",
-        color: "#FF6B7A",
+        color: "#FF9184",
         dotColor: "#ef4444",
         animation: "pulse-critical 0.8s ease-in-out infinite",
       };
@@ -280,7 +280,7 @@ export function SignalCountdownBadge({
 
   return (
     <motion.div
-      className="flex items-center gap-2 px-3.5 py-2 rounded-xl text-[12px] font-mono font-bold tracking-wide"
+      className="flex items-center gap-2 px-3.5 py-2 rounded-xl text-[12px] font-mono font-bold"
       style={{
         background: styles.background,
         border: styles.border,

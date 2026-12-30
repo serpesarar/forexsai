@@ -4,7 +4,6 @@ import { describe, expect, it } from "vitest";
 import { hueFill, hueText, STATUS_HUES, type StatusHue } from "../palette";
 
 const css = readFileSync(resolve(__dirname, "../../../app/theme.tokens.css"), "utf8");
-const studioCss = readFileSync(resolve(__dirname, "../../../components/aether/studio.module.css"), "utf8");
 const [defaults, highContrast] = css.split("@media (prefers-contrast: more)");
 
 const TEXT_MIN = 4.5;
@@ -78,10 +77,11 @@ describe("luminance hierarchy", () => {
   });
 
   it("keeps the light chart theme readable", () => {
-    const light = studioCss.slice(studioCss.indexOf('.studio[data-theme="light"] {'));
-    const value = (name: string) => hex(light.match(new RegExp(`--${name}:\\s*(#[0-9a-f]{6})`, "i"))![1]);
-    for (const label of ["ink", "muted", "muted-2", "up", "down", "gold", "accent-cool"]) {
-      expect(contrast(value(label), value("base")), label).toBeGreaterThanOrEqual(TEXT_MIN);
+    const light = css.slice(css.indexOf('[data-theme="light"] {'));
+    for (const label of ["ink", "ink-2", "ink-3", "up", "down", "info", "warn"]) {
+      for (const surface of ["canvas", "panel", "raised"]) {
+        expect(contrast(token(label, light), token(surface, light)), `${label} on ${surface}`).toBeGreaterThanOrEqual(TEXT_MIN);
+      }
     }
   });
 });

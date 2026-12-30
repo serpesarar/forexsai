@@ -215,7 +215,7 @@ export default function SMCPanel({ lockedSymbol }: SMCPanelProps) {
       </div>
 
       {data?.timestamp && (
-        <div className="mb-3 flex items-center justify-between rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-[11px] text-gray-400">
+        <div className="mb-3 flex items-center justify-between rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-[13px] text-gray-400">
           <div className="flex items-center gap-2">
             <Clock3 className="h-3.5 w-3.5" />
             <span>Last analysis: {new Date(data.timestamp).toLocaleString()}</span>

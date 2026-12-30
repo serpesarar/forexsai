@@ -12,7 +12,7 @@ import { useEffect, useState } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 
 const MODELS = [
-  { id: "ml", label: "ML · LightGBM", sub: "150+ features", color: "#6EA0FF", y: 40 },
+  { id: "ml", label: "ML · LightGBM", sub: "150+ features", color: "#A6C1FF", y: 40 },
   { id: "p1", label: "PULSE 1", sub: "algo scalp", color: "#fb923c", y: 108 },
   { id: "p2", label: "PULSE 2", sub: "ML + TA hybrid", color: "#f97316", y: 176 },
   { id: "p3", label: "PULSE 3", sub: "multi-timeframe", color: "#ea580c", y: 244 },
@@ -42,7 +42,7 @@ function SignalFlip() {
         animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
         exit={{ opacity: 0, y: -14, scale: 0.8, filter: "blur(6px)" }}
         transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-        className={`font-mono text-sm md:text-base font-bold tracking-[0.3em] ${
+        className={`font-mono text-sm md:text-base font-bold ${
           buy ? "text-emerald-400" : "text-red-400"
         }`}
       >
@@ -67,9 +67,9 @@ export default function NeuralPipeline() {
             </feMerge>
           </filter>
           <radialGradient id="np-core" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="rgba(34,211,238,0.9)" />
-            <stop offset="45%" stopColor="rgba(34,211,238,0.25)" />
-            <stop offset="100%" stopColor="rgba(34,211,238,0)" />
+            <stop offset="0%" stopColor="rgba(143,211,214,0.9)" />
+            <stop offset="45%" stopColor="rgba(143,211,214,0.25)" />
+            <stop offset="100%" stopColor="rgba(143,211,214,0)" />
           </radialGradient>
         </defs>
 
@@ -95,10 +95,10 @@ export default function NeuralPipeline() {
         ))}
 
         {/* ensemble → signal wire */}
-        <path id="wire-out" d={`M ${CX + 46} ${CY} C ${CX + 140} ${CY}, ${SX - 130} ${CY}, ${SX - 58} ${CY}`} fill="none" stroke="#22d3ee" strokeOpacity="0.25" strokeWidth="1.5" strokeDasharray="4 6" />
+        <path id="wire-out" d={`M ${CX + 46} ${CY} C ${CX + 140} ${CY}, ${SX - 130} ${CY}, ${SX - 58} ${CY}`} fill="none" stroke="#8FD3D6" strokeOpacity="0.25" strokeWidth="1.5" strokeDasharray="4 6" />
         {!reduced &&
           [0, 0.55, 1.1].map((b) => (
-            <circle key={b} r="3.4" fill="#22d3ee" filter="url(#np-glow)">
+            <circle key={b} r="3.4" fill="#8FD3D6" filter="url(#np-glow)">
               <animateMotion dur="1.7s" begin={`${b}s`} repeatCount="indefinite">
                 <mpath href="#wire-out" xlinkHref="#wire-out" />
               </animateMotion>
@@ -125,7 +125,7 @@ export default function NeuralPipeline() {
         <circle cx={CX} cy={CY} r="72" fill="url(#np-core)" opacity="0.5" />
         {!reduced && (
           <>
-            <circle cx={CX} cy={CY} r="46" fill="none" stroke="#22d3ee" strokeOpacity="0.4" strokeWidth="1">
+            <circle cx={CX} cy={CY} r="46" fill="none" stroke="#8FD3D6" strokeOpacity="0.4" strokeWidth="1">
               <animate attributeName="r" values="46;58;46" dur="3s" repeatCount="indefinite" />
               <animate attributeName="stroke-opacity" values="0.4;0;0.4" dur="3s" repeatCount="indefinite" />
             </circle>
@@ -135,16 +135,16 @@ export default function NeuralPipeline() {
             </circle>
           </>
         )}
-        <circle cx={CX} cy={CY} r="44" fill="rgba(8,12,22,0.92)" stroke="#22d3ee" strokeOpacity="0.6" strokeWidth="1.4" filter="url(#np-glow)" />
+        <circle cx={CX} cy={CY} r="44" fill="rgba(8,12,22,0.92)" stroke="#8FD3D6" strokeOpacity="0.6" strokeWidth="1.4" filter="url(#np-glow)" />
         <text x={CX} y={CY - 4} textAnchor="middle" fill="#e5e7eb" fontSize="11" fontFamily="ui-monospace, monospace" fontWeight="700" letterSpacing="0.2em">
           ENSEMBLE
         </text>
-        <text x={CX} y={CY + 13} textAnchor="middle" fill="#22d3ee" fontSize="8.5" fontFamily="ui-monospace, monospace" letterSpacing="0.12em">
+        <text x={CX} y={CY + 13} textAnchor="middle" fill="#8FD3D6" fontSize="8.5" fontFamily="ui-monospace, monospace" letterSpacing="0.12em">
           regime-aware
         </text>
 
         {/* signal node shell */}
-        <rect x={SX - 56} y={CY - 34} width="118" height="68" rx="14" fill="rgba(8,12,22,0.92)" stroke="rgba(34,211,238,0.45)" strokeWidth="1.2" filter="url(#np-glow)" />
+        <rect x={SX - 56} y={CY - 34} width="118" height="68" rx="14" fill="rgba(8,12,22,0.92)" stroke="rgba(143,211,214,0.45)" strokeWidth="1.2" filter="url(#np-glow)" />
         <text x={SX + 3} y={CY - 14} textAnchor="middle" fill="#8B93A3" fontSize="8.5" fontFamily="ui-monospace, monospace" letterSpacing="0.25em">
           SAMPLE SIGNAL
         </text>

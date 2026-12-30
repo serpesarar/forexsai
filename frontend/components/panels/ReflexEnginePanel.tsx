@@ -34,7 +34,7 @@ function Stat({ label, value, tone = "slate" }: { label: string; value: string; 
   };
   return (
     <div className="rounded-lg border border-slate-800 bg-slate-950/60 px-3 py-2">
-      <div className="text-[10px] uppercase tracking-wide text-slate-500">{label}</div>
+      <div className="text-[12px] text-slate-500">{label}</div>
       <div className={`font-mono text-lg font-black ${toneMap[tone]}`}>{value}</div>
     </div>
   );
@@ -63,10 +63,10 @@ export default function ReflexEnginePanel({ symbol }: { symbol: string }) {
         <div className="flex items-center gap-2">
           <Activity className="h-4 w-4 text-sky-400" />
           <span className="text-sm font-semibold text-slate-200">Reflex Engine</span>
-          <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-slate-400">
+          <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[12px] text-slate-400">
             momentum · 15dk time-stop
           </span>
-          <span className={`rounded px-1.5 py-0.5 text-[10px] font-bold uppercase ${
+          <span className={`rounded px-1.5 py-0.5 text-[12px] font-bold ${
             mode === "live" ? "bg-emerald-500/20 text-emerald-300" : "bg-amber-500/20 text-amber-300"}`}>
             {mode === "live" ? "CANLI" : "GÖZLEM"}
           </span>
@@ -75,7 +75,7 @@ export default function ReflexEnginePanel({ symbol }: { symbol: string }) {
       </div>
 
       {/* honesty note */}
-      <div className="flex items-start gap-2 border-b border-slate-800/60 bg-slate-950/40 px-3 py-1.5 text-[11px] text-slate-500">
+      <div className="flex items-start gap-2 border-b border-slate-800/60 bg-slate-950/40 px-3 py-1.5 text-[13px] text-slate-500">
         <ShieldCheck className="mt-0.5 h-3 w-3 shrink-0 text-emerald-500/70" />
         <span>Yön tahmini yok — momentum sürüklenmesini asimetrik ödemeyle yakalar. WR ~%45, EV pozitif. Sızıntısız (leak-free) doğrulandı.</span>
       </div>
@@ -112,7 +112,7 @@ export default function ReflexEnginePanel({ symbol }: { symbol: string }) {
         ) : (
           <div className="max-h-72 overflow-auto">
             <table className="w-full text-xs">
-              <thead className="sticky top-0 bg-slate-900/95 text-[10px] uppercase tracking-wide text-slate-500">
+              <thead className="sticky top-0 bg-slate-900/95 text-[12px] text-slate-500">
                 <tr>
                   <th className="px-2 py-1.5 text-left">Saat</th>
                   <th className="px-2 py-1.5 text-left">Yön</th>

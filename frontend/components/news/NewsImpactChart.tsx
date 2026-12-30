@@ -7,6 +7,7 @@ import {
 
 import type { ImpactCandle, NewsEvent } from "@/lib/api/newsReactions";
 import { candleLabel, labelPriority, visibleLabels } from "@/lib/chart/newsCandleMap";
+import { useI18nStore } from "@/lib/i18n/store";
 
 import { PENDING_COLOR, VERDICT_COLOR } from "./newsImpactStyle";
 
@@ -14,7 +15,8 @@ const DEFAULT_SPACING = 6;
 const RIGHT_ROOM = 0.2; // son mumun etiketi eksende kesilmesin
 const SELECTED_COLOR = "#ffffff";
 
-const clock = (s: number) => new Date(s * 1000).toLocaleString("tr-TR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+const dateLocale = () => (useI18nStore.getState().locale === "tr" ? "tr-TR" : "en-GB");
+const clock = (s: number) => new Date(s * 1000).toLocaleString(dateLocale(), { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 
 interface Props {
   candles: ImpactCandle[];
@@ -39,19 +41,19 @@ export default function NewsImpactChart({ candles, groups, selected, viewKey, vi
     if (!box.current) return;
     const c = createChart(box.current, {
       autoSize: true,
-      layout: { background: { type: ColorType.Solid, color: "transparent" }, textColor: "#94a3b8", fontSize: 11 },
-      grid: { vertLines: { color: "rgba(148,163,184,0.06)" }, horzLines: { color: "rgba(148,163,184,0.06)" } },
+      layout: { background: { type: ColorType.Solid, color: "transparent" }, textColor: "#D6C6CF", fontSize: 12, fontFamily: "Figtree, sans-serif" },
+      grid: { vertLines: { color: "rgba(255,226,238,0.05)" }, horzLines: { color: "rgba(255,226,238,0.05)" } },
       rightPriceScale: { borderVisible: false, scaleMargins: { top: 0.18, bottom: 0.08 } },
       timeScale: {
         borderVisible: false, timeVisible: true,
         // Eksen cihazın yerel saatini gösterir; barlar UTC'dir
-        tickMarkFormatter: (t: Time, type: number) => new Date((t as number) * 1000).toLocaleString("tr-TR",
+        tickMarkFormatter: (t: Time, type: number) => new Date((t as number) * 1000).toLocaleString(dateLocale(),
           type >= 3 ? { hour: "2-digit", minute: "2-digit" } : { day: "2-digit", month: "short" }),
       },
       localization: { timeFormatter: (t: Time) => clock(t as number) },
     });
     series.current = c.addCandlestickSeries({
-      upColor: "#16c784", downColor: "#ea3943", borderVisible: false, wickUpColor: "#16c784", wickDownColor: "#ea3943",
+      upColor: "#7FDCA6", downColor: "#FF9184", borderVisible: false, wickUpColor: "#7FDCA6", wickDownColor: "#FF9184",
     });
     c.subscribeClick((p) => { if (p.time) select.current(p.time as number); });
     c.timeScale().subscribeVisibleLogicalRangeChange(() => setSpacing(Math.round(c.timeScale().options().barSpacing * 2) / 2));
@@ -94,5 +96,5 @@ export default function NewsImpactChart({ candles, groups, selected, viewKey, vi
     scale.setVisibleLogicalRange({ from: i - half, to: i + half });
   }, [selected, candles]);
 
-  return <div ref={box} className="h-[340px] w-full sm:h-[460px]" role="img" aria-label="Haber işaretli mum grafiği" />;
+  return <div ref={box} className="h-[340px] w-full sm:h-[460px]" role="img" aria-label={useI18nStore.getState().locale === "tr" ? "Haberlerin işaretlendiği fiyat grafiği" : "Price chart with news markers"} />;
 }

@@ -166,7 +166,7 @@ export default function EconomicCalendar({ onEventClick }: EconomicCalendarProps
             <Calendar className="w-5 h-5 text-emerald-400" />
           </div>
           <div>
-            <p className="text-xs text-textSecondary uppercase tracking-wider">
+            <p className="text-xs text-textSecondary">
               {locale === "en" ? "High Impact Events" : "Yüksek Etkili Olaylar"}
             </p>
             <h2 className="text-base font-semibold">
@@ -182,7 +182,7 @@ export default function EconomicCalendar({ onEventClick }: EconomicCalendarProps
             <button
               key={f}
               onClick={() => setFilter(f)}
-              className={`px-2 py-1 text-[10px] rounded-md transition ${
+              className={`px-2 py-1 text-[12px] rounded-md transition ${
                 filter === f 
                   ? "bg-emerald-500/30 text-emerald-300" 
                   : "bg-white/5 text-textSecondary hover:bg-white/10"
@@ -217,14 +217,14 @@ export default function EconomicCalendar({ onEventClick }: EconomicCalendarProps
               {/* Top Row */}
               <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center gap-2">
-                  <span className={`px-2 py-0.5 rounded-full border text-[10px] font-semibold uppercase ${impactStyles[event.impact]}`}>
+                  <span className={`px-2 py-0.5 rounded-full border text-[12px] font-semibold ${impactStyles[event.impact]}`}>
                     {event.impact}
                   </span>
-                  <span className="text-[10px] text-textSecondary bg-white/5 px-2 py-0.5 rounded">
+                  <span className="text-[12px] text-textSecondary bg-white/5 px-2 py-0.5 rounded">
                     {event.currency}
                   </span>
                 </div>
-                <div className="flex items-center gap-1 text-[10px] text-textSecondary">
+                <div className="flex items-center gap-1 text-[12px] text-textSecondary">
                   <Clock className="w-3 h-3" />
                   {event.is_upcoming && event.minutes_until !== null && event.minutes_until < 1440 ? (
                     <span className="text-emerald-400 font-medium">
@@ -262,7 +262,7 @@ export default function EconomicCalendar({ onEventClick }: EconomicCalendarProps
                 {event.affected_symbols.map((symbol) => (
                   <span
                     key={symbol}
-                    className="text-[10px] bg-white/10 text-textSecondary px-2 py-0.5 rounded"
+                    className="text-[12px] bg-white/10 text-textSecondary px-2 py-0.5 rounded"
                   >
                     {symbol}
                   </span>
@@ -271,7 +271,7 @@ export default function EconomicCalendar({ onEventClick }: EconomicCalendarProps
 
               {/* View Details Hint */}
               <div className="flex items-center justify-end mt-2 pt-2 border-t border-white/5">
-                <span className="text-[10px] text-emerald-400/70 flex items-center gap-1 group-hover:text-emerald-400 transition">
+                <span className="text-[12px] text-emerald-400/70 flex items-center gap-1 group-hover:text-emerald-400 transition">
                   <Info className="w-3 h-3" />
                   {locale === "en" ? "Click for analysis" : "Analiz için tıkla"}
                 </span>

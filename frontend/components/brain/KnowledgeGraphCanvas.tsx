@@ -241,7 +241,7 @@ export default function KnowledgeGraphCanvas({
           </svg>
 
           {/* Compact Legend */}
-          <div className="flex flex-wrap items-center gap-4 border-t border-white/[0.06] bg-[#111827]/90 px-4 py-2 text-[11px] text-[#9AA4B2]">
+          <div className="flex flex-wrap items-center gap-4 border-t border-white/[0.06] bg-[#111827]/90 px-4 py-2 text-[13px] text-[#9AA4B2]">
             <span className="inline-flex items-center gap-1.5">
               <span className="h-2.5 w-2.5 rounded-full bg-[#4F8CFF]" /> Symbol
             </span>
@@ -269,7 +269,7 @@ export default function KnowledgeGraphCanvas({
           <div className="space-y-4">
             <div className="flex items-start justify-between gap-2">
               <div>
-                <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#9AA4B2]">
+                <span className="text-[13px] font-medium text-[#9AA4B2]">
                   {selectedNode.node_type} · {selectedNode.symbol || "GLOBAL"}
                 </span>
                 <h4 className="mt-1 text-base font-semibold text-[#E6EDF3]">{selectedNode.label}</h4>
@@ -297,10 +297,10 @@ export default function KnowledgeGraphCanvas({
 
             {(selectedNode.valid_from || selectedNode.valid_until) && (
               <div className="rounded-lg border border-white/[0.06] bg-[#0B0F17] p-3 text-xs">
-                <div className="text-[11px] uppercase tracking-[0.08em] text-[#6B7280]">
+                <div className="text-[13px] text-[#6B7280]">
                   {t("SecondBrain.graphValidWindow")}
                 </div>
-                <div className="mt-1 font-mono text-[#E6EDF3]">
+                <div className="mt-1 tabular-nums text-[#E6EDF3]">
                   {selectedNode.valid_from || "—"} → {selectedNode.valid_until || "ACTIVE"}
                 </div>
               </div>
@@ -320,7 +320,7 @@ export default function KnowledgeGraphCanvas({
                       : String(v);
                   return (
                     <div key={k} className="rounded-lg border border-white/[0.06] bg-[#0B0F17] px-3 py-2">
-                      <div className="text-[10px] uppercase tracking-[0.08em] text-[#6B7280]">{k}</div>
+                      <div className="text-[12px] text-[#6B7280]">{k}</div>
                       <div className="mt-0.5 text-sm font-semibold text-[#E6EDF3]">{formatted}</div>
                     </div>
                   );
@@ -330,7 +330,7 @@ export default function KnowledgeGraphCanvas({
 
             {/* Connected Edges */}
             <div>
-              <div className="mb-2 flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.08em] text-[#9AA4B2]">
+              <div className="mb-2 flex items-center gap-1.5 text-[13px] font-medium text-[#9AA4B2]">
                 <Layers className="h-3.5 w-3.5 text-[#4F8CFF]" />
                 {t("SecondBrain.graphEdgesLabel")} ({connectedEdges.length})
               </div>
@@ -346,7 +346,7 @@ export default function KnowledgeGraphCanvas({
                       className="flex w-full items-center justify-between rounded-md border border-white/[0.05] bg-[#0B0F17] px-2.5 py-1.5 text-left text-xs hover:border-[#4F8CFF]/40"
                     >
                       <span className="truncate text-[#E6EDF3]">{other?.label || otherId}</span>
-                      <span className="ml-2 shrink-0 font-mono text-[10px] text-[#9AA4B2]">{e.relation}</span>
+                      <span className="ml-2 shrink-0 tabular-nums text-[12px] text-[#9AA4B2]">{e.relation}</span>
                     </button>
                   );
                 })}

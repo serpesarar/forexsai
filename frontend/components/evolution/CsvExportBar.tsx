@@ -52,30 +52,30 @@ export default function CsvExportBar({
   return (
     <div
       className={cx(
-        "flex flex-wrap items-center gap-1.5 rounded-xl border border-white/[0.07] bg-white/[0.02] px-2.5 py-1.5",
-        compact && "text-[11px]",
+        "flex flex-wrap items-center gap-2 rounded-2xl bg-raised p-3",
+        compact && "text-[15px]",
       )}
     >
-      <span className="text-[10.5px] text-slate-500">
-        {symbol ? `${symbol} · CSV` : "Tüm işlemler · CSV"}
+      <span className="w-full text-[15px] text-ink-2">
+        {symbol ? `${symbol} işlemlerini indir` : "Tüm işlemleri indir"}
       </span>
       <input
         type="date"
         value={start}
         max={end}
         onChange={(e) => setStart(e.target.value)}
-        className="rounded-lg border border-white/10 bg-white/[0.03] px-1.5 py-0.5 text-[10.5px] text-slate-300 [color-scheme:dark]"
-        aria-label="başlangıç tarihi"
+        className="min-h-[44px] min-w-0 flex-1 rounded-xl border border-line/[0.14] bg-well px-2 text-[16px] text-ink [color-scheme:dark]"
+        aria-label="Başlangıç tarihi"
       />
-      <span className="text-slate-600">–</span>
+      <span className="text-ink-2">–</span>
       <input
         type="date"
         value={end}
         min={start}
         max={isoDate(new Date())}
         onChange={(e) => setEnd(e.target.value)}
-        className="rounded-lg border border-white/10 bg-white/[0.03] px-1.5 py-0.5 text-[10.5px] text-slate-300 [color-scheme:dark]"
-        aria-label="bitiş tarihi"
+        className="min-h-[44px] min-w-0 flex-1 rounded-xl border border-line/[0.14] bg-well px-2 text-[16px] text-ink [color-scheme:dark]"
+        aria-label="Bitiş tarihi"
       />
       <button
         type="button"
@@ -87,13 +87,13 @@ export default function CsvExportBar({
             : "Giriş/çıkış/TP-SL/net $/R + hangi kurala göre açıldığı bilgisiyle CSV indir"
         }
         className={cx(
-          "flex items-center gap-1 rounded-full px-2.5 py-1 text-[10.5px] font-medium transition",
+          "flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full px-4 text-[15px] sm:w-auto font-medium transition",
           invalid || downloading
-            ? "cursor-not-allowed bg-white/[0.03] text-slate-600"
-            : "bg-orange-500/15 text-orange-200 ring-1 ring-orange-400/25 hover:bg-orange-500/25",
+            ? "cursor-not-allowed bg-raised text-ink-2"
+            : "bg-overlay text-ink hover:bg-overlay/80",
         )}
       >
-        <Download size={11} /> {downloading ? "İndiriliyor…" : "CSV indir"}
+        <Download size={18} /> {downloading ? "İndiriliyor…" : "CSV indir"}
       </button>
     </div>
   );

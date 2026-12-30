@@ -111,7 +111,7 @@ export function PanelInfoModal({ isOpen, onClose, panelId }: PanelInfoModalProps
                             <div className="min-w-0">
                                 <h3 className="text-lg font-bold text-white truncate">{title}</h3>
                                 <span
-                                    className={`inline-block text-[10px] px-2 py-0.5 rounded border mt-1 font-semibold tracking-wider uppercase ${importanceColors[panelInfo.importance]
+                                    className={`inline-block text-[12px] px-2 py-0.5 rounded border mt-1 font-semibold ${importanceColors[panelInfo.importance]
                                         }`}
                                 >
                                     {importanceLabels[panelInfo.importance]}
@@ -135,7 +135,7 @@ export function PanelInfoModal({ isOpen, onClose, panelId }: PanelInfoModalProps
                             <div className="p-1.5 rounded-lg bg-blue-500/15">
                                 <BookOpen className="w-4 h-4 text-blue-400" />
                             </div>
-                            <h4 className="text-sm font-bold text-white tracking-wide">
+                            <h4 className="text-sm font-bold text-white">
                                 {t("panelInfo.sections.description")}
                             </h4>
                         </div>
@@ -150,7 +150,7 @@ export function PanelInfoModal({ isOpen, onClose, panelId }: PanelInfoModalProps
                             <div className="p-1.5 rounded-lg bg-accent/15">
                                 <BarChart3 className="w-4 h-4 text-accent" />
                             </div>
-                            <h4 className="text-sm font-bold text-white tracking-wide">
+                            <h4 className="text-sm font-bold text-white">
                                 {t("panelInfo.sections.dataPoints")}
                             </h4>
                         </div>
@@ -165,7 +165,7 @@ export function PanelInfoModal({ isOpen, onClose, panelId }: PanelInfoModalProps
                             <div className="p-1.5 rounded-lg bg-emerald-500/15">
                                 <Info className="w-4 h-4 text-emerald-400" />
                             </div>
-                            <h4 className="text-sm font-bold text-white tracking-wide">
+                            <h4 className="text-sm font-bold text-white">
                                 {t("panelInfo.sections.usage")}
                             </h4>
                         </div>
@@ -178,7 +178,7 @@ export function PanelInfoModal({ isOpen, onClose, panelId }: PanelInfoModalProps
                             <div className="p-1.5 rounded-lg bg-amber-500/15">
                                 <Lightbulb className="w-4 h-4 text-amber-400" />
                             </div>
-                            <h4 className="text-sm font-bold text-amber-300 tracking-wide">
+                            <h4 className="text-sm font-bold text-amber-300">
                                 {t("panelInfo.sections.tips")}
                             </h4>
                         </div>
@@ -190,7 +190,7 @@ export function PanelInfoModal({ isOpen, onClose, panelId }: PanelInfoModalProps
 
                 {/* Footer */}
                 <div className="bg-gray-800/50 px-6 py-3 border-t border-white/5">
-                    <p className="text-[11px] text-gray-500 text-center">
+                    <p className="text-[13px] text-gray-500 text-center">
                         {t("panelInfo.closeHint")}
                     </p>
                 </div>

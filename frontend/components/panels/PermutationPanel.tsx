@@ -195,7 +195,7 @@ export function PermutationPanel({ symbol: propSymbol }: PermutationPanelProps) 
           </div>
           <div>
             <h3 className="text-white font-semibold text-[16px] tracking-tight">{t("title")}</h3>
-            <p className="text-ink-3 text-[12px] uppercase font-medium tracking-wide">
+            <p className="text-ink-3 text-[12px] font-medium">
               {symbol} • Data: {metaInfo.days_used}D • Models: {metaInfo.model_source} • Indicators: {metaInfo.indicator_source}
             </p>
           </div>
@@ -339,11 +339,11 @@ export function PermutationPanel({ symbol: propSymbol }: PermutationPanelProps) 
                 <div className="rounded-xl border border-white/5 bg-canvas/40 overflow-x-auto">
                   <div className="px-4 py-3 border-b border-white/5 flex items-center justify-between gap-3">
                     <div>
-                      <div className="text-[11px] uppercase tracking-[0.18em] text-ink-3">Live model ranking</div>
+                      <div className="text-[13px] text-ink-3">Live model ranking</div>
                       <div className="text-sm text-ink font-medium">{direction} yönü için klasik permutation tablosu</div>
                     </div>
                     {consensusData?.parameters && (
-                      <div className="text-[11px] text-ink-3 text-right">
+                      <div className="text-[13px] text-ink-3 text-right">
                         {consensusData.parameters.lookback_days}D • {consensusData.parameters.bucket_minutes}m bucket
                       </div>
                     )}
@@ -354,10 +354,10 @@ export function PermutationPanel({ symbol: propSymbol }: PermutationPanelProps) 
                     <table className="w-full text-left border-collapse">
                       <thead>
                         <tr className="border-b border-white/5">
-                          <th className="pb-3 pt-3 text-xs uppercase tracking-wider text-ink-3 font-medium pl-4">{t("col_combo")}</th>
-                          <th className="pb-3 pt-3 text-xs uppercase tracking-wider text-ink-3 font-medium text-right">{t("col_signals")}</th>
-                          <th className="pb-3 pt-3 text-xs uppercase tracking-wider text-ink-3 font-medium text-right">{t("col_winrate")}</th>
-                          <th className="pb-3 pt-3 text-xs uppercase tracking-wider text-ink-3 font-medium text-right pr-4">{t("col_profit_factor")}</th>
+                          <th className="pb-3 pt-3 text-xs text-ink-3 font-medium pl-4">{t("col_combo")}</th>
+                          <th className="pb-3 pt-3 text-xs text-ink-3 font-medium text-right">{t("col_signals")}</th>
+                          <th className="pb-3 pt-3 text-xs text-ink-3 font-medium text-right">{t("col_winrate")}</th>
+                          <th className="pb-3 pt-3 text-xs text-ink-3 font-medium text-right pr-4">{t("col_profit_factor")}</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -370,7 +370,7 @@ export function PermutationPanel({ symbol: propSymbol }: PermutationPanelProps) 
                               <div className="flex flex-wrap gap-1.5 items-center">
                                 {row.insufficient_data && <TriangleAlert className="w-3.5 h-3.5 text-yellow-500 mr-1" />}
                                 {(row.combination || "").split('+').map((m: string, i: number) => (
-                                  <span key={i} className="px-2 py-0.5 rounded bg-blue-500/10 text-blue-400 text-xs font-semibold uppercase border border-blue-500/20">
+                                  <span key={i} className="px-2 py-0.5 rounded bg-blue-500/10 text-blue-400 text-xs font-semibold border border-blue-500/20">
                                     {m}
                                   </span>
                                 ))}
@@ -386,7 +386,7 @@ export function PermutationPanel({ symbol: propSymbol }: PermutationPanelProps) 
                                     className="h-full rounded-full"
                                     style={{
                                       width: `${(row.win_rate || 0) * 100}%`,
-                                      backgroundColor: (row.win_rate || 0) >= 0.5 ? '#2ED49A' : '#FF6B7A',
+                                      backgroundColor: (row.win_rate || 0) >= 0.5 ? '#7FDCA6' : '#FF9184',
                                       opacity: 0.9
                                     }}
                                   />
@@ -436,9 +436,9 @@ export function PermutationPanel({ symbol: propSymbol }: PermutationPanelProps) 
                     <table className="w-full text-left border-collapse">
                       <thead>
                         <tr className="border-b border-white/5">
-                          <th className="pb-3 text-xs uppercase tracking-wider text-ink-3 font-medium pl-2">{t("col_combo")} (Conditions)</th>
-                          <th className="pb-3 text-xs uppercase tracking-wider text-ink-3 font-medium text-right">{t("col_signals")} (Occurrences)</th>
-                          <th className="pb-3 text-xs uppercase tracking-wider text-ink-3 font-medium text-right pr-2">{t("col_winrate")} <br /><span className="text-[10px] opacity-60">Hits TP</span></th>
+                          <th className="pb-3 text-xs text-ink-3 font-medium pl-2">{t("col_combo")} (Conditions)</th>
+                          <th className="pb-3 text-xs text-ink-3 font-medium text-right">{t("col_signals")} (Occurrences)</th>
+                          <th className="pb-3 text-xs text-ink-3 font-medium text-right pr-2">{t("col_winrate")} <br /><span className="text-[12px] opacity-60">Hits TP</span></th>
                         </tr>
                       </thead>
                       <tbody>
@@ -470,7 +470,7 @@ export function PermutationPanel({ symbol: propSymbol }: PermutationPanelProps) 
                                     className="h-full rounded-full"
                                     style={{
                                       width: `${(row.win_rate || 0) * 100}%`,
-                                      backgroundColor: (row.win_rate || 0) >= 0.55 ? '#2ED49A' : (row.win_rate || 0) >= 0.45 ? '#F0B44C' : '#FF6B7A',
+                                      backgroundColor: (row.win_rate || 0) >= 0.55 ? '#7FDCA6' : (row.win_rate || 0) >= 0.45 ? '#FBC55F' : '#FF9184',
                                       opacity: 0.9
                                     }}
                                   />

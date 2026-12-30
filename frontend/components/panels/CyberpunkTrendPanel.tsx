@@ -118,7 +118,7 @@ function HorizontalStrengthBar({ percent, direction }: { percent: number; direct
   return (
     <div className="w-full">
       <div className="flex items-center justify-between mb-1">
-        <span className="text-[9px] uppercase tracking-widest text-ink-3 font-mono">Trend Power</span>
+        <span className="text-[12px] text-ink-3 font-mono">Trend Power</span>
         <span className="text-xs font-bold font-mono" style={{ color, textShadow: `0 0 6px ${color}60` }}>
           {clamped}%
         </span>
@@ -145,7 +145,7 @@ function EmaPill({ label, value, currentPrice, color, isProximate, decimals }: {
   const isAbove = currentPrice > value;
   return (
     <motion.div
-      className="flex items-center gap-1.5 px-2 py-1 rounded-full border font-mono text-[11px]"
+      className="flex items-center gap-1.5 px-2 py-1 rounded-full border font-mono text-[13px]"
       style={{
         borderColor: `${color}${isProximate ? "80" : "30"}`,
         backgroundColor: `${color}${isProximate ? "18" : "08"}`,
@@ -154,7 +154,7 @@ function EmaPill({ label, value, currentPrice, color, isProximate, decimals }: {
       animate={isProximate ? { scale: [1, 1.03, 1] } : {}}
       transition={isProximate ? { duration: 1.5, repeat: Infinity } : {}}
     >
-      <span style={{ color }} className="font-bold text-[9px]">{label}</span>
+      <span style={{ color }} className="font-bold text-[12px]">{label}</span>
       <span className="text-ink-2">{value.toFixed(decimals)}</span>
       {isAbove ? <ArrowUpIcon size={10} style={{ color: P.green }} /> : <ArrowDownIcon size={10} style={{ color: P.red }} />}
     </motion.div>
@@ -175,7 +175,7 @@ function CompactLevelRow({ level, decimals }: { level: LevelData; decimals: numb
       }}
     >
       <div
-        className="w-10 h-6 rounded flex items-center justify-center text-[10px] font-bold font-mono shrink-0"
+        className="w-10 h-6 rounded flex items-center justify-center text-[12px] font-bold font-mono shrink-0"
         style={{ backgroundColor: `${color}20`, color, border: `1px solid ${color}30` }}
       >
         {isCurrent ? "NOW" : level.name.split(" ")[0]}
@@ -183,7 +183,7 @@ function CompactLevelRow({ level, decimals }: { level: LevelData; decimals: numb
       <span className="font-mono text-sm font-bold flex-1" style={{ color, textShadow: isCurrent ? `0 0 8px ${color}50` : "none" }}>
         {level.price.toFixed(decimals)}
       </span>
-      <span className="text-[11px] font-mono" style={{ color: `${color}99` }}>
+      <span className="text-[13px] font-mono" style={{ color: `${color}99` }}>
         {level.distance_display}
       </span>
       {level.is_next && <ZapIcon size={12} style={{ color }} />}
@@ -424,7 +424,7 @@ export default function CyberpunkTrendPanel({ symbol: initialSymbol = "NDX.INDX"
                   transition={{ duration: 1.5, repeat: Infinity }}
                 />
               </motion.span>
-              <span className="text-[11px] font-mono font-bold uppercase tracking-widest px-2 py-0.5 rounded"
+              <span className="text-[13px] font-mono font-bold px-2 py-0.5 rounded"
                 style={{ color: trendColor, backgroundColor: `${trendColor}15`, border: `1px solid ${trendColor}30` }}
               >
                 {trendLabel}
@@ -484,7 +484,7 @@ export default function CyberpunkTrendPanel({ symbol: initialSymbol = "NDX.INDX"
 
           {/* S/R Section Header */}
           <div className="flex items-center justify-between px-4 pt-4 pb-2">
-            <h3 className="text-[10px] uppercase tracking-[0.2em] font-mono flex items-center gap-1.5" style={{ color: "rgba(255,255,255,0.35)" }}>
+            <h3 className="text-[12px] font-mono flex items-center gap-1.5" style={{ color: "rgba(255,255,255,0.35)" }}>
               <SecurityShieldIcon size={14} style={{ color: P.accent }} />
               Support & Resistance
             </h3>
@@ -510,11 +510,11 @@ export default function CyberpunkTrendPanel({ symbol: initialSymbol = "NDX.INDX"
                 <motion.div className="absolute left-0 top-0 bottom-0 w-1 rounded-r" style={{ backgroundColor: P.green }}
                   animate={{ opacity: [0.5, 1, 0.5] }} transition={{ duration: 1.5, repeat: Infinity }}
                 />
-                <span className="text-[9px] font-bold font-mono px-1.5 py-0.5 rounded" style={{ color: P.green, backgroundColor: `${P.green}15` }}>NOW</span>
+                <span className="text-[12px] font-bold font-mono px-1.5 py-0.5 rounded" style={{ color: P.green, backgroundColor: `${P.green}15` }}>NOW</span>
                 <span className="font-mono text-sm font-bold flex-1" style={{ color: P.green, textShadow: `0 0 10px ${P.green}80` }}>
                   {currentLevel.price.toFixed(d.price.decimals)}
                 </span>
-                <span className="text-[10px] font-mono" style={{ color: `${P.green}80` }}>HERE</span>
+                <span className="text-[12px] font-mono" style={{ color: `${P.green}80` }}>HERE</span>
               </motion.div>
             </div>
           )}
@@ -533,16 +533,16 @@ export default function CyberpunkTrendPanel({ symbol: initialSymbol = "NDX.INDX"
           <div className="px-4 py-3 grid grid-cols-2 gap-2">
             {d.levels.nearest_resistance && (
               <div className="rounded-lg p-2.5" style={{ backgroundColor: `${P.red}06`, border: `1px solid ${P.red}15` }}>
-                <div className="text-[8px] font-mono uppercase tracking-wider mb-1" style={{ color: `${P.red}80` }}>Nearest Resistance</div>
+                <div className="text-[12px] font-mono mb-1" style={{ color: `${P.red}80` }}>Nearest Resistance</div>
                 <div className="text-sm font-bold font-mono" style={{ color: P.red }}>{d.levels.nearest_resistance.price.toFixed(d.price.decimals)}</div>
-                <div className="text-[9px] font-mono" style={{ color: `${P.red}60` }}>{d.levels.nearest_resistance.distance_display}</div>
+                <div className="text-[12px] font-mono" style={{ color: `${P.red}60` }}>{d.levels.nearest_resistance.distance_display}</div>
               </div>
             )}
             {d.levels.nearest_support && (
               <div className="rounded-lg p-2.5" style={{ backgroundColor: `${P.accent}06`, border: `1px solid ${P.accent}15` }}>
-                <div className="text-[8px] font-mono uppercase tracking-wider mb-1" style={{ color: `${P.accent}80` }}>Nearest Support</div>
+                <div className="text-[12px] font-mono mb-1" style={{ color: `${P.accent}80` }}>Nearest Support</div>
                 <div className="text-sm font-bold font-mono" style={{ color: P.accent }}>{d.levels.nearest_support.price.toFixed(d.price.decimals)}</div>
-                <div className="text-[9px] font-mono" style={{ color: `${P.accent}60` }}>{d.levels.nearest_support.distance_display}</div>
+                <div className="text-[12px] font-mono" style={{ color: `${P.accent}60` }}>{d.levels.nearest_support.distance_display}</div>
               </div>
             )}
           </div>
@@ -554,14 +554,14 @@ export default function CyberpunkTrendPanel({ symbol: initialSymbol = "NDX.INDX"
           <div className="px-4 py-3 flex-1">
             <div className="flex items-center gap-1.5 mb-2">
               <TargetIcon size={14} style={{ color: trendColor }} />
-              <span className="text-[10px] uppercase tracking-[0.2em] font-mono" style={{ color: "rgba(255,255,255,0.35)" }}>Trade Setup</span>
+              <span className="text-[12px] font-mono" style={{ color: "rgba(255,255,255,0.35)" }}>Trade Setup</span>
             </div>
-            <p className="text-[11px] text-ink-3 mb-3 font-mono leading-relaxed">{d.trade_zones.suggestion}</p>
+            <p className="text-[13px] text-ink-3 mb-3 font-mono leading-relaxed">{d.trade_zones.suggestion}</p>
 
             {d.trade_zones.target != null && d.trade_zones.stop != null && (
               <div className="grid grid-cols-2 gap-2">
                 <div className="text-center rounded-lg py-2" style={{ background: `${P.green}05`, border: `1px solid ${P.green}10` }}>
-                  <div className="text-[8px] text-ink-3 font-mono uppercase tracking-wider mb-0.5">
+                  <div className="text-[12px] text-ink-3 font-mono mb-0.5">
                     <TargetIcon size={10} className="inline mr-0.5" style={{ color: P.green }} />Target
                   </div>
                   <div className="text-base font-bold font-mono" style={{ color: P.green, textShadow: `0 0 6px ${P.green}30` }}>
@@ -569,7 +569,7 @@ export default function CyberpunkTrendPanel({ symbol: initialSymbol = "NDX.INDX"
                   </div>
                 </div>
                 <div className="text-center rounded-lg py-2" style={{ background: `${P.red}05`, border: `1px solid ${P.red}10` }}>
-                  <div className="text-[8px] text-ink-3 font-mono uppercase tracking-wider mb-0.5">
+                  <div className="text-[12px] text-ink-3 font-mono mb-0.5">
                     <SecurityShieldIcon size={10} className="inline mr-0.5" style={{ color: P.red }} />Stop
                   </div>
                   <div className="text-base font-bold font-mono" style={{ color: P.red, textShadow: `0 0 6px ${P.red}30` }}>

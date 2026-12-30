@@ -1,10 +1,10 @@
 "use client";
 
-import { FileText } from "lucide-react";
 import { useState } from "react";
 import { useNeuralLocale } from "@/components/neural/i18n";
-import { LoadingRows, PageShell, Panel, Pills, StateMessage, TH } from "@/components/ui/PageShell";
+import { LoadingRows, PageShell, Panel, Pills, StateMessage } from "@/components/ui/PageShell";
 import { useModelTrackRecord } from "@/lib/api/market";
+import { wholePercent } from "@/lib/market/format";
 
 const DAY_OPTIONS = [7, 30, 90];
 /** Bundan az sonuçlanmış sinyalde oran tesadüfe çok açıktır. */
@@ -18,46 +18,37 @@ export default function ResearchPage() {
 
   return (
     <PageShell
-      icon={FileText}
-      title={L("Model Karnesi", "Model Track Record")}
-      subtitle={L("Modellerin canlıda kaydettiği sinyallerin gerçekleşen sonuçları.", "Actual outcomes of the signals the models recorded live.")}
-      actions={<Pills<number> value={days} onChange={setDays} options={DAY_OPTIONS.map((d) => ({ value: d, label: L(`${d} gün`, `${d} days`) }))} />}
+      narrow
+      title={L("Kim ne kadar tuttu?", "Who got it right?")}
+      subtitle={L("Modellerin canlıda söyledikleri ve sonunda ne olduğu.", "What the models said live, and what actually happened.")}
+      actions={<Pills<number> label={L("Dönem", "Period")} value={days} onChange={setDays} options={DAY_OPTIONS.map((d) => ({ value: d, label: L(`${d} gün`, `${d} days`) }))} />}
     >
-      {isLoading ? <LoadingRows /> : !data ? <StateMessage mood="worried">{L("Karne şu an alınamıyor.", "The track record can't be loaded right now.")}</StateMessage>
-        : rows.length === 0 ? <StateMessage>{L("Bu dönemde kayıtlı sinyal yok.", "No signals recorded in this period.")}</StateMessage> : (
+      {isLoading ? <LoadingRows /> : !data ? <StateMessage mood="worried">{L("Karneyi şu an alamadık.", "We couldn't load the track record.")}</StateMessage>
+        : rows.length === 0 ? <StateMessage>{L("Bu dönemde kayıtlı görüş yok.", "No opinions recorded in this period.")}</StateMessage> : (
         <>
-          <Panel className="overflow-x-auto">
-            <table className="w-full min-w-[620px] text-sm">
-              <thead>
-                <tr className="border-b border-white/[0.08]">
-                  <th className={`${TH} text-left`}>Model</th>
-                  <th className={`${TH} text-right`}>{L("Sinyal", "Signals")}</th>
-                  <th className={`${TH} text-right`}>{L("Sonuçlanan", "Resolved")}</th>
-                  <th className={`${TH} text-right`}>{L("Hedef", "Target")}</th>
-                  <th className={`${TH} text-right`}>{L("Stop", "Stop")}</th>
-                  <th className={`${TH} text-right`}>{L("Süresi dolan", "Expired")}</th>
-                  <th className={`${TH} text-right`}>{L("Hedefe ulaşma", "Target rate")}</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-white/[0.06]">
-                {rows.map((m) => (
-                  <tr key={m.strategy}>
-                    <td className="p-4 font-semibold">{m.strategy}</td>
-                    <td className="p-4 text-right font-mono text-ink-2">{m.total_predictions}</td>
-                    <td className="p-4 text-right font-mono text-ink-2">{m.with_outcome}</td>
-                    <td className="p-4 text-right font-mono text-up">{m.target_hits}</td>
-                    <td className="p-4 text-right font-mono text-down">{m.stop_hits}</td>
-                    <td className="p-4 text-right font-mono text-ink-3">{m.expired}</td>
-                    <td className={`p-4 text-right font-mono ${m.with_outcome < MIN_SAMPLE ? "text-ink-3" : "font-semibold"}`}>
-                      {m.with_outcome ? `%${(m.target_hit_rate * 100).toFixed(1)}` : "—"}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </Panel>
-          <p className="mt-3 text-sm text-ink-3">
-            {L(`Hedefe ulaşma oranı tek başına kârlılık göstermez; hedef ve stop mesafeleri farklıdır. ${MIN_SAMPLE} sonuçtan azı soluk yazılır.`, `The target rate alone doesn't show profitability; target and stop distances differ. Fewer than ${MIN_SAMPLE} outcomes are dimmed.`)}
+          <ul className="space-y-3">
+            {rows.map((m) => {
+              const enough = m.with_outcome >= MIN_SAMPLE;
+              const rate = m.target_hit_rate * 100;
+              return (
+                <li key={m.strategy} className="rounded-3xl bg-panel px-6 py-5">
+                  <div className="flex items-baseline justify-between gap-4">
+                    <h2 className="min-w-0 break-words !text-[18px] !font-semibold">{m.strategy}</h2>
+                    <span className={`shrink-0 font-display text-[24px] font-bold ${enough ? "" : "text-ink-2"}`}>{m.with_outcome ? wholePercent(rate) : "—"}</span>
+                  </div>
+                  {m.with_outcome > 0 && <div className="my-2.5 h-2.5 overflow-hidden rounded-full bg-well" aria-hidden><div className={`h-full rounded-full ${enough ? "bg-info" : "bg-ink-4"}`} style={{ width: `${rate}%` }} /></div>}
+                  <p className="text-[15px] leading-6 text-ink-2">
+                    {m.with_outcome === 0 ? L(`${m.total_predictions} görüş verdi, hiçbiri henüz sonuçlanmadı.`, `${m.total_predictions} opinions, none settled yet.`)
+                      : L(`${m.with_outcome} sonuçtan ${m.target_hits} hedefe vardı, ${m.stop_hits} stopa takıldı.`, `Of ${m.with_outcome} results, ${m.target_hits} reached the target and ${m.stop_hits} hit the stop.`)}
+                    {m.expired > 0 && L(` ${m.expired} görüşün de süresi doldu.`, ` Another ${m.expired} ran out of time.`)}
+                    {m.with_outcome > 0 && !enough && ` ${L("Sayı az, tesadüf olabilir.", "Too few to rule out luck.")}`}
+                  </p>
+                </li>
+              );
+            })}
+          </ul>
+          <p className="mt-5 text-[15px] leading-6 text-ink-2">
+            {L("Yüzde, hedefe varanların payı. Tek başına kazandırır demek değil: hedef ve stop uzaklıkları modelden modele değişir.", "The percentage is the share that reached the target. It doesn't mean a model makes money: target and stop distances differ between models.")}
           </p>
         </>
       )}

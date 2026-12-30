@@ -147,14 +147,14 @@ function MetricCard({
 }) {
   return (
     <div className="rounded-xl p-4" style={{ background: theme.surface, border: `1px solid ${theme.border}` }}>
-      <div className="text-[10px] uppercase tracking-[0.18em] mb-2" style={{ color: theme.muted }}>
+      <div className="text-[12px] mb-2" style={{ color: theme.muted }}>
         {label}
       </div>
       <div className="text-[28px] leading-none font-bold font-mono" style={{ color: tone }}>
         {value}
       </div>
       {sublabel ? (
-        <div className="text-[11px] mt-2" style={{ color: theme.muted }}>
+        <div className="text-[13px] mt-2" style={{ color: theme.muted }}>
           {sublabel}
         </div>
       ) : null}
@@ -385,7 +385,7 @@ export default function EmelInversePanel({ symbol: initialSymbol = "NDX.INDX" }:
               </span>
             </div>
             <div className="text-right">
-              <div className="text-[10px] uppercase tracking-wider" style={{ color: theme.muted }}>Confidence</div>
+              <div className="text-[12px]" style={{ color: theme.muted }}>Confidence</div>
               <div className="text-[24px] leading-none font-bold font-mono" style={{ color: theme.text }}>
                 {typeof liveConfidence === "number" ? `${liveConfidence.toFixed(0)}%` : "--"}
               </div>
@@ -400,15 +400,15 @@ export default function EmelInversePanel({ symbol: initialSymbol = "NDX.INDX" }:
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
               <Zap className="w-4 h-4" style={{ color: theme.purple }} />
-              <span className="text-xs font-bold uppercase tracking-wider" style={{ color: theme.purple }}>Live Inverse Signal</span>
+              <span className="text-xs font-bold" style={{ color: theme.purple }}>Live Inverse Signal</span>
               {lastUpdated && (
-                <span className="text-[10px]" style={{ color: theme.muted }}>
+                <span className="text-[12px]" style={{ color: theme.muted }}>
                   Updated {Math.round((Date.now() - lastUpdated.getTime()) / 1000)}s ago
                 </span>
               )}
             </div>
             {liveError && (
-              <span className="text-[10px] px-2 py-1 rounded" style={{ background: toneMix(theme.red, 15), color: theme.red }}>
+              <span className="text-[12px] px-2 py-1 rounded" style={{ background: toneMix(theme.red, 15), color: theme.red }}>
                 Error
               </span>
             )}
@@ -418,21 +418,21 @@ export default function EmelInversePanel({ symbol: initialSymbol = "NDX.INDX" }:
             <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
               {/* Signal Direction */}
               <div className="flex flex-col items-center justify-center p-4 rounded-xl" style={{ background: toneMix(liveInverseTone.color, 8), border: `1px solid ${toneMix(liveInverseTone.color, 20)}` }}>
-                <span className="text-[10px] uppercase tracking-wider mb-2" style={{ color: theme.muted }}>Direction</span>
+                <span className="text-[12px] mb-2" style={{ color: theme.muted }}>Direction</span>
                 <div className="flex items-center gap-2">
                   {isLiveBuy ? <TrendingUp className="w-6 h-6" style={{ color: theme.green }} /> : isLiveSell ? <TrendingDown className="w-6 h-6" style={{ color: theme.red }} /> : <Minus className="w-6 h-6" style={{ color: theme.warn }} />}
                   <span className="text-[32px] font-bold font-mono" style={{ color: liveInverseTone.color }}>
                     {inverseSignal.invertedSignal}
                   </span>
                 </div>
-                <span className="text-[10px] mt-1" style={{ color: theme.muted }}>
+                <span className="text-[12px] mt-1" style={{ color: theme.muted }}>
                   Original EMEL: {inverseSignal.originalSignal}
                 </span>
               </div>
 
               {/* Price */}
               <div className="flex flex-col items-center justify-center p-4 rounded-xl" style={{ background: theme.bg, border: `1px solid ${theme.border}` }}>
-                <span className="text-[10px] uppercase tracking-wider mb-2" style={{ color: theme.muted }}>Current Price</span>
+                <span className="text-[12px] mb-2" style={{ color: theme.muted }}>Current Price</span>
                 <span className="text-[28px] font-bold font-mono" style={{ color: theme.text }}>
                   {formatPrice(inverseSignal.price)}
                 </span>
@@ -440,7 +440,7 @@ export default function EmelInversePanel({ symbol: initialSymbol = "NDX.INDX" }:
 
               {/* Confidence */}
               <div className="flex flex-col items-center justify-center p-4 rounded-xl" style={{ background: theme.bg, border: `1px solid ${theme.border}` }}>
-                <span className="text-[10px] uppercase tracking-wider mb-2" style={{ color: theme.muted }}>Confidence</span>
+                <span className="text-[12px] mb-2" style={{ color: theme.muted }}>Confidence</span>
                 <span className="text-[28px] font-bold font-mono" style={{ color: typeof liveConfidence === "number" && liveConfidence >= 60 ? theme.green : typeof liveConfidence === "number" && liveConfidence >= 40 ? theme.warn : theme.red }}>
                   {typeof liveConfidence === "number" ? `${liveConfidence.toFixed(0)}%` : "--"}
                 </span>
@@ -448,20 +448,20 @@ export default function EmelInversePanel({ symbol: initialSymbol = "NDX.INDX" }:
 
               {/* Target (Swapped from Stop) */}
               <div className="flex flex-col items-center justify-center p-4 rounded-xl" style={{ background: toneMix(theme.green, 8), border: `1px solid ${toneMix(theme.green, 20)}` }}>
-                <span className="text-[10px] uppercase tracking-wider mb-2" style={{ color: theme.muted }}>Target</span>
+                <span className="text-[12px] mb-2" style={{ color: theme.muted }}>Target</span>
                 <span className="text-[24px] font-bold font-mono" style={{ color: theme.green }}>
                   {formatPrice(inverseSignal.targetPrice)}
                 </span>
-                <span className="text-[9px]" style={{ color: theme.muted }}>Inverted SL → TP</span>
+                <span className="text-[12px]" style={{ color: theme.muted }}>Inverted SL → TP</span>
               </div>
 
               {/* Stop (Swapped from Target) */}
               <div className="flex flex-col items-center justify-center p-4 rounded-xl" style={{ background: toneMix(theme.red, 8), border: `1px solid ${toneMix(theme.red, 20)}` }}>
-                <span className="text-[10px] uppercase tracking-wider mb-2" style={{ color: theme.muted }}>Stop Loss</span>
+                <span className="text-[12px] mb-2" style={{ color: theme.muted }}>Stop Loss</span>
                 <span className="text-[24px] font-bold font-mono" style={{ color: theme.red }}>
                   {formatPrice(inverseSignal.stopPrice)}
                 </span>
-                <span className="text-[9px]" style={{ color: theme.muted }}>Inverted TP → SL</span>
+                <span className="text-[12px]" style={{ color: theme.muted }}>Inverted TP → SL</span>
               </div>
             </div>
           ) : liveLoading ? (
@@ -479,11 +479,11 @@ export default function EmelInversePanel({ symbol: initialSymbol = "NDX.INDX" }:
           <div className="flex items-center justify-between mt-4 pt-3" style={{ borderTop: `1px solid ${theme.border}` }}>
             <div className="flex items-center gap-2">
               <div className="w-2 h-2 rounded-full animate-pulse" style={{ background: theme.green }} />
-              <span className="text-[10px]" style={{ color: theme.muted }}>Auto-refresh every 60s (HTTP Polling)</span>
+              <span className="text-[12px]" style={{ color: theme.muted }}>Auto-refresh every 60s (HTTP Polling)</span>
             </div>
             <button
               onClick={() => { fetchData(true); fetchLiveData(true); }}
-              className="text-[10px] px-3 py-1.5 rounded-lg font-medium transition-opacity hover:opacity-80"
+              className="text-[12px] px-3 py-1.5 rounded-lg font-medium transition-opacity hover:opacity-80"
               style={{ background: theme.purple, color: "white" }}
             >
               Refresh Now
@@ -528,10 +528,10 @@ export default function EmelInversePanel({ symbol: initialSymbol = "NDX.INDX" }:
         {/* HISTORY TABLE */}
         <div className="rounded-xl overflow-hidden" style={{ border: `1px solid ${theme.border}`, background: theme.surface }}>
           <div className="flex items-center justify-between px-4 py-3" style={{ borderBottom: `1px solid ${theme.border}` }}>
-            <span className="text-[11px] font-bold uppercase tracking-wider" style={{ color: theme.muted }}>Signal History (Last 30 Days)</span>
-            <span className="text-[10px]" style={{ color: theme.muted }}>From prediction_logs</span>
+            <span className="text-[13px] font-bold" style={{ color: theme.muted }}>Signal History (Last 30 Days)</span>
+            <span className="text-[12px]" style={{ color: theme.muted }}>From prediction_logs</span>
           </div>
-          <div className="grid grid-cols-[1.2fr,0.9fr,0.9fr,0.9fr,1fr,1fr,1fr] gap-3 px-4 py-3 text-[10px] uppercase tracking-[0.18em]" style={{ color: theme.muted, borderBottom: `1px solid ${theme.border}` }}>
+          <div className="grid grid-cols-[1.2fr,0.9fr,0.9fr,0.9fr,1fr,1fr,1fr] gap-3 px-4 py-3 text-[12px]" style={{ color: theme.muted, borderBottom: `1px solid ${theme.border}` }}>
             <div>Signal</div>
             <div>TF</div>
             <div>Status</div>
@@ -558,14 +558,14 @@ export default function EmelInversePanel({ symbol: initialSymbol = "NDX.INDX" }:
                         <div className="font-semibold" style={{ color: tone.color }}>
                           {signal.ml_direction || "--"}
                         </div>
-                        <div className="text-[11px] truncate" style={{ color: theme.muted }}>
+                        <div className="text-[13px] truncate" style={{ color: theme.muted }}>
                           {typeof confidence === "number" ? `${confidence.toFixed(0)}% confidence` : "No confidence"}
                         </div>
                       </div>
                     </div>
                     <div className="font-mono text-sm" style={{ color: theme.text }}>{(signal.timeframe || "--").toUpperCase()}</div>
                     <div>
-                      <span className="inline-flex px-2.5 py-1 rounded-lg text-[11px] font-semibold" style={{ color: status.color, background: status.bg, border: `1px solid ${status.border}` }}>
+                      <span className="inline-flex px-2.5 py-1 rounded-lg text-[13px] font-semibold" style={{ color: status.color, background: status.bg, border: `1px solid ${status.border}` }}>
                         {(signal.status || "unknown").toUpperCase()}
                       </span>
                     </div>
@@ -575,7 +575,7 @@ export default function EmelInversePanel({ symbol: initialSymbol = "NDX.INDX" }:
                     <div className="font-mono text-sm" style={{ color: theme.text }}>
                       {formatPrice(signal.ml_entry_price)}
                     </div>
-                    <div className="text-[11px] leading-relaxed font-mono">
+                    <div className="text-[13px] leading-relaxed font-mono">
                       <div style={{ color: theme.green }}>
                         <Target className="inline w-3 h-3 mr-1" />
                         {formatPrice(signal.ml_target_price)}
@@ -585,7 +585,7 @@ export default function EmelInversePanel({ symbol: initialSymbol = "NDX.INDX" }:
                         {formatPrice(signal.ml_stop_price)}
                       </div>
                     </div>
-                    <div className="text-[11px] leading-relaxed">
+                    <div className="text-[13px] leading-relaxed">
                       <div style={{ color: theme.text }}>{formatWhen(signal.created_at)}</div>
                       <div style={{ color: theme.muted }}>
                         {typeof signal.duration_minutes === "number" ? `${Math.round(signal.duration_minutes)} min` : "--"}

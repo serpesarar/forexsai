@@ -358,7 +358,7 @@ export default function SignalDetailModal({ signalId, isOpen, onClose }: SignalD
                     <div className="p-4 rounded-xl bg-white/5 border border-white/5">
                       <div className="flex items-center gap-2 text-gray-400 mb-2">
                         <Layers className="w-4 h-4" />
-                        <span className="text-xs uppercase tracking-wider">Source</span>
+                        <span className="text-xs">Source</span>
                       </div>
                       <p className="text-white font-medium" style={{ color: getSourceColor(getSourceLabel(signal.model_type, signal.strategy)) }}>
                         {getSourceLabel(signal.model_type, signal.strategy)}
@@ -369,7 +369,7 @@ export default function SignalDetailModal({ signalId, isOpen, onClose }: SignalD
                     <div className="p-4 rounded-xl bg-white/5 border border-white/5">
                       <div className="flex items-center gap-2 text-gray-400 mb-2">
                         <Zap className="w-4 h-4" />
-                        <span className="text-xs uppercase tracking-wider">Confidence</span>
+                        <span className="text-xs">Confidence</span>
                       </div>
                       <p className="text-white font-medium">
                         {formatConfidence(signal.ml_confidence)}
@@ -380,7 +380,7 @@ export default function SignalDetailModal({ signalId, isOpen, onClose }: SignalD
                     <div className="p-4 rounded-xl bg-white/5 border border-white/5">
                       <div className="flex items-center gap-2 text-gray-400 mb-2">
                         <Clock className="w-4 h-4" />
-                        <span className="text-xs uppercase tracking-wider">Duration</span>
+                        <span className="text-xs">Duration</span>
                       </div>
                       <p className="text-white font-medium">{formatDuration(duration)}</p>
                     </div>
@@ -389,7 +389,7 @@ export default function SignalDetailModal({ signalId, isOpen, onClose }: SignalD
                     <div className="p-4 rounded-xl bg-white/5 border border-white/5">
                       <div className="flex items-center gap-2 text-gray-400 mb-2">
                         <DollarSign className="w-4 h-4" />
-                        <span className="text-xs uppercase tracking-wider">Result</span>
+                        <span className="text-xs">Result</span>
                       </div>
                       <p className={`font-medium ${pnlClass}`}>
                         {pnlPips !== null ? `${pnlPips > 0 ? "+" : ""}${pnlPips.toFixed(1)} pips` : "—"}

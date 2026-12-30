@@ -229,7 +229,7 @@ function UserGuideModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => v
                     <div className="flex-1">
                       <div className="flex items-center justify-between">
                         <span className="text-sm font-semibold text-white">{step.title}</span>
-                        <span className="text-[10px] text-indigo-400 bg-indigo-500/10 px-2 py-0.5 rounded">
+                        <span className="text-[12px] text-indigo-400 bg-indigo-500/10 px-2 py-0.5 rounded">
                           {isEn ? "Step" : "Adım"} {idx + 1}
                         </span>
                       </div>
@@ -258,12 +258,12 @@ function UserGuideModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => v
                       {ind.name}
                     </span>
                     {ind.critical && (
-                      <span className="text-[8px] text-red-400 bg-red-500/10 px-1 rounded">
+                      <span className="text-[12px] text-red-400 bg-red-500/10 px-1 rounded">
                         {isEn ? "CRITICAL" : "KRİTİK"}
                       </span>
                     )}
                   </div>
-                  <p className="text-[10px] text-gray-500 mt-0.5">{ind.meaning}</p>
+                  <p className="text-[12px] text-gray-500 mt-0.5">{ind.meaning}</p>
                 </div>
               ))}
             </div>

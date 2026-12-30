@@ -226,13 +226,13 @@ function HeroGauge({ score, level, color }: { score: number; level: string; colo
           <div className="text-5xl font-extrabold tabular-nums" style={{ color }}>
             {Math.round(score)}
           </div>
-          <div className="text-[10px] uppercase tracking-[0.2em] text-gray-400 mt-0.5">
+          <div className="text-[12px] text-gray-400 mt-0.5">
             Pandemic Sensitivity
           </div>
         </div>
       </div>
       <div
-        className={`mt-2 px-3 py-1 text-xs font-bold uppercase tracking-wider rounded-full border ${riskBgClass(level)} ${riskTextColor(level)}`}
+        className={`mt-2 px-3 py-1 text-xs font-bold rounded-full border ${riskBgClass(level)} ${riskTextColor(level)}`}
       >
         {level.replace("_", " ")}
       </div>
@@ -242,7 +242,7 @@ function HeroGauge({ score, level, color }: { score: number; level: string; colo
 
 function Sparkline({ series }: { series: HistoryPoint[] }) {
   if (series.length < 2) {
-    return <div className="text-[11px] text-gray-500">History building... (need 60+ trading days)</div>;
+    return <div className="text-[13px] text-gray-500">History building... (need 60+ trading days)</div>;
   }
   const w = 320;
   const h = 60;
@@ -261,10 +261,10 @@ function Sparkline({ series }: { series: HistoryPoint[] }) {
   return (
     <div className="w-full">
       <div className="flex items-center justify-between mb-1">
-        <div className="text-[11px] uppercase tracking-wider text-gray-400">
+        <div className="text-[13px] text-gray-400">
           {series.length}d PSI History
         </div>
-        <div className={`text-[11px] tabular-nums ${delta >= 0 ? "text-orange-300" : "text-emerald-300"}`}>
+        <div className={`text-[13px] tabular-nums ${delta >= 0 ? "text-orange-300" : "text-emerald-300"}`}>
           {delta >= 0 ? "+" : ""}{delta.toFixed(1)} vs start
         </div>
       </div>
@@ -277,13 +277,13 @@ function Sparkline({ series }: { series: HistoryPoint[] }) {
               stroke="rgba(255,255,255,0.06)" strokeDasharray="2,3" />
           );
         })}
-        <path d={path} fill="none" stroke="#a78bfa" strokeWidth="1.5" />
+        <path d={path} fill="none" stroke="#CBA8F2" strokeWidth="1.5" />
         {/* dot at last point */}
         <circle
           cx={(w * (series.length - 1)) / Math.max(1, series.length - 1)}
           cy={h - (lastPsi / 100) * h}
           r="2.5"
-          fill="#a78bfa"
+          fill="#CBA8F2"
         />
       </svg>
     </div>
@@ -311,18 +311,18 @@ function BasketCard({ basket }: { basket: Basket }) {
         <div className="flex-1 min-w-0 text-left">
           <div className="flex items-center gap-2">
             <span className="text-sm font-semibold text-gray-100 truncate">{basket.label}</span>
-            <span className="text-[10px] text-gray-500 tabular-nums">
+            <span className="text-[12px] text-gray-500 tabular-nums">
               w{(basket.weight * 100).toFixed(0)}%
             </span>
           </div>
-          <div className="text-[11px] text-gray-400 truncate">{basket.rationale}</div>
+          <div className="text-[13px] text-gray-400 truncate">{basket.rationale}</div>
         </div>
         <div className="flex items-center gap-2">
           <div className="text-right">
             <div className="text-lg font-bold tabular-nums" style={{ color }}>
               {Math.round(basket.score)}
             </div>
-            <div className="text-[9px] uppercase tracking-wider text-gray-500">score</div>
+            <div className="text-[12px] text-gray-500">score</div>
           </div>
           {open ? <ChevronDown className="w-4 h-4 text-gray-500" /> : <ChevronRight className="w-4 h-4 text-gray-500" />}
         </div>
@@ -338,7 +338,7 @@ function BasketCard({ basket }: { basket: Basket }) {
 
       {open && (
         <div className="px-3 py-2.5 border-t border-gray-700/40 bg-gray-950/40 space-y-1.5">
-          <div className="grid grid-cols-3 gap-2 text-[10px] uppercase tracking-wider text-gray-500 mb-1">
+          <div className="grid grid-cols-3 gap-2 text-[12px] text-gray-500 mb-1">
             <span>Avg 20d Rel. Ret</span>
             <span>Avg Vol Z</span>
             <span>Breakout %</span>
@@ -356,7 +356,7 @@ function BasketCard({ basket }: { basket: Basket }) {
             {basket.contributors.map((c) => (
               <div
                 key={c.ticker}
-                className="flex items-center justify-between gap-2 px-2 py-1.5 bg-gray-900/60 rounded text-[11px]"
+                className="flex items-center justify-between gap-2 px-2 py-1.5 bg-gray-900/60 rounded text-[13px]"
               >
                 <div className="flex items-center gap-2 min-w-0">
                   <span className="font-mono font-bold text-gray-200 w-12 shrink-0">{c.ticker}</span>
@@ -450,17 +450,17 @@ export default function PandemicSensitivityPanel() {
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h3 className="text-sm font-bold text-gray-100 tracking-wide">PANDEMIC SENSITIVITY INDEX</h3>
+              <h3 className="text-sm font-bold text-gray-100">PANDEMIC SENSITIVITY INDEX</h3>
               <Sparkles className="w-3.5 h-3.5 text-purple-400" />
             </div>
-            <div className="text-[10px] uppercase tracking-wider text-gray-500">
+            <div className="text-[12px] text-gray-500">
               6-basket health-crisis early-warning gauge
             </div>
           </div>
         </div>
         <div className="flex items-center gap-2">
           {data && (
-            <span className="text-[10px] text-gray-500 tabular-nums">
+            <span className="text-[12px] text-gray-500 tabular-nums">
               {formatAge(data.age_minutes)}
             </span>
           )}
@@ -509,7 +509,7 @@ export default function PandemicSensitivityPanel() {
             {/* Market impact */}
             {data.market_impact && Object.keys(data.market_impact).length > 0 && (
               <div className="bg-gray-900/40 border border-gray-700/40 rounded-lg p-3">
-                <div className="text-[10px] uppercase tracking-[0.2em] text-gray-500 mb-2">
+                <div className="text-[12px] text-gray-500 mb-2">
                   Market Impact
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
@@ -525,12 +525,12 @@ export default function PandemicSensitivityPanel() {
                             {SYMBOL_LABEL[sym] ?? sym}
                           </span>
                           <span
-                            className={`text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded border ${impactBadge(txt)}`}
+                            className={`text-[12px] font-bold px-1.5 py-0.5 rounded border ${impactBadge(txt)}`}
                           >
                             {impactHeadline(txt)}
                           </span>
                         </div>
-                        <div className="text-[11px] text-gray-400 leading-tight">
+                        <div className="text-[13px] text-gray-400 leading-tight">
                           {txt.replace(/^[A-Z\s]+—\s*/, "")}
                         </div>
                       </div>
@@ -543,10 +543,10 @@ export default function PandemicSensitivityPanel() {
             {/* Basket grid */}
             <div>
               <div className="flex items-center justify-between mb-2">
-                <div className="text-[10px] uppercase tracking-[0.2em] text-gray-500">
+                <div className="text-[12px] text-gray-500">
                   Basket Breakdown ({sortedBaskets.length})
                 </div>
-                <div className="text-[10px] text-gray-500">click to expand</div>
+                <div className="text-[12px] text-gray-500">click to expand</div>
               </div>
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
                 {sortedBaskets.map((b) => <BasketCard key={b.key} basket={b} />)}

@@ -1,16 +1,9 @@
 "use client";
 
-/**
- * SignalHistoryChart — the Active Signal panel reborn as a chart.
- * Candles + a glowing "signal wave" ribbon that follows price and is
- * tinted by what the system voted on each stretch of candles:
- * BUY = green, SELL = red, no signal / tie = gray, history not loaded = dim. Segment boundaries carry
- * entry arrows; the active (last) segment draws entry / TP / SL lines.
- * Draws only what it is given: real candles and recorded signals.
- */
+/** Son saatlerin mumları ve o anlarda sistemin görüşü. Yalnız gerçek mumlar ve kayıtlı sinyaller çizilir. */
 
 import { useMemo } from "react";
-import { motion } from "framer-motion";
+import { formatNumber } from "@/lib/market/format";
 import { useNeuralLocale } from "./i18n";
 import type { MapDir } from "@/lib/market/signalMap";
 
@@ -20,11 +13,22 @@ export interface WaveSegment { from: number; to: number; dir: WaveDir }
 export interface ActiveOverlay { dir: WaveDir; entry: number; tps: number[]; sl: number }
 
 const DIR_RGB: Record<WaveDir, string> = {
-  BUY: "52, 211, 153",
-  SELL: "248, 113, 113",
-  HOLD: "148, 163, 184",
-  UNKNOWN: "71, 85, 105",
+  BUY: "127, 220, 166",
+  SELL: "255, 145, 132",
+  HOLD: "179, 161, 173",
+  UNKNOWN: "110, 92, 107",
 };
+
+const LABEL_GAP = 25;
+
+/** Birbirine yakın fiyatların etiketlerini aşağı doğru açar; hiçbiri ötekini örtmez. */
+function spreadLabels<T extends { p: number }>(lines: T[], toY: (p: number) => number): (T & { y: number })[] {
+  let last = -Infinity;
+  return lines
+    .map((l) => ({ ...l, y: toY(l.p) }))
+    .sort((a, b) => a.y - b.y)
+    .map((l) => ({ ...l, y: (last = Math.max(l.y, last + LABEL_GAP)) }));
+}
 
 export default function SignalHistoryChart({
   candles,
@@ -43,7 +47,7 @@ export default function SignalHistoryChart({
   const H = 340;
   const PAD_T = 16;
   const PAD_B = 34;
-  const PAD_R = 74; // room for TP/SL labels
+  const PAD_R = 118; // room for TP/SL labels
   const PAD_L = 8;
 
   const { toY, toX, cw, lo, hi } = useMemo(() => {
@@ -87,34 +91,27 @@ export default function SignalHistoryChart({
   };
 
   const fmt = (p: number) =>
-    p >= 1000 ? p.toLocaleString("en-US", { maximumFractionDigits: 0 }) : p.toFixed(2);
+    p >= 1000 ? formatNumber(p, 0) : formatNumber(p, 2);
 
   const dirWord = (d: WaveDir) =>
-    d === "HOLD" ? L("SİNYAL YOK / EŞİT", "NO SIGNAL / TIE") : d === "UNKNOWN" ? L("GEÇMİŞ YÜKLENMEDİ", "HISTORY NOT LOADED") : d;
+    d === "HOLD" ? L("Görüş yok", "No view") : d === "UNKNOWN" ? L("Geçmiş yüklenmedi", "History not loaded") : d === "BUY" ? L("Yukarı", "Up") : L("Aşağı", "Down");
   const shownDirs: WaveDir[] = segments.some((s) => s.dir === "UNKNOWN") ? ["BUY", "SELL", "HOLD", "UNKNOWN"] : ["BUY", "SELL", "HOLD"];
   const lastClose = candles[candles.length - 1].c;
   const lastSeg = segments[segments.length - 1];
 
   return (
     <div>
-      {/* legend */}
-      <div className="mb-3 flex flex-wrap items-center gap-2">
+      <ul className="mb-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-ink-2">
         {shownDirs.map((d) => (
-          <span
-            key={d}
-            className="flex items-center gap-1.5 rounded-full border border-white/[0.07] bg-white/[0.02] px-2.5 py-1 font-mono text-[9px] tracking-[0.2em] text-gray-400"
-          >
-            <span className="h-1.5 w-4 rounded-full" style={{ background: `rgba(${DIR_RGB[d]}, 0.8)` }} />
+          <li key={d} className="flex items-center gap-2">
+            <span className="h-1.5 w-5 rounded-full" style={{ background: `rgb(${DIR_RGB[d]})` }} />
             {dirWord(d)}
-          </span>
+          </li>
         ))}
-        <span className="ml-auto font-mono text-[9px] tracking-[0.25em] text-gray-600">
-          {L("SİNYAL DALGASI — SON 64 SAATLİK MT5 MUMU", "SIGNAL WAVE — LAST 64 HOURLY MT5 CANDLES")}
-        </span>
-      </div>
+      </ul>
 
-      <div className="rounded-xl border border-white/[0.06] bg-black/40 p-2">
-        <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto" role="img" aria-label={L("Sinyal geçmişi grafiği", "Signal history chart")}>
+      <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={L("Son 64 saatin grafiği", "Chart of the last 64 hours")}>
+        <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full min-w-[680px]" role="img" aria-label={L("Sinyal geçmişi grafiği", "Signal history chart")}>
           <defs>
             {(Object.keys(DIR_RGB) as WaveDir[]).map((d) => (
               <linearGradient key={d} id={`wave-${d}`} x1="0" y1="0" x2="0" y2="1">
@@ -130,8 +127,8 @@ export default function SignalHistoryChart({
             const price = hi - f * (hi - lo);
             return (
               <g key={f}>
-                <line x1={PAD_L} x2={W - PAD_R} y1={y} y2={y} stroke="rgba(148,163,184,0.08)" strokeWidth="1" />
-                <text x={W - PAD_R + 6} y={y + 3} fill="#475569" fontSize="9" fontFamily="monospace">
+                <line x1={PAD_L} x2={W - PAD_R} y1={y} y2={y} stroke="rgba(255,226,238,0.08)" strokeWidth="1" />
+                <text x={W - PAD_R + 6} y={y + 3} fill="#D6C6CF" fontSize="13">
                   {fmt(price)}
                 </text>
               </g>
@@ -149,26 +146,22 @@ export default function SignalHistoryChart({
                     {`${dirWord(s.dir)} · ${dateLabels?.[si] ?? ""}`}
                   </title>
                 </rect>
-                {si > 0 && <line x1={x0} x2={x0} y1={PAD_T} y2={H - PAD_B} stroke="rgba(148,163,184,0.12)" strokeDasharray="2 4" strokeWidth="1" />}
+                {si > 0 && <line x1={x0} x2={x0} y1={PAD_T} y2={H - PAD_B} stroke="rgba(255,226,238,0.12)" strokeDasharray="2 4" strokeWidth="1" />}
                 {/* direction arrow at segment start */}
                 {(s.dir === "BUY" || s.dir === "SELL") && (
-                  <motion.text
+                  <text
                     x={toX(s.from)}
                     y={s.dir === "BUY" ? toY(candles[Math.max(0, s.from)].l) + 14 : toY(candles[Math.max(0, s.from)].h) - 8}
                     textAnchor="middle"
-                    fontSize="10"
+                    fontSize="13"
                     fill={`rgb(${DIR_RGB[s.dir]})`}
-                    initial={{ opacity: 0 }}
-                    whileInView={{ opacity: 1 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: 0.6 + si * 0.12 }}
                   >
                     {s.dir === "BUY" ? "▲" : "▼"}
-                  </motion.text>
+                  </text>
                 )}
                 {/* date label */}
                 {dateLabels?.[si] && (
-                  <text x={x0 + 3} y={H - PAD_B + 14} fill="#475569" fontSize="8.5" fontFamily="monospace">
+                  <text x={x0 + 3} y={H - PAD_B + 14} fill="#D6C6CF" fontSize="13">
                     {dateLabels[si]}
                   </text>
                 )}
@@ -180,14 +173,10 @@ export default function SignalHistoryChart({
           {candles.map((c, i) => {
             const x = toX(i);
             const up = c.c >= c.o;
-            const col = up ? "#34d399" : "#f87171";
+            const col = up ? "#7FDCA6" : "#FF9184";
             return (
-              <motion.g
+              <g
                 key={i}
-                initial={{ opacity: 0 }}
-                whileInView={{ opacity: 0.9 }}
-                viewport={{ once: true }}
-                transition={{ delay: Math.min(i * 0.012, 0.8), duration: 0.3 }}
               >
                 <line x1={x} x2={x} y1={toY(c.h)} y2={toY(c.l)} stroke={col} strokeOpacity="0.55" strokeWidth="1" />
                 <rect
@@ -199,33 +188,24 @@ export default function SignalHistoryChart({
                   fillOpacity="0.75"
                   rx="0.5"
                 />
-              </motion.g>
+              </g>
             );
           })}
 
           {/* signal wave: area + glowing line per segment */}
           {segments.map((s, si) => (
             <g key={`wave-${si}`}>
-              <motion.path
+              <path
                 d={segAreaPath(s)}
                 fill={`url(#wave-${s.dir})`}
-                initial={{ opacity: 0 }}
-                whileInView={{ opacity: 1 }}
-                viewport={{ once: true }}
-                transition={{ delay: 0.4 + si * 0.1, duration: 0.6 }}
               />
-              <motion.path
+              <path
                 d={segPath(s)}
                 fill="none"
                 stroke={`rgba(${DIR_RGB[s.dir]}, 0.95)`}
                 strokeWidth="2.2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                style={{ filter: `drop-shadow(0 0 6px rgba(${DIR_RGB[s.dir]}, 0.8))` }}
-                initial={{ pathLength: 0 }}
-                whileInView={{ pathLength: 1 }}
-                viewport={{ once: true }}
-                transition={{ delay: 0.35 + si * 0.12, duration: 0.7, ease: "easeOut" }}
               />
             </g>
           ))}
@@ -233,9 +213,11 @@ export default function SignalHistoryChart({
           {/* active signal overlay: entry / TPs / SL */}
           {active && (
             <g>
-              {[{ p: active.entry, col: "148, 163, 184", tag: L("GİRİŞ", "ENTRY") },
-                ...active.tps.map((t, i) => ({ p: t, col: DIR_RGB.BUY, tag: `TP${i + 1}` })),
-                { p: active.sl, col: DIR_RGB.SELL, tag: "SL" }].map((ln) => (
+              {spreadLabels([
+                { p: active.entry, col: "255, 246, 239", tag: L("Giriş", "Entry") },
+                ...active.tps.map((t, i) => ({ p: t, col: DIR_RGB.BUY, tag: `${L("Hedef", "Target")} ${i + 1}` })),
+                { p: active.sl, col: DIR_RGB.SELL, tag: "Stop" },
+              ], toY).map((ln) => (
                 <g key={ln.tag}>
                   <line
                     x1={toX(Math.max(0, lastSeg.from))}
@@ -246,8 +228,8 @@ export default function SignalHistoryChart({
                     strokeWidth="1"
                     strokeDasharray="5 4"
                   />
-                  <rect x={W - PAD_R + 2} y={toY(ln.p) - 8} width={PAD_R - 6} height={16} rx="3" fill="rgba(8,12,22,0.9)" stroke={`rgba(${ln.col}, 0.4)`} strokeWidth="0.6" />
-                  <text x={W - PAD_R + 6} y={toY(ln.p) + 3.5} fill={`rgb(${ln.col})`} fontSize="8.5" fontFamily="monospace" letterSpacing="0.05em">
+                  <rect x={W - PAD_R + 2} y={ln.y - 11} width={PAD_R - 6} height={22} rx="11" fill="rgb(35,25,37)" stroke={`rgba(${ln.col}, 0.4)`} strokeWidth="0.6" />
+                  <text x={W - PAD_R + 11} y={ln.y + 4.5} fill={`rgb(${ln.col})`} fontSize="13">
                     {ln.tag} {fmt(ln.p)}
                   </text>
                 </g>
@@ -256,23 +238,19 @@ export default function SignalHistoryChart({
           )}
 
           {/* live price dot */}
-          <motion.circle
+          <circle
             cx={toX(candles.length - 1)}
             cy={toY(lastClose)}
             r="4"
             fill={`rgb(${DIR_RGB[lastSeg.dir]})`}
-            style={{ filter: `drop-shadow(0 0 8px rgba(${DIR_RGB[lastSeg.dir]}, 1))` }}
-            animate={{ opacity: [1, 0.45, 1], scale: [1, 1.35, 1] }}
-            transition={{ repeat: Infinity, duration: 1.8 }}
           />
         </svg>
       </div>
 
-      <p className="mt-3 text-[13px] leading-relaxed font-light text-gray-400">
-        <span className="mr-1.5 text-cyan-500/70">◆</span>
+      <p className="mt-3 text-[15px] leading-relaxed text-ink-2">
         {L(
-          "Her mumun rengi, o saat içinde yazılan sinyallerin çoğunluğudur: yeşil BUY, kırmızı SELL, gri sinyal yok ya da eşit. Eski sinyal sonraki saatlere taşınmaz. Kesikli çizgiler aktif sinyalin giriş, hedef ve stop seviyeleri.",
-          "Each candle is colored by the majority of signals logged within that hour: green BUY, red SELL, gray none or tied. Old signals are not carried forward. Dashed lines are the active signal's entry, targets and stop."
+          "Son 64 saat. Çizginin rengi, o saat içinde yazılan görüşlerin çoğunluğunu gösterir. Kesikli çizgiler açık sinyalin giriş, hedef ve stop fiyatlarıdır.",
+          "The last 64 hours. The line's color shows which view most signals took in that hour. Dashed lines are the open signal's entry, target and stop prices."
         )}
       </p>
     </div>

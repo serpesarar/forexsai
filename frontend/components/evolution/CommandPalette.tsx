@@ -23,7 +23,9 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { useAddBacklog, useAnalyses, useStartRun } from "@/lib/api/evolution";
+import { goToSection } from "./events";
 import { toast } from "./toast";
+import { useDialogFocus } from "@/components/ui/useDialogFocus";
 import { cx } from "./ui";
 
 interface PaletteItem {
@@ -37,12 +39,12 @@ interface PaletteItem {
 }
 
 const SECTIONS = [
-  { id: "performans", label: "Performans", icon: <TrendingUp size={15} /> },
-  { id: "analiz", label: "Analiz & Öğret", icon: <Terminal size={15} /> },
-  { id: "canli-bot", label: "Canlı Bot & Decider", icon: <Terminal size={15} /> },
-  { id: "bekleyen", label: "Bekleyen İşler", icon: <ListTodo size={15} /> },
-  { id: "harita", label: "Sistem Haritası", icon: <Network size={15} /> },
-  { id: "degisiklik", label: "Değişiklik Akışı", icon: <History size={15} /> },
+  { id: "performans", label: "Kim ne kadar tutturdu?", icon: <TrendingUp size={15} /> },
+  { id: "analiz", label: "Analiz et", icon: <Terminal size={15} /> },
+  { id: "canli-bot", label: "Canlı bot", icon: <Terminal size={15} /> },
+  { id: "bekleyen", label: "Yapılacaklar", icon: <ListTodo size={15} /> },
+  { id: "harita", label: "Sistem", icon: <Network size={15} /> },
+  { id: "degisiklik", label: "Son değişiklikler", icon: <History size={15} /> },
   { id: "dersler", label: "Dersler", icon: <GraduationCap size={15} /> },
 ];
 
@@ -51,6 +53,8 @@ export default function CommandPalette({ onOpenRun }: { onOpenRun?: (runId: stri
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(open, panelRef);
   const { data: analysesData } = useAnalyses();
   const startRun = useStartRun();
   const addBacklog = useAddBacklog();
@@ -100,7 +104,7 @@ export default function CommandPalette({ onOpenRun }: { onOpenRun?: (runId: stri
       addBacklog.mutate(
         { title: text },
         {
-          onSuccess: () => toast.success(`Backlog'a eklendi: "${text.slice(0, 40)}"`),
+          onSuccess: () => toast.success(`Listeye eklendi: "${text.slice(0, 40)}"`),
           onError: (e) => toast.error(`Eklenemedi: ${(e as Error).message}`),
         }
       );
@@ -116,7 +120,7 @@ export default function CommandPalette({ onOpenRun }: { onOpenRun?: (runId: stri
         {
           id: "quick-add",
           kind: "backlog" as const,
-          label: text.length >= 3 ? `Backlog'a ekle: "${text}"` : "Eklemek için en az 3 karakter yaz…",
+          label: text.length >= 3 ? `Listeye ekle: "${text}"` : "Eklemek için en az 3 karakter yaz…",
           hint: "hızlı iş ekle",
           icon: <Plus size={15} />,
           disabled: text.length < 3,
@@ -133,7 +137,7 @@ export default function CommandPalette({ onOpenRun }: { onOpenRun?: (runId: stri
       icon: s.icon,
       action: () => {
         setOpen(false);
-        document.getElementById(s.id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+        goToSection(s.id);
       },
     }));
     const analyses = analysesData?.analyses ?? [];
@@ -144,7 +148,7 @@ export default function CommandPalette({ onOpenRun }: { onOpenRun?: (runId: stri
         id: `an-${a.id}`,
         kind: "analysis",
         label: a.name,
-        hint: a.runnable_here === false ? "MT5 kutusunda çalıştır" : "çalıştır",
+        hint: a.runnable_here === false ? "MT5 bilgisayarında çalıştır" : "çalıştır",
         icon: <Play size={15} />,
         action: () => runAnalysis(a.id, a.name),
       }));
@@ -174,12 +178,12 @@ export default function CommandPalette({ onOpenRun }: { onOpenRun?: (runId: stri
       {/* Header tetikleyicisi */}
       <button
         onClick={() => setOpen(true)}
-        className="flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[11px] font-medium text-slate-400 transition hover:border-white/20 hover:text-slate-200"
-        title="Komut paleti"
+        className="flex items-center min-h-[44px] gap-2 rounded-full bg-raised px-4 text-[15px] font-medium text-ink-2 transition hover:border-line/10 hover:text-ink"
+        aria-label="Ara ya da analiz çalıştır (Komut K)"
       >
-        <Search size={12} />
-        <span className="hidden sm:inline">Ara / çalıştır</span>
-        <kbd className="flex items-center gap-0.5 rounded-md border border-white/10 bg-white/[0.05] px-1.5 py-0.5 text-[9px] text-slate-500">
+        <Search size={18} aria-hidden />
+        <span>Ara</span>
+        <kbd className="hidden items-center gap-0.5 rounded-md border lg:flex border-line/10 bg-raised px-1.5 py-0.5 text-[14px] text-ink-2">
           <Command size={9} />K
         </kbd>
       </button>
@@ -190,7 +194,7 @@ export default function CommandPalette({ onOpenRun }: { onOpenRun?: (runId: stri
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[60] flex items-start justify-center bg-black/60 p-4 pt-[12vh] backdrop-blur-sm"
+            className="fixed inset-0 z-[60] flex items-start justify-center bg-black/60 p-4 pt-[12vh]"
             onClick={() => setOpen(false)}
           >
             <motion.div
@@ -198,27 +202,33 @@ export default function CommandPalette({ onOpenRun }: { onOpenRun?: (runId: stri
               animate={{ y: 0, opacity: 1, scale: 1 }}
               exit={{ y: -16, opacity: 0, scale: 0.98 }}
               transition={{ type: "spring", damping: 26, stiffness: 340 }}
-              className="w-full max-w-xl overflow-hidden rounded-3xl border border-white/10 bg-canvas shadow-2xl"
+              ref={panelRef}
+              tabIndex={-1}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Ara"
+              className="w-full max-w-xl outline-none overflow-hidden rounded-3xl border border-line/10 bg-canvas"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="flex items-center gap-3 border-b border-white/[0.07] px-4 py-3.5">
-                <Search size={16} className="shrink-0 text-slate-500" />
+              <div className="flex items-center gap-3 border-b border-line/10 px-4 py-3.5">
+                <Search size={16} className="shrink-0 text-ink-2" />
                 <input
                   ref={inputRef}
+                  aria-label="Ara"
                   value={query}
                   onChange={(e) => {
                     setQuery(e.target.value);
                     setActive(0);
                   }}
                   onKeyDown={onInputKey}
-                  placeholder={`Bölüm/analiz ara… ("+ fikir" yazarak backlog'a ekle)`}
-                  className="flex-1 bg-transparent text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none"
+                  placeholder={"Bölüm ya da analiz ara"}
+                  className="flex-1 bg-transparent text-[16px] text-ink placeholder:text-ink-2 outline-none"
                 />
-                <kbd className="rounded-md border border-white/10 px-1.5 py-0.5 text-[9px] text-slate-500">ESC</kbd>
+                <kbd className="rounded-md border border-line/10 px-1.5 py-0.5 text-[14px] text-ink-2">ESC</kbd>
               </div>
 
               <div className="max-h-[46vh] overflow-y-auto p-2">
-                {items.length === 0 && <p className="px-3 py-6 text-center text-xs text-slate-500">Eşleşme yok.</p>}
+                {items.length === 0 && <p className="px-3 py-6 text-center text-[14px] text-ink-2">Eşleşme yok.</p>}
                 {items.map((it, i) => (
                   <button
                     key={it.id}
@@ -227,22 +237,22 @@ export default function CommandPalette({ onOpenRun }: { onOpenRun?: (runId: stri
                     disabled={it.disabled}
                     className={cx(
                       "flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left transition-colors",
-                      i === active ? "bg-violet-500/15" : "hover:bg-white/[0.04]",
+                      i === active ? "bg-info/15" : "hover:bg-raised",
                       it.disabled && "opacity-45"
                     )}
                   >
                     <span
                       className={cx(
                         "flex h-8 w-8 shrink-0 items-center justify-center rounded-xl",
-                        it.kind === "analysis" && "bg-rose-400/10 text-rose-300",
-                        it.kind === "section" && "bg-sky-400/10 text-sky-300",
-                        it.kind === "backlog" && "bg-indigo-400/10 text-indigo-300"
+                        it.kind === "analysis" && "bg-down/10 text-down",
+                        it.kind === "section" && "bg-info/10 text-info",
+                        it.kind === "backlog" && "bg-info/10 text-info"
                       )}
                     >
                       {it.icon}
                     </span>
-                    <span className="min-w-0 flex-1 truncate text-[13px] text-slate-200">{it.label}</span>
-                    <span className="flex shrink-0 items-center gap-1 text-[10px] text-slate-500">
+                    <span className="min-w-0 flex-1 truncate text-[15px] text-ink">{it.label}</span>
+                    <span className="flex shrink-0 items-center gap-1 text-[14px] text-ink-2">
                       {it.hint}
                       {i === active && !it.disabled && <CornerDownLeft size={11} />}
                       {it.kind === "section" && <ArrowRight size={11} />}

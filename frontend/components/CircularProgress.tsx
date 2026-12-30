@@ -80,7 +80,7 @@ export default function CircularProgress({
           </span>
         </div>
       </button>
-      {label && <span className="text-xs uppercase tracking-[0.2em] text-textSecondary">{label}</span>}
+      {label && <span className="text-xs text-textSecondary">{label}</span>}
     </div>
   );
 }
