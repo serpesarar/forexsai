@@ -9,10 +9,19 @@ import { useSiteCopy } from "@/lib/site";
 import { ButtonLink } from "./Button";
 import { Logo } from "@/components/layout/Logo";
 
-export function SiteHeader() {
+export function SiteHeader({ floating = false }: { floating?: boolean }) {
   const { nav } = useSiteCopy();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    if (!floating) return;
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [floating]);
+  const clear = floating && !scrolled && !open;
   const links = [
     { href: "/features", label: nav.features },
     { href: "/demo", label: nav.demo },
@@ -29,7 +38,7 @@ export function SiteHeader() {
   }, [open]);
 
   return (
-    <header className="sticky top-0 z-40 bg-canvas">
+    <header className={`sticky top-0 z-40 transition-colors duration-300 ${clear ? "bg-transparent" : floating ? "bg-canvas/85 backdrop-blur-lg" : "bg-canvas"}`}>
       <a href="#icerik" className="sr-only rounded-md bg-warn px-3 py-2 text-canvas focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50">
         {nav.skip}
       </a>

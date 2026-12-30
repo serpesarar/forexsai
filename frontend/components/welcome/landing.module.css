@@ -1,0 +1,47 @@
+/* Ana sayfanın gece görünümü: siyah zemin, camgöbeği ve mor ışık. Yalnız /welcome bunu giyer. */
+.night {
+  --fx-well: 2 3 7;
+  --fx-canvas: 4 6 12;
+  --fx-panel: 11 15 26;
+  --fx-raised: 20 26 42;
+  --fx-overlay: 32 40 60;
+  --fx-ink: 244 248 255;
+  --fx-ink-2: 184 194 212;
+  --fx-ink-3: 146 158 180;
+  --fx-ink-4: 96 108 132;
+  --fx-line: 170 200 255;
+  --fx-up: 52 211 153;
+  --fx-down: 248 113 113;
+  --fx-info: 192 132 252;
+  --fx-warn: 34 211 238;
+}
+
+.conic {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 1.5px;
+}
+.conic::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: 50%;
+  width: 200vmax;
+  height: 200vmax;
+  margin: -100vmax;
+  background: conic-gradient(from 0deg, rgb(34 211 238 / 0.25), rgb(34 211 238) 55deg, rgb(34 211 238 / 0.25) 115deg, rgb(168 85 247 / 0.25) 180deg, rgb(168 85 247) 235deg, rgb(34 211 238 / 0.25) 360deg);
+  animation: turn 5.5s linear infinite;
+}
+
+.tape { animation: slide 38s linear infinite; }
+.tape:hover { animation-play-state: paused; }
+.orbit { animation: turn 40s linear infinite; transform-box: fill-box; transform-origin: center; }
+.orbitBack { animation: turn 60s linear infinite reverse; transform-box: fill-box; transform-origin: center; }
+.float { animation: bob 5.6s ease-in-out infinite; }
+.still, .still *, .still *::before { animation-play-state: paused !important; }
+
+@keyframes turn { to { transform: rotate(360deg); } }
+@keyframes slide { to { transform: translateX(-50%); } }
+@keyframes bob { 50% { transform: translateY(-10px); } }

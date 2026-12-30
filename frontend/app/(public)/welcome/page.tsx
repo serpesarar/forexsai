@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { HomeView } from "@/components/site/HomeView";
+import { Landing } from "@/components/welcome/Landing";
 
 export const metadata: Metadata = {
   title: { absolute: "ForexsAI | Read the market with six models at once" },
@@ -8,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <HomeView />;
+  return <Landing />;
 }
