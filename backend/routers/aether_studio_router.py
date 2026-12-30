@@ -200,10 +200,39 @@ def _resample_candles_causal(base_candles: List[Dict[str, Any]], target_minutes:
     return [buckets[k] for k in sorted(buckets.keys())]
 
 
+_TF_MS = {"5m": 5 * 60_000, "15m": 15 * 60_000, "30m": 30 * 60_000, "1h": 3_600_000, "4h": 4 * 3_600_000, "1d": 86_400_000}
+_ANALYSIS_CACHE: Dict[Any, Any] = {}
+_ANALYSIS_CACHE_MAX = 256
+
+
+def _closed_candles(timeframe: str, candles: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Son mum hâlâ açıksa (günlükte öyle gelir) onu çıkarır: analizler yalnız kapanmış mumla yapılır."""
+    if len(candles) > 20 and int(candles[-1]["timestamp"]) + _TF_MS[timeframe] > time.time() * 1000:
+        return candles[:-1]
+    return candles
+
+
+def _per_close(key: Any, candles: List[Dict[str, Any]], compute: Any) -> Any:
+    """Hesabı mum kapanışı başına bir kez yapar; sonuç bütün kullanıcılara ortaktır.
+    Mumların içeriği karşılaştırılır: yeni mum ya da geriye dönük düzeltme gelirse yeniden hesaplanır."""
+    signature = hash(tuple(
+        (c["timestamp"], c["open"], c["high"], c["low"], c["close"], c.get("volume")) for c in candles
+    ))
+    hit = _ANALYSIS_CACHE.get(key)
+    if hit and hit[0] == signature:
+        return hit[1]
+    result = compute()
+    _ANALYSIS_CACHE.pop(key, None)
+    _ANALYSIS_CACHE[key] = (signature, result)
+    while len(_ANALYSIS_CACHE) > _ANALYSIS_CACHE_MAX:
+        _ANALYSIS_CACHE.pop(next(iter(_ANALYSIS_CACHE)))
+    return result
+
+
 def _forming_bars(symbol: str, timeframe: str, candles: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     """Son mumdan sonra oluşmakta olan mum(lar), 1 dakikalık broker mumlarından. Yalnız gösterim içindir:
     analizler `candles` üzerinde çalışmaya devam eder. `through`: içerdiği son dakikanın bitişi (ms)."""
-    tf_ms = {"5m": 5, "15m": 15, "30m": 30, "1h": 60, "4h": 240, "1d": 1440}.get(timeframe, 0) * 60_000
+    tf_ms = _TF_MS.get(timeframe, 0)
     if not candles or not tf_ms:
         return []
     try:
@@ -990,14 +1019,24 @@ async def get_aether_bundle(
 
     # Refine profile dynamically using live candle precision & volatility (critical for newly added symbols!)
     profile = resolve_symbol_profile(symbol, candles=candles)
-    atr = _compute_atr(candles)
     current_price = float(candles[-1]["close"]) if candles else 0.0
 
-    # Run ALL candle-driven analytical engines directly on the active timeframe's real candles
-    smc, sr_levels, trend = _run_smc_and_sr_on_candles(candles, profile, tf_cfg)
-    patterns = _run_patterns_on_candles(candles, timeframe, atr, profile)
-    fibo = _run_fibo_on_candles(candles, profile, tf_cfg)
-    market_profile = _run_market_profile_on_candles(candles, profile)
+    # Candle-driven engines run on closed candles only, once per candle close (shared by all users)
+    closed = _closed_candles(timeframe, candles)
+
+    def analyse() -> Any:
+        atr_ = _compute_atr(closed)
+        return (
+            atr_,
+            _run_smc_and_sr_on_candles(closed, profile, tf_cfg),
+            _run_patterns_on_candles(closed, timeframe, atr_, profile),
+            _run_fibo_on_candles(closed, profile, tf_cfg),
+            _run_market_profile_on_candles(closed, profile),
+        )
+
+    atr, (smc, sr_levels, trend), patterns, fibo, market_profile = _per_close(
+        (profile.symbol, timeframe, limit), closed, analyse
+    )
     tm_band = await _run_time_machine(profile.symbol, timeframe, candles, profile, tf_cfg)
 
     confluence_zones = compute_confluence_zones(
