@@ -3,11 +3,12 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Loader2 } from "lucide-react";
+import { ExternalLink, Loader2 } from "lucide-react";
 import Turnstile from "react-turnstile";
 import { useAuthStore } from "@/lib/auth/store";
 import { feedback } from "@/lib/feedback";
 import { useI18n } from "@/lib/i18n";
+import { isNativePlatform } from "@/lib/mobile/nativeBridge";
 import { authErrorText, useSiteCopy } from "@/lib/site";
 import { postAuth } from "@/lib/site/authApi";
 import { AuthShell } from "./AuthShell";
@@ -133,13 +134,55 @@ function VerifiedPanel() {
   );
 }
 
+const WEB_SIGNUP = "https://www.forexsai.com/signup";
+
+/**
+ * Telefon uygulamasında kayıt sitede yapılır: bot doğrulaması (Turnstile) yalnız sitenin kendi adresinde çalışır,
+ * uygulamanın yerel adresinde yüklenmez. Kişi hesabını tarayıcıda açar, dönüp burada giriş yapar.
+ */
+function AppSignup({ invite }: { invite: string }) {
+  const { auth } = useSiteCopy();
+  const { locale } = useI18n();
+  const tr = locale === "tr";
+  const steps = tr
+    ? ["Tarayıcıda e-postanı ve şifreni yaz.", "E-postana gelen kodu gir.", "Uygulamaya dönüp giriş yap."]
+    : ["Enter your email and a password in the browser.", "Type the code we email you.", "Come back to the app and sign in."];
+  return (
+    <AuthShell title={auth.signup.title} lead={auth.signup.lead}>
+      <ol className="mb-8 space-y-4">
+        {steps.map((step, i) => (
+          <li key={step} className="flex items-center gap-4 text-[17px] leading-6">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-raised font-display font-bold text-brand" aria-hidden>{i + 1}</span>
+            {step}
+          </li>
+        ))}
+      </ol>
+      <div className="space-y-3">
+        <a href={invite ? `${WEB_SIGNUP}?ref=${encodeURIComponent(invite)}` : WEB_SIGNUP} target="_blank" rel="noopener"
+          className="inline-flex h-[52px] w-full items-center justify-center gap-2 rounded-full bg-brand px-7 text-[17px] font-semibold text-canvas transition-colors hover:bg-brand/90">
+          {tr ? "Tarayıcıda hesap aç" : "Create account in browser"}
+          <ExternalLink size={18} aria-hidden />
+        </a>
+        <ButtonLink href="/login" variant="secondary" size="lg" className="w-full">{tr ? "Hesabım var, giriş yap" : "I have an account, sign in"}</ButtonLink>
+      </div>
+    </AuthShell>
+  );
+}
+
 export function SignupView() {
+  const invite = useSearchParams().get("ref")?.toUpperCase() ?? "";
+  const [inApp, setInApp] = useState(false);
+  useEffect(() => setInApp(isNativePlatform()), []);
+  return inApp ? <AppSignup invite={invite} /> : <SignupForm initialInvite={invite} />;
+}
+
+function SignupForm({ initialInvite }: { initialInvite: string }) {
   const copy = useSiteCopy();
   const { auth } = copy;
   const { locale } = useI18n();
   const router = useRouter();
   const login = useAuthStore((s) => s.login);
-  const [form, setForm] = useState({ email: "", password: "", fullName: "", invite: useSearchParams().get("ref")?.toUpperCase() ?? "" });
+  const [form, setForm] = useState({ email: "", password: "", fullName: "", invite: initialInvite });
   const [captcha, setCaptcha] = useState<string | null>(null);
   const [captchaRound, setCaptchaRound] = useState(0);
   const [step, setStep] = useState<"form" | "code" | "done">("form");
