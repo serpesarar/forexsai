@@ -51,25 +51,46 @@ const SCENE_PPU = 4;
 let images: Record<SaiPart, HTMLCanvasElement> | null = null;
 let loading: Promise<void> | null = null;
 
-/** Sahnenin parçalarını bir kez indirir. İnene kadar paintSai bir şey çizmez. */
+/** Çizim gerçekten yapıldı mı: küçültülmüş kopyada görünür piksel arar */
+function isBlank(sheet: HTMLCanvasElement): boolean {
+  const probe = document.createElement("canvas");
+  probe.width = probe.height = 12;
+  const pen = probe.getContext("2d", { willReadFrequently: true });
+  if (!pen) return false;
+  pen.drawImage(sheet, 0, 0, 12, 12);
+  const { data } = pen.getImageData(0, 0, 12, 12);
+  for (let i = 3; i < data.length; i += 4) if (data[i] > 8) return false;
+  return true;
+}
+
+/**
+ * iPhone'da (WebKit) decode() bitmiş bir resmin ilk çizimi ara sıra boş çıkıyor ve Sai başsız kalıyordu.
+ * Parça bu yüzden dolu olduğu görülene kadar yeniden çizilir; olmazsa hata verir ve Sai hiç çizilmez.
+ */
+async function sheetOf(part: SaiPart): Promise<HTMLCanvasElement> {
+  const [, , w, h] = SAI_SPRITES[part].box;
+  for (let attempt = 0; attempt < 12; attempt++) {
+    const image = new Image();
+    image.src = saiImage(part);
+    await image.decode();
+    const sheet = document.createElement("canvas");
+    sheet.width = w * SCENE_PPU;
+    sheet.height = h * SCENE_PPU;
+    const pen = sheet.getContext("2d");
+    if (!pen) break;
+    pen.imageSmoothingQuality = "high";
+    pen.drawImage(image, 0, 0, sheet.width, sheet.height);
+    if (!isBlank(sheet)) return sheet;
+    await new Promise((resolve) => setTimeout(resolve, 50 * (attempt + 1)));
+  }
+  throw new Error(`Sai: ${part} çizilemedi`);
+}
+
+/** Sahnenin parçalarını bir kez indirir. Hepsi hazır olana kadar paintSai bir şey çizmez. */
 export function loadSai(): Promise<void> {
   loading ??= (async () => {
     const parts = Object.keys(SAI_SPRITES) as SaiPart[];
-    const loaded = await Promise.all(parts.map(async (part) => {
-      const image = new Image();
-      image.src = saiImage(part);
-      await image.decode();
-      const [, , w, h] = SAI_SPRITES[part].box;
-      const sheet = document.createElement("canvas");
-      sheet.width = w * SCENE_PPU;
-      sheet.height = h * SCENE_PPU;
-      const pen = sheet.getContext("2d");
-      if (pen) {
-        pen.imageSmoothingQuality = "high";
-        pen.drawImage(image, 0, 0, sheet.width, sheet.height);
-      }
-      return [part, sheet] as const;
-    }));
+    const loaded = await Promise.all(parts.map(async (part) => [part, await sheetOf(part)] as const));
     images = Object.fromEntries(loaded) as Record<SaiPart, HTMLCanvasElement>;
   })().catch(() => { loading = null; });
   return loading;
