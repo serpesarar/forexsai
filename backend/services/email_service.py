@@ -10,12 +10,12 @@ from config import settings
 logger = logging.getLogger(__name__)
 
 RESEND_API_KEY = settings.resend_api_key if hasattr(settings, 'resend_api_key') else None
-FROM_EMAIL = "ForexsAI <noreply@forexsai.com>"
+FROM_EMAIL = "ForexSAI <noreply@forexsai.com>"
 SITE_URL = "https://www.forexsai.com"
 
-# Email template with ForexsAI branding
+# Email template with ForexSAI branding
 # Logo URL - upload your logo to a public URL (e.g., your domain or CDN)
-LOGO_URL = "https://www.forexsai.com/logo.png"
+LOGO_URL = "https://www.forexsai.com/logo/eposta.png"
 
 def get_email_template(title: str, content: str, button_text: str, button_url: str) -> str:
     return f"""
@@ -31,16 +31,13 @@ def get_email_template(title: str, content: str, button_text: str, button_url: s
         <tr>
             <td align="center">
                 <table width="600" cellpadding="0" cellspacing="0" style="background: linear-gradient(135deg, #0d1829 0%, #131f33 100%); border-radius: 16px; overflow: hidden; box-shadow: 0 20px 60px rgba(0, 224, 198, 0.08);">
-                    <!-- Header with Centered Round Logo -->
+                    <!-- Header with Centered Logo -->
                     <tr>
                         <td style="padding: 40px 40px 20px 40px; text-align: center;">
-                            <!-- Logo Circle -->
-                            <div style="display: inline-block; width: 72px; height: 72px; border-radius: 50%; background: linear-gradient(135deg, rgba(0, 224, 198, 0.15) 0%, rgba(59, 130, 246, 0.15) 100%); padding: 4px; box-shadow: 0 8px 32px rgba(0, 224, 198, 0.2);">
-                                <img src="{LOGO_URL}" alt="ForexsAI" style="width: 64px; height: 64px; border-radius: 50%; display: block; object-fit: cover;" />
-                            </div>
+                            <img src="{LOGO_URL}" alt="ForexSAI" width="76" height="76" style="width: 76px; height: 76px; border: 0; display: inline-block;" />
                             <!-- Brand Name -->
-                            <p style="margin: 16px 0 0 0; font-size: 20px; font-weight: 700; color: #ffffff; letter-spacing: -0.5px;">
-                                Forexs<span style="background: linear-gradient(90deg, #00E0C6, #3B82F6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">AI</span>
+                            <p style="margin: 14px 0 0 0; font-size: 22px; font-weight: 700; color: #ffffff; letter-spacing: -0.5px;">
+                                Forex<span style="color: #22d3ee;">SAI</span>
                             </p>
                         </td>
                     </tr>
@@ -72,11 +69,11 @@ def get_email_template(title: str, content: str, button_text: str, button_url: s
                     <tr>
                         <td style="padding: 24px 40px 32px 40px; border-top: 1px solid rgba(255, 255, 255, 0.06);">
                             <p style="margin: 0; font-size: 12px; color: #64748b; text-align: center; line-height: 1.6;">
-                                Bu email ForexsAI tarafından gönderilmiştir.<br>
+                                Bu email ForexSAI tarafından gönderilmiştir.<br>
                                 Eğer bu işlemi siz yapmadıysanız, bu emaili görmezden gelebilirsiniz.
                             </p>
                             <p style="margin: 16px 0 0 0; font-size: 11px; color: #475569; text-align: center;">
-                                © 2024 ForexsAI - AI-Powered Market Analysis
+                                © 2024 ForexSAI - AI-Powered Market Analysis
                             </p>
                         </td>
                     </tr>
@@ -133,12 +130,12 @@ async def send_verification_email(to: str, token: str, full_name: Optional[str] 
     
     html = get_email_template(
         title="Email Adresinizi Doğrulayın",
-        content=f"Merhaba {name}! ForexsAI'ya hoş geldiniz. Hesabınızı aktifleştirmek için aşağıdaki butona tıklayın. Link 24 saat geçerlidir.",
+        content=f"Merhaba {name}! ForexSAI'ya hoş geldiniz. Hesabınızı aktifleştirmek için aşağıdaki butona tıklayın. Link 24 saat geçerlidir.",
         button_text="Email Adresimi Doğrula",
         button_url=verification_url
     )
     
-    return await send_email(to, "ForexsAI - Email Doğrulama", html)
+    return await send_email(to, "ForexSAI - Email Doğrulama", html)
 
 
 async def send_verification_email_with_otp(to: str, otp_code: str, full_name: Optional[str] = None, language: str = "tr") -> bool:
@@ -148,16 +145,16 @@ async def send_verification_email_with_otp(to: str, otp_code: str, full_name: Op
     # Bilingual content
     if language == "en":
         title = "Verify Your Email Address"
-        greeting = f"Hi {name}, welcome to ForexsAI!"
+        greeting = f"Hi {name}, welcome to ForexSAI!"
         content_text = f"Your verification code is:<br><br><div style='font-size: 48px; font-weight: bold; color: #00E0C6; letter-spacing: 8px; text-align: center; padding: 20px; background: rgba(0,224,198,0.1); border-radius: 12px; margin: 20px 0;'>{otp_code}</div><br>This code is valid for 30 minutes. Enter this code in the app to verify your account."
         footer = "If you didn't create this account, you can safely ignore this email."
-        email_subject = "ForexsAI - Email Verification"
+        email_subject = "ForexSAI - Email Verification"
     else:
         title = "Email Adresinizi Doğrulayın"
-        greeting = f"Merhaba {name}, ForexsAI'ya hoş geldiniz!"
+        greeting = f"Merhaba {name}, ForexSAI'ya hoş geldiniz!"
         content_text = f"Doğrulama kodunuz:<br><br><div style='font-size: 48px; font-weight: bold; color: #00E0C6; letter-spacing: 8px; text-align: center; padding: 20px; background: rgba(0,224,198,0.1); border-radius: 12px; margin: 20px 0;'>{otp_code}</div><br>Bu kod 30 dakika geçerlidir. Hesabınızı doğrulamak için bu kodu uygulamaya girin."
         footer = "Bu hesabı siz oluşturmadıysanız, bu emaili görmezden gelebilirsiniz."
-        email_subject = "ForexsAI - Email Doğrulama"
+        email_subject = "ForexSAI - Email Doğrulama"
     
     # Custom OTP template
     html = f"""
@@ -175,8 +172,9 @@ async def send_verification_email_with_otp(to: str, otp_code: str, full_name: Op
                 <table width="600" cellpadding="0" cellspacing="0" style="background: linear-gradient(135deg, #0d1829 0%, #131f33 100%); border-radius: 16px; overflow: hidden; box-shadow: 0 20px 60px rgba(0, 224, 198, 0.08);">
                     <tr>
                         <td style="padding: 40px 40px 20px 40px; text-align: center;">
-                            <p style="margin: 0; font-size: 24px; font-weight: 700; color: #ffffff; letter-spacing: -0.5px;">
-                                Forexs<span style="background: linear-gradient(90deg, #00E0C6, #3B82F6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">AI</span>
+                            <img src="{LOGO_URL}" alt="ForexSAI" width="76" height="76" style="width: 76px; height: 76px; border: 0; display: inline-block;" />
+                            <p style="margin: 14px 0 0 0; font-size: 22px; font-weight: 700; color: #ffffff; letter-spacing: -0.5px;">
+                                Forex<span style="color: #22d3ee;">SAI</span>
                             </p>
                         </td>
                     </tr>
@@ -192,7 +190,7 @@ async def send_verification_email_with_otp(to: str, otp_code: str, full_name: Op
                     <tr>
                         <td style="padding: 24px 40px 32px 40px; border-top: 1px solid rgba(255, 255, 255, 0.06);">
                             <p style="margin: 0; font-size: 12px; color: #64748b; text-align: center; line-height: 1.6;">{footer}</p>
-                            <p style="margin: 16px 0 0 0; font-size: 11px; color: #475569; text-align: center;">© 2024 ForexsAI - AI-Powered Market Analysis</p>
+                            <p style="margin: 16px 0 0 0; font-size: 11px; color: #475569; text-align: center;">© 2024 ForexSAI - AI-Powered Market Analysis</p>
                         </td>
                     </tr>
                 </table>
@@ -218,7 +216,7 @@ async def send_password_reset_email(to: str, token: str, full_name: Optional[str
         button_url=reset_url
     )
     
-    return await send_email(to, "ForexsAI - Şifre Sıfırlama", html)
+    return await send_email(to, "ForexSAI - Şifre Sıfırlama", html)
 
 
 async def send_welcome_email(to: str, full_name: Optional[str] = None, referral_code: str = "") -> bool:
@@ -226,10 +224,10 @@ async def send_welcome_email(to: str, full_name: Optional[str] = None, referral_
     name = full_name or "Kullanıcı"
     
     html = get_email_template(
-        title="ForexsAI'ya Hoş Geldiniz! 🚀",
+        title="ForexSAI'ya Hoş Geldiniz! 🚀",
         content=f"Merhaba {name}! Artık yapay zeka destekli trading analizlerine erişebilirsiniz. Arkadaşlarınızı davet edin ve Pro üyelik kazanın! Referans kodunuz: <strong>{referral_code}</strong>",
         button_text="Panele Git",
         button_url=SITE_URL
     )
     
-    return await send_email(to, "ForexsAI'ya Hoş Geldiniz! 🚀", html)
+    return await send_email(to, "ForexSAI'ya Hoş Geldiniz! 🚀", html)

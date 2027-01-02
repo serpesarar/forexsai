@@ -25,12 +25,13 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://www.forexsai.com"),
   icons: {
     icon: [
-      { url: "/favicon.ico", sizes: "any" },
-      { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
-      { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+      // Yeni adresler: tarayıcıların sakladığı eski simge yerine yenisi istensin
+      { url: "/logo/icon-32.png", sizes: "32x32", type: "image/png" },
+      { url: "/logo/icon-16.png", sizes: "16x16", type: "image/png" },
+      { url: "/logo/icon.svg", sizes: "any", type: "image/svg+xml" },
     ],
-    apple: "/apple-touch-icon.png",
-    shortcut: "/favicon.ico",
+    apple: "/logo/apple-touch-icon.png",
+    shortcut: "/logo/icon-48.png",
   },
   openGraph: {
     title: "ForexSAI | Six models, one calm answer",
@@ -39,20 +40,20 @@ export const metadata: Metadata = {
     siteName: "ForexSAI",
     images: [
       {
-        url: "/android-chrome-512x512.png",
-        width: 512,
-        height: 512,
-        alt: "ForexSAI Logo",
+        url: "/logo/paylasim.png",
+        width: 1200,
+        height: 630,
+        alt: "ForexSAI",
       },
     ],
     locale: "en_US",
     type: "website",
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: "ForexSAI | Six models, one calm answer",
     description: "Six models read the Nasdaq 100, DAX, gold and oil with you and explain what they see in plain words.",
-    images: ["/android-chrome-512x512.png"],
+    images: ["/logo/paylasim.png"],
   },
 };
 
