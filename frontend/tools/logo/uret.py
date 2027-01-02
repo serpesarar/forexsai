@@ -8,26 +8,28 @@ from PIL import Image
 
 G=lambda i,a,b,x1=0,y1=0,x2=0,y2=1:f'<linearGradient id="{i}" x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}"><stop offset="0" stop-color="{a}"/><stop offset="1" stop-color="{b}"/></linearGradient>'
 DEF='<defs><radialGradient id="bg" cx=".76" cy=".27" r=".95"><stop offset="0" stop-color="#17577a"/><stop offset=".42" stop-color="#0b1b33"/><stop offset="1" stop-color="#050713"/></radialGradient>'+''.join([
- G('hl','#c9fbff','#4fdcf7'),G('hr','#35cdf0','#0677a8'),G('wk','#ffffff','#a9f5ff'),
- G('f1','#ffffff','#f3f5ff',0,0,1,1),G('f2','#f0f3ff','#cdd5f2',0,0,1,1),G('f3','#c9d0f0','#a5abdf'),G('f4','#b4b7e6','#8886d2'),G('f5','#a7a8de','#7f7acb',1,0,0,1),G('f6','#7a70d0','#4a3fa0'),G('e1','#ffffff','#d5dbf5'),G('sh','#2fc4e8','#0a7fae')])+'</defs>'
-P=lambda p,f:f'<path d="M{p}Z" fill="url(#{f})" stroke="url(#{f})" stroke-width="1" stroke-linejoin="round"/>'
+ G('hc','#d6fcff','#45d6f5',0,0,.2,1),G('hd','#37cff1','#0677a8'),G('wk','#ffffff','#a9f5ff'),G('sh','#2fc4e8','#0a7fae'),
+ G('sf','#ffffff','#b9bfe6'),G('sm','#ffffff','#8f88d8',.35,0,.6,1),G('sn','#8d85d6','#4c419f')])+'</defs>'
+HEAD='M58 410 C44 314 70 220 146 184 C204 158 252 186 288 230 C316 262 352 270 398 284 C450 300 482 330 478 372 C473 418 430 440 374 440 C330 440 298 428 264 434 C250 452 250 472 258 492 C186 508 88 488 58 410Z'
 def mark(small=False):
-    s='<path d="M324 290 C353 250 367 206 369 157 L412 150 C418 206 408 262 388 312Z" fill="url(#hl)"/><path d="M411 150 L455 143 C473 206 472 268 452 332 L386 312 C408 258 417 206 411 150Z" fill="url(#hr)"/><path d="M399 155 C397 112 389 80 374 46 C409 78 428 110 430 150Z" fill="url(#wk)"/>'
-    if not small: s+='<path d="M236 214 C254 192 268 164 276 130 C298 168 308 216 304 272Z" fill="url(#sh)"/>'
-    s+=P('188 180 L110 216 L94 160 L104 118 L128 104 L158 130','e1')
-    if not small: s+='<path d="M124 196 L112 158 L117 136 L130 128 L146 146 L160 180Z" fill="#5a50b4"/>'
-    s+=P('184 176 L246 212 L292 260 L338 281 L302 302 L206 292','f1')+P('110 214 L184 176 L206 292','f2')+P('338 281 L440 318 L466 350 L374 358 L302 302','f2')
-    s+=P('206 292 L302 302 L374 358 L312 424 L234 394','f3')+P('374 358 L466 350 L458 404 L418 402 L394 431 L312 424','f4')
-    s+=P('66 298 L110 214 L206 292 L234 394 L148 376','f5')+P('66 298 L148 376 L234 394 L250 480 L150 486 L62 424','f6')
-    s+='<path d="M244 288 L332 305 L308 333 L272 329Z" fill="#070b18"/>'
-    if not small: s+='<path d="M290 303 L318 308 L304 323 L288 320Z" fill="#6feaff"/><path d="M440 347 L455 352 L441 362Z" fill="#3f3796"/>'
-    return s
+    """small: 48 piksel ve altı; ikinci boynuz, kulak içi ve ağız yok, göz daha büyük"""
+    full=lambda x: '' if small else x
+    k=1.35 if small else 1.12
+    return ('<path d="M320 300 C356 262 372 212 372 168 Q372 156 384 155 L426 149 C428 212 416 270 392 322Z" fill="url(#hc)"/><path d="M412 151 L446 146 Q457 145 460 156 C474 214 472 278 452 338 L384 318 C408 262 418 208 412 151Z" fill="url(#hd)"/>'
+     '<path d="M401 158 C400 122 392 94 380 68 Q379 59 387 64 C413 88 428 116 430 153Z" fill="url(#wk)"/>'
+     +full('<path d="M238 220 C256 196 266 172 272 146 Q277 136 284 147 C304 184 312 228 304 276Z" fill="url(#sh)"/>')
+     +'<path d="M112 222 C74 170 80 114 110 98 C148 88 184 128 196 186Z" fill="url(#sf)"/>'
+     +full('<path d="M130 194 C104 158 106 130 121 121 C143 119 161 150 168 180Z" fill="#7a70d0"/>')
+     +f'<clipPath id="ch"><path d="{HEAD}"/></clipPath><path d="{HEAD}" fill="url(#sm)"/>'
+     '<g clip-path="url(#ch)"><path d="M40 250 C90 262 104 330 150 378 C184 412 222 430 264 434 L264 520 L30 520Z" fill="url(#sn)" opacity=".9"/><path d="M500 344 C440 330 398 352 384 396 C378 420 384 436 392 450 L500 450Z" fill="#fff" opacity=".22"/></g>'
+     +f'<g transform="translate(290 318) scale({k})"><ellipse rx="17" ry="21" fill="#0b1020"/><ellipse cy="9" rx="10" ry="8" fill="#22b8dc" opacity=".75"/><circle cx="6" cy="-8" r="6" fill="#fff"/></g>'
+     +full('<ellipse cx="448" cy="348" rx="8" ry="6.5" transform="rotate(25 448 348)" fill="#4a3fa0"/><path d="M392 400 Q426 410 452 386" stroke="#4a3fa0" stroke-width="8" stroke-linecap="round" fill="none"/>'))
 
 def svg(inner, back='', vb='0 0 512 512'):
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{vb}">{DEF}{back}{inner}</svg>'
 
 def at(k, small=False, dy=0):
-    return f'<g transform="translate(256 {256+dy}) scale({k}) translate(-266 -266)">{mark(small)}</g>'
+    return f'<g transform="translate(256 {256+dy}) scale({k}) translate(-266 -272)">{mark(small)}</g>'
 
 def png(code, w, h=None):
     out = subprocess.run(['rsvg-convert', '-w', str(w), '-h', str(h or w)], input=code.encode(), stdout=subprocess.PIPE, check=True).stdout
@@ -36,7 +38,7 @@ def png(code, w, h=None):
 FULL = '<rect width="512" height="512" fill="url(#bg)"/>'
 ROUND = '<rect width="512" height="512" rx="114" fill="url(#bg)"/>'
 CIRCLE = '<circle cx="256" cy="256" r="256" fill="url(#bg)"/>'
-MARK_BOX = '52 36 424 460'
+MARK_BOX = '46 58 440 440'
 
 def save(im, path, alpha=True):
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -67,7 +69,7 @@ def splash(w, h, size):
     k = size/424; g = size*1.5
     body = (f'<defs><radialGradient id="g"><stop offset="0" stop-color="#17688c" stop-opacity=".55"/><stop offset=".5" stop-color="#123a63" stop-opacity=".2"/><stop offset="1" stop-color="#04060c" stop-opacity="0"/></radialGradient></defs>'
             f'<rect width="{w}" height="{h}" fill="#04060c"/><circle cx="{w/2}" cy="{h/2}" r="{g}" fill="url(#g)"/>'
-            f'<g transform="translate({w/2} {h/2}) scale({k}) translate(-264 -266)">{mark()}</g>')
+            f'<g transform="translate({w/2} {h/2}) scale({k}) translate(-266 -272)">{mark()}</g>')
     return png(svg(body, '', f'0 0 {w} {h}'), w, h)
 
 def apps(root='.'):

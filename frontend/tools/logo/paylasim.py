@@ -12,7 +12,7 @@ mark = open('public/logo/mark.svg').read()
 open(sys.argv[1], 'w').write(f'''<!doctype html><meta charset=utf-8><style>{''.join(map(inline, faces))}
 *{{margin:0;box-sizing:border-box}}
 body{{width:1200px;height:630px;overflow:hidden;display:flex;align-items:center;gap:60px;padding-left:96px;color:#f4f6ff;background:radial-gradient(circle at 25% 46%,#17577a 0,#0b1b33 36%,#04060c 74%)}}
-svg{{width:390px;height:423px;flex:none}}
+svg{{width:410px;height:410px;flex:none}}
 h1{{font:800 122px/1 {name('Gabarito')};letter-spacing:-3px}} b{{font-weight:800;color:#22d3ee}}
 p{{font:500 38px/1.35 {name('Figtree')};color:#b4bdd6;margin-top:22px}}
 </style>{mark}<div><h1>Forex<b>SAI</b></h1><p>Six models,<br>one calm answer.</p></div>''')
